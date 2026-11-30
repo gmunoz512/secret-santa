@@ -19,6 +19,10 @@ export function Join({ code }: { code: string }) {
   useEffect(() => {
     api.getInvite(code).then(
       (i) => {
+        if (!i) {
+          setLoadError("This invite link isn't valid. Check you copied all of it, or ask the organizer to send it again.");
+          return;
+        }
         setInvite(i);
         document.title = `Join ${i.name} on Twine`;
       },

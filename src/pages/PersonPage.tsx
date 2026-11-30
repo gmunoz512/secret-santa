@@ -24,6 +24,11 @@ export function PersonPage({ token, fresh }: { token: string; fresh: string | nu
   const load = useCallback(async () => {
     try {
       const v = await api.view(token);
+      if (!v) {
+        setView(null);
+        setError("This link doesn't match anyone. Check you copied the whole link, or ask the organizer if you were removed.");
+        return;
+      }
       setView(v);
       document.title = v.exchange.name;
     } catch (e) {

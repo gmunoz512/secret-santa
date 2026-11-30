@@ -57,10 +57,12 @@ export const api = {
       p_organizer_email: a.organizerEmail,
       p_takes_part: a.takesPart,
     }),
-  getInvite: (code: string) => rpc<Invite>("get_invite", { p_code: code }),
+  /** null when the invite code is unknown. */
+  getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, email: string) =>
     rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, p_email: email }),
-  view: (token: string) => rpc<MyView>("get_my_view", { p_token: token }),
+  /** null when the private link is unknown (or the person was removed). */
+  view: (token: string) => rpc<MyView | null>("get_my_view", { p_token: token }),
   saveWish: (token: string, item: { id?: string; title: string; url: string; price: string; notes: string }) =>
     rpc<{ id: string }>("save_wish_item", {
       p_token: token,

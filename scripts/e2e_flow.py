@@ -145,8 +145,8 @@ with sync_playwright() as pw:
 
     b.close()
 
-# The flow deliberately triggers one duplicate-name join (409) and one bad link (404).
-expected = ["status of 409", "status of 404"]
+# The flow deliberately triggers one duplicate-name join (409).
+expected = ["status of 409"]
 bad = [e for e in errors if not any(x in e for x in expected)]
 print("ERRORS:", bad if bad else "none")
 print("ORG_URL", org_url)
