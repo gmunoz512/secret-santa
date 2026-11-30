@@ -27,7 +27,7 @@ export function Home() {
 
         <div className="home__cards">
           <Link href="/new/occasion" className="start-card start-card--red">
-            <span className="start-card__icon"><Icon name="gift" size={24} /></span>
+            <span className="start-card__icon"><Icon name="gift" size={26} /></span>
             <span className="start-card__text">
               <span className="start-card__row">
                 <span className="start-card__title">Create New Exchange</span>
@@ -39,13 +39,13 @@ export function Home() {
           <Link href="/quick" className="start-card start-card--photo">
             <img src="/img/quickstart.webp" alt="" className="start-card__bg" width={1024} height={576} />
             <span className="start-card__shade" />
-            <span className="start-card__icon"><Icon name="santaHat" size={28} /></span>
+            <span className="start-card__icon"><Icon name="santaHat" size={30} /></span>
             <span className="start-card__text">
               <span className="start-card__row">
                 <span className="start-card__title">Quick Start Secret Santa</span>
                 <Icon name="chevronRight" size={20} className="start-card__chev" />
               </span>
-              <span className="start-card__sub">Set it up in under 2 minutes.</span>
+              <span className="start-card__sub">Set it up in under 2&nbsp;minutes.</span>
             </span>
           </Link>
         </div>

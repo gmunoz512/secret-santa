@@ -24,7 +24,7 @@ export function HomeExchanges({ limit = 3 }: { limit?: number }) {
         return (
           <li key={g.saved.token}>
             <Link href={`/p/${g.saved.token}`} className="hx-row">
-              <span className="hx-row__tile"><Icon name="gift" size={24} /></span>
+              <span className="hx-row__tile"><Icon name="gift" size={25} /></span>
               <span className="hx-row__body">
                 <span className="hx-row__name">{name}</span>
                 <span className="hx-row__meta">

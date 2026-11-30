@@ -18,7 +18,7 @@
 .adm-field small { font-size: 0.8rem; overflow-wrap: anywhere; }
 .adm-field__ok { color: #2f6b3e; }
 .adm-field__err { color: var(--red-deep); }
-.adm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.adm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .adm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .adm-note { color: #2f6b3e; font-size: 0.9rem; }
 .adm-error { color: var(--red-deep); font-size: 0.9rem; }

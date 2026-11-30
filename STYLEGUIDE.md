@@ -89,8 +89,15 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 
 ## Home (mockup v3, Nov 30 2026)
 
-- Start cards: 22px radius (26px desktop), a glass rim (`inset 0 0 0 1.5px` white at 35%) and a soft top sheen.
-  Create = red glass gradient with a red glow shadow; Quick Start = `/img/quickstart.webp` under a warm translucent brown shade.
-  Each card has a 45px frosted icon tile (white 16% + 50% border + backdrop blur): gift for Create, Santa hat for Quick Start.
-- Exchange rows (`HomeExchanges`): white rounded row, light-green 46px gift tile, serif name, calendar + short date ("Dec 15"),
+- Start cards (phone): 177px tall, 24px radius (26px desktop), padding 16/11/18/19px. Title 1.12rem in two lines with the
+  chevron centred on it at the right edge; subtitle 0.73rem in two lines ("Set it up in under / 2 minutes.").
+  Create = glossy red glass: a bright specular highlight top-left and a reflection along the top, deep red through the lower
+  half with a lit bottom rim, a 1px light inner rim, and a soft red glow underneath.
+  Quick Start = `/img/quickstart.webp` cropped toward the gifts, ribbon and hands (`object-position: 76% 32%`, scaled 1.1)
+  under a warm frosted brown shade with a light top-left haze.
+  Each card has a 46px frosted icon tile (15px radius, translucent white gradient, 48% white border, backdrop blur): gift for
+  Create, Santa hat for Quick Start; icons drawn at 1.75 stroke.
+- Header: bell is a soft lifted circle (light border + shadow). Tab bar: near-white, faint top line, 1.8-stroke icons,
+  warm gray labels, active tab deep red `#8e1519`.
+- Exchange rows (`HomeExchanges`): warm-white rounded row with a soft shadow, light-green 46px gift tile (52px desktop), serif name, calendar + short date ("Dec 15"),
   status pill (Active green until names are drawn, then Drawn; Done after the date), chevron. The full cards stay on /exchanges.

@@ -121,9 +121,10 @@ img { max-width: 100%; display: block; }
   grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  background: rgb(255 252 246 / 0.96);
+  background: rgb(253 250 245 / 0.97);
   backdrop-filter: blur(10px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgb(228 217 198 / 0.4);
+  box-shadow: 0 -6px 18px -12px rgb(70 50 20 / 0.18);
 }
 
 .tabbar__link {
@@ -138,7 +139,11 @@ img { max-width: 100%; display: block; }
   -webkit-tap-highlight-color: transparent;
 }
 
-.tabbar__link[aria-current="page"] { color: var(--red); }
+.tabbar__link { color: #5f5a53; }
+.tabbar__link svg { stroke-width: 1.8; }
+.tabbar__link[aria-current="page"] { color: #8e1519; }
+/* header bell: soft lifted circle like the home mockup */
+.topbar .round-btn { background: #fdfaf5; border-color: rgb(228 217 198 / 0.5); box-shadow: 0 6px 14px -6px rgb(70 50 20 / 0.22); }
 
 @media (min-width: 960px) {
   /* The sidebar is a full-height grid column; its contents stick to the viewport. */
