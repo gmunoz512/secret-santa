@@ -10,15 +10,15 @@ German's 15-screen flow mockup (Nov 30, 2026).
 - Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Wishlist, People.
 - `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
 - **Bell**: red dot when a saved exchange has anonymous messages you haven't read; links to that exchange's chat.
-- **Avatar**: initials; menu shows the signed-in email (or a Sign in link), Exchanges and Settings.
+- **Avatar**: initials from the name saved on this device; menu links to Exchanges and Settings.
 - Toasts (`src/components/Toast.tsx`) confirm copies, draws and saves.
 
 ## Routes
 
 | # | Route | Screen | File |
 | --- | --- | --- | --- |
-| 1 | `/start` | Splash: script/serif wordmark, Get Started, I Have an Account. `/` redirects here until the device is onboarded | `src/pages/Splash.tsx` |
-| 2 | `/signup`, `/login` | Create Account / Welcome Back: Apple, Google (marked "Soon" while the provider is off in Supabase), email magic link + 6-digit code, "Continue without an account" | `src/pages/Auth.tsx`, `src/lib/auth.ts` |
+| 1 | `/start` | Splash: script/serif wordmark, Get Started, "Have a link? Paste it" (sheet). `/` redirects here until the device is onboarded | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
+| 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
 | 4 | `/` | Home: greeting, red Create New Exchange card, Quick Start photo card, your exchanges | `src/pages/Home.tsx` |
 | 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
@@ -28,12 +28,12 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
 | | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
 | | `/people` | Who's in each exchange and who still needs a wishlist | `src/pages/People.tsx` |
-| | `/settings` | Your name, account (sign in/out), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
+| | `/settings` | Your name, "On another phone or computer" (paste your private link), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
 | | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
-Moved: `/groups` → `/exchanges`, `/ideas` → `/wishes?tab=ideas`, `/new` → `/new/occasion`.
+Moved: `/groups` → `/exchanges`, `/ideas` → `/wishes?tab=ideas`, `/new` → `/new/occasion`, `/signup` and `/login` → `/name`.
 
 ## Wizard (screens 5–11)
 
@@ -44,7 +44,7 @@ State lives in `sessionStorage` (`santaclaude:wizard`), so a refresh keeps your 
 | Occasion | Photo tiles: Christmas, Hanukkah, Halloween, Thanksgiving, New Year's Eve, Other. Sets the default name and date |
 | Details | Exchange name, date, budget (preset list + no budget), your name if the device doesn't know it |
 | When to draw | "Draw names now" (you press Draw on the exchange page once people are in) or "Schedule a draw" (date + time, at least a minute ahead) |
-| Restrictions | Add people by name (each gets a one-time personal link) and keep pairs apart |
+| Restrictions | Add people by name (each gets a one-time personal link), rename them inline, and keep pairs apart |
 | Note | Up to 250 characters, shown on the invite and exchange page |
 | Invite | Email (mailto), Copy link, QR code sheet (save PNG / copy), Message (native share sheet or `sms:`), plus each added person's personal link |
 | Theme | Gift box, Ornaments, Snowy trees, Red wrapping, Warm lights, Cozy knit. Drives the banner on the invite and exchange page |
@@ -56,11 +56,13 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 | Who / state | Rows |
 | --- | --- |
 | Organizer, before the draw (screen 13) | Invite Participants, Manage Participants, Edit Details, Draw Names, View Link / QR, My Wishlist (if taking part) |
-| Anyone, after the draw (screen 14) | View My Match, My Wishlist, Exchange Chat (unread count), Participants, Exchange Details |
+| Organizer, after the draw (screen 14) | View My Match, My Wishlist, Exchange Chat (unread count), Manage Participants (rename only), Exchange Details |
+| Participant, after the draw | View My Match, My Wishlist, Exchange Chat, Participants, Exchange Details |
 | Participant, before the draw | View My Match (waiting), My Wishlist, Participants, Exchange Details |
 
 - **Draw Names**: draw now (3+ people) or schedule/cancel a draw; a failed scheduled draw shows its reason.
-- **Manage**: add by name, remove, keep apart (sheet), organizer in/out of the draw.
+- **Manage**: add by name, rename, remove, keep apart (sheet), organizer in/out of the draw. After the draw only renaming is allowed.
+- **Participants**: everyone's name and wishlist status; you can rename yourself (the organizer can rename anyone).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
 - `…` menu: copy private link, edit, reset the draw (organizer), remove from this device.
@@ -69,24 +71,29 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 
 Title, link, price, notes, max 30. When an item has a link, `link-preview` fetches the page's `og:image` server-side; rows show that photo or a gift icon.
 
-## Accounts (optional, `src/lib/auth.ts`)
+## Renaming people (`EditableName` in `src/components/flow.tsx`, `src/lib/names.ts`)
 
-Supabase Auth over `fetch` (no SDK). Signing in links every exchange on the device to the account (`link_account`), and opening the app signed in on another device pulls them back (`account_links`). Without an account everything works from links, as before.
+Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape cancels. Used in the wizard's Restrictions step, Manage Participants (before and after the draw) and Participants. The field checks for empty, over 60 characters and duplicate names (ignoring case and spaces) before saving; `rename_person` enforces the same rules and who may rename whom. Links, restrictions, matches and messages are keyed by id, so nothing else changes.
+
+## No accounts
+
+There is no sign-up or log-in. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Stored on this device (`src/lib/saved.ts`)
 
-Saved exchanges (token, name, your name), display name, onboarded flag, seen messages, turned-over tags, and the auth session if signed in.
+Saved exchanges (token, name, your name), display name, onboarded flag, seen messages and turned-over tags. Nothing else.
 
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
-1. Fresh device: splash → Create Account → Continue without an account → Welcome.
-2. Wizard: occasion → details → draw → add someone by name + restriction → note → invite (copy link, QR, personal link) → theme → All Set → exchange page.
+1. Fresh device: splash → What's Your Name? → Welcome (no account UI anywhere).
+2. Wizard: occasion → details → draw → add someone by name, rename them, + restriction → note → invite (copy link, QR, personal link) → theme → All Set → exchange page.
 3. Friends open the invite (theme banner, note), join with a name; duplicates are rejected.
 4. The person added by name opens their one-time `/claim/` link; it can't be used twice.
 5. Wishlists: add (with product photo from the link), edit, remove.
 6. Organizer keeps two people apart and draws names (or a scheduled draw runs on its own).
 7. Everyone reveals their match; the draw is a valid permutation and respects restrictions.
 8. Anonymous messages both ways; the Santa's name never appears.
+9. After the draw the organizer renames someone and a participant renames themselves; every match stays the same (and participants can't rename others).
 
 ## Backend
 

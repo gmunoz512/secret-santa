@@ -3,7 +3,7 @@
 A small web app for running a Secret Santa gift exchange from one link: pick an
 occasion and theme, invite people (link, QR, message), keep couples apart, draw
 names now or on a schedule, share wishlists with product photos, and ask your
-giftee questions anonymously. Accounts are optional.
+giftee questions anonymously. No accounts: everything works through links.
 
 - Feature map: [FEATURES.md](FEATURES.md)
 - Architecture and security rules: [CONTRACT.md](CONTRACT.md)

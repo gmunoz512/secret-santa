@@ -14,7 +14,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | Screen | Phone | Desktop |
 | --- | --- | --- |
 | Splash | Full-bleed deep green, script "Santa" over serif "claude", two pill buttons, gift photo at the bottom | Two columns: wordmark + buttons left, photo right, full height |
-| Create Account / Log in | Gift tag hero, pill provider buttons, "or" divider | One card split in two: art left, form right |
+| What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
 | Home | Greeting, red Create card, photo Quick Start card, compact exchange cards | Sidebar; the two cards side by side, exchanges in a 2-up grid |
 | Wizard | Back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
@@ -51,9 +51,13 @@ Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"
 ## Icons and art
 
 - All icons come from `src/components/Icon.tsx`: 24px grid, 1.5px stroke, round caps. Don't import an icon library.
-- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`, `CornerRibbon` (satin ribbon + bow on cards). Apple/Google marks in `src/components/BrandIcons.tsx`.
+- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`, `CornerRibbon` (satin ribbon + bow on cards).
 - Photography (`public/img/`): generated still lifes on cream linen or deep green, warm natural light, ribbon red accents, no text, no faces. Occasion tiles are square; theme banners 4:3. Keep new images in that family.
 - Hero illustration: `public/hero-gift.webp` (desktop) and `hero-gift-sm.webp` (phone). Source in `art/hero-gift-source.jpg`. Its background was normalised to white and it's drawn with `mix-blend-mode: multiply` plus a soft radial mask, so it sits on the cream paper with no box.
+
+## Inline edit
+
+Rename people in place: a pencil `round-btn` sits before the row's other actions. Tapping it swaps the name for a gold-bordered field (44px tall, full row width) with a red ✓ save and a plain ✕ cancel. Enter saves, Escape cancels; errors appear in red under the field and never move the row's other content off screen. Use the same pattern for any future single-field edit.
 
 ## Shape and depth
 

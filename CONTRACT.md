@@ -6,8 +6,8 @@ enforce the mechanical ones; reviewers enforce the rest.
 ## Stack
 
 - Frontend (Santaclaude): React 19 + TypeScript + Vite, static SPA hosted on Vercel (santaclaude.vercel.app / twine-santa.vercel.app). No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
-- Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, Supabase Auth, and two edge functions (`draw`, `link-preview`), both deployed with `verify_jwt: false` because they authorize by token or not at all.
-- Identity is a per-person secret link: `/p/<token>`. Accounts are optional: they only remember which links are yours so other devices can open them. Every flow must keep working with no account.
+- Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, and two edge functions (`draw`, `link-preview`), both deployed with `verify_jwt: false` because they authorize by token or not at all.
+- **No accounts.** Identity is a per-person secret link: `/p/<token>`. People get in through invite links, one-time personal links and their private link; their display name is saved on the device. Don't add sign-up, log-in or Supabase Auth calls (a guard fails on `/auth/v1` or account RPCs in `src/`).
 
 ## Data access rules (security)
 
@@ -22,13 +22,13 @@ enforce the mechanical ones; reviewers enforce the rest.
 9. External links (wishlist URLs) are http(s) only, opened with `rel="noopener noreferrer"`; the site sends `Referrer-Policy: no-referrer` so private links never leak to shops. Product photos (`image_url`) are https only and loaded with `referrerpolicy="no-referrer"`.
 10. **Scheduled draws** run as the service role, never as a person. pg_cron (`santaclaude-due-draws`, every minute) posts `{"cron":true}` to the `draw` function only when an open exchange is due; the function asks `due_draws()` and draws each with `draw_inputs_by_id` / `save_draw_by_id` (same SQL validation as a manual draw). All four cron RPCs, plus `set_draw_error`, are `service_role` only. Anyone may post `{"cron":true}`; it can only draw exchanges whose organizer already chose that time. A failure is stored in `draw_error` (shown to the organizer only) and retried every 15 minutes.
 11. **Personal invites (claim links).** `add_person` creates a participant with no usable token and a one-time `claim_code`. `claim_spot` swaps in a fresh token and clears the code, so the link works once. Trade-off, by design: the organizer can see unclaimed codes (to resend them), so until the person claims their spot the organizer could open it as them. Once claimed, the organizer has no way in.
-12. **Accounts.** `link_account` / `account_links` are executable by `authenticated` only and resolve the user from `auth.uid()`. `app.account_links` keeps the raw private token so the owner can get it back on another device; it is returned only to that user and only while it still matches the participant's current token hash. It is never exposed to anyone else.
+12. **Renaming.** `rename_person(token, id, name)`: the organizer can rename anyone in their exchange, anyone else only themselves, before or after the draw. Same rules as joining (1–60 characters, no duplicate ignoring case/spaces). Links, claim codes, restrictions, assignments and messages reference participant ids, never names, so a rename changes nothing else. Keep it that way: never key anything on a name.
 13. **Link preview** (`link-preview`) fetches only public http(s) addresses: the host must resolve to public IPs (`isPrivateIp`), redirects are followed by hand (max 4) and each hop re-checked, 6s timeout, first 400KB only, and it returns nothing but an https image URL. Shops that block bots just get the gift icon.
+14. **Accounts were removed** (`20261130181000_drop_accounts.sql` drops `app.account_links`, `link_account`, `account_links`); raw tokens are stored nowhere.
 
 ## Code rules
 
 - The draw algorithm lives in exactly one file, `supabase/functions/_shared/draw.ts`, imported by the edge function and the tests. The due-draw runner (`_shared/scheduled.ts`) and URL checks (`_shared/preview.ts`) follow the same rule. No imports in those files (they must run in Deno and Node).
-- Auth goes through `src/lib/auth.ts` (plain `fetch` to `/auth/v1`); no Supabase SDK in the bundle. Provider buttons read `/auth/v1/settings` and turn themselves on when a provider is enabled.
 - Wizard logic (steps, validation, what Create does) lives in `src/lib/wizard.ts` and is unit tested; `Wizard.tsx` only renders it.
 - Schema changes are new files in `supabase/migrations/` (never edit an applied one). Apply with the Supabase MCP `apply_migration` or `supabase db push`.
 - User-facing errors are written in the SQL `raise exception` message in plain English; `src/lib/api.ts` translates constraint errors.
@@ -40,14 +40,14 @@ enforce the mechanical ones; reviewers enforce the rest.
 
 Before calling a change done, also run against the deployed URL:
 
-- `npm run smoke:api` (live API + security smoke: anon can't read tables, non-organizers can't draw, exclusions hold, santa stays anonymous, claim links work once, a scheduled draw runs through cron, cron/account RPCs are locked, link-preview refuses private addresses). Set `SMOKE_WAIT_CRON=0` to skip the ~2 minute cron wait.
+- `npm run smoke:api` (live API + security smoke: anon can't read tables, non-organizers can't draw, exclusions hold, santa stays anonymous, claim links work once (also after a rename), renames follow the organizer/self rules and leave matches and restrictions untouched, a scheduled draw runs through cron, cron RPCs are locked, account RPCs are gone, link-preview refuses private addresses). Set `SMOKE_WAIT_CRON=0` to skip the ~2 minute cron wait.
 - `npm run e2e -- <url> <out-dir>` (full browser flow at phone and desktop sizes, with screenshots)
 - the self-check skill (screenshots reviewed, diff reviewed, slop score < 3)
 
 ## Known advisor findings (by design)
 
 The Supabase security advisor reports "anon/authenticated can execute SECURITY
-DEFINER function" for the browser RPCs and "RLS enabled, no policy" for the 7
-`app` tables (including `account_links`). Both are intentional: the RPCs are the public API and each checks
+DEFINER function" for the browser RPCs and "RLS enabled, no policy" for the 6
+`app` tables. Both are intentional: the RPCs are the public API and each checks
 the caller's token; the tables are meant to be unreachable directly. Any *other*
 advisor finding is a real issue.

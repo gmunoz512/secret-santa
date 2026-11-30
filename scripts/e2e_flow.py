@@ -2,12 +2,14 @@
 
 Usage: python3 scripts/e2e_flow.py <base_url> <out_dir>
 
-Fresh device -> splash -> continue without an account -> welcome -> the
-7-step wizard (Hanukkah, Snowy trees theme, one person added by name) ->
+Fresh device -> splash -> "What's your name?" -> welcome -> the 7-step
+wizard (Hanukkah, Snowy trees theme, one person added by name and renamed) ->
 All Set -> exchange page. Three people join by invite link, one claims the
 organizer's personal link, wishlists are made (with a product photo found by
 link-preview), a restriction is added, names are drawn, every match is
-checked, and anonymous messages go both ways. Saves screenshots on the way.
+checked, anonymous messages go both ways, and names are edited after the
+draw (organizer renames someone, a participant renames themselves) without
+changing any match. No accounts anywhere. Saves screenshots on the way.
 """
 import re, sys, time
 from pathlib import Path
@@ -44,22 +46,25 @@ with sync_playwright() as pw:
     org = ctx(b, DESK)
     org.goto(BASE + "/"); org.wait_for_url("**/start"); shot(org, "desktop-01-splash", full=False)
     org.get_by_role("link", name="Get Started").click()
-    expect(org.get_by_role("heading", name="Create Your Account")).to_be_visible()
-    org.get_by_role("button", name="Continue without an account").click()
+    expect(org.get_by_role("heading", name="What's Your Name?")).to_be_visible()
+    assert org.get_by_text(re.compile("Sign up|Log in|Continue with (Apple|Google)")).count() == 0, "account UI still present"
+    org.fill("#your-name", "German"); org.get_by_role("button", name="Continue").click()
     expect(org.get_by_role("heading", name=re.compile("Welcome to"))).to_be_visible()
     org.get_by_role("link", name="Create an Exchange").click()
     nxt = lambda: org.locator(".wizard__foot .btn").click()
     org.get_by_role("radio", name="Hanukkah").click(); nxt()
     org.get_by_label("Exchange Name").fill(title)
-    org.get_by_label("Your Name").fill("German")
     shot(org, "desktop-02-wizard-details"); nxt()
     expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
     org.fill("#add-person", "Dee"); org.locator(".add-person button").click()
-    expect(org.locator(".people-list__name", has_text="Dee")).to_be_visible(); nxt()
+    expect(org.locator(".people-list__name", has_text="Dee")).to_be_visible()
+    org.get_by_role("button", name="Rename Dee").click(); org.locator("input.name-edit__input").fill("Dee Lee")
+    org.get_by_role("button", name=re.compile("^Save name")).click()
+    expect(org.locator(".people-list__name", has_text="Dee Lee")).to_be_visible(); nxt()
     org.locator(".note-box textarea").fill("We'll swap on the last night. Homemade gifts count!"); nxt()
     invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
     invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
-    org.locator(".row-item", has_text="Dee").click()
+    org.locator(".row-item", has_text="Dee Lee").click()
     claim_url = org.evaluate("navigator.clipboard.readText()")
     assert "/claim/" in claim_url, claim_url
     print("invite", invite_url, "claim", claim_url)
@@ -86,7 +91,7 @@ with sync_playwright() as pw:
         if i == 0: shot(p, "phone-06-joined")
         people[name] = p
     dee = ctx(b, PHONE); dee.goto(claim_url)
-    dee.get_by_role("button", name="I'm Dee, open my page").click()
+    dee.get_by_role("button", name="I'm Dee Lee, open my page").click()
     dee.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+")); people["Dee"] = dee
     again = ctx(b, PHONE); again.goto(claim_url)
     expect(again.get_by_text(re.compile("already (been )?used", re.I)).first).to_be_visible(); again.context.close()
@@ -157,6 +162,24 @@ with sync_playwright() as pw:
     expect(gp.locator(".bubble--mine", has_text="darker")).to_be_visible()
     shot(gp, ("desktop" if gp is org else "phone") + "-11-santa-thread")
     ana.reload(); expect(ana.locator(".bubble", has_text="darker")).to_be_visible()
+
+    # --- Rename after the draw: matches stay the same ---
+    org.goto(f"{org_url}/manage")
+    org.get_by_role("button", name="Rename Cy").click(); org.locator("input.name-edit__input").fill("Cy Young")
+    shot(org, "desktop-12-rename-after-draw")
+    org.get_by_role("button", name=re.compile("^Save name")).click()
+    expect(org.locator(".people-list__name", has_text="Cy Young")).to_be_visible()
+    ben.goto(f"{BASE}/p/{token_of(ben)}/people")
+    ben.get_by_role("button", name="Rename Ben").click(); ben.locator("input.name-edit__input").fill("Benjamin")
+    ben.get_by_role("button", name=re.compile("^Save name")).click()
+    expect(ben.locator(".people-list__name", has_text="Benjamin")).to_be_visible()
+    assert ben.get_by_role("button", name=re.compile("^Rename (Ana|German)")).count() == 0, "participant can rename others"
+    for name, p in everyone.items():
+        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".tag__card")
+        if p.locator(".tag__card.is-open").count() == 0: p.locator(".tag__card").click(); p.wait_for_timeout(900)
+        now = p.locator(".tag__name").inner_text().split(" ")[0]
+        expected = {"Cy": "Cy", "Ben": "Benjamin"}.get(matches[name], matches[name])
+        assert now == expected, f"{name}'s match changed after rename: {now} vs {expected}"
 
     # --- Odds and ends ---
     p = ctx(b, PHONE)

@@ -186,9 +186,17 @@ select.ffield__input { padding-right: 40px; }
 .auth__card { width: 100%; max-width: 480px; display: grid; }
 .auth__art { position: relative; padding: 12px 20px 0; }
 .auth__art .backbar { position: absolute; top: 12px; left: 20px; z-index: 1; }
-.auth__gift { width: 78%; max-width: 300px; margin: 18px auto 0; mix-blend-mode: multiply; }
+.auth__gift { width: 62%; max-width: 240px; margin: 18px auto 0; mix-blend-mode: multiply; }
 .auth__body { display: grid; gap: 14px; padding: 4px 24px 40px; }
 .auth__lede { text-align: center; margin-top: -6px; }
+.auth__email { display: grid; gap: 10px; }
+.auth__email input {
+  min-height: 54px; padding: 0 20px; width: 100%;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: #fff;
+  font: inherit; font-size: 1.05rem; text-align: center; color: var(--ink);
+}
+.auth__email input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgb(184 151 90 / 0.25); }
+.auth__email .name-edit__error { text-align: center; }
 .auth__hint { font-size: 0.86rem; color: var(--muted); text-align: center; }
 .auth__email input[aria-invalid="true"] { border-color: var(--red); }
 .auth .open-link, .sheet .open-link { margin: 0; }
