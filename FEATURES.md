@@ -98,6 +98,10 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 There is no sign-up or log-in. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
+## Moving to santaclo.app (`src/lib/carry.ts`)
+
+Opening any old address (santaclaude.vercel.app, twine-santa.vercel.app, santaclo.vercel.app) jumps to the same page on santaclo.app and brings this device's saved exchanges, name and seen-state along, so returning people land on their usual home screen instead of a first-visit one.
+
 ## Stored on this device (`src/lib/saved.ts`)
 
 Saved exchanges (token, name, your name), display name, onboarded flag, seen messages and turned-over tags. Nothing else.
