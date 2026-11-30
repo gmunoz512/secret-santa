@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
 import { AFFILIATE_REL, amazonCdnImage, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
-import { filterProducts, isFiltered, matchesText } from "../src/lib/gifts/filter";
+import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
@@ -145,5 +145,24 @@ describe("filtering", () => {
     expect((await src.search({ category: "tech" })).every((p) => p.categories.includes("tech"))).toBe(true);
     expect((await src.get("B00FLYWNYQ"))?.brand).toBe("Instant Pot");
     expect(await src.get("B000000000")).toBeNull();
+  });
+});
+
+describe("front-loading $25–50", () => {
+  it("puts every $25–50 gift first and leaves everything else in catalog order", () => {
+    const all = filterProducts(PRODUCTS, {});
+    expect(all).toHaveLength(PRODUCTS.length);
+    const n = PRODUCTS.filter((p) => tierOf(p.price) === "25to50").length;
+    expect(n).toBeGreaterThan(0);
+    expect(all.slice(0, n).every((p) => tierOf(p.price) === "25to50")).toBe(true);
+    // the $25–50 group keeps its own catalog order
+    expect(all.slice(0, n)).toEqual(PRODUCTS.filter((p) => tierOf(p.price) === "25to50"));
+    // nothing else moves: $1–25, $50+ and unpriced stay exactly in catalog order
+    expect(all.slice(n)).toEqual(PRODUCTS.filter((p) => tierOf(p.price) !== "25to50"));
+  });
+  it("is a no-op when there are no $25–50 gifts and keeps filters working", () => {
+    const cheap = PRODUCTS.filter((p) => tierOf(p.price) === "under25");
+    expect(frontLoad(cheap)).toEqual(cheap);
+    expect(filterProducts(PRODUCTS, { tier: "under25" })).toEqual(cheap);
   });
 });
