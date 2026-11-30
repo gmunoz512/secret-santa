@@ -8,5 +8,6 @@ Read these first, in order: `CONTRACT.md` (architecture + security rules),
 - Schema change = new migration file + guard checks still pass + `npm run smoke:api` against the live project.
 - UI change = phone (390x844) and desktop (1440x900) screenshots of every main screen reviewed before calling it done (`npm run e2e -- <url> <dir>` and `npm run screens -- <url> <dir>`, then contact sheets). Both layouts (bottom tabs on phone, sidebar on desktop) must keep working.
 - Never send email or messages to real people from tests. The smoke tests create throwaway exchanges with fake names. There are no accounts; don't add any (CONTRACT.md).
-- Generated images: sources in `art/gen/*.jpg`, shipped as resized WebP in `public/img/` (occasions 360², themes 960×720 + 360×270 `-sm`, splash 1200×900, quick start 1024×576).
+- Generated images: sources in `art/gen/*.jpg`, shipped as resized WebP in `public/img/` (occasions 360², themes 960×720 + 360×270 `-sm`, splash 1200×900, quick start 1024×576, gift guide cards 640×480 `guide-*.webp`).
+- Gift Guide: add or change products only in `src/lib/gifts/catalog.ts` (real ASINs, approximate prices) and build links only with `amazonUrl()`. Never use Amazon product images.
 - Owner: German Munoz. He has a design background: keep the UI specific and restrained; no generic template look.

@@ -18,6 +18,10 @@ npm run verify       # guards + typecheck + lint + tests
 npm run build        # verify, then production build into dist/
 ```
 
+## Amazon Associates tag
+
+Gift Guide links carry `?tag=emeraldglass-20`. To change it, set `VITE_AMAZON_ASSOCIATE_TAG` in Vercel → secret-santa → Settings → Environment Variables (Production and Preview) and redeploy, or change the default in `src/config.ts`.
+
 ## Checks against a running site
 
 ```bash

@@ -12,8 +12,8 @@ describe("amazonUrl", () => {
     expect(amazonUrl("B00FLYWNYQ", "")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
     expect(amazonUrl("B00FLYWNYQ", "   ")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
   });
-  it("defaults to the env tag (unset in tests)", () => {
-    expect(amazonUrl("B00FLYWNYQ")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
+  it("defaults to German's Associates tag", () => {
+    expect(amazonUrl("B00FLYWNYQ")).toBe("https://www.amazon.com/dp/B00FLYWNYQ?tag=emeraldglass-20");
   });
   it("ignores a malformed tag instead of breaking the link", () => {
     expect(amazonUrl("B00FLYWNYQ", "bad tag&x=1")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");

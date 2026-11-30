@@ -1,0 +1,167 @@
+/* Gift Guide (/gifts) and the guide picks on the Wishlist "Gift Ideas" tab.
+   Prefix: gg-. Product tiles are typographic on purpose: we never show
+   Amazon's product photos (see CONTRACT.md "Affiliate links"). */
+
+.gg { display: grid; gap: 18px; padding-top: 6px; }
+
+.gg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gg-title { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.1; letter-spacing: -0.01em; color: var(--green); }
+.gg-sub { margin-top: 4px; font-size: 0.95rem; }
+.gg-head__wish { flex: none; min-height: 42px; gap: 4px; padding: 0 16px 0 12px; box-shadow: var(--pill-shadow); }
+
+.gg-search {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 0 8px 0 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--pill-shadow);
+  color: var(--muted);
+}
+.gg-search:focus-within { border-color: var(--green); }
+.gg-search input { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; outline: none; font-size: 1rem; color: var(--ink); }
+.gg-search input::placeholder { color: var(--muted); }
+.gg-search input::-webkit-search-cancel-button { display: none; }
+.gg-search__clear { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sand); color: var(--ink); cursor: pointer; }
+
+.gg-disclosure { margin-top: -8px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+.gg-disclosure .link-btn { font-size: inherit; }
+
+.gg-section { display: grid; gap: 10px; }
+.gg-h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--green-deep); line-height: 1.2; }
+
+/* Rows that scroll sideways on phones and wrap on desktop. */
+.gg-scroll {
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+  margin: 0 -20px; padding: 2px 20px 6px; scroll-padding: 0 20px;
+}
+.gg-scroll::-webkit-scrollbar { display: none; }
+.gg-scroll > * { scroll-snap-align: start; flex: none; }
+
+.gg-chip, .gg-brand {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 16px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--pill-shadow);
+  font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--ink); white-space: nowrap; cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.gg-chip svg { color: var(--gold); }
+.gg-chip:hover, .gg-brand:hover { border-color: var(--gold-soft); }
+.gg-chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.gg-chip[aria-pressed="true"] svg { color: var(--gold-soft); }
+.gg-brand { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; letter-spacing: 0.01em; color: var(--green-deep); }
+.gg-brand[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff8ef; }
+
+.gg-guides { gap: 12px; }
+.gg-guide {
+  display: grid; width: 172px; padding: 0; overflow: hidden; text-align: left;
+  background: var(--card); border: 2px solid transparent; border-radius: 18px; box-shadow: var(--shadow-card);
+  font: inherit; color: var(--ink); cursor: pointer; transition: border-color 120ms ease, transform 120ms ease;
+}
+.gg-guide:hover { transform: translateY(-1px); }
+.gg-guide[aria-pressed="true"] { border-color: var(--red); }
+.gg-guide img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sand); }
+.gg-guide__label { display: grid; gap: 1px; padding: 8px 12px 10px; }
+.gg-guide__label strong { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--green); }
+.gg-guide__label small { font-size: 0.82rem; color: var(--muted); }
+
+/* Wish of the Week */
+.gg-spot {
+  display: grid; overflow: hidden;
+  background: var(--green); color: var(--on-green); border-radius: var(--r-l); box-shadow: var(--shadow-card);
+}
+.gg-spot img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.gg-spot__body { display: grid; gap: 8px; padding: 16px 18px 18px; }
+.gg-spot__eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-soft); }
+.gg-spot__name { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; line-height: 1.15; color: #fbf4e6; }
+.gg-spot__pitch { font-size: 0.95rem; opacity: 0.85; }
+.gg-spot .gg-card__price strong { color: #fbf4e6; }
+.gg-spot .gg-card__price span { color: var(--gold-soft); }
+.gg-spot .btn--green { background: #fbf4e6; border-color: #fbf4e6; color: var(--green-deep); }
+.gg-spot .btn--green:hover:not(:disabled) { background: #fff; border-color: #fff; }
+.gg-spot .gg-wish { background: transparent; border-color: rgb(243 234 216 / 0.55); color: #fbf4e6; }
+
+/* Results */
+.gg-results { scroll-margin-top: 16px; }
+.gg-results__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.gg-count { font-size: 0.88rem; }
+.gg-clear { margin-left: auto; font-size: 0.88rem; font-weight: 600; color: var(--red); }
+
+.gg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gg-card {
+  --tone: var(--green-2); --tint: #e8eee6;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--pill-shadow);
+}
+.gg-card--home, .gg-card--stocking { --tone: #8a6a2f; --tint: #f4ead6; }
+.gg-card--kids, .gg-card--treats { --tone: var(--red); --tint: #f8e9e4; }
+.gg-card--her { --tone: #9b3a4a; --tint: #f7e6e6; }
+.gg-card__top { display: grid; gap: 8px; }
+.gg-card__cat {
+  display: inline-flex; align-items: center; gap: 5px; justify-self: start;
+  padding: 3px 9px 3px 7px; border-radius: 999px; background: var(--tint); color: var(--tone);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.gg-card__brand { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.gg-card__name {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; line-height: 1.25; color: var(--green-deep);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gg-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: auto; padding-top: 4px; }
+.gg-card__price strong { font-size: 1.1rem; color: var(--ink); }
+.gg-card__price span { font-size: 0.75rem; color: var(--muted); }
+.gg-card__actions { display: grid; gap: 6px; margin-top: 4px; }
+.gg-card__actions .btn { width: 100%; gap: 6px; padding: 0 8px; border-radius: 999px; font-size: 0.82rem; white-space: nowrap; }
+.gg-wish.is-added { color: var(--green); border-color: var(--green); }
+
+.gg-empty { justify-items: start; }
+.gg-foot { font-size: 0.8rem; text-align: center; padding: 6px 0 4px; }
+.gg-foot .link-btn { font-size: inherit; }
+
+/* Sheets */
+.gg-sheet-copy { display: grid; gap: 12px; margin-bottom: 18px; font-size: 0.95rem; }
+.gg-sheet-lead { margin: -4px 0 12px; font-size: 0.92rem; }
+.gg-pick { display: grid; gap: 8px; }
+.gg-pick__row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.gg-pick__row:hover { border-color: var(--gold-soft); }
+.gg-pick__row > svg { color: var(--red); flex: none; }
+.gg-pick__text { flex: 1; min-width: 0; display: grid; }
+.gg-pick__text small { color: var(--muted); font-size: 0.82rem; }
+
+/* Picks on the Wishlist "Gift Ideas" tab */
+.gg-picks { display: grid; gap: 12px; margin-top: 8px; }
+.gg-picks .gg-disclosure { margin-top: -6px; text-align: left; }
+
+@media (min-width: 640px) {
+  .gg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .gg { gap: 22px; padding-top: 8px; }
+  .gg-title { font-size: 2.5rem; }
+  .gg-search { max-width: 680px; }
+  .gg-disclosure { text-align: left; margin-top: -10px; }
+  .gg-scroll { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+  .gg-guides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .gg-guide { width: auto; }
+  .gg-guide__label { padding: 10px 14px 12px; }
+  .gg-guide__label strong { font-size: 1.15rem; }
+  .gg-card__actions .btn { font-size: 0.85rem; }
+  .gg-spot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+  .gg-spot img { aspect-ratio: 4 / 3; height: 100%; }
+  .gg-spot__body { padding: 28px 32px; gap: 10px; }
+  .gg-spot__name { font-size: 1.9rem; }
+  .gg-spot .gg-card__actions { grid-template-columns: auto auto; justify-content: start; }
+  .gg-spot .gg-card__actions .btn { width: auto; padding: 0 18px; }
+  .gg-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .gg-card { padding: 16px; }
+  .gg-card__name { font-size: 1.1rem; }
+  .gg-grid--picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gg-foot { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-guide, .gg-chip, .gg-brand { transition: none; }
+  .gg-guide:hover { transform: none; }
+}

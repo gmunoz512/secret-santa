@@ -157,10 +157,25 @@ with sync_playwright() as pw:
         p.goto(f"{BASE}/wishes#{xmas['token']}"); p.wait_for_selector(".wish-row"); snap(p, "15-wishlist")
         p.locator(".wishlist-page__add").click(); p.wait_for_selector(".sheet"); snap(p, "15b-add-item", full=False)
         p.keyboard.press("Escape")
-        p.get_by_role("tab", name="Gift Ideas").click(); p.wait_for_selector(".ideas"); snap(p, "15c-gift-ideas")
+        p.get_by_role("tab", name="Gift Ideas").click(); p.wait_for_selector(".gg-picks .gg-card"); snap(p, "15c-gift-ideas")
         for name, path, sel in [("16-exchanges", "/exchanges", ".x-card"), ("17-people", "/people", ".people-list"), ("18-settings", "/settings", ".settings"),
                                 ("19-join", f"/join/{book['invite_code']}", ".invite-head")]:
             p.goto(BASE + path); p.wait_for_selector(sel); snap(p, name)
+
+        # 20: Gift Guide (Amazon affiliate page)
+        p.goto(BASE + "/gifts"); p.wait_for_selector(".gg-grid .gg-card"); snap(p, "20-gift-guide", full=False)
+        snap(p, "20a-gift-guide-full")
+        p.get_by_role("button", name="$25 & Under").click(); p.wait_for_timeout(700); snap(p, "20b-guide-under-25", full=False)
+        p.get_by_role("button", name="Kids", exact=True).click(); p.wait_for_timeout(500); snap(p, "20c-guide-kids-under-25", full=False)
+        p.goto(BASE + "/gifts"); p.wait_for_selector(".gg-grid .gg-card")
+        p.fill(".gg-search input", "headphones"); p.wait_for_timeout(500); snap(p, "20d-guide-search", full=False)
+        p.get_by_role("button", name="Read more").click(); p.wait_for_selector(".sheet"); snap(p, "20e-guide-disclosure", full=False)
+        p.keyboard.press("Escape")
+        p.locator(".gg-grid .gg-card .gg-wish").first.click(); p.wait_for_selector(".sheet .gg-pick__row"); snap(p, "20f-guide-pick-wishlist", full=False)
+        target = {"phone": ("Munoz Family Hanukkah", fam_me), "desktop": ("Christmas Gift Exchange 2026", xmas["token"])}[size]
+        p.locator(".sheet .gg-pick__row", has_text=target[0]).click(); p.wait_for_selector(".toast:has-text('Added')", timeout=15000)
+        snap(p, "20g-guide-added", full=False)
+        p.goto(f"{BASE}/wishes#{target[1]}"); p.wait_for_selector(".wish-row:has-text('AirPods Pro')"); snap(p, "20h-wishlist-with-guide-item")
         c.close()
     b.close()
 

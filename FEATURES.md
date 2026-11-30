@@ -6,8 +6,8 @@ German's 15-screen flow mockup (Nov 30, 2026).
 
 ## App frame (`src/components/Shell.tsx`)
 
-- Desktop (≥ 960px): green sidebar with Home, Exchanges, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
-- Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Wishlist, People.
+- Desktop (≥ 960px): green sidebar with Home, Exchanges, Gift Guide, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
+- Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist, People.
 - `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
 - **Bell**: red dot when a saved exchange has anonymous messages you haven't read; links to that exchange's chat.
 - **Avatar**: initials from the name saved on this device; menu links to Exchanges and Settings.
@@ -24,7 +24,8 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
 | 12 | `/ready/:token` | All Set: summary card, Invite Participants (share sheet / copy), View Exchange | `src/pages/Ready.tsx` |
 | 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |
-| 15 | `/wishes` | My Wishlist: My List / Gift Ideas tabs, exchange picker, `+` adds an item. `#<token>` preselects an exchange | `src/pages/Wishes.tsx` |
+| 15 | `/wishes` | My Wishlist: My List / Gift Ideas tabs, exchange picker, `+` adds an item. `#<token>` preselects an exchange, `?add=1` opens the add sheet. Gift Ideas = your giftee's wishlist (once revealed) + four Gift Guide picks in the exchange's budget | `src/pages/Wishes.tsx` |
+| | `/gifts` | Gift Guide (Amazon affiliate): search, Shop by Category chips, Top Gift Guides budget cards, Shop by Brand, Wish of the Week, product tiles with View on Amazon + Add to my wishlist, disclosure + "Read more" sheet. Filters live in the URL (`?q=&cat=&budget=&brand=`) | `src/pages/GiftGuide.tsx`, `src/components/gifts.tsx`, `src/lib/gifts/` |
 | | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
 | | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
 | | `/people` | Who's in each exchange and who still needs a wishlist | `src/pages/People.tsx` |
@@ -33,7 +34,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
 | | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
-Moved: `/groups` → `/exchanges`, `/ideas` → `/wishes?tab=ideas`, `/new` → `/new/occasion`, `/signup` and `/login` → `/name`.
+Moved: `/groups` → `/exchanges`, `/ideas` → `/gifts`, `/new` → `/new/occasion`, `/signup` and `/login` → `/name`.
 
 ## Wizard (screens 5–11)
 
@@ -66,6 +67,15 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
 - `…` menu: copy private link, edit, reset the draw (organizer), remove from this device.
+
+## Gift Guide (`src/lib/gifts/`)
+
+- `catalog.ts`: 47 hand-picked, real Amazon.com products (ASIN, name, brand, approximate price, categories, search keywords), the categories, the 4 budget guides, the featured brands and the Wish of the Week shortlist (rotates weekly). Budget edges go to the cheaper guide ($25 = "$25 & Under").
+- `amazon.ts`: `amazonUrl(asin)` builds every Amazon link as `https://www.amazon.com/dp/{ASIN}?tag={tag}`; `AFFILIATE_REL` = `sponsored nofollow noopener`; prices shown as "~$24 · price may change".
+- `filter.ts`: search (every word must match name, brand or keywords; case/accent/apostrophe-insensitive) AND category AND budget AND brand.
+- `productSource.ts`: the `ProductSource` adapter the page talks to. Today `curatedSource()`; a live Creators API / PA-API source plugs in here (keys server-side in a Supabase edge function).
+- Add to my wishlist: one exchange = one tap; several = a picker sheet; none = "Create an exchange". Saves title, the tagged Amazon link, "~$X" and "Brand, from the Santaclaude gift guide". Already-added items toast instead of duplicating.
+- Tag: `VITE_AMAZON_ASSOCIATE_TAG` (Vercel, Production + Preview), default `emeraldglass-20` in `src/config.ts`.
 
 ## Wishlist items (`src/components/Wishlist.tsx`)
 

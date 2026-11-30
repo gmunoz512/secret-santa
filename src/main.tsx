@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles/app.css";
 import "./styles/flow.css";
+import "./styles/gifts.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

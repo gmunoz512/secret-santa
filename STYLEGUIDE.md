@@ -55,6 +55,12 @@ Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"
 - Photography (`public/img/`): generated still lifes on cream linen or deep green, warm natural light, ribbon red accents, no text, no faces. Occasion tiles are square; theme banners 4:3. Keep new images in that family.
 - Hero illustration: `public/hero-gift.webp` (desktop) and `hero-gift-sm.webp` (phone). Source in `art/hero-gift-source.jpg`. Its background was normalised to white and it's drawn with `mix-blend-mode: multiply` plus a soft radial mask, so it sits on the cream paper with no box.
 
+## Gift Guide
+
+- Product tiles are typographic: category pill (tinted by category), brand in small caps, serif name (max 3 lines), "~$price · price may change", green "View on Amazon" and outline "Add to my wishlist". No product photos.
+- Rows (categories, guides, brands) scroll sideways on phones with the row bleeding to the screen edge, and wrap / become a 4-column grid on desktop. Selected chip = green, selected brand = red, selected guide card = red border.
+- Budget guide art: `public/img/guide-*.webp` (640×480), same cream-linen still-life family.
+
 ## Inline edit
 
 Rename people in place: a pencil `round-btn` sits before the row's other actions. Tapping it swaps the name for a gold-bordered field (44px tall, full row width) with a red ✓ save and a plain ✕ cancel. Enter saves, Escape cancels; errors appear in red under the field and never move the row's other content off screen. Use the same pattern for any future single-field edit.

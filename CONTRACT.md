@@ -34,6 +34,15 @@ enforce the mechanical ones; reviewers enforce the rest.
 - User-facing errors are written in the SQL `raise exception` message in plain English; `src/lib/api.ts` translates constraint errors.
 - Keep FEATURES.md and STYLEGUIDE.md in sync with the code in the same change.
 
+## Affiliate links (Gift Guide)
+
+- Every Amazon link is built by `amazonUrl()` in `src/lib/gifts/amazon.ts` and rendered with `target="_blank" rel={AFFILIATE_REL}` (`sponsored nofollow noopener`). Guard check 6 fails the build on hand-built `amazon.com/dp` links or a missing rel.
+- Never show or hotlink Amazon product images (guard check 6 bans Amazon image hosts). Tiles are typographic; guide cards use our own generated art.
+- Prices are approximate and always labelled ("~$24 · price may change") until a live ProductSource supplies Amazon's prices.
+- The disclosure ("We may earn commissions…" + "As an Amazon Associate I earn from qualifying purchases.") appears wherever product links appear.
+- The tag is public (`VITE_AMAZON_ASSOCIATE_TAG`, default `emeraldglass-20`). API keys for the Creators API / PA-API are secrets: Supabase edge function secrets only, never `VITE_`.
+- We send Amazon nothing about exchanges, names or wishlists; Amazon links are not link-preview targets.
+
 ## Deploy gates
 
 `npm run build` runs `npm run verify` first: guard checks, typecheck, lint, unit tests (including the draw algorithm). Vercel and GitHub Actions both run `npm run build`, so a failing check blocks the deploy.
