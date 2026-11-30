@@ -7,6 +7,18 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { DrawError, drawNames, type Exclusion } from "../_shared/draw.ts";
 import { drawErrorMessage, runDueDraws, type Rpc } from "../_shared/scheduled.ts";
+import { processQueue, providersFromEnv } from "../_shared/notify.ts";
+
+// After a draw the database has queued a "you've been matched" message for
+// everyone in it; send them straight away (cron would pick them up anyway).
+async function sendQueued(rpc: Rpc) {
+  try {
+    const site = Deno.env.get("SITE_URL") ?? "https://santaclaude.vercel.app";
+    await processQueue(rpc, providersFromEnv((n) => Deno.env.get(n), fetch, btoa), site, (line) => console.log(line));
+  } catch (e) {
+    console.error("sending after the draw failed; cron will retry", e);
+  }
+}
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -34,12 +46,14 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false } },
   );
 
+  const rpc: Rpc = async (fn, args) => {
+    const { data, error } = await supabase.rpc(fn, args);
+    return { data, error };
+  };
+
   if (body.cron === true) {
-    const rpc: Rpc = async (fn, args) => {
-      const { data, error } = await supabase.rpc(fn, args);
-      return { data, error };
-    };
     const result = await runDueDraws(rpc);
+    if (result.drawn.length) await sendQueued(rpc);
     return json({ ok: true, drawn: result.drawn.length, failed: result.failed.length });
   }
 
@@ -65,5 +79,6 @@ Deno.serve(async (req) => {
 
   const { error: saveError } = await supabase.rpc("save_draw", { p_token: token, p_pairs: pairs });
   if (saveError) return json({ error: saveError.message }, 400);
+  await sendQueued(rpc);
   return json({ ok: true, count: pairs.length });
 });

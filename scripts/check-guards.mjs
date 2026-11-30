@@ -30,8 +30,8 @@ for (const m of sql.matchAll(/create (?:or replace )?function\s+([a-z_.]+)\([\s\
 if (/grant[^;]+on[^;]+(schema|table)[^;]+app[^;]+to\s+(anon|authenticated|public)/i.test(sql)) {
   fail(`Never grant the "app" schema or its tables to anon/authenticated/public.`);
 }
-if (/grant execute on function[^;]*(draw_inputs|save_draw|due_draws|set_draw_error)[^;]*to[^;]*(anon|authenticated|public)/i.test(sql)) {
-  fail(`Draw and cron RPCs (draw_inputs*, save_draw*, due_draws, set_draw_error) must only be executable by service_role.`);
+if (/grant execute on function[^;]*(draw_inputs|save_draw|due_draws|set_draw_error|claim_deliveries|finish_delivery)[^;]*to[^;]*(anon|authenticated|public)/i.test(sql)) {
+  fail(`Draw, cron and delivery-queue RPCs (draw_inputs*, save_draw*, due_draws, set_draw_error, claim_deliveries, finish_delivery) must only be executable by service_role.`);
 }
 if (!/drop table if exists app\.account_links/i.test(sql)) {
   fail(`No accounts: app.account_links must stay dropped (see CONTRACT.md).`);
@@ -60,6 +60,19 @@ for (const file of walk("src")) {
 for (const href of hrefs) {
   if (!app.includes(`path === "${href}"`)) fail(`Link to ${href} has no route in src/App.tsx.`);
 }
+
+// 3b. Messaging: provider keys are server-only, and sending goes through the tested adapter.
+for (const file of walk("src")) {
+  const text = readFileSync(file, "utf8");
+  if (/RESEND_API_KEY|TWILIO_AUTH_TOKEN|TWILIO_ACCOUNT_SID|api\.resend\.com|api\.twilio\.com/.test(text)) {
+    fail(`${file} references an email/SMS provider key or API; sending is server-only (supabase/functions/notify).`);
+  }
+}
+const notifyFn = readFileSync("supabase/functions/notify/index.ts", "utf8");
+if (!notifyFn.includes('from "../_shared/notify.ts"')) fail("The notify edge function must send through ../_shared/notify.ts (tested).");
+const notifyShared = readFileSync("supabase/functions/_shared/notify.ts", "utf8");
+if (/giftee|receiver/i.test(notifyShared.replace(/\/\/.*$/gm, ""))) fail("_shared/notify.ts must never handle the giftee; match messages only link to the person's own page.");
+if (!/alter table app\.participants[\s\S]*participants_contact_format/.test(sql)) fail("Contacts must keep their format check (participants_contact_format).");
 
 // 4. The draw function and the tests share one implementation.
 const fn = readFileSync("supabase/functions/draw/index.ts", "utf8");

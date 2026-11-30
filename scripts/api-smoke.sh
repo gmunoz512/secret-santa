@@ -120,4 +120,47 @@ for U in http://169.254.169.254/latest/meta-data/ http://localhost:5432/ https:/
   R=$(curl -s "$URL/functions/v1/link-preview" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"url\":\"$U\"}" | jq -r .image)
   [ "$R" = null ] || fail "link-preview fetched $U"
 done
+# --- Contacts + private-link delivery (dry run: example.com and 555-01xx only) ---
+N=$RANDOM$RANDOM
+MO=$(rpc create_exchange "{\"p_name\":\"Smoke msgs\",\"p_budget\":null,\"p_exchange_date\":null,\"p_message\":null,\"p_organizer_name\":\"Org\",\"p_organizer_email\":null,\"p_takes_part\":true,\"p_contact_kind\":\"email\",\"p_contact\":\"org$N@example.com\"}")
+MT=$(echo "$MO" | jq -r .token); MC=$(echo "$MO" | jq -r .invite_code)
+[ "$MT" != null ] || fail "create with contact: $MO"
+BAD=$(rpc join_exchange "{\"p_code\":\"$MC\",\"p_name\":\"Bad\",\"p_contact_kind\":\"sms\",\"p_contact\":\"12345\"}")
+echo "$BAD" | grep -q "phone number" || fail "bad phone accepted: $BAD"
+MA=$(rpc join_exchange "{\"p_code\":\"$MC\",\"p_name\":\"Ana\",\"p_contact_kind\":\"sms\",\"p_contact\":\"+155555501$((N % 90 + 10))\"}" | jq -r .token)
+MB=$(rpc join_exchange "{\"p_code\":\"$MC\",\"p_name\":\"Ben\",\"p_contact_kind\":\"email\",\"p_contact\":\"ben$N@example.com\"}" | jq -r .token)
+CY=$(rpc add_person "{\"p_token\":\"$MT\",\"p_name\":\"Cy\",\"p_contact_kind\":\"email\",\"p_contact\":\"cy$N@example.com\"}" | jq -r .id)
+# RLS: only the organizer (and the person themself) see contacts and delivery status
+AV=$(rpc get_my_view "{\"p_token\":\"$MA\"}")
+[ "$(echo "$AV" | jq -r .me.contact)" != null ] || fail "own contact hidden"
+[ "$(echo "$AV" | jq '[.participants[] | select(.name!="Ana") | .contact // empty] | length')" = 0 ] || fail "non-organizer sees others' contacts"
+[ "$(echo "$AV" | jq '[.participants[] | .delivery // empty] | length')" = 0 ] || fail "non-organizer sees delivery status"
+for T in deliveries lost_link_requests participants; do
+  R=$(curl -s "$URL/rest/v1/$T?select=*" -H "apikey: $KEY" -H "Accept-Profile: app")
+  echo "$R" | grep -q '"to_contact"\|"contact"' && fail "anon read app.$T"
+done
+R=$(rpc claim_deliveries '{"p_limit":5}'); echo "$R" | grep -qi "permission denied\|Could not find" || fail "anon could claim deliveries: $R"
+# set_contact: the organizer may fix a pending person's contact, not a joined person's
+R=$(rpc set_contact "{\"p_token\":\"$MT\",\"p_id\":\"$CY\",\"p_kind\":\"email\",\"p_contact\":\"cy2-$N@example.com\"}"); [ "$(echo "$R" | jq -r .contact)" = "cy2-$N@example.com" ] || fail "organizer set pending contact: $R"
+AID=$(echo "$AV" | jq -r .me.id)
+R=$(rpc set_contact "{\"p_token\":\"$MT\",\"p_id\":\"$AID\",\"p_kind\":\"email\",\"p_contact\":\"evil@example.com\"}"); echo "$R" | grep -q "message" || fail "organizer redirected a joined person's link: $R"
+R=$(rpc set_contact "{\"p_token\":\"$MB\",\"p_id\":\"$AID\",\"p_kind\":\"email\",\"p_contact\":\"evil@example.com\"}"); echo "$R" | grep -q "message" || fail "participant changed someone else's contact: $R"
+R=$(rpc resend_links "{\"p_token\":\"$MA\"}"); echo "$R" | grep -q "Only the organizer" || fail "non-organizer resend: $R"
+# The draw queues a "you've been matched" message for everyone; with no keys it's a dry run
+curl -s "$URL/functions/v1/draw" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"token\":\"$MT\"}" | jq -e .ok >/dev/null || fail "msg draw"
+OV=$(rpc get_my_view "{\"p_token\":\"$MT\"}")
+[ "$(echo "$OV" | jq '[.participants[] | select(.delivery.kind=="match")] | length')" = 4 ] || fail "draw did not queue 4 match messages: $(echo "$OV" | jq -c '[.participants[].delivery]')"
+ST=$(curl -s "$URL/functions/v1/notify" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"status":true}')
+if [ "$(echo "$ST" | jq -r .email)" = false ]; then
+  [ "$(echo "$OV" | jq '[.participants[] | select(.delivery.status=="dry_run")] | length')" = 4 ] || fail "expected dry_run deliveries: $(echo "$OV" | jq -c '[.participants[].delivery]')"
+fi
+echo "$OV" | jq -c .participants | grep -q 'receiver\|giftee' && fail "organizer view leaks the match"
+R=$(rpc resend_links "{\"p_token\":\"$MT\"}"); echo "$R" | jq -e '.queued >= 1' >/dev/null || fail "resend all: $R"
+# Lost link: same answer whether or not the contact exists; 4th try in an hour is refused
+K=$(rpc request_lost_links "{\"p_kind\":\"email\",\"p_contact\":\"ben$N@example.com\"}")
+U=$(rpc request_lost_links "{\"p_kind\":\"email\",\"p_contact\":\"nobody$N@example.com\"}")
+[ "$K" = "$U" ] && [ "$(echo "$K" | jq -r .ok)" = true ] || fail "lost-link responses differ: $K vs $U"
+rpc request_lost_links "{\"p_kind\":\"email\",\"p_contact\":\"ben$N@example.com\"}" >/dev/null
+rpc request_lost_links "{\"p_kind\":\"email\",\"p_contact\":\"ben$N@example.com\"}" >/dev/null
+R=$(rpc request_lost_links "{\"p_kind\":\"email\",\"p_contact\":\"ben$N@example.com\"}"); echo "$R" | grep -q "Too many tries" || fail "lost-link not rate limited: $R"
 echo "PASS: api smoke ($CODE)"
