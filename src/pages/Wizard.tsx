@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
+import { ContactField } from "../components/ContactField";
 import { BackBar, Dots, EditableName, Initial, InviteActions, Sheet } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { copyText } from "../components/Toast";
 import { ErrorNote } from "../components/ui";
 import { api } from "../lib/api";
+import { checkContact, emptyContact } from "../lib/contact";
 import { BUDGETS, OCCASIONS, THEMES, themeImage } from "../lib/catalog";
 import { navigate } from "../lib/router";
 import { getDisplayName, remember, setDisplayName } from "../lib/saved";
@@ -88,7 +90,8 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
       if (step === "details") {
         if (!s.token) {
           const organizerName = s.organizerName.trim();
-          const r = await api.createExchange({ ...fields(), organizerName, organizerEmail: "", takesPart: true });
+          const c = checkContact(s.contact ?? emptyContact(), true);
+          const r = await api.createExchange({ ...fields(), organizerName, takesPart: true, contact: c.ok ? c.contact : null });
           dispatch({ type: "created", token: r.token, inviteCode: r.invite_code });
           remember({ token: r.token, name: s.name.trim(), me: organizerName });
           if (!getDisplayName()) setDisplayName(organizerName);
@@ -201,6 +204,7 @@ function DetailsStep({ s, set, askName }: { s: WizardState; set: (p: Partial<Wiz
           <input className="ffield__input" maxLength={60} autoComplete="name" placeholder="So people know who's organizing" value={s.organizerName} onChange={(e) => set({ organizerName: e.target.value })} />
         </label>
       )}
+      {!s.token && <ContactField value={s.contact ?? emptyContact()} onChange={(contact) => set({ contact })} />}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { checkContact, ContactField, emptyContact } from "../components/ContactField";
 import { InviteHead } from "../components/InviteHead";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";
@@ -13,7 +14,7 @@ export function Join({ code }: { code: string }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
-  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState(emptyContact);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,10 +37,15 @@ export function Join({ code }: { code: string }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const c = checkContact(contact, true);
+    if (!c.ok) {
+      setError(c.error);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const { token } = await api.join(code, name, email);
+      const { token } = await api.join(code, name, c.contact);
       remember({ token, name: invite.name, me: name.trim() });
       markOnboarded();
       if (!localStorage.getItem("santaclaude:name")) setDisplayName(name);
@@ -71,9 +77,9 @@ export function Join({ code }: { code: string }) {
           ) : (
             <form className="panel form-stack" onSubmit={submit}>
               <h2 className="subhead">Join in</h2>
-              <p className="muted">No account or password. You'll get a private page that shows who you drew.</p>
+              <p className="muted">No account or password. You'll get a private page that shows who you drew, and we'll send you the link so only you see it.</p>
               <Field label="Your name" required maxLength={60} autoComplete="name" hint="Use the name everyone knows you by." value={name} onChange={(e) => setName(e.target.value)} />
-              <Field label="Email" optional type="email" maxLength={200} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <ContactField value={contact} onChange={(d) => { setContact(d); setError(""); }} />
               <ErrorNote>{error}</ErrorNote>
               <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>
                 {busy ? "Joining…" : "Join exchange"}

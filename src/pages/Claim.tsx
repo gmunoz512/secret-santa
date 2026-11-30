@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { checkContact, ContactField, emptyContact } from "../components/ContactField";
 import { InviteHead } from "../components/InviteHead";
 import { Shell } from "../components/Shell";
 import { ErrorNote } from "../components/ui";
@@ -14,6 +15,8 @@ export function Claim({ code }: { code: string }) {
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [contact, setContact] = useState(emptyContact);
+  const [changing, setChanging] = useState(false);
 
   useEffect(() => {
     api.getClaim(code).then(
@@ -32,11 +35,17 @@ export function Claim({ code }: { code: string }) {
   if (loadError) return <NotFound message={loadError} />;
   if (!info) return <Shell><p className="loading muted">Opening your invite…</p></Shell>;
 
+  const saved = !!info.contact_hint && !changing;
   const claim = async () => {
+    const c = saved ? ({ ok: true, contact: null } as const) : checkContact(contact, false);
+    if (!c.ok) {
+      setError(c.error);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const { token } = await api.claim(code);
+      const { token } = await api.claim(code, c.contact);
       remember({ token, name: info.name, me: info.person_name });
       markOnboarded();
       if (!getDisplayName()) setDisplayName(info.person_name);
@@ -58,6 +67,19 @@ export function Claim({ code }: { code: string }) {
               {info.organizer_name ?? "The organizer"} saved you a spot. Open your private page to {info.status === "drawn" ? "see who you drew" : "add your wishlist"}.
               This link works once, so open it on the phone or computer you'll use.
             </p>
+            {saved ? (
+              <p className="muted small contact-hint">
+                We'll send your private link to {info.contact_kind === "sms" ? "the number" : "the email"} {info.organizer_name ?? "the organizer"} saved ({info.contact_hint}).{" "}
+                <button type="button" className="link-button" onClick={() => setChanging(true)}>Use a different one</button>
+              </p>
+            ) : (
+              <ContactField
+                value={contact}
+                optional={!info.contact_hint}
+                onChange={(d) => { setContact(d); setError(""); }}
+                hint="So you can get back to your page from any phone. Only you and the organizer can see this, and it never shows who you drew."
+              />
+            )}
             <ErrorNote>{error}</ErrorNote>
             <button type="button" className="btn btn--red btn--large btn--pill btn--block" disabled={busy} onClick={claim}>
               {busy ? "Opening…" : `I'm ${info.person_name}, open my page`}

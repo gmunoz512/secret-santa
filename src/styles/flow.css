@@ -86,7 +86,7 @@
 
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 4px; background: var(--sand); border-radius: 999px; }
 .seg__tab { min-height: 40px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--ink); cursor: pointer; }
-.seg__tab[aria-selected="true"] { background: var(--card); box-shadow: var(--pill-shadow); }
+.seg__tab[aria-selected="true"], .seg__tab[aria-checked="true"] { background: var(--card); box-shadow: var(--pill-shadow); }
 .seg--red { background: transparent; padding: 0; gap: 10px; }
 .seg--red .seg__tab { background: var(--card); border: 1px solid var(--line); }
 .seg--red .seg__tab[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff8ef; }
@@ -161,6 +161,7 @@ select.ffield__input { padding-right: 40px; }
 .splash__script { font-family: var(--font-script); font-size: 4.2rem; color: #d2393c; text-shadow: 0 2px 18px rgb(0 0 0 / 0.25); margin-bottom: -6px; }
 .splash__tag { max-width: 19em; font-size: 1.08rem; color: rgb(251 244 230 / 0.88); }
 .splash__actions { display: grid; gap: 14px; width: min(100%, 320px); margin-top: 18px; }
+.splash__lost { justify-self: center; border: 0; background: none; padding: 6px 10px; color: #f3ead8; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .splash__art { position: relative; margin-top: -12px; }
 .splash__art img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 70% 100%; }
 .splash__art::before {

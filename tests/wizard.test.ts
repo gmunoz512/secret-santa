@@ -54,7 +54,17 @@ describe("wizard validation", () => {
     const s = initialState(today);
     expect(validate("details", s, today)).toMatch(/your name/);
     expect(validate("details", { ...s, organizerName: "G", name: " " }, today)).toMatch(/name/);
-    expect(validate("details", { ...s, organizerName: "G" }, today)).toBe("");
+    expect(validate("details", { ...s, organizerName: "G" }, today)).toMatch(/email/);
+    const ok = { ...s, organizerName: "G", contact: { kind: "email" as const, text: "g@example.com", country: "US" } };
+    expect(validate("details", ok, today)).toBe("");
+  });
+
+  it("asks the organizer how to send their own link, and checks it", () => {
+    const s = { ...initialState(today, "G"), contact: { kind: "sms" as const, text: "555-12", country: "US" } };
+    expect(validate("details", s, today)).toMatch(/10-digit/);
+    expect(validate("details", { ...s, contact: { ...s.contact, text: "(555) 201-4477" } }, today)).toBe("");
+    // once the exchange exists the contact is managed from the exchange page
+    expect(validate("details", { ...s, token: "t" }, today)).toBe("");
   });
 
   it("rejects an exchange date in the past", () => {

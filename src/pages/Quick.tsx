@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { checkContact, ContactField, emptyContact } from "../components/ContactField";
 import { BackBar } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
@@ -17,6 +18,7 @@ export function Quick() {
     budget: "$50",
     me: getDisplayName(),
   });
+  const [contact, setContact] = useState(emptyContact);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,12 +28,17 @@ export function Quick() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const c = checkContact(contact, true);
+    if (!c.ok) {
+      setError(c.error);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const r = await api.createExchange({
         name: form.name.trim(), budget: form.budget, date: form.date, message: "", occasion: "christmas", theme: "giftbox",
-        organizerName: form.me.trim(), organizerEmail: "", takesPart: true,
+        organizerName: form.me.trim(), takesPart: true, contact: c.contact,
       });
       remember({ token: r.token, name: form.name.trim(), me: form.me.trim() });
       if (!getDisplayName()) setDisplayName(form.me);
@@ -48,7 +55,7 @@ export function Quick() {
         <form className="wizard__card" onSubmit={submit}>
           <div className="wizard__top"><BackBar href="/" label="Home" /></div>
           <h1 className="flow-title wizard__title">Quick Start Secret Santa</h1>
-          <p className="wizard__lede">Four fields, then share the link. You can add a theme, restrictions or a schedule later.</p>
+          <p className="wizard__lede">A few fields, then share the link. You can add a theme, restrictions or a schedule later.</p>
           <div className="wizard__body form-stack">
             <label className="ffield">
               <span className="ffield__label">Exchange Name</span>
@@ -74,6 +81,7 @@ export function Quick() {
               <span className="ffield__label">Your Name</span>
               <input className="ffield__input" required maxLength={60} autoComplete="name" value={form.me} onChange={(e) => setForm({ ...form, me: e.target.value })} />
             </label>
+            <ContactField value={contact} onChange={(d) => { setContact(d); setError(""); }} />
           </div>
           <div className="wizard__foot">
             <ErrorNote>{error}</ErrorNote>

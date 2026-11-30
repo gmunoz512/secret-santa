@@ -54,6 +54,8 @@ with sync_playwright() as pw:
     nxt = lambda: org.locator(".wizard__foot .btn").click()
     org.get_by_role("radio", name="Hanukkah").click(); nxt()
     org.get_by_label("Exchange Name").fill(title)
+    nxt(); expect(org.get_by_role("alert")).to_contain_text("email")  # the organizer's own contact is required
+    org.get_by_label("Your email").fill("german.e2e@example.com")
     shot(org, "desktop-02-wizard-details"); nxt()
     expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
     org.fill("#add-person", "Dee"); org.locator(".add-person button").click()
@@ -85,7 +87,12 @@ with sync_playwright() as pw:
         expect(p.get_by_role("heading", name=title)).to_be_visible()
         expect(p.locator(".invite-head img")).to_have_attribute("src", re.compile("theme-snow"))
         if i == 0: shot(p, "phone-05-join")
-        p.get_by_label("Your name").fill(name); p.get_by_role("button", name="Join exchange").click()
+        p.get_by_label("Your name").fill(name)
+        if i % 2:
+            p.get_by_role("radio", name="Text message").click(); p.get_by_label("Your mobile number").fill(f"(555) 555-01{10 + i}")
+        else:
+            p.get_by_label("Your email").fill(f"{name.lower()}.e2e@example.com")
+        p.get_by_role("button", name="Join exchange").click()
         p.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+"))
         expect(p.get_by_text("You're in.")).to_be_visible()
         if i == 0: shot(p, "phone-06-joined")
@@ -97,7 +104,7 @@ with sync_playwright() as pw:
     expect(again.get_by_text(re.compile("already (been )?used", re.I)).first).to_be_visible(); again.context.close()
 
     d = ctx(b, PHONE); d.goto(invite_url)
-    d.get_by_label("Your name").fill("ana"); d.get_by_role("button", name="Join exchange").click()
+    d.get_by_label("Your name").fill("ana"); d.get_by_label("Your email").fill("ana2.e2e@example.com"); d.get_by_role("button", name="Join exchange").click()
     expect(d.get_by_role("alert")).to_contain_text("already joined"); d.context.close()
 
     # --- Wishlists ---

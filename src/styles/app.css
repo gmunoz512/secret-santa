@@ -1299,3 +1299,37 @@ select {
 
 .pair-form .btn { grid-column: 1 / -1; justify-self: start; }
 .pair-form__and { text-align: center; }
+
+/* ---------- Contact picker (email or text) ---------- */
+.contact-field { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.contact-field__legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+.contact-field__seg { max-width: 340px; }
+.contact-field__phone { display: flex; gap: 8px; }
+.contact-field__phone input { flex: 1; min-width: 0; }
+.contact-field__country { flex: 0 0 auto; width: 118px; }
+.link-button { border: 0; background: none; padding: 0; color: var(--green); font-weight: 600; text-decoration: underline; cursor: pointer; font-size: inherit; }
+.open-link__lost { justify-self: start; font-size: 0.9rem; }
+.open-link__title { font-weight: 600; }
+.lost-link__done { margin-top: 0; }
+
+/* ---------- Delivery status (organizer only) ---------- */
+.send-banner { display: flex; gap: 10px; align-items: flex-start; background: #f6ecd6; color: #6f4f14; border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; }
+.send-banner svg { flex: none; margin-top: 2px; }
+.send-banner p { margin: 0; }
+.dpill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 600; line-height: 1.4; max-width: 100%; }
+.dpill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dpill--ok { background: #e6efe5; color: #2f6b3c; }
+.dpill--wait { background: #f6ecd6; color: #8a6420; }
+.dpill--bad { background: #f7e3e1; color: var(--red-deep); }
+.dpill--none { background: var(--sand); color: var(--muted); }
+.people-list__name small .dpill { display: flex; width: fit-content; margin-top: 4px; }
+.person-contact__saved { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.person-contact__saved > span { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.person-contact__saved small { color: var(--muted); font-size: 0.82rem; }
+.facts--tight { margin: 0; }
+.add-contact { display: grid; gap: 10px; }
+.resend-all { justify-self: start; }
+.dpill--btn { border: 0; cursor: pointer; min-height: 26px; padding: 3px 6px 3px 10px; font: inherit; font-size: 0.75rem; font-weight: 600; text-align: left; }
+.dpill--btn:hover { filter: brightness(0.96); }
+.dpill--btn svg { flex: none; }
+.open-link__lost { text-align: left; }

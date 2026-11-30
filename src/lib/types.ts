@@ -19,6 +19,19 @@ export type Person = {
   pending?: boolean;
   /** Organizer only: the one-time code for a pending person's personal invite. */
   claim_code?: string | null;
+  /** Organizer, or the person themself: how their private link reaches them. */
+  contact_kind?: "email" | "sms" | null;
+  contact?: string | null;
+  /** Organizer only: the latest message we tried to send them (never what it says). */
+  delivery?: Delivery | null;
+};
+
+export type Delivery = {
+  kind: "created" | "joined" | "invite" | "match" | "lost_link";
+  channel: "email" | "sms";
+  status: "queued" | "sending" | "sent" | "failed" | "dry_run";
+  error: string | null;
+  at: string;
 };
 
 export type Occasion = "christmas" | "hanukkah" | "halloween" | "thanksgiving" | "newyear" | "other";
@@ -43,7 +56,15 @@ export type ExchangeInfo = {
 
 export type MyView = {
   exchange: ExchangeInfo;
-  me: { id: string; name: string; email: string | null; is_organizer: boolean; takes_part: boolean };
+  me: {
+    id: string;
+    name: string;
+    email: string | null;
+    is_organizer: boolean;
+    takes_part: boolean;
+    contact_kind?: "email" | "sms" | null;
+    contact?: string | null;
+  };
   participants: Person[];
   my_wishlist: WishItem[];
   exclusions: { id: string; a_id: string; b_id: string }[] | null;
@@ -53,4 +74,9 @@ export type MyView = {
 
 export type Invite = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { people: string[] };
 
-export type Claim = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { person_name: string };
+export type Claim = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & {
+  person_name: string;
+  /** The organizer already saved a contact for this person (masked, e.g. "•••• 4477"). */
+  contact_kind?: "email" | "sms" | null;
+  contact_hint?: string | null;
+};

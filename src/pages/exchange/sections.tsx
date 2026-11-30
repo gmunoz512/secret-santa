@@ -1,5 +1,7 @@
 // The panels behind each row on the exchange page (screens 13 and 14).
 import { useEffect, useState, type FormEvent } from "react";
+import { ContactField, checkContact, emptyContact } from "../../components/ContactField";
+import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
 import { WishList, WishlistEditor } from "../../components/Wishlist";
@@ -73,17 +75,47 @@ export function ManageSection({ token, view, reload }: Props) {
   const drawn = exchange.status === "drawn";
   const { busy, error, run } = useRun(reload);
   const [name, setName] = useState("");
+  const [addContact, setAddContact] = useState(false);
+  const [contact, setContact] = useState(emptyContact);
+  const [addError, setAddError] = useState("");
   const [pairFor, setPairFor] = useState<string | null>(null);
+  const [contactFor, setContactFor] = useState<string | null>(null);
+  const sending = useSendingStatus();
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? "Someone";
   const inDraw = participants.filter((p) => p.takes_part);
+  const contactPerson = participants.find((p) => p.id === contactFor) ?? null;
+  const withContact = participants.filter((p) => p.contact).length;
+
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    const who = name.trim();
+    if (!who) return;
+    const c = addContact ? checkContact(contact, false) : ({ ok: true, contact: null } as const);
+    if (!c.ok) return setAddError(c.error);
+    setAddError("");
+    if (await run(() => api.addPerson(token, who, c.contact), c.contact ? `${who} added. Sending their invite` : `${who} added`)) {
+      setName("");
+      setContact(emptyContact());
+      setAddContact(false);
+    }
+  };
 
   return (
     <div className="section-stack">
+      <SendingBanner status={sending} />
       {!drawn && (
-        <form className="add-person" onSubmit={async (e) => { e.preventDefault(); if (name.trim() && (await run(() => api.addPerson(token, name.trim()), `${name.trim()} added`))) setName(""); }}>
-          <label htmlFor="manage-add" className="visually-hidden">Add someone by name</label>
-          <input id="manage-add" maxLength={60} placeholder="Add someone by name" value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="btn btn--outline btn--pill" disabled={busy || !name.trim()}><Icon name="plus" size={18} /> Add</button>
+        <form className="add-contact" onSubmit={add}>
+          <div className="add-person">
+            <label htmlFor="manage-add" className="visually-hidden">Add someone by name</label>
+            <input id="manage-add" maxLength={60} placeholder="Add someone by name" value={name} onChange={(e) => setName(e.target.value)} />
+            <button className="btn btn--outline btn--pill" disabled={busy || !name.trim()}><Icon name="plus" size={18} /> Add</button>
+          </div>
+          {addContact ? (
+            <ContactField value={contact} onChange={(d) => { setContact(d); setAddError(""); }} who={name.trim().split(" ")[0] || "they"} label="Send their invite by" optional />
+          ) : (
+            <button type="button" className="link-button open-link__lost" onClick={() => setAddContact(true)}>+ Add their email or phone</button>
+          )}
+          <ErrorNote>{addError}</ErrorNote>
         </form>
       )}
       <p className="muted">
@@ -102,6 +134,7 @@ export function ManageSection({ token, view, reload }: Props) {
                   {p.is_organizer ? "Organizer" : p.pending ? "Invited, hasn't opened their link" : "Joined"}
                   {!p.takes_part && " · sitting out"}
                   {apart.length > 0 && ` · not with ${apart.map((x) => nameOf(x.a_id === p.id ? x.b_id : x.a_id)).join(", ")}`}
+                  <DeliveryPill person={p} onClick={() => setContactFor(p.id)} label={`How ${p.id === me.id ? "you get" : `${p.name} gets`} the private link`} />
                 </>}
                 onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
                 extra={!drawn && (
@@ -141,7 +174,18 @@ export function ManageSection({ token, view, reload }: Props) {
           <span>I'm in the draw myself</span>
         </label>
       )}
+      {withContact > 0 && (
+        <button type="button" className="btn btn--outline btn--pill resend-all" disabled={busy} onClick={() => run(async () => {
+          const r = await api.resendLinks(token);
+          toast(r.queued ? `Resending to ${r.queued} ${r.queued === 1 ? "person" : "people"}${r.no_contact ? ` · ${r.no_contact} with no email or phone` : ""}` : r.throttled ? "Already sent a few times this hour. Try again later." : "Nobody has an email or phone yet");
+        })}>
+          <Icon name="send" size={16} /> Resend links to everyone
+        </button>
+      )}
       <ErrorNote>{error}</ErrorNote>
+      <Sheet open={contactPerson !== null} onClose={() => setContactFor(null)} title={contactPerson ? (contactPerson.id === me.id ? "Your private link" : `${contactPerson.name}'s private link`) : ""}>
+        {contactPerson && <PersonContact key={contactPerson.id} token={token} person={contactPerson} isMe={contactPerson.id === me.id} onSaved={reload} />}
+      </Sheet>
       <Sheet open={pairFor !== null} onClose={() => setPairFor(null)} title={`Keep ${pairFor ? nameOf(pairFor) : ""} apart from…`}>
         <div className="rows">
           {participants.filter((p) => p.id !== pairFor).map((p) => (
@@ -266,7 +310,7 @@ export function DrawSection({ token, view, reload }: Props) {
   );
 }
 
-export function LinkSection({ token, view }: Props) {
+export function LinkSection({ token, view, reload }: Props) {
   const url = view.exchange.invite_code ? `${location.origin}/join/${view.exchange.invite_code}` : null;
   return (
     <div className="section-stack">
@@ -284,6 +328,7 @@ export function LinkSection({ token, view }: Props) {
         <h3 className="subhead">Your private link</h3>
         <p className="muted">There's no password: this link is how you get back in. Don't share it.</p>
         <ShareLink url={`${location.origin}/p/${token}`} label="Your private link" />
+        <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
     </div>
   );
@@ -410,6 +455,7 @@ export function DetailsSection({ token, view, reload }: Props) {
       <section className="panel">
         <h3 className="subhead">Your private link</h3>
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
+        <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
       {me.is_organizer && exchange.status === "drawn" && (
         <section className="panel">

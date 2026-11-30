@@ -61,6 +61,12 @@ Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"
 - Rows (categories, guides, brands) scroll sideways on phones with the row bleeding to the screen edge, and wrap / become a 4-column grid on desktop. Selected chip = green, selected brand = red, selected guide card = red border.
 - Budget guide art: `public/img/guide-*.webp` (640×480), same cream-linen still-life family.
 
+## Contact picker and delivery pills
+
+- The contact picker is a `fieldset` with the `.seg` toggle (Email / Text message) then one input; phones get a compact country `select` ("🇺🇸 US +1") beside the number. The privacy line sits under it in `.field__hint`, plus the STOP note in text mode.
+- Delivery pills (`.dpill`) use one or two words with a dot: green Sent, gold Sending…/Not sent, red Failed, sand No contact. Full wording lives in the sheet and the pill's title. Pills are the tap target for the contact sheet, so rows keep at most three round buttons on phones.
+- "Sending not set up yet" is a gold `.send-banner` at the top of Manage Participants. Lost-link confirmation uses `.notice`.
+
 ## Inline edit
 
 Rename people in place: a pencil `round-btn` sits before the row's other actions. Tapping it swaps the name for a gold-bordered field (44px tall, full row width) with a red ✓ save and a plain ✕ cancel. Enter saves, Escape cancels; errors appear in red under the field and never move the row's other content off screen. Use the same pattern for any future single-field edit.

@@ -1,4 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
+import type { Contact } from "./contact";
 import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
 export class ApiError extends Error {}
@@ -30,6 +31,7 @@ export function friendly(message: unknown): string {
     if (message.includes("url")) return "That link doesn't look right.";
     return "One of the fields is empty or too long.";
   }
+  if (message.includes("participants_contact")) return "That email or phone number doesn't look right.";
   if (message.includes("invalid input syntax for type date")) return "That date doesn't look right.";
   if (message.includes("invalid input syntax for type timestamp")) return "That date and time don't look right.";
   return message;
@@ -37,6 +39,23 @@ export function friendly(message: unknown): string {
 
 const rpc = <T = void>(fn: string, args: Record<string, unknown>) =>
   call<T>(`/rest/v1/rpc/${fn}`, args);
+
+const contactArgs = (c: Contact | null | undefined) => ({
+  p_contact_kind: c?.value ? c.kind : null,
+  p_contact: c?.value || null,
+});
+
+/** Ask the sender to deliver queued links now (a cron job also does it every minute). */
+export function kickNotify() {
+  void call("/functions/v1/notify", {}).catch(() => undefined);
+}
+async function thenKick<T>(p: Promise<T>): Promise<T> {
+  const r = await p;
+  kickNotify();
+  return r;
+}
+
+export type DeliveryResult = { queued: number; no_contact: number; throttled: number };
 
 export type ExchangeFields = {
   name: string;
@@ -48,25 +67,29 @@ export type ExchangeFields = {
 };
 
 export const api = {
-  createExchange: (a: ExchangeFields & { organizerName: string; organizerEmail: string; takesPart: boolean }) =>
-    rpc<{ token: string; invite_code: string }>("create_exchange", {
+  createExchange: (
+    a: ExchangeFields & { organizerName: string; organizerEmail?: string; takesPart: boolean; contact?: Contact | null },
+  ) =>
+    thenKick(rpc<{ token: string; invite_code: string }>("create_exchange", {
       p_name: a.name,
       p_budget: a.budget,
       p_exchange_date: a.date || null,
       p_message: a.message,
       p_organizer_name: a.organizerName,
-      p_organizer_email: a.organizerEmail,
+      p_organizer_email: a.organizerEmail || null,
       p_takes_part: a.takesPart,
       p_occasion: a.occasion,
       p_theme: a.theme,
-    }),
+      ...contactArgs(a.contact),
+    })),
   /** null when the invite code is unknown. */
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
-  join: (code: string, name: string, email: string) =>
-    rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, p_email: email }),
+  join: (code: string, name: string, contact: Contact | null) =>
+    thenKick(rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, ...contactArgs(contact) })),
   /** null when the personal invite was already used or never existed. */
   getClaim: (code: string) => rpc<Claim | null>("get_claim", { p_code: code }),
-  claim: (code: string) => rpc<{ token: string }>("claim_spot", { p_code: code }),
+  claim: (code: string, contact?: Contact | null) =>
+    thenKick(rpc<{ token: string }>("claim_spot", { p_code: code, ...contactArgs(contact) })),
   /** null when the private link is unknown (or the person was removed). */
   view: (token: string) => rpc<MyView | null>("get_my_view", { p_token: token }),
   saveWish: (
@@ -98,8 +121,34 @@ export const api = {
   /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
   setDrawSchedule: (token: string, drawAt: string | null) =>
     rpc("set_draw_schedule", { p_token: token, p_draw_at: drawAt }),
-  addPerson: (token: string, name: string) =>
-    rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name }),
+  addPerson: (token: string, name: string, contact?: Contact | null) =>
+    thenKick(
+      rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name, ...contactArgs(contact) }),
+    ),
+  /** Yourself any time; the organizer only for people who haven't opened their invite yet. null clears it. */
+  setContact: (token: string, id: string, contact: Contact | null) =>
+    thenKick(
+      rpc<{ contact_kind: Contact["kind"] | null; contact: string | null; queued: boolean }>("set_contact", {
+        p_token: token,
+        p_id: id,
+        p_kind: contact?.value ? contact.kind : null,
+        p_contact: contact?.value || null,
+      }),
+    ),
+  /** Organizer: re-send private links to one person, or everyone when id is omitted. */
+  resendLinks: (token: string, id?: string) =>
+    thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),
+  /** Always answers the same way, whether or not the contact is on file. */
+  requestLostLinks: (contact: Contact) =>
+    thenKick(rpc<{ ok: true }>("request_lost_links", { p_kind: contact.kind, p_contact: contact.value })),
+  /** Which channels have provider keys; false means dry run ("Sending not set up yet"). */
+  notifyStatus: async (): Promise<{ email: boolean; sms: boolean } | null> => {
+    try {
+      return await call<{ email: boolean; sms: boolean }>("/functions/v1/notify", { status: true });
+    } catch {
+      return null;
+    }
+  },
   addExclusion: (token: string, a: string, b: string) => rpc("add_exclusion", { p_token: token, p_a: a, p_b: b }),
   removeExclusion: (token: string, id: string) => rpc("remove_exclusion", { p_token: token, p_id: id }),
   /** Organizer renames anyone; others can only rename themselves (pass their own id). */

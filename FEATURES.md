@@ -86,6 +86,14 @@ Title, link, price, notes, max 30. When an item has a link, `link-preview` fetch
 
 Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape cancels. Used in the wizard's Restrictions step, Manage Participants (before and after the draw) and Participants. The field checks for empty, over 60 characters and duplicate names (ignoring case and spaces) before saving; `rename_person` enforces the same rules and who may rename whom. Links, restrictions, matches and messages are keyed by id, so nothing else changes.
 
+## Private links by email or text (`src/components/ContactField.tsx`, `Delivery.tsx`, `LostLink.tsx`)
+
+- **Contact picker**: Email / Text message toggle, then an email, or a country picker (US first, 36 countries) and a mobile number, normalised to E.164. Required on Join, Quick Start and the wizard's details step; optional on personal invites (shows the organizer's saved one masked, e.g. "•••• 4477") and when adding someone by name.
+- **What gets sent** (server-side, `notify` edge function): "created" to the organizer, "joined" when you join, "invite" when the organizer adds you with a contact, "match" to everyone right after the draw (manual or scheduled), "lost_link" on request. Every message is just your private link (or one-time invite link).
+- **Manage Participants** (organizer): a status pill per person (Sent by email/text · Sending… · Failed · Not sent · No contact). Tap it for the contact sheet: see the contact, change it while they're still pending, see the last message and error, resend. "Resend links to everyone" under the list. A yellow "Sending not set up yet" banner while providers have no keys.
+- **Your own contact**: under "Your private link" (View Link / QR and Exchange Details), with Change.
+- **Lost your link?**: on the splash and under every "Have a link? Paste it" box. Same answer whether or not the contact matches.
+
 ## No accounts
 
 There is no sign-up or log-in. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
@@ -107,6 +115,8 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 9. After the draw the organizer renames someone and a participant renames themselves; every match stays the same (and participants can't rename others).
 
 ## Backend
+
+- `notify` edge function: `POST {}` sends whatever is queued; `POST {"status":true}` returns `{email, sms}` (true when that provider's keys are set).
 
 | Piece | File |
 | --- | --- |

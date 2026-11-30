@@ -1,3 +1,4 @@
+import { checkContact, emptyContact, type ContactDraft } from "./contact";
 // The create-exchange wizard's state and rules, kept pure so they're tested
 // (tests/wizard.test.ts). The page component only renders and calls the API.
 import { defaultDate, defaultExchangeName } from "./catalog";
@@ -16,6 +17,8 @@ export type WizardState = {
   date: string;
   budget: string;
   organizerName: string;
+  /** How the organizer gets their own private link (asked before the exchange is created). */
+  contact: ContactDraft;
   drawMode: "now" | "schedule";
   /** Local date-time string from <input type="datetime-local">, e.g. 2026-12-20T18:00 */
   drawAt: string;
@@ -34,6 +37,7 @@ export function initialState(today: Date, organizerName = ""): WizardState {
     date: defaultDate("christmas", today),
     budget: "$50",
     organizerName,
+    contact: emptyContact(),
     drawMode: "now",
     drawAt: "",
     note: "",
@@ -78,6 +82,10 @@ export function validate(step: Step, s: WizardState, now: Date): string {
     if (s.name.trim().length > 80) return "Keep the name under 80 characters.";
     if (!s.organizerName.trim()) return "Add your name so people know who's organizing.";
     if (s.date && s.date < isoDay(now)) return "Pick an exchange date that hasn't passed yet.";
+    if (!s.token) {
+      const c = checkContact(s.contact ?? emptyContact(), true);
+      if (!c.ok) return c.error;
+    }
   }
   if (step === "draw" && s.drawMode === "schedule") {
     if (!s.drawAt) return "Pick a date and time for the draw.";

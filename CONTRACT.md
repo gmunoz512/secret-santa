@@ -6,7 +6,7 @@ enforce the mechanical ones; reviewers enforce the rest.
 ## Stack
 
 - Frontend (Santaclaude): React 19 + TypeScript + Vite, static SPA hosted on Vercel (santaclaude.vercel.app / twine-santa.vercel.app). No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
-- Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, and two edge functions (`draw`, `link-preview`), both deployed with `verify_jwt: false` because they authorize by token or not at all.
+- Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, and three edge functions (`draw`, `link-preview`, `notify`), all deployed with `verify_jwt: false` because they authorize by token, by the service role inside, or not at all.
 - **No accounts.** Identity is a per-person secret link: `/p/<token>`. People get in through invite links, one-time personal links and their private link; their display name is saved on the device. Don't add sign-up, log-in or Supabase Auth calls (a guard fails on `/auth/v1` or account RPCs in `src/`).
 
 ## Data access rules (security)
@@ -25,6 +25,21 @@ enforce the mechanical ones; reviewers enforce the rest.
 12. **Renaming.** `rename_person(token, id, name)`: the organizer can rename anyone in their exchange, anyone else only themselves, before or after the draw. Same rules as joining (1–60 characters, no duplicate ignoring case/spaces). Links, claim codes, restrictions, assignments and messages reference participant ids, never names, so a rename changes nothing else. Keep it that way: never key anything on a name.
 13. **Link preview** (`link-preview`) fetches only public http(s) addresses: the host must resolve to public IPs (`isPrivateIp`), redirects are followed by hand (max 4) and each hop re-checked, 6s timeout, first 400KB only, and it returns nothing but an https image URL. Shops that block bots just get the gift icon.
 14. **Accounts were removed** (`20261130181000_drop_accounts.sql` drops `app.account_links`, `link_account`, `account_links`); raw tokens are stored nowhere.
+
+## Private links by email or text (messaging)
+
+How people find out who they drew without anyone else seeing: everyone gives an email or mobile number, and we send each person **their own private link**. The match itself is only ever on their private page.
+
+1. **Contacts are collected** when joining (required), during the organizer's setup (required), on a personal invite (optional; the organizer may have saved one) and when the organizer adds someone by name (optional). The client validates with `supabase/functions/_shared/contact.ts` (re-exported as `src/lib/contact.ts`), and Postgres re-checks: `app.normalize_contact` accepts only a sane email or an E.164 number, and the `participants_contact_format` constraint backs it up.
+2. **Who can see a contact:** the person and the organizer, nobody else. `get_my_view` adds `contact`/`contact_kind` to `me`, and to a participant only for the organizer. Delivery status (`delivery`: kind, channel, status, error, time) is organizer-only and never includes what the message said or who anyone drew.
+3. **Who can change a contact:** you, any time. The organizer only for people who haven't opened their personal invite yet (`claim_code is not null`). That stops an organizer redirecting someone's match link to themselves.
+4. **Messages never name the person you drew.** The match message is exactly "You've been matched in {exchange}! Tap to see who you're buying for: {link}". `supabase/functions/_shared/notify.ts` builds every message, and a guard fails if it mentions giftee/receiver. Deliveries are queued in `app.deliveries` with the person's id only; there is no column that could hold a match.
+5. **Links can be re-sent because tokens are also sealed:** `participants.token_enc` is `pgp_sym_encrypt(token, key)` with the key in Supabase Vault (`santaclaude_link_key`, never in the repo). Only `claim_deliveries` (service role only) unseals it, for the sender. Lookups still use the SHA-256 hash. Older rows get sealed the next time their owner opens their page.
+6. **Sending is server-side only**, in the `notify` edge function (and right after a draw in `draw`), behind a provider adapter: Resend for email, Twilio for SMS. Keys are Supabase Edge Function secrets: `RESEND_API_KEY`, `RESEND_FROM`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (a number or an `MG…` Messaging Service), optional `SITE_URL`. Never `VITE_`, never in `src/` (guard). A cron job (`santaclaude-send-queued`, every minute) retries anything queued or stuck.
+7. **Dry run until keys exist.** A channel with any key missing logs a redacted line instead of sending and marks the delivery `dry_run`; the organizer sees "Sending not set up yet". Nothing else changes when keys are added; no redeploy needed.
+8. **Lost your link?** `request_lost_links` always answers `{ok:true}`, whether or not the contact exists, and rate-limits before looking anything up: 3 per contact and 10 per IP per hour (hashed with the Vault key, rows kept a day). Links only ever go to the contact saved for that person.
+9. **Throttles:** at most 5 messages per person per hour (`app.send_allowed`), so resend buttons can't be used to spam someone.
+10. **Texts** start with "Santaclaude:" and end with "Reply STOP to opt out."; Twilio handles STOP, and a STOPped number shows as failed with a plain reason. Every form that takes a number shows "Msg & data rates may apply. Reply STOP to opt out." and a one-line privacy note.
 
 ## Code rules
 

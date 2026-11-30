@@ -14,7 +14,8 @@
     "guards": "node scripts/check-guards.mjs",
     "e2e": "python3 scripts/e2e_flow.py",
     "smoke:api": "bash scripts/api-smoke.sh",
-    "screens": "python3 scripts/screens.py"
+    "screens": "python3 scripts/screens.py",
+    "screens:msg": "python3 scripts/msg_shots.py"
   },
   "dependencies": {
     "qrcode": "1.5.4",

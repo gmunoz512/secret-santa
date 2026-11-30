@@ -118,6 +118,7 @@ with sync_playwright() as pw:
         nxt = lambda: p.locator(".wizard__foot .btn").click()
         nxt(); p.wait_for_selector("text=Exchange Name"); snap(p, "06-details")
         p.get_by_label("Exchange Name").fill("Studio Secret Santa 2026")
+        p.get_by_label("Your email").fill("german.screens@example.com")
         nxt(); p.wait_for_selector(".radio-cards"); snap(p, "07-when-to-draw")
         nxt(); p.wait_for_selector(".add-person")
         for n in ["Test", "Test1", "Test2"]:
