@@ -7,7 +7,7 @@
 // Privacy: a delivery never carries the giftee. The match message only says
 // you've been matched and links to your private page.
 // No imports, so each function bundle stays small (same masking as contact.ts).
-export type ContactKind = "email" | "sms";
+type ContactKind = "email" | "sms";
 const maskContact = (c: { kind: ContactKind; value: string }) =>
   c.kind === "sms" ? `•••• ${c.value.slice(-4)}` : `${c.value.slice(0, 1)}•••@${c.value.split("@")[1] ?? ""}`;
 
@@ -82,8 +82,8 @@ export const redact = (s: string, link: string) => s.split(link).join("[private 
 
 // ---------- providers ----------
 
-export type SendResult = { ok: true; id: string | null } | { ok: false; error: string };
-export interface Provider {
+type SendResult = { ok: true; id: string | null } | { ok: false; error: string };
+interface Provider {
   readonly channel: ContactKind;
   readonly name: string;
   send(to: string, msg: Message): Promise<SendResult>;
@@ -99,7 +99,7 @@ async function body(res: { text(): Promise<string> }): Promise<Record<string, un
   }
 }
 
-export function resendProvider(apiKey: string, from: string, fetchFn: Fetch): Provider {
+function resendProvider(apiKey: string, from: string, fetchFn: Fetch): Provider {
   return {
     channel: "email",
     name: "resend",
@@ -116,7 +116,7 @@ export function resendProvider(apiKey: string, from: string, fetchFn: Fetch): Pr
   };
 }
 
-export function twilioProvider(sid: string, authToken: string, from: string, fetchFn: Fetch, b64: (s: string) => string): Provider {
+function twilioProvider(sid: string, authToken: string, from: string, fetchFn: Fetch, b64: (s: string) => string): Provider {
   return {
     channel: "sms",
     name: "twilio",

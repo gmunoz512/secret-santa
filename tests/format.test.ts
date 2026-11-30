@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownLabel, daysUntil, hostOf, safeHref } from "../src/lib/format.ts";
+import { countdownLabel, dateTimeLabel, daysUntil, hostOf, safeHref } from "../src/lib/format.ts";
 
 describe("format helpers", () => {
   it("counts days in local time", () => {
@@ -15,5 +15,15 @@ describe("format helpers", () => {
     expect(safeHref("javascript:alert(1)")).toBeNull();
     expect(safeHref("https://example.com/x")).toBe("https://example.com/x");
     expect(hostOf("https://www.etsy.com/listing/1")).toBe("etsy.com");
+  });
+});
+
+describe("dateTimeLabel", () => {
+  it("formats a timestamp with and without the weekday", () => {
+    const iso = new Date(2026, 10, 30, 15, 8).toISOString();
+    const plain = dateTimeLabel(iso);
+    expect(plain).toMatch(/Nov 30/);
+    expect(plain).toMatch(/3:08/);
+    expect(dateTimeLabel(iso, { weekday: true })).toMatch(/Mon/);
   });
 });

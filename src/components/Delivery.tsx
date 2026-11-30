@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import { checkContact, draftFrom, formatContact } from "../lib/contact";
+import { checkContact, draftFrom, formatContact, type ContactDraft } from "../lib/contact";
+import { dateTimeLabel } from "../lib/format";
 import type { Delivery, Person } from "../lib/types";
-import { ContactField, type ContactDraft } from "./ContactField";
+import { ContactField } from "./ContactField";
 import { Icon } from "./Icon";
 import { toast } from "./Toast";
 import { ErrorNote } from "./ui";
@@ -43,7 +44,7 @@ export function SendingBanner({ status }: { status: { email: boolean; sms: boole
 }
 
 /** One short status for the organizer. Never says anything about who someone drew. */
-export function deliveryLabel(p: Pick<Person, "contact" | "delivery">): { text: string; short: string; tone: "ok" | "wait" | "bad" | "none" } {
+function deliveryLabel(p: Pick<Person, "contact" | "delivery">): { text: string; short: string; tone: "ok" | "wait" | "bad" | "none" } {
   const d = p.delivery;
   if (!p.contact) return { text: "No email or phone yet", short: "No contact", tone: "none" };
   if (!d) return { text: "Nothing sent yet", short: "Not sent", tone: "none" };
@@ -133,7 +134,7 @@ export function PersonContact({
         <dl className="facts facts--tight">
           <div><dt>Last message</dt><dd><DeliveryPill person={person} /></dd></div>
           {d?.status === "failed" && d.error && <div><dt>Why</dt><dd>{d.error}</dd></div>}
-          {d && <div><dt>When</dt><dd>{new Date(d.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</dd></div>}
+          {d && <div><dt>When</dt><dd>{dateTimeLabel(d.at)}</dd></div>}
         </dl>
       )}
       <ErrorNote>{error}</ErrorNote>

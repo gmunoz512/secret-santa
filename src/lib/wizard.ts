@@ -117,6 +117,6 @@ export function finishPlan(s: WizardState): "manual" | "schedule" {
   return s.drawMode === "schedule" ? "schedule" : "manual";
 }
 
-export function isoDay(d: Date): string {
+function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

@@ -21,7 +21,7 @@ import {
 
 const POLL_MS = 10_000;
 
-export const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details"] as const;
+const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) => ReactNode }> = {

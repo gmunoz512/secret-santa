@@ -37,7 +37,7 @@ export type Delivery = {
 export type Occasion = "christmas" | "hanukkah" | "halloween" | "thanksgiving" | "newyear" | "other";
 export type Theme = "giftbox" | "ornaments" | "snow" | "red" | "lights" | "knit";
 
-export type ExchangeInfo = {
+type ExchangeInfo = {
   name: string;
   budget: string | null;
   exchange_date: string | null;

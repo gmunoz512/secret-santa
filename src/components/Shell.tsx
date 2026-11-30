@@ -25,7 +25,7 @@ function activeNav(path: string): NavKey {
   return "home";
 }
 
-export function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
+function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
   return (
     <span className={`wordmark wordmark--${bow}`}>
       <Bow className="wordmark__bow" filled={bow === "red"} />

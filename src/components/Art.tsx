@@ -38,15 +38,6 @@ export function GiftLineArt({ className }: { className?: string }) {
   );
 }
 
-export function Scribble({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round">
-      <path d="M3 11c34-6 80-8 120-6 26 1.3 48 3 74 1" />
-      <path d="M24 15c40-4 96-5 150-2" strokeWidth="2" opacity=".7" />
-    </svg>
-  );
-}
-
 /** Satin ribbon and bow draped over a card's top-right corner. */
 export function CornerRibbon({ className }: { className?: string }) {
   return (

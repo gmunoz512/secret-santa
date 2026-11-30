@@ -22,7 +22,7 @@ export class DrawError extends Error {
   }
 }
 
-export const MIN_PEOPLE = 3;
+const MIN_PEOPLE = 3;
 const CYCLE_STEP_BUDGET = 50_000;
 
 type Rng = () => number;
@@ -40,7 +40,7 @@ function pairKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
-export function buildAllowed(exclusions: readonly Exclusion[]) {
+function buildAllowed(exclusions: readonly Exclusion[]) {
   const blocked = new Set(exclusions.map(([a, b]) => pairKey(a, b)));
   return (giver: string, receiver: string) =>
     giver !== receiver && !blocked.has(pairKey(giver, receiver));

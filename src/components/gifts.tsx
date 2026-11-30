@@ -39,7 +39,7 @@ export function DisclosureSheet({ open, onClose }: { open: boolean; onClose: () 
 }
 
 /** Exchanges this device takes part in, i.e. the wishlists you can add to. */
-export function useMyWishlists(): Group[] {
+function useMyWishlists(): Group[] {
   const { groups } = useGroups();
   return (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
 }

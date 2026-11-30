@@ -1,8 +1,6 @@
 import { useId } from "react";
 import { COUNTRIES, type ContactDraft } from "../lib/contact";
 
-export { checkContact, draftFrom, emptyContact, type ContactDraft } from "../lib/contact";
-
 /**
  * "How should we send your private link?" Email or text. Used on join, setup,
  * personal invites, adding someone and editing a contact.

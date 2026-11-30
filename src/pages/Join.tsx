@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { checkContact, ContactField, emptyContact } from "../components/ContactField";
+import { ContactField } from "../components/ContactField";
+import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";

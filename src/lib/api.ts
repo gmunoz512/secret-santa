@@ -24,7 +24,7 @@ async function call<T>(path: string, body: unknown): Promise<T> {
 }
 
 // Postgres check-constraint errors are not written for people; translate the common ones.
-export function friendly(message: unknown): string {
+function friendly(message: unknown): string {
   if (typeof message !== "string" || !message) return "Something went wrong. Try again.";
   if (message.includes("violates check constraint")) {
     if (message.includes("email")) return "That email doesn't look right.";
@@ -46,7 +46,7 @@ const contactArgs = (c: Contact | null | undefined) => ({
 });
 
 /** Ask the sender to deliver queued links now (a cron job also does it every minute). */
-export function kickNotify() {
+function kickNotify() {
   void call("/functions/v1/notify", {}).catch(() => undefined);
 }
 async function thenKick<T>(p: Promise<T>): Promise<T> {

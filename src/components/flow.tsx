@@ -220,7 +220,7 @@ export function InviteActions({ url, exchangeName, organizer }: { url: string; e
   );
 }
 
-export function QrSheet({ open, onClose, url, title, name }: { open: boolean; onClose: () => void; url: string; title: string; name: string }) {
+function QrSheet({ open, onClose, url, title, name }: { open: boolean; onClose: () => void; url: string; title: string; name: string }) {
   const download = async () => {
     const data = await QRCode.toDataURL(url, { margin: 2, width: 800, color: { dark: "#1f3d2b", light: "#ffffff" } });
     const a = document.createElement("a");

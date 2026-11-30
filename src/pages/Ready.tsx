@@ -3,7 +3,7 @@ import { Icon } from "../components/Icon";
 import { canNativeShare } from "../components/flow";
 import { copyText } from "../components/Toast";
 import { api } from "../lib/api";
-import { formatShortDate } from "../lib/format";
+import { dateTimeLabel, formatShortDate } from "../lib/format";
 import { Link } from "../lib/router";
 import type { MyView } from "../lib/types";
 
@@ -58,7 +58,7 @@ export function Ready({ token }: { token: string }) {
               <Icon name="users" size={18} />{" "}
               {drawn ? "Names drawn. Everyone can see their match." : others === 0 ? "Just you so far. Invite your people next." : `${people} ${people === 1 ? "person" : "people"} in so far. Invite the rest.`}
             </li>
-            {e?.draw_at && !drawn && <li><Icon name="clock" size={18} /> Draw scheduled for {new Date(e.draw_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</li>}
+            {e?.draw_at && !drawn && <li><Icon name="clock" size={18} /> Draw scheduled for {dateTimeLabel(e.draw_at)}</li>}
           </ul>
         </div>
 

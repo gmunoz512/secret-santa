@@ -51,7 +51,7 @@ Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"
 ## Icons and art
 
 - All icons come from `src/components/Icon.tsx`: 24px grid, 1.5px stroke, round caps. Don't import an icon library.
-- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`, `CornerRibbon` (satin ribbon + bow on cards).
+- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `CornerRibbon` (satin ribbon + bow on cards).
 - Photography (`public/img/`): generated still lifes on cream linen or deep green, warm natural light, ribbon red accents, no text, no faces. Occasion tiles are square; theme banners 4:3. Keep new images in that family.
 - Hero illustration: `public/hero-gift.webp` (desktop) and `hero-gift-sm.webp` (phone). Source in `art/hero-gift-source.jpg`. Its background was normalised to white and it's drawn with `mix-blend-mode: multiply` plus a soft radial mask, so it sits on the cream paper with no box.
 

@@ -1,6 +1,7 @@
 // The panels behind each row on the exchange page (screens 13 and 14).
 import { useEffect, useState, type FormEvent } from "react";
-import { ContactField, checkContact, emptyContact } from "../../components/ContactField";
+import { ContactField } from "../../components/ContactField";
+import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
@@ -11,7 +12,7 @@ import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
 import { api } from "../../lib/api";
 import { BUDGETS, OCCASIONS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
-import { formatDate } from "../../lib/format";
+import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import type { MyView } from "../../lib/types";
@@ -39,7 +40,7 @@ function useRun(reload: () => Promise<void>) {
   return { busy, error, run };
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const when = (iso: string) => dateTimeLabel(iso, { weekday: true });
 
 export function InviteSection({ view }: Props) {
   const { exchange, participants } = view;

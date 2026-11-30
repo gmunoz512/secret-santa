@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 export function Field({
   label,
@@ -14,25 +14,6 @@ export function Field({
         {optional && <span className="field__optional"> (optional)</span>}
       </label>
       <input id={id} {...input} />
-      {hint && <p className="field__hint">{hint}</p>}
-    </div>
-  );
-}
-
-export function TextArea({
-  label,
-  hint,
-  optional,
-  ...input
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: ReactNode; optional?: boolean }) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label}
-        {optional && <span className="field__optional"> (optional)</span>}
-      </label>
-      <textarea id={id} {...input} />
       {hint && <p className="field__hint">{hint}</p>}
     </div>
   );
