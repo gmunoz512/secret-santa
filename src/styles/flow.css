@@ -186,7 +186,7 @@ select.ffield__input { padding-right: 40px; }
 .auth__card { width: 100%; max-width: 480px; display: grid; }
 .auth__art { position: relative; padding: 12px 20px 0; }
 .auth__art .backbar { position: absolute; top: 12px; left: 20px; z-index: 1; }
-.auth__gift { width: 62%; max-width: 240px; margin: 18px auto 0; mix-blend-mode: multiply; }
+.auth__gift { display: block; width: 62%; max-width: 240px; height: auto; margin: 18px auto 0; mix-blend-mode: multiply; }
 .auth__body { display: grid; gap: 14px; padding: 4px 24px 40px; }
 .auth__lede { text-align: center; margin-top: -6px; }
 .auth__email { display: grid; gap: 10px; }
