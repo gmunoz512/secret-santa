@@ -30,8 +30,11 @@ for (const m of sql.matchAll(/create (?:or replace )?function\s+([a-z_.]+)\([\s\
 if (/grant[^;]+on[^;]+(schema|table)[^;]+app[^;]+to\s+(anon|authenticated|public)/i.test(sql)) {
   fail(`Never grant the "app" schema or its tables to anon/authenticated/public.`);
 }
-if (/grant execute on function[^;]*(draw_inputs|save_draw)[^;]*to[^;]*(anon|authenticated)/i.test(sql)) {
-  fail(`draw_inputs/save_draw must only be executable by service_role.`);
+if (/grant execute on function[^;]*(draw_inputs|save_draw|due_draws|set_draw_error)[^;]*to[^;]*(anon|authenticated|public)/i.test(sql)) {
+  fail(`Draw and cron RPCs (draw_inputs*, save_draw*, due_draws, set_draw_error) must only be executable by service_role.`);
+}
+if (/grant execute on function[^;]*(link_account|account_links)[^;]*to[^;]*(anon|public)/i.test(sql)) {
+  fail(`Account RPCs must only be executable by signed-in users (authenticated).`);
 }
 
 // 2. Client code: no secret keys, no direct table access.
@@ -60,6 +63,14 @@ for (const href of hrefs) {
 // 4. The draw function and the tests share one implementation.
 const fn = readFileSync("supabase/functions/draw/index.ts", "utf8");
 if (!fn.includes('from "../_shared/draw.ts"')) fail("The draw edge function must import ../_shared/draw.ts.");
+if (!fn.includes('from "../_shared/scheduled.ts"')) fail("The draw edge function must run scheduled draws through ../_shared/scheduled.ts (tested).");
+
+// 5. Link previews only fetch public addresses, through the tested checks.
+const preview = readFileSync("supabase/functions/link-preview/index.ts", "utf8");
+if (!/isSafeUrl/.test(preview) || !preview.includes('from "../_shared/preview.ts"')) {
+  fail("link-preview must check every URL (and redirect) with isSafeUrl from ../_shared/preview.ts.");
+}
+if (!/redirect:\s*"manual"/.test(preview)) fail("link-preview must follow redirects manually so each hop is checked.");
 
 if (failures.length) {
   console.error("Guard checks failed:\n- " + failures.join("\n- "));

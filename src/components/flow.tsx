@@ -1,0 +1,181 @@
+// Building blocks for the phone-first flow screens (see STYLEGUIDE.md "Flow").
+import { useEffect, useState, type ReactNode } from "react";
+import QRCode from "qrcode";
+import { Link, navigate } from "../lib/router";
+import { initials } from "../lib/saved";
+import { Icon, type IconName } from "./Icon";
+import { copyText, toast } from "./Toast";
+
+/** Phone: arrow + optional title/action in a slim bar. Desktop: a small text back link. */
+export function BackBar({ href, label = "Back", right, onBack }: { href?: string; label?: string; right?: ReactNode; onBack?: () => void }) {
+  const back = () => {
+    if (onBack) onBack();
+    else if (href) navigate(href);
+    else history.back();
+  };
+  return (
+    <div className="backbar">
+      <button type="button" className="backbar__btn" onClick={back} aria-label={label}>
+        <Icon name="arrowLeft" size={22} />
+        <span className="backbar__label">{label}</span>
+      </button>
+      {right && <div className="backbar__right">{right}</div>}
+    </div>
+  );
+}
+
+export function Dots({ total, current, label }: { total: number; current: number; label?: string }) {
+  return (
+    <div className="dots" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1} aria-label={label ?? `Step ${current + 1} of ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`dots__dot ${i <= current ? "is-on" : ""} ${i === current ? "is-current" : ""}`} />
+      ))}
+    </div>
+  );
+}
+
+type RowProps = { icon: IconName; label: string; sub?: ReactNode; href?: string; onClick?: () => void; active?: boolean; tone?: "default" | "red"; disabled?: boolean; trailing?: ReactNode };
+export function MenuRow({ icon, label, sub, href, onClick, active, tone = "default", disabled, trailing }: RowProps) {
+  const inner = (
+    <>
+      <span className={`row-item__icon row-item__icon--${tone}`}><Icon name={icon} size={20} /></span>
+      <span className="row-item__text">
+        <span className="row-item__label">{label}</span>
+        {sub && <span className="row-item__sub">{sub}</span>}
+      </span>
+      {trailing ?? <Icon name="chevronRight" size={18} className="row-item__chev" />}
+    </>
+  );
+  const cls = `row-item ${active ? "is-active" : ""}`;
+  if (href && !disabled) {
+    return (
+      <Link href={href} className={cls} aria-current={active ? "page" : undefined}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className={cls} onClick={onClick} disabled={disabled} aria-pressed={active || undefined}>
+      {inner}
+    </button>
+  );
+}
+
+export function Chip({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <span className="chip">
+      <Icon name={icon} size={16} />
+      {children}
+    </span>
+  );
+}
+
+export function Initial({ name, tone = "green" }: { name: string; tone?: "green" | "red" | "gold" }) {
+  return <span className={`initial initial--${tone}`} aria-hidden="true">{initials(name).slice(0, 1) || "?"}</span>;
+}
+
+/** Bottom sheet on phones, centered dialog on desktop. */
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("has-sheet");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("has-sheet");
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+      <button type="button" className="sheet__scrim" aria-label="Close" onClick={onClose} />
+      <div className="sheet__panel">
+        <div className="sheet__head">
+          <h2 className="sheet__title">{title}</h2>
+          <button type="button" className="round-btn" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** QR code drawn in the browser (no third-party service ever sees the link). */
+export function QrCode({ text, size = 220, label }: { text: string; size?: number; label: string }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let live = true;
+    QRCode.toDataURL(text, { margin: 1, width: size * 2, errorCorrectionLevel: "M", color: { dark: "#1f3d2b", light: "#fffcf6" } }).then(
+      (url) => live && setSrc(url),
+      () => live && setSrc(""),
+    );
+    return () => {
+      live = false;
+    };
+  }, [text, size]);
+  return src ? <img className="qr" src={src} width={size} height={size} alt={label} /> : <span className="qr qr--loading" style={{ width: size, height: size }} />;
+}
+
+export function canNativeShare(): boolean {
+  return typeof navigator !== "undefined" && typeof navigator.share === "function";
+}
+
+/** The four invite actions from the mockup: email, copy, QR, message. */
+export function InviteActions({ url, exchangeName, organizer }: { url: string; exchangeName: string; organizer?: string | null }) {
+  const [qr, setQr] = useState(false);
+  const text = `${organizer ? `${organizer} invited you to` : "Join"} our Secret Santa, "${exchangeName}". Add your name here:`;
+  const mail = `mailto:?subject=${encodeURIComponent(`You're invited: ${exchangeName}`)}&body=${encodeURIComponent(`${text}\n\n${url}\n\nSee you there!`)}`;
+  const message = async () => {
+    if (canNativeShare()) {
+      try {
+        await navigator.share({ title: exchangeName, text, url });
+      } catch {
+        // dismissed
+      }
+      return;
+    }
+    location.href = `sms:?&body=${encodeURIComponent(`${text} ${url}`)}`;
+  };
+  return (
+    <>
+      <div className="rows">
+        <MenuRow icon="mail" tone="red" label="Send Invite via Email" onClick={() => (location.href = mail)} />
+        <MenuRow icon="link" tone="red" label="Copy Invite Link" sub={url.replace(/^https?:\/\//, "")} onClick={() => copyText(url, "Invite link copied")} />
+        <MenuRow icon="qr" tone="red" label="Share QR Code" onClick={() => setQr(true)} />
+        <MenuRow icon="message" tone="red" label="Send via Message" onClick={message} />
+      </div>
+      <QrSheet open={qr} onClose={() => setQr(false)} url={url} title="Scan to join" name={exchangeName} />
+    </>
+  );
+}
+
+export function QrSheet({ open, onClose, url, title, name }: { open: boolean; onClose: () => void; url: string; title: string; name: string }) {
+  const download = async () => {
+    const data = await QRCode.toDataURL(url, { margin: 2, width: 800, color: { dark: "#1f3d2b", light: "#ffffff" } });
+    const a = document.createElement("a");
+    a.href = data;
+    a.download = `${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "invite"}-qr.png`;
+    a.click();
+    toast("QR code saved");
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title={title}>
+      <div className="qr-sheet">
+        <QrCode text={url} label={`QR code for ${name}`} />
+        <p className="qr-sheet__name">{name}</p>
+        <p className="muted qr-sheet__url">{url.replace(/^https?:\/\//, "")}</p>
+        <div className="qr-sheet__actions">
+          <button type="button" className="btn btn--outline btn--pill" onClick={download}>
+            <Icon name="download" size={18} /> Save image
+          </button>
+          <button type="button" className="btn btn--red btn--pill" onClick={() => copyText(url, "Link copied")}>
+            <Icon name="copy" size={18} /> Copy link
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

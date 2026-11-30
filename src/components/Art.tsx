@@ -46,3 +46,33 @@ export function Scribble({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Satin ribbon and bow draped over a card's top-right corner. */
+export function CornerRibbon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 160 140" aria-hidden="true">
+      <defs>
+        <linearGradient id="rb-band" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#b3262a" />
+          <stop offset=".5" stopColor="#8f1a1d" />
+          <stop offset="1" stopColor="#6e1215" />
+        </linearGradient>
+        <linearGradient id="rb-loop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c6383b" />
+          <stop offset="1" stopColor="#841719" />
+        </linearGradient>
+      </defs>
+      <path d="M40 -6 L172 126 L172 96 L70 -6 Z" fill="url(#rb-band)" />
+      <path d="M52 -6 L172 114" stroke="#d4575a" strokeWidth="1.2" opacity=".55" fill="none" />
+      <g transform="translate(104 46) rotate(45)">
+        <path d="M0 0 C -10 -24 -40 -30 -42 -12 C -44 2 -20 6 0 0 Z" fill="url(#rb-loop)" />
+        <path d="M0 0 C 10 -24 40 -30 42 -12 C 44 2 20 6 0 0 Z" fill="url(#rb-loop)" />
+        <path d="M-3 2 L -16 34 L -9 31 L -5 39 L 1 4 Z" fill="#8a181b" />
+        <path d="M3 2 L 16 34 L 9 31 L 5 39 L -1 4 Z" fill="#7a1417" />
+        <path d="M-30 -14 C -22 -18 -12 -14 -4 -4" stroke="#e07a7c" strokeWidth="1.4" fill="none" opacity=".5" />
+        <path d="M30 -14 C 22 -18 12 -14 4 -4" stroke="#e07a7c" strokeWidth="1.4" fill="none" opacity=".5" />
+        <ellipse cx="0" cy="-1" rx="7" ry="6" fill="#a42226" />
+      </g>
+    </svg>
+  );
+}

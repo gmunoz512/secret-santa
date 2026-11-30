@@ -1,31 +1,30 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
-import type { Invite, MyView } from "./types";
+import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
 export class ApiError extends Error {}
 
-const headers = {
-  apikey: SUPABASE_KEY,
-  "Content-Type": "application/json",
-};
-
-async function call<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(path: string, body: unknown, bearer?: string): Promise<T> {
   let res: Response;
+  const headers: Record<string, string> = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
   try {
     res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   } catch {
     throw new ApiError("Couldn't reach the server. Check your connection and try again.");
   }
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) {
-    const message = data?.message ?? data?.error;
-    throw new ApiError(friendly(message));
+  let data: { message?: string; error?: string; msg?: string } | null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
   }
+  if (!res.ok) throw new ApiError(friendly(data?.message ?? data?.error ?? data?.msg));
   return data as T;
 }
 
 // Postgres check-constraint errors are not written for people; translate the common ones.
-function friendly(message: unknown): string {
+export function friendly(message: unknown): string {
   if (typeof message !== "string" || !message) return "Something went wrong. Try again.";
   if (message.includes("violates check constraint")) {
     if (message.includes("email")) return "That email doesn't look right.";
@@ -33,21 +32,24 @@ function friendly(message: unknown): string {
     return "One of the fields is empty or too long.";
   }
   if (message.includes("invalid input syntax for type date")) return "That date doesn't look right.";
+  if (message.includes("invalid input syntax for type timestamp")) return "That date and time don't look right.";
   return message;
 }
 
-const rpc = <T = void>(fn: string, args: Record<string, unknown>) => call<T>(`/rest/v1/rpc/${fn}`, args);
+const rpc = <T = void>(fn: string, args: Record<string, unknown>, bearer?: string) =>
+  call<T>(`/rest/v1/rpc/${fn}`, args, bearer);
+
+export type ExchangeFields = {
+  name: string;
+  budget: string;
+  date: string;
+  message: string;
+  occasion: Occasion;
+  theme: Theme;
+};
 
 export const api = {
-  createExchange: (a: {
-    name: string;
-    budget: string;
-    date: string;
-    message: string;
-    organizerName: string;
-    organizerEmail: string;
-    takesPart: boolean;
-  }) =>
+  createExchange: (a: ExchangeFields & { organizerName: string; organizerEmail: string; takesPart: boolean }) =>
     rpc<{ token: string; invite_code: string }>("create_exchange", {
       p_name: a.name,
       p_budget: a.budget,
@@ -56,14 +58,22 @@ export const api = {
       p_organizer_name: a.organizerName,
       p_organizer_email: a.organizerEmail,
       p_takes_part: a.takesPart,
+      p_occasion: a.occasion,
+      p_theme: a.theme,
     }),
   /** null when the invite code is unknown. */
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, email: string) =>
     rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, p_email: email }),
+  /** null when the personal invite was already used or never existed. */
+  getClaim: (code: string) => rpc<Claim | null>("get_claim", { p_code: code }),
+  claim: (code: string) => rpc<{ token: string }>("claim_spot", { p_code: code }),
   /** null when the private link is unknown (or the person was removed). */
   view: (token: string) => rpc<MyView | null>("get_my_view", { p_token: token }),
-  saveWish: (token: string, item: { id?: string; title: string; url: string; price: string; notes: string }) =>
+  saveWish: (
+    token: string,
+    item: { id?: string; title: string; url: string; price: string; notes: string; image_url?: string | null },
+  ) =>
     rpc<{ id: string }>("save_wish_item", {
       p_token: token,
       p_id: item.id ?? null,
@@ -71,18 +81,26 @@ export const api = {
       p_url: item.url,
       p_price: item.price,
       p_notes: item.notes,
+      p_image_url: item.image_url ?? null,
     }),
   deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
   send: (token: string, to: "giftee" | "santa", body: string) =>
     rpc("send_message", { p_token: token, p_to: to, p_body: body }),
-  updateExchange: (token: string, e: { name: string; budget: string; date: string; message: string }) =>
+  updateExchange: (token: string, e: ExchangeFields) =>
     rpc("update_exchange", {
       p_token: token,
       p_name: e.name,
       p_budget: e.budget,
       p_exchange_date: e.date || null,
       p_message: e.message,
+      p_occasion: e.occasion,
+      p_theme: e.theme,
     }),
+  /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
+  setDrawSchedule: (token: string, drawAt: string | null) =>
+    rpc("set_draw_schedule", { p_token: token, p_draw_at: drawAt }),
+  addPerson: (token: string, name: string) =>
+    rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name }),
   addExclusion: (token: string, a: string, b: string) => rpc("add_exclusion", { p_token: token, p_a: a, p_b: b }),
   removeExclusion: (token: string, id: string) => rpc("remove_exclusion", { p_token: token, p_id: id }),
   removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
@@ -90,4 +108,17 @@ export const api = {
     rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),
   resetDraw: (token: string) => rpc("reset_draw", { p_token: token }),
   draw: (token: string) => call<{ ok: true; count: number }>("/functions/v1/draw", { token }),
+  /** Best-effort product photo for a wishlist link; null when none was found. */
+  linkImage: async (url: string): Promise<string | null> => {
+    try {
+      const r = await call<{ image: string | null }>("/functions/v1/link-preview", { url });
+      return r.image;
+    } catch {
+      return null;
+    }
+  },
+  // Accounts (signed-in only)
+  linkAccount: (accessToken: string, tokens: string[]) =>
+    rpc<number>("link_account", { p_tokens: tokens }, accessToken),
+  accountLinks: (accessToken: string) => rpc<{ token: string }[]>("account_links", {}, accessToken),
 };

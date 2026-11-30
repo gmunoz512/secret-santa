@@ -1,9 +1,13 @@
-"""Full user-flow check in real browsers (phone + desktop).
+"""Full user-flow check in real browsers (organizer on desktop, guests on phones).
 
 Usage: python3 scripts/e2e_flow.py <base_url> <out_dir>
-Creates an exchange, joins 3 people, adds wishlist items and an exclusion,
-draws names, reveals a match, and exchanges anonymous messages. Saves
-screenshots of each key screen at 390x844 (phone) and 1440x900 (desktop).
+
+Fresh device -> splash -> continue without an account -> welcome -> the
+7-step wizard (Hanukkah, Snowy trees theme, one person added by name) ->
+All Set -> exchange page. Three people join by invite link, one claims the
+organizer's personal link, wishlists are made (with a product photo found by
+link-preview), a restriction is added, names are drawn, every match is
+checked, and anonymous messages go both ways. Saves screenshots on the way.
 """
 import re, sys, time
 from pathlib import Path
@@ -24,129 +28,144 @@ def ctx(browser, size):
     return p
 
 def shot(page, name, full=True):
-    page.wait_for_timeout(400)
+    page.wait_for_load_state("networkidle"); page.wait_for_timeout(400)
     page.screenshot(path=str(OUT / f"{name}.png"), full_page=full)
     print("shot", name)
+
+def token_of(page):
+    return re.search(r"/p/([A-Za-z0-9_-]{16,64})", page.url).group(1)
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     stamp = time.strftime("%H%M%S")
+    title = f"Munoz family Hanukkah {stamp}"
 
-    # Organizer on desktop
+    # --- Organizer, fresh desktop: splash -> wizard -> All Set ---
     org = ctx(b, DESK)
-    org.goto(BASE + "/"); shot(org, "desktop-01-home")
-    org.get_by_role("link", name="Create group").first.click()
-    org.get_by_label("Name", exact=True).fill(f"Munoz family Christmas {stamp}")
-    org.get_by_label("Budget").fill("$40")
-    org.get_by_label("Gift swap day").fill("2026-12-24")
-    org.get_by_label("Note to everyone").fill("We'll swap after dinner on the 24th. Homemade gifts count!")
-    org.get_by_label("Your name").fill("German")
-    shot(org, "desktop-02-new-exchange")
-    org.get_by_role("button", name="Create group").click()
-    org.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+$"))
-    org_url = org.url
-    expect(org.get_by_text("Your exchange is ready.")).to_be_visible()
-    shot(org, "desktop-03-organizer-welcome")
-    invite = org.locator(".share__url").nth(1).inner_text()
-    invite_url = "https://" + invite if not invite.startswith("localhost") else "http://" + invite
-    print("invite", invite_url)
+    org.goto(BASE + "/"); org.wait_for_url("**/start"); shot(org, "desktop-01-splash", full=False)
+    org.get_by_role("link", name="Get Started").click()
+    expect(org.get_by_role("heading", name="Create Your Account")).to_be_visible()
+    org.get_by_role("button", name="Continue without an account").click()
+    expect(org.get_by_role("heading", name=re.compile("Welcome to"))).to_be_visible()
+    org.get_by_role("link", name="Create an Exchange").click()
+    nxt = lambda: org.locator(".wizard__foot .btn").click()
+    org.get_by_role("radio", name="Hanukkah").click(); nxt()
+    org.get_by_label("Exchange Name").fill(title)
+    org.get_by_label("Your Name").fill("German")
+    shot(org, "desktop-02-wizard-details"); nxt()
+    expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
+    org.fill("#add-person", "Dee"); org.locator(".add-person button").click()
+    expect(org.locator(".people-list__name", has_text="Dee")).to_be_visible(); nxt()
+    org.locator(".note-box textarea").fill("We'll swap on the last night. Homemade gifts count!"); nxt()
+    invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
+    invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
+    org.locator(".row-item", has_text="Dee").click()
+    claim_url = org.evaluate("navigator.clipboard.readText()")
+    assert "/claim/" in claim_url, claim_url
+    print("invite", invite_url, "claim", claim_url)
+    nxt()
+    org.get_by_role("radio", name="Snowy trees").click(); nxt()
+    org.wait_for_url(re.compile(r"/ready/")); expect(org.get_by_role("heading", name="All Set!")).to_be_visible()
+    shot(org, "desktop-03-all-set")
+    org.get_by_role("link", name="View Exchange").click()
+    org.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+")); org_token = token_of(org); org_url = f"{BASE}/p/{org_token}"
+    expect(org.locator(".xcard")).to_contain_text(title)
+    expect(org.locator(".xcard img").first).to_have_attribute("src", re.compile("theme-snow"))
+    shot(org, "desktop-04-exchange-setup")
 
+    # --- Guests join on phones; Dee claims her personal link ---
     people = {}
     for i, name in enumerate(["Ana", "Ben", "Cy"]):
-        p = ctx(b, PHONE)
-        p.goto(invite_url)
-        expect(p.get_by_role("heading", name=re.compile("Munoz family"))).to_be_visible()
-        if i == 0: shot(p, "phone-04-join")
-        p.get_by_label("Your name").fill(name)
-        p.get_by_role("button", name="Join exchange").click()
-        p.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+$"))
+        p = ctx(b, PHONE); p.goto(invite_url)
+        expect(p.get_by_role("heading", name=title)).to_be_visible()
+        expect(p.locator(".invite-head img")).to_have_attribute("src", re.compile("theme-snow"))
+        if i == 0: shot(p, "phone-05-join")
+        p.get_by_label("Your name").fill(name); p.get_by_role("button", name="Join exchange").click()
+        p.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+"))
         expect(p.get_by_text("You're in.")).to_be_visible()
-        if i == 0: shot(p, "phone-05-joined-welcome")
+        if i == 0: shot(p, "phone-06-joined")
         people[name] = p
+    dee = ctx(b, PHONE); dee.goto(claim_url)
+    dee.get_by_role("button", name="I'm Dee, open my page").click()
+    dee.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+")); people["Dee"] = dee
+    again = ctx(b, PHONE); again.goto(claim_url)
+    expect(again.get_by_text(re.compile("already (been )?used", re.I)).first).to_be_visible(); again.context.close()
 
-    # Duplicate name is rejected with a clear message
     d = ctx(b, PHONE); d.goto(invite_url)
     d.get_by_label("Your name").fill("ana"); d.get_by_role("button", name="Join exchange").click()
     expect(d.get_by_role("alert")).to_contain_text("already joined"); d.context.close()
 
-    # Wishlists
-    for name, items in {"Ben": [("Wool socks, size M", "https://www.etsy.com/listing/123", "$18", "Any colour but yellow"), ("Pour-over coffee kettle", "", "$35", "")], "Ana": [("A good mystery novel", "", "", "Already read all Agatha Christie")], "Cy": [("Board game: Wingspan", "https://stonemaiergames.com/games/wingspan/", "$55", "")]}.items():
-        p = people[name]
-        p.get_by_role("button", name="Wishlist", exact=True).click()
+    # --- Wishlists ---
+    lists = {
+        "Ben": [("Bellroy Tokyo Tote", "https://bellroy.com/products/tokyo-tote", "$129", "Any colour but yellow"), ("Pour-over coffee kettle", "", "$35", "")],
+        "Ana": [("A good mystery novel", "", "", "Already read all Agatha Christie")],
+        "Cy": [("Board game: Wingspan", "", "$55", "")],
+        "Dee": [("Wool socks", "", "$18", "Size M")],
+    }
+    for name, items in lists.items():
+        p = people[name]; p.goto(f"{BASE}/p/{token_of(p)}/wishlist")
         for t, u, pr, n in items:
-            p.get_by_role("button", name="Add an item").click()
+            p.get_by_role("button", name="Add an item").first.click()
             p.get_by_label("What would you like?").fill(t)
             p.get_by_label("Link").fill(u); p.get_by_label("Price").fill(pr); p.get_by_label("Notes").fill(n)
             p.get_by_role("button", name="Add to wishlist").click()
-            expect(p.locator(".wish__title", has_text=t)).to_be_visible()
-        if name == "Ben": shot(p, "phone-06-my-wishlist")
-    # Edit + remove an item
+            expect(p.locator(".wish-row__title", has_text=t)).to_be_visible(timeout=20000)
     ben = people["Ben"]
-    ben.get_by_role("button", name="Edit").nth(1).click()
+    expect(ben.locator(".wish-row", has_text="Tokyo Tote").locator("img.wish-row__img")).to_be_visible()
+    shot(ben, "phone-07-my-wishlist")
+    ben.get_by_role("button", name="Edit Pour-over coffee kettle").click()
     ben.get_by_label("Price").fill("$30"); ben.get_by_role("button", name="Save changes").click()
-    expect(ben.locator(".wish__price", has_text="$30")).to_be_visible()
+    expect(ben.locator(".wish-row__price", has_text="$30")).to_be_visible()
 
-    # Organizer: exclusion + draw
-    org.goto(org_url)
-    org.get_by_role("button", name="Organize").click()
-    expect(org.locator(".person__name", has_text="Cy")).to_be_visible()
-    org.locator("#pair-a").select_option(label="Ana"); org.locator("#pair-b").select_option(label="Ben")
-    org.get_by_role("button", name="Keep apart").click()
-    expect(org.locator(".pair", has_text="Ana")).to_be_visible()
-    shot(org, "desktop-07-organize-before-draw")
-    org.get_by_role("button", name="Draw names").click()
+    # --- Organizer: restriction + draw ---
+    org.goto(f"{org_url}/manage")
+    expect(org.locator(".people-list__name", has_text="Cy")).to_be_visible()
+    org.get_by_role("button", name="Keep Ana apart from someone").click()
+    org.locator(".sheet .row-item", has_text="Ben").click()
+    expect(org.locator(".pair-chips")).to_contain_text("Ana")
+    shot(org, "desktop-08-manage")
+    org.goto(f"{org_url}/draw"); org.get_by_role("button", name="Draw Names").click()
     expect(org.get_by_text("Names drawn. Tell everyone")).to_be_visible()
-    shot(org, "desktop-08-organize-after-draw")
+    org.goto(org_url); expect(org.locator(".pill", has_text="Names Drawn").first).to_be_visible()
+    shot(org, "desktop-09-exchange-drawn")
 
-    # Organizer as participant on desktop: reveal
-    org.get_by_role("button", name="Your match").click()
-    shot(org, "desktop-09-match-sealed", full=False)
-    org.locator(".tag__card").click(); org.wait_for_timeout(1200)
-    shot(org, "desktop-10-match-revealed")
-
-    # Everyone's match is valid
+    # --- Every match is valid ---
     matches = {}
-    for name, p in people.items():
-        p.reload(); p.get_by_role("button", name="Your match").click()
+    everyone = dict(people, German=org)
+    for name, p in everyone.items():
+        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match")
         p.locator(".tag__card").click(); p.wait_for_timeout(1000)
-        matches[name] = p.locator(".tag__name").inner_text()
-    matches["German"] = org.locator(".tag__name").inner_text()
+        matches[name] = p.locator(".tag__name").inner_text().split(" ")[0]
     print("matches", matches)
     assert all(g != r for g, r in matches.items()), "self draw"
     assert sorted(matches.values()) == sorted(matches.keys()), "not a permutation"
     assert matches["Ana"] != "Ben" and matches["Ben"] != "Ana", "exclusion broken"
+    shot(org, "desktop-10-match")
+    shot(people["Ana"], "phone-10-match")
 
-    ana = people["Ana"]
-    shot(ana, "phone-11-match-revealed")
-    ana.locator("#msg-giftee").fill("Hi! Do you like dark or milk chocolate?")
-    ana.get_by_role("button", name="Send").first.click()
+    # --- Anonymous messages both ways ---
+    ana = people["Ana"]; ana.goto(f"{BASE}/p/{token_of(ana)}/chat")
+    ana.locator("textarea").fill("Hi! Do you like dark or milk chocolate?")
+    ana.get_by_role("button", name="Send").click()
     expect(ana.locator(".bubble--mine", has_text="dark or milk")).to_be_visible()
-
-    giftee = matches["Ana"]
-    gp = org if giftee == "German" else people[giftee]
-    gp.reload(); gp.get_by_role("button", name="Your match").click()
+    gp = everyone[matches["Ana"]]
+    gp.goto(f"{BASE}/p/{token_of(gp) if gp is not org else org_token}/chat")
+    gp.get_by_role("tab", name="From your Santa").click()
     expect(gp.locator(".bubble", has_text="dark or milk")).to_be_visible()
-    assert "Ana" not in gp.locator("#santa").locator("..").inner_text(), "santa identity leaked"
-    gp.locator("#msg-santa").fill("Dark, the darker the better!")
-    gp.locator("#msg-santa").locator("..").get_by_role("button", name="Send").click()
+    assert "Ana" not in gp.locator(".bubble", has_text="dark or milk").inner_text(), "santa identity leaked"
+    gp.locator("textarea").fill("Dark, the darker the better!"); gp.get_by_role("button", name="Send").click()
     expect(gp.locator(".bubble--mine", has_text="darker")).to_be_visible()
-    shot(gp, ("desktop" if gp is org else "phone") + "-12-santa-thread")
-    ana.reload(); ana.get_by_role("button", name="Your match").click()
-    expect(ana.locator(".bubble", has_text="darker")).to_be_visible()
-    shot(ana, "phone-13-reply-received")
+    shot(gp, ("desktop" if gp is org else "phone") + "-11-santa-thread")
+    ana.reload(); expect(ana.locator(".bubble", has_text="darker")).to_be_visible()
 
-    # Group tab + phone views of other screens
-    ana.get_by_role("button", name="Group", exact=True).click(); shot(ana, "phone-14-group")
-    p = ctx(b, PHONE); p.goto(BASE + "/"); shot(p, "phone-15-home-empty")
-    p.goto(BASE + "/p/doesnotexist0000000000"); expect(p.get_by_text("Nothing under this tree.")).to_be_visible(); shot(p, "phone-16-bad-link")
-    p.goto(org_url); p.get_by_role("button", name="Organize").click(); shot(p, "phone-17-organize-drawn")
-    ana.goto(BASE + "/"); shot(ana, "phone-18-home-with-saved")
-    d = ctx(b, DESK); d.goto(invite_url); shot(d, "desktop-19-join-closed")
-
+    # --- Odds and ends ---
+    p = ctx(b, PHONE)
+    p.goto(BASE + "/p/doesnotexist0000000000"); expect(p.get_by_text("Nothing under this tree.")).to_be_visible(); shot(p, "phone-12-bad-link")
+    dd = ctx(b, DESK); dd.goto(invite_url); shot(dd, "desktop-13-join-closed")
     b.close()
 
-# The flow deliberately triggers one duplicate-name join (409).
-expected = ["status of 409"]
+# The flow deliberately triggers one duplicate-name join (409) and one reused claim link (404).
+expected = ["status of 409", "status of 404"]
 bad = [e for e in errors if not any(x in e for x in expected)]
 print("ERRORS:", bad if bad else "none")
 print("ORG_URL", org_url)

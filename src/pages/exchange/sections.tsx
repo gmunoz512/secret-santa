@@ -1,0 +1,426 @@
+// The panels behind each row on the exchange page (screens 13 and 14).
+import { useEffect, useState, type FormEvent } from "react";
+import { GiftTag } from "../../components/GiftTag";
+import { Thread } from "../../components/Thread";
+import { WishList, WishlistEditor } from "../../components/Wishlist";
+import { Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
+import { Icon } from "../../components/Icon";
+import { copyText, toast } from "../../components/Toast";
+import { ErrorNote, ShareLink } from "../../components/ui";
+import { api } from "../../lib/api";
+import { BUDGETS, OCCASIONS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
+import { formatDate } from "../../lib/format";
+import { incomingCount } from "../../lib/groups";
+import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
+import type { MyView } from "../../lib/types";
+
+export type Props = { token: string; view: MyView; reload: () => Promise<void> };
+
+function useRun(reload: () => Promise<void>) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async (fn: () => Promise<unknown>, done?: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+      await reload();
+      if (done) toast(done);
+      return true;
+    } catch (e) {
+      setError((e as Error).message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, run };
+}
+
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+export function InviteSection({ view }: Props) {
+  const { exchange, participants } = view;
+  const url = `${location.origin}/join/${exchange.invite_code}`;
+  const pending = participants.filter((p) => p.pending && p.claim_code);
+  return (
+    <div className="section-stack">
+      <p className="muted">Anyone with the link can join with just their name. Each person gets their own private page.</p>
+      <InviteActions url={url} exchangeName={exchange.name} organizer={exchange.organizer_name} />
+      {pending.length > 0 && (
+        <div>
+          <h3 className="subhead">Personal invites</h3>
+          <p className="muted">For people you added by name. Each link works once.</p>
+          <ul className="rows">
+            {pending.map((p) => (
+              <li key={p.id}>
+                <button type="button" className="row-item" onClick={() => copyText(`${location.origin}/claim/${p.claim_code}`, `${p.name}'s invite copied`)}>
+                  <Initial name={p.name} />
+                  <span className="row-item__text"><span className="row-item__label">{p.name}</span><span className="row-item__sub">Copy personal link</span></span>
+                  <Icon name="copy" size={18} className="row-item__chev" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ManageSection({ token, view, reload }: Props) {
+  const { participants, exclusions, me, exchange } = view;
+  const drawn = exchange.status === "drawn";
+  const { busy, error, run } = useRun(reload);
+  const [name, setName] = useState("");
+  const [pairFor, setPairFor] = useState<string | null>(null);
+  const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? "Someone";
+  const inDraw = participants.filter((p) => p.takes_part);
+
+  return (
+    <div className="section-stack">
+      {!drawn && (
+        <form className="add-person" onSubmit={async (e) => { e.preventDefault(); if (name.trim() && (await run(() => api.addPerson(token, name.trim()), `${name.trim()} added`))) setName(""); }}>
+          <label htmlFor="manage-add" className="visually-hidden">Add someone by name</label>
+          <input id="manage-add" maxLength={60} placeholder="Add someone by name" value={name} onChange={(e) => setName(e.target.value)} />
+          <button className="btn btn--outline btn--pill" disabled={busy || !name.trim()}><Icon name="plus" size={18} /> Add</button>
+        </form>
+      )}
+      <p className="muted">{inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}</p>
+      <ul className="people-list">
+        {participants.map((p) => {
+          const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
+          return (
+            <li key={p.id} className="people-list__row">
+              <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+              <span className="people-list__name">
+                {p.name}{p.id === me.id && " (you)"}
+                <small>
+                  {p.is_organizer ? "Organizer" : p.pending ? "Invited, hasn't opened their link" : "Joined"}
+                  {!p.takes_part && " · sitting out"}
+                  {apart.length > 0 && ` · not with ${apart.map((x) => nameOf(x.a_id === p.id ? x.b_id : x.a_id)).join(", ")}`}
+                </small>
+              </span>
+              {!drawn && (
+                <span className="people-list__actions">
+                  <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={busy || participants.length < 2} onClick={() => setPairFor(p.id)}>
+                    <Icon name="pair" size={20} />
+                  </button>
+                  {p.id !== me.id && (
+                    <button type="button" className="round-btn" aria-label={`Remove ${p.name}`} disabled={busy} onClick={() => { if (confirm(`Remove ${p.name} from the exchange?`)) run(() => api.removePerson(token, p.id), `${p.name} removed`); }}>
+                      <Icon name="trash" size={18} />
+                    </button>
+                  )}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {(exclusions ?? []).length > 0 && (
+        <ul className="pair-chips">
+          {(exclusions ?? []).map((x) => (
+            <li key={x.id}>
+              {nameOf(x.a_id)} <span aria-hidden="true">⟷</span> {nameOf(x.b_id)}
+              {!drawn && (
+                <button type="button" aria-label={`Allow ${nameOf(x.a_id)} and ${nameOf(x.b_id)} to draw each other`} onClick={() => run(() => api.removeExclusion(token, x.id))}>
+                  <Icon name="close" size={14} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!drawn && (
+        <label className="check">
+          <input type="checkbox" checked={me.takes_part} disabled={busy} onChange={(e) => run(() => api.setTakesPart(token, e.target.checked))} />
+          <span>I'm in the draw myself</span>
+        </label>
+      )}
+      <ErrorNote>{error}</ErrorNote>
+      <Sheet open={pairFor !== null} onClose={() => setPairFor(null)} title={`Keep ${pairFor ? nameOf(pairFor) : ""} apart from…`}>
+        <div className="rows">
+          {participants.filter((p) => p.id !== pairFor).map((p) => (
+            <button key={p.id} type="button" className="row-item" disabled={busy} onClick={async () => { if (pairFor && (await run(() => api.addExclusion(token, pairFor, p.id), "Restriction added"))) setPairFor(null); }}>
+              <Initial name={p.name} />
+              <span className="row-item__text"><span className="row-item__label">{p.name}</span></span>
+              <Icon name="plus" size={18} className="row-item__chev" />
+            </button>
+          ))}
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+export function EditSection({ token, view, reload }: Props) {
+  const e = view.exchange;
+  const [form, setForm] = useState({
+    name: e.name, budget: e.budget ?? "", date: e.exchange_date ?? "", message: e.message ?? "",
+    occasion: e.occasion ?? "christmas", theme: e.theme ?? "giftbox",
+  });
+  const { busy, error, run } = useRun(reload);
+  const save = (ev: FormEvent) => {
+    ev.preventDefault();
+    run(() => api.updateExchange(token, form), "Details saved");
+  };
+  const budgets = BUDGETS.includes(form.budget) || form.budget === "" ? BUDGETS : [form.budget, ...BUDGETS];
+  return (
+    <form className="section-stack" onSubmit={save}>
+      <label className="ffield">
+        <span className="ffield__label">Exchange Name</span>
+        <input className="ffield__input" required maxLength={80} value={form.name} onChange={(ev) => setForm({ ...form, name: ev.target.value })} />
+      </label>
+      <div className="ffield-row">
+        <label className="ffield">
+          <span className="ffield__label">Exchange Date</span>
+          <input className="ffield__input" type="date" value={form.date} onChange={(ev) => setForm({ ...form, date: ev.target.value })} />
+        </label>
+        <label className="ffield">
+          <span className="ffield__label">Gift Budget (USD)</span>
+          <span className="ffield__wrap">
+            <select className="ffield__input" value={form.budget} onChange={(ev) => setForm({ ...form, budget: ev.target.value })}>
+              {budgets.map((b) => <option key={b} value={b}>{b}</option>)}
+              <option value="">No set budget</option>
+            </select>
+            <Icon name="chevronDown" size={18} className="ffield__caret" />
+          </span>
+        </label>
+      </div>
+      <label className="ffield">
+        <span className="ffield__label">Occasion</span>
+        <span className="ffield__wrap">
+          <select className="ffield__input" value={form.occasion} onChange={(ev) => setForm({ ...form, occasion: ev.target.value as typeof form.occasion })}>
+            {OCCASIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+          <Icon name="chevronDown" size={18} className="ffield__caret" />
+        </span>
+      </label>
+      <label className="ffield">
+        <span className="ffield__label">Note to everyone</span>
+        <textarea className="ffield__input" rows={4} maxLength={250} value={form.message} onChange={(ev) => setForm({ ...form, message: ev.target.value })} />
+      </label>
+      <fieldset className="ffield">
+        <legend className="ffield__label">Theme</legend>
+        <div className="tiles tiles--3 tiles--small" role="radiogroup" aria-label="Theme">
+          {THEMES.map((t) => (
+            <button key={t.id} type="button" role="radio" aria-checked={form.theme === t.id} aria-label={t.label} className={`tile tile--theme ${form.theme === t.id ? "is-selected" : ""}`} onClick={() => setForm({ ...form, theme: t.id })}>
+              <img src={themeImage(t.id, "sm")} alt="" className="tile__img" width={360} height={270} />
+              {form.theme === t.id && <span className="tile__check"><Icon name="check" size={14} strokeWidth={2.5} /></span>}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <ErrorNote>{error}</ErrorNote>
+      <button className="btn btn--red btn--pill btn--large" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+    </form>
+  );
+}
+
+export function DrawSection({ token, view, reload }: Props) {
+  const { exchange, participants, exclusions } = view;
+  const inDraw = participants.filter((p) => p.takes_part);
+  const pending = inDraw.filter((p) => p.pending).length;
+  const { busy, error, run } = useRun(reload);
+  const [at, setAt] = useState("");
+  const scheduled = exchange.draw_at;
+
+  return (
+    <div className="section-stack">
+      <div className="draw-summary">
+        <span><strong>{inDraw.length}</strong> in the draw</span>
+        <span><strong>{exclusions?.length ?? 0}</strong> {exclusions?.length === 1 ? "restriction" : "restrictions"}</span>
+        {pending > 0 && <span><strong>{pending}</strong> haven't opened their invite</span>}
+      </div>
+      {exchange.draw_error && <p className="error-note" role="alert">{exchange.draw_error}</p>}
+      <section className="panel panel--soft">
+        <h3 className="subhead"><Icon name="bolt" size={18} /> Draw names now</h3>
+        <p className="muted">
+          {inDraw.length < 3 ? `You need at least 3 people; you have ${inDraw.length}.` : "Everyone gets their match straight away and the group locks. Nobody sees the full list, including you."}
+        </p>
+        <button type="button" className="btn btn--red btn--pill btn--large" disabled={busy || inDraw.length < 3} onClick={() => run(() => api.draw(token), "Names drawn. Tell everyone to open their page.")}>
+          <Icon name="shuffle" size={18} /> {busy ? "Drawing…" : "Draw Names"}
+        </button>
+      </section>
+      <section className="panel panel--soft">
+        <h3 className="subhead"><Icon name="clock" size={18} /> Schedule a draw</h3>
+        {scheduled ? (
+          <>
+            <p>Names will be drawn automatically on <strong>{when(scheduled)}</strong>.</p>
+            <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={() => run(() => api.setDrawSchedule(token, null), "Schedule cleared")}>Cancel schedule</button>
+          </>
+        ) : (
+          <form className="schedule-form" onSubmit={(e) => { e.preventDefault(); if (at) run(() => api.setDrawSchedule(token, new Date(at).toISOString()), "Draw scheduled"); }}>
+            <label htmlFor="draw-at" className="visually-hidden">Draw date and time</label>
+            <input id="draw-at" className="ffield__input" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
+            <button className="btn btn--outline btn--pill" disabled={busy || !at}>Schedule</button>
+          </form>
+        )}
+      </section>
+      <ErrorNote>{error}</ErrorNote>
+    </div>
+  );
+}
+
+export function LinkSection({ token, view }: Props) {
+  const url = view.exchange.invite_code ? `${location.origin}/join/${view.exchange.invite_code}` : null;
+  return (
+    <div className="section-stack">
+      {url && (
+        <section className="panel qr-panel">
+          <QrCode text={url} size={200} label={`QR code to join ${view.exchange.name}`} />
+          <div>
+            <h3 className="subhead">Invite link</h3>
+            <p className="muted">Put the QR code on a screen at the party, or share the link.</p>
+            <ShareLink url={url} label="Invite link" shareText={`Join our Secret Santa: ${view.exchange.name}`} />
+          </div>
+        </section>
+      )}
+      <section className="panel">
+        <h3 className="subhead">Your private link</h3>
+        <p className="muted">There's no password: this link is how you get back in. Don't share it.</p>
+        <ShareLink url={`${location.origin}/p/${token}`} label="Your private link" />
+      </section>
+    </div>
+  );
+}
+
+export function MatchSection({ token, view }: Props) {
+  const { giftee, exchange } = view;
+  const [revealed, setRevealed] = useState(() => isRevealed(token));
+  if (!giftee) {
+    return (
+      <div className="match">
+        <div className="match__tag">
+          <GiftTag to="Not drawn yet" from={exchange.draw_at ? `Names are drawn ${when(exchange.draw_at)}` : `${exchange.organizer_name ?? "The organizer"} draws names once everyone's in`} size="md" />
+        </div>
+        <p className="muted match__hint">While you wait, add a few things to your wishlist.</p>
+      </div>
+    );
+  }
+  const first = giftee.name.split(" ")[0];
+  return (
+    <div className="match">
+      <div className="match__tag">
+        <GiftTag to={giftee.name} from="From you, secretly" sealed={!revealed} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
+      </div>
+      {revealed && (
+        <section className="section-stack">
+          <h3 className="subhead">{first}'s wishlist</h3>
+          {giftee.wishlist.length > 0 ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function WishlistSection({ token, view, reload }: Props) {
+  const [adding, setAdding] = useState(false);
+  return (
+    <div className="section-stack">
+      <div className="section-bar">
+        <p className="muted">Only the person who draws you can see this.</p>
+        <button type="button" className="round-btn round-btn--red" aria-label="Add an item" onClick={() => setAdding(true)}><Icon name="plus" /></button>
+      </div>
+      <WishlistEditor token={token} items={view.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
+    </div>
+  );
+}
+
+export function ChatSection({ token, view, reload }: Props) {
+  const { giftee, santa } = view;
+  const [revealed] = useState(() => isRevealed(token));
+  const [tab, setTab] = useState<"giftee" | "santa">(giftee && revealed ? "giftee" : "santa");
+  useEffect(() => {
+    setSeen(token, incomingCount(view));
+  }, [token, view]);
+  if (!giftee && !santa) return <p className="muted">Chat opens once names are drawn.</p>;
+  const first = giftee?.name.split(" ")[0] ?? "your giftee";
+  return (
+    <div className="section-stack">
+      <div className="seg" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "giftee"} className="seg__tab" onClick={() => setTab("giftee")}>{revealed ? `To ${first}` : "To your giftee"}</button>
+        <button type="button" role="tab" aria-selected={tab === "santa"} className="seg__tab" onClick={() => setTab("santa")}>From your Santa</button>
+      </div>
+      {tab === "giftee" && giftee && (
+        revealed ? (
+          <>
+            <p className="muted">Ask {first} anything. They'll see "Your Secret Santa", never your name.</p>
+            <Thread token={token} to="giftee" messages={giftee.thread} theirLabel={first} placeholder="Shoe size? Favourite colour? Allergies?" onSent={reload} />
+          </>
+        ) : (
+          <p className="muted">Turn over your gift tag in View My Match first, so you know who you're writing to.</p>
+        )
+      )}
+      {tab === "santa" && santa && (
+        <>
+          <p className="muted">Someone drew you. Answer their questions here; you won't see who they are.</p>
+          <Thread token={token} to="santa" messages={santa.thread} theirLabel="Secret Santa" placeholder="Leave a hint for your Secret Santa" onSent={reload} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function PeopleSection({ view }: Props) {
+  const { participants, me } = view;
+  return (
+    <ul className="people-list">
+      {participants.map((p) => (
+        <li key={p.id} className="people-list__row">
+          <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+          <span className="people-list__name">
+            {p.name}{p.id === me.id && " (you)"}
+            <small>
+              {[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
+            </small>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DetailsSection({ token, view, reload }: Props) {
+  const { exchange, me } = view;
+  const { busy, error, run } = useRun(reload);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const rows: [string, string][] = [
+    ["Occasion", occasionLabel(exchange.occasion)],
+    ["Exchange date", formatDate(exchange.exchange_date) ?? "Not set"],
+    ["Budget", exchange.budget ?? "No set budget"],
+    ["Organizer", exchange.organizer_name ?? "—"],
+    ["Draw", exchange.status === "drawn" ? `Names drawn${exchange.drawn_at ? ` ${new Date(exchange.drawn_at).toLocaleDateString()}` : ""}` : exchange.draw_at ? `Scheduled for ${when(exchange.draw_at)}` : "Not drawn yet"],
+  ];
+  return (
+    <div className="section-stack">
+      {exchange.message && <blockquote className="note">{exchange.message}</blockquote>}
+      <dl className="facts">
+        {rows.map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+      <section className="panel">
+        <h3 className="subhead">Your private link</h3>
+        <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
+      </section>
+      {me.is_organizer && exchange.status === "drawn" && (
+        <section className="panel">
+          <h3 className="subhead">Reset the draw</h3>
+          {confirmReset ? (
+            <>
+              <p>Everyone's match and all anonymous messages will be deleted, and you can draw again.</p>
+              <div className="row">
+                <button type="button" className="btn btn--danger btn--outline btn--pill" disabled={busy} onClick={async () => { if (await run(() => api.resetDraw(token), "Draw reset")) setConfirmReset(false); }}>Reset the draw</button>
+                <button type="button" className="btn btn--quiet" onClick={() => setConfirmReset(false)}>Keep it</button>
+              </div>
+            </>
+          ) : (
+            <button type="button" className="btn btn--outline btn--pill" onClick={() => setConfirmReset(true)}>Reset the draw…</button>
+          )}
+        </section>
+      )}
+      <ErrorNote>{error}</ErrorNote>
+    </div>
+  );
+}

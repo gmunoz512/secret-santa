@@ -1,4 +1,4 @@
-// Minimal client-side router: five routes don't need a dependency.
+// Minimal client-side router: a handful of routes don't need a dependency.
 import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
 const EVENT = "santaclaude:navigate";
@@ -17,6 +17,8 @@ export function useLocation() {
     const update = () => setLoc(read());
     window.addEventListener("popstate", update);
     window.addEventListener(EVENT, update);
+    // A child may have navigated in its own effect before this listener existed.
+    update();
     return () => {
       window.removeEventListener("popstate", update);
       window.removeEventListener(EVENT, update);

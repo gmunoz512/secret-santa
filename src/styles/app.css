@@ -20,6 +20,7 @@
 
   --font-display: "Fraunces", "Didot", Georgia, serif;
   --font-body: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font-script: "Great Vibes", "Snell Roundhand", cursive;
 
   --r-s: 10px;
   --r-m: 14px;
@@ -594,7 +595,7 @@ img { max-width: 100%; display: block; }
 
 .pill--ready { background: #e6efe5; color: #2f6b3c; }
 .pill--waiting { background: #f6ecd6; color: #8a6420; }
-.pill--drawn { background: #f6e2df; color: var(--red); }
+.pill--drawn { background: var(--green); color: #f3ead8; }
 
 /* stats: stacked list on phone, divided row on desktop */
 

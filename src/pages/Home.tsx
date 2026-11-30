@@ -1,38 +1,59 @@
-import { GroupList, GroupsHeader } from "../components/GroupList";
-import { Hero } from "../components/Hero";
-import { Icon, type IconName } from "../components/Icon";
+import { useEffect } from "react";
+import { GroupList } from "../components/GroupList";
+import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { Link } from "../lib/router";
+import { Link, navigate } from "../lib/router";
+import { getDisplayName, isOnboarded } from "../lib/saved";
+import { useGroups } from "../lib/groups";
 
-const MORE: { href: string; icon: IconName; title: string; line: string }[] = [
-  { href: "/new", icon: "plus", title: "Create a new group", line: "Set up another exchange in minutes" },
-  { href: "/wishes", icon: "heart", title: "Build your wishlist", line: "Share gift ideas to make gifting easier" },
-  { href: "/ideas", icon: "sparkle", title: "Find gift inspiration", line: "Thoughtful ideas for every budget" },
-];
-
+/** Screen 4: greeting, the two ways to start, then your exchanges. */
 export function Home() {
+  const { groups } = useGroups();
+  const name = getDisplayName().split(" ")[0];
+
+  useEffect(() => {
+    if (!isOnboarded()) navigate("/start", { replace: true });
+  }, []);
+
   return (
     <Shell>
-      <Hero />
-      <hr className="rule" />
-      <section aria-labelledby="groups-title" className="home-groups">
-        <GroupsHeader />
-        <GroupList limit={3} />
-      </section>
-      <section className="more" aria-labelledby="more-title">
-        <h2 id="more-title" className="section-head__title">More from Santaclaude</h2>
-        <div className="more__grid">
-          {MORE.map((m) => (
-            <Link key={m.title} href={m.href} className="more-card">
-              <span className="more-card__icon"><Icon name={m.icon} /></span>
-              <span className="more-card__text">
-                <strong>{m.title}</strong>
-                <span>{m.line}</span>
-              </span>
-              <Icon name="chevronRight" className="more-card__chev" />
-            </Link>
-          ))}
+      <section className="home">
+        <div className="home__hello">
+          <h1 className="home__hi">
+            Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span>
+          </h1>
+          <p className="muted">Ready to plan some gift magic?</p>
         </div>
+
+        <div className="home__cards">
+          <Link href="/new/occasion" className="start-card start-card--red">
+            <span className="start-card__icon"><Icon name="gift" size={30} /></span>
+            <span className="start-card__row">
+              <span className="start-card__title">Create New Exchange</span>
+              <Icon name="chevronRight" size={22} />
+            </span>
+            <span className="start-card__sub">Occasion, budget, invites and the draw, step by step.</span>
+          </Link>
+          <Link href="/quick" className="start-card start-card--photo">
+            <img src="/img/quickstart.webp" alt="" className="start-card__bg" width={1024} height={576} />
+            <span className="start-card__shade" />
+            <span className="start-card__title start-card__title--big">Quick Start<br />Secret Santa</span>
+            <span className="start-card__row">
+              <span className="start-card__sub">Set it up in under 2 minutes</span>
+              <Icon name="arrowRight" size={20} />
+            </span>
+          </Link>
+        </div>
+
+        {groups && groups.length > 0 && (
+          <div className="home__list">
+            <div className="section-head">
+              <h2 className="section-head__title section-head__title--sm">Your exchanges</h2>
+              <Link href="/exchanges" className="see-all">See all <Icon name="chevronRight" size={16} /></Link>
+            </div>
+            <GroupList limit={3} />
+          </div>
+        )}
       </section>
     </Shell>
   );

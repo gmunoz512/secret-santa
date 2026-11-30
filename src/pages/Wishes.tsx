@@ -1,76 +1,106 @@
-import { useEffect } from "react";
+import { useState } from "react";
+import { BackBar } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { WishList, WishlistEditor } from "../components/Wishlist";
 import { useGroups } from "../lib/groups";
+import { IDEAS } from "../lib/ideas";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
+import type { MyView } from "../lib/types";
 
-export function Wishes() {
+/** Screen 15: My Wishlist, with Gift Ideas for the person you're buying for. */
+export function Wishes({ initialTab }: { initialTab: string | null }) {
   const { groups, reload } = useGroups();
   const mine = (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
-
-  useEffect(() => {
-    if (!groups || !location.hash) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [groups]);
+  const [tab, setTab] = useState<"list" | "ideas">(initialTab === "ideas" ? "ideas" : "list");
+  const [picked, setPicked] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
+  const [adding, setAdding] = useState(false);
+  const current = mine.find((g) => g.saved.token === picked) ?? mine[0];
 
   return (
-    <Shell>
-      <div className="page-head">
-        <h1 className="section-head__title">Wishes</h1>
-        <p className="muted page-head__note">Your wishlist for each group, and the list of the person you're buying for. Only your Secret Santa sees your list.</p>
-      </div>
-
-      {groups === null && <p className="muted loading">Loading your wishlists…</p>}
-      {groups !== null && mine.length === 0 && (
-        <div className="empty-card">
-          <span className="group-card__icon"><Icon name="heart" size={24} /></span>
-          <div>
-            <h3>No wishlists yet</h3>
-            <p className="muted">Join or create a group and you'll get a wishlist for it here.</p>
-          </div>
-          <Link href="/new" className="btn btn--red"><Icon name="plus" /> Create group</Link>
+    <Shell chrome="back">
+      <div className="wishlist-page">
+        <div className="wishlist-page__head">
+          <BackBar href="/" label="Home" />
+          <h1 className="flow-title">My Wishlist</h1>
+          {tab === "list" && current && (
+            <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={24} />
+            </button>
+          )}
         </div>
-      )}
 
-      <div className="wishes-page">
-        {mine.map(({ saved, view }) => {
-          const v = view!;
-          const revealed = isRevealed(saved.token);
-          const first = v.giftee?.name.split(" ")[0];
-          return (
-            <section key={saved.token} id={saved.token} className="panel wish-group" aria-labelledby={`wg-${saved.token}`}>
-              <div className="wish-group__head">
-                <span className="group-card__icon"><Icon name="gift" size={22} /></span>
-                <h2 id={`wg-${saved.token}`} className="wish-group__title">
-                  <Link href={`/p/${saved.token}`}>{v.exchange.name}</Link>
-                </h2>
-              </div>
-              <div className="wish-group__cols">
-                <div>
-                  <h3 className="subhead">Your wishlist</h3>
-                  <WishlistEditor token={saved.token} items={v.my_wishlist} onChange={reload} />
-                </div>
-                <div>
-                  <h3 className="subhead">{v.giftee && revealed ? `${first}'s wishlist` : "Your match's wishlist"}</h3>
-                  {!v.giftee ? (
-                    <p className="muted">You'll see it here once names are drawn.</p>
-                  ) : !revealed ? (
-                    <p className="muted">
-                      <Link href={`/p/${saved.token}?tab=match`}>Turn over your gift tag</Link> to see who you drew and what they'd like.
-                    </p>
-                  ) : v.giftee.wishlist.length ? (
-                    <WishList items={v.giftee.wishlist} />
-                  ) : (
-                    <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${saved.token}?tab=match`}>Ask them a question</Link>.</p>
-                  )}
-                </div>
-              </div>
-            </section>
-          );
-        })}
+        <div className="seg seg--red" role="tablist" aria-label="Wishlist">
+          <button type="button" role="tab" aria-selected={tab === "list"} className="seg__tab" onClick={() => setTab("list")}>My List</button>
+          <button type="button" role="tab" aria-selected={tab === "ideas"} className="seg__tab" onClick={() => setTab("ideas")}>Gift Ideas</button>
+        </div>
+
+        {groups === null && <p className="muted loading">Loading your wishlists…</p>}
+        {groups !== null && mine.length === 0 && (
+          <div className="empty-card">
+            <span className="group-card__icon"><Icon name="heart" size={24} /></span>
+            <div>
+              <h3>No wishlists yet</h3>
+              <p className="muted">You get a wishlist for each exchange you're in. Create one, or open an invite someone sent you.</p>
+            </div>
+            <Link href="/new/occasion" className="btn btn--red btn--pill"><Icon name="plus" /> Create an exchange</Link>
+          </div>
+        )}
+
+        {mine.length > 1 && (
+          <div className="pick-row" role="radiogroup" aria-label="Exchange">
+            {mine.map((g) => (
+              <button key={g.saved.token} type="button" role="radio" aria-checked={current === g} className="pick" onClick={() => setPicked(g.saved.token)}>
+                {g.view!.exchange.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {current && tab === "list" && (
+          <div className="wishlist-page__body">
+            <p className="muted wishlist-page__note">Only your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
+            <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
+          </div>
+        )}
+
+        {tab === "ideas" && (
+          <div className="wishlist-page__body ideas-tab">
+            {current && <GifteeIdeas token={current.saved.token} view={current.view!} />}
+            <div className="ideas">
+              {IDEAS.map((group) => (
+                <section key={group.budget} className="panel idea">
+                  <h2 className="idea__budget">{group.budget}</h2>
+                  <p className="muted">{group.note}</p>
+                  <ul className="idea__list">
+                    {group.items.map((i) => <li key={i}>{i}</li>)}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Shell>
+  );
+}
+
+function GifteeIdeas({ token, view }: { token: string; view: MyView }) {
+  const { giftee } = view;
+  if (!giftee) return <p className="panel muted">Once names are drawn, your giftee's wishlist shows up here first.</p>;
+  if (!isRevealed(token)) {
+    return (
+      <p className="panel muted">
+        <Link href={`/p/${token}/match`}>Turn over your gift tag</Link> to see who you drew and what they'd like.
+      </p>
+    );
+  }
+  const first = giftee.name.split(" ")[0];
+  return (
+    <section className="panel">
+      <h2 className="subhead">{first}'s wishlist</h2>
+      {giftee.wishlist.length ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
+    </section>
   );
 }

@@ -1,6 +1,5 @@
-import { Shell } from "../components/Shell";
-
-const IDEAS: { budget: string; note: string; items: string[] }[] = [
+// Budget-based gift inspiration for the Wishlist page's Gift Ideas tab.
+export const IDEAS: { budget: string; note: string; items: string[] }[] = [
   {
     budget: "Under $15",
     note: "Small, useful, a little personal.",
@@ -22,25 +21,3 @@ const IDEAS: { budget: string; note: string; items: string[] }[] = [
     items: ["Concert or theatre tickets", "A pour-over coffee kit", "A weekend-ready duffel bag", "A dinner out at a place they keep mentioning", "A Kindle or e-reader"],
   },
 ];
-
-export function Ideas() {
-  return (
-    <Shell>
-      <div className="page-head">
-        <h1 className="section-head__title">Gift inspiration</h1>
-        <p className="muted page-head__note">Stuck? Start with your giftee's wishlist, ask them a question anonymously, then borrow from these.</p>
-      </div>
-      <div className="ideas">
-        {IDEAS.map((group) => (
-          <section key={group.budget} className="panel idea">
-            <h2 className="idea__budget">{group.budget}</h2>
-            <p className="muted">{group.note}</p>
-            <ul className="idea__list">
-              {group.items.map((i) => <li key={i}>{i}</li>)}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </Shell>
-  );
-}

@@ -6,6 +6,7 @@ Read these first, in order: `CONTRACT.md` (architecture + security rules),
 - Run `npm run verify` before every commit. Never bypass it; `npm run build` runs it anyway.
 - Never weaken the data access rules in CONTRACT.md to fix a bug. If an RPC can't do something, add or change an RPC.
 - Schema change = new migration file + guard checks still pass + `npm run smoke:api` against the live project.
-- UI change = phone (390x844) and desktop (1440x900) screenshots of every main screen reviewed before calling it done (`npm run e2e` and `npm run screens`). Both layouts (bottom tabs on phone, sidebar on desktop) must keep working.
-- Never send email or messages to real people from tests. The smoke tests create throwaway exchanges with fake names.
+- UI change = phone (390x844) and desktop (1440x900) screenshots of every main screen reviewed before calling it done (`npm run e2e -- <url> <dir>` and `npm run screens -- <url> <dir>`, then contact sheets). Both layouts (bottom tabs on phone, sidebar on desktop) must keep working.
+- Never send email or messages to real people from tests. The smoke tests create throwaway exchanges with fake names. Don't trigger magic-link emails except to addresses German owns; use `@example.com` users confirmed in SQL for account tests.
+- Generated images: sources in `art/gen/*.jpg`, shipped as resized WebP in `public/img/` (occasions 360², themes 960×720 + 360×270 `-sm`, splash 1200×900, quick start 1024×576).
 - Owner: German Munoz. He has a design background: keep the UI specific and restrained; no generic template look.

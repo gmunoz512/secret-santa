@@ -1,34 +1,55 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { CornerRibbon } from "../components/Art";
+import { BackBar, Chip, MenuRow } from "../components/flow";
+import { Icon, type IconName } from "../components/Icon";
+import { Popover } from "../components/Popover";
 import { Shell } from "../components/Shell";
+import { copyText } from "../components/Toast";
 import { ShareLink } from "../components/ui";
 import { api, ApiError } from "../lib/api";
-import { countdownLabel, daysUntil, formatShortDate } from "../lib/format";
-import { groupStatus } from "../lib/groups";
-import { Icon } from "../components/Icon";
+import { occasionLabel, themeImage } from "../lib/catalog";
+import { formatShortDate } from "../lib/format";
+import { groupStatus, incomingCount } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
-import { remember } from "../lib/saved";
+import { forget, getSeen, remember } from "../lib/saved";
 import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
-import { MatchTab } from "./person/MatchTab";
-import { MyWishlistTab } from "./person/MyWishlistTab";
-import { GroupTab } from "./person/GroupTab";
-import { OrganizeTab } from "./person/OrganizeTab";
+import {
+  ChatSection, DetailsSection, DrawSection, EditSection, InviteSection, LinkSection, ManageSection,
+  MatchSection, PeopleSection, WishlistSection, type Props,
+} from "./exchange/sections";
 
-type Tab = "match" | "wishlist" | "group" | "organize";
 const POLL_MS = 10_000;
 
-const TABS: Tab[] = ["match", "wishlist", "group", "organize"];
-const asTab = (t: string | null): Tab | null => (TABS.includes(t as Tab) ? (t as Tab) : null);
+export const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details"] as const;
+export type Section = (typeof SECTIONS)[number];
 
-export function PersonPage({ token, fresh, initialTab }: { token: string; fresh: string | null; initialTab: string | null }) {
+const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) => ReactNode }> = {
+  invite: { label: "Invite Participants", icon: "send", panel: (p) => <InviteSection {...p} /> },
+  manage: { label: "Manage Participants", icon: "users", panel: (p) => <ManageSection {...p} /> },
+  edit: { label: "Edit Details", icon: "edit", panel: (p) => <EditSection {...p} /> },
+  draw: { label: "Draw Names", icon: "shuffle", panel: (p) => <DrawSection {...p} /> },
+  qr: { label: "View Link / QR", icon: "qr", panel: (p) => <LinkSection {...p} /> },
+  match: { label: "View My Match", icon: "gift", panel: (p) => <MatchSection {...p} /> },
+  wishlist: { label: "My Wishlist", icon: "heart", panel: (p) => <WishlistSection {...p} /> },
+  chat: { label: "Exchange Chat", icon: "message", panel: (p) => <ChatSection {...p} /> },
+  people: { label: "Participants", icon: "users", panel: (p) => <PeopleSection {...p} /> },
+  details: { label: "Exchange Details", icon: "info", panel: (p) => <DetailsSection {...p} /> },
+};
+
+function rowsFor(view: MyView): Section[] {
+  const { me, exchange } = view;
+  if (exchange.status === "drawn") {
+    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), "people", "details"];
+  }
+  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : [])];
+  return ["match", "wishlist", "people", "details"];
+}
+
+/** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
+export function PersonPage({ token, section: rawSection, fresh }: { token: string; section: string | null; fresh: string | null }) {
   const [view, setView] = useState<MyView | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<Tab | null>(asTab(initialTab));
-  const [lastInitial, setLastInitial] = useState(initialTab);
-  if (initialTab !== lastInitial) {
-    setLastInitial(initialTab);
-    if (asTab(initialTab)) setTab(asTab(initialTab));
-  }
   const [welcome] = useState(fresh);
 
   const load = useCallback(async () => {
@@ -40,19 +61,16 @@ export function PersonPage({ token, fresh, initialTab }: { token: string; fresh:
         return;
       }
       setView(v);
-      document.title = v.exchange.name;
+      document.title = `${v.exchange.name} | Santaclaude`;
     } catch (e) {
       if (e instanceof ApiError) setError(e.message);
     }
   }, [token]);
 
   useEffect(() => {
-    // Defer the first load a tick so state is set from a callback, not the effect body.
     const first = setTimeout(load, 0);
-    if (fresh || initialTab) navigate(`/p/${token}`, { replace: true });
-    const id = setInterval(() => {
-      if (document.visibilityState === "visible") load();
-    }, POLL_MS);
+    if (fresh) navigate(`/p/${token}`, { replace: true });
+    const id = setInterval(() => document.visibilityState === "visible" && load(), POLL_MS);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     return () => {
@@ -68,93 +86,96 @@ export function PersonPage({ token, fresh, initialTab }: { token: string; fresh:
   }, [token, view]);
 
   if (error && !view) return <NotFound message={error} />;
-  if (!view) return <Shell><p className="loading muted">Opening your page…</p></Shell>;
+  if (!view) return <Shell chrome="back"><p className="loading muted">Opening your exchange…</p></Shell>;
 
   const { exchange, me } = view;
   const drawn = exchange.status === "drawn";
-  const defaultTab: Tab = drawn ? (me.takes_part ? "match" : "organize") : me.is_organizer ? "organize" : "wishlist";
-  const active = tab ?? defaultTab;
-  const tabs: { id: Tab; label: string }[] = [
-    ...(me.takes_part ? [{ id: "match" as const, label: "Your match" }, { id: "wishlist" as const, label: "Wishlist" }] : []),
-    { id: "group", label: "Group" },
-    ...(me.is_organizer ? [{ id: "organize" as const, label: "Organize" }] : []),
-  ];
-  const date = formatShortDate(exchange.exchange_date);
+  const rows = rowsFor(view);
+  const asked = SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : null;
+  // Allow organizers to reach edit/manage/details after the draw from the … menu too.
+  const active: Section = asked ?? rows[0];
   const status = groupStatus(view);
-  const countdown = countdownLabel(daysUntil(exchange.exchange_date));
-  const selfUrl = `${location.origin}/p/${token}`;
+  const inDraw = view.participants.filter((p) => p.takes_part).length;
+  const unread = Math.max(0, incomingCount(view) - getSeen(token));
+  const base = `/p/${token}`;
+  const props = { token, view, reload: load };
 
   return (
-    <Shell>
-      <Link href="/groups" className="back-link">
-        <Icon name="chevronLeft" size={16} /> My groups
-      </Link>
-      <header className="exchange-head">
-        <div className="group-card__head">
-          <span className="group-card__icon"><Icon name="gift" size={24} /></span>
-          <div className="group-card__titles">
-            <p className="exchange-head__hi">Hi {me.name}</p>
-            <h1 className="exchange-head__title">{exchange.name}</h1>
-            <span className={`pill pill--${status.tone}`}>{status.label}</span>
-          </div>
+    <Shell chrome="back">
+      <div className={`xpage ${asked ? "xpage--section" : "xpage--menu"}`}>
+        <div className="xpage__menu">
+          <BackBar href="/exchanges" label="Exchanges" />
+          <article className="xcard">
+            <div className="xcard__banner">
+              <img src={themeImage(exchange.theme)} alt="" width={960} height={720} />
+              <CornerRibbon className="corner-ribbon corner-ribbon--card" />
+            </div>
+            <div className="xcard__body">
+              <div className="xcard__head">
+                <span className="xcard__icon"><Icon name="gift" size={26} /></span>
+                <div className="xcard__titles">
+                  <p className="xcard__occasion">{occasionLabel(exchange.occasion)}{me.is_organizer ? " · You're organizing" : ` · Hi ${me.name.split(" ")[0]}`}</p>
+                  <h1 className="xcard__title">{exchange.name}</h1>
+                </div>
+                <Popover label="More options" className="xcard__more" button={<span className="round-btn"><Icon name="more" /></span>}>
+                  {(close) => (
+                    <div className="menu">
+                      <button type="button" className="menu__item" onClick={() => { close(); copyText(`${location.origin}${base}`, "Your private link is copied. Keep it to yourself."); }}>
+                        <Icon name="link" /><span>Copy my private link</span>
+                      </button>
+                      {me.is_organizer && drawn && (
+                        <>
+                          <Link href={`${base}/edit`} className="menu__item" onClick={close}><Icon name="edit" /><span>Edit details</span></Link>
+                          <Link href={`${base}/details`} className="menu__item" onClick={close}><Icon name="shuffle" /><span>Reset the draw</span></Link>
+                        </>
+                      )}
+                      {me.is_organizer && !drawn && (
+                        <Link href={`${base}/details`} className="menu__item" onClick={close}><Icon name="info" /><span>Exchange details</span></Link>
+                      )}
+                      <button type="button" className="menu__item menu__item--danger" onClick={() => { close(); if (confirm(`Remove ${exchange.name} from this device? You can get back in with your private link.`)) { forget(token); navigate("/exchanges"); } }}>
+                        <Icon name="trash" /><span>Remove from this device</span>
+                      </button>
+                    </div>
+                  )}
+                </Popover>
+              </div>
+              <span className={`pill pill--${status.tone}`}>{status.label}</span>
+              <div className="chips">
+                <Chip icon="calendar">{formatShortDate(exchange.exchange_date) ?? "Date TBD"}</Chip>
+                <Chip icon="wallet">{exchange.budget ?? "No budget"}</Chip>
+                <Chip icon="users">{inDraw}</Chip>
+              </div>
+            </div>
+          </article>
+
+          {welcome && (
+            <div className="welcome" role="status">
+              <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're in."}</h2>
+              <p>This page is private to you. Keep the link somewhere safe: anyone with it can see your page.</p>
+              <ShareLink url={`${location.origin}${base}`} label="Your private link" />
+            </div>
+          )}
+
+          <nav className="rows" aria-label="Exchange">
+            {rows.map((r) => (
+              <MenuRow
+                key={r}
+                icon={META[r].icon}
+                label={META[r].label}
+                href={`${base}/${r}`}
+                active={active === r}
+                sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
+                trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
+              />
+            ))}
+          </nav>
         </div>
-        <dl className="stats">
-          <div className="stat">
-            <Icon name="calendar" className="stat__icon" />
-            <dt>Exchange date</dt>
-            <dd>
-              {date ?? "Not set"}
-              {countdown && <span className="stat__sub">{countdown}</span>}
-            </dd>
-          </div>
-          <div className="stat">
-            <Icon name="wallet" className="stat__icon" />
-            <dt>Budget</dt>
-            <dd>{exchange.budget ?? "Not set"}</dd>
-          </div>
-          <div className="stat">
-            <Icon name="users" className="stat__icon" />
-            <dt>Participants</dt>
-            <dd>{view.participants.filter((p) => p.takes_part).length}</dd>
-          </div>
-          <div className="stat">
-            <Icon name="clock" className="stat__icon" />
-            <dt>Draw status</dt>
-            <dd>{drawn ? "Names drawn" : "Not drawn yet"}</dd>
-          </div>
-        </dl>
-      </header>
 
-      {welcome && (
-        <div className="welcome" role="status">
-          <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're in."}</h2>
-          <p>
-            This page is private to you. It's how you'll see who you drew, so keep the link somewhere safe. Anyone with
-            it can see your page.
-          </p>
-          <ShareLink url={selfUrl} label="Your private link" />
-        </div>
-      )}
-
-      <nav className="tabs" aria-label="Sections">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className="tabs__tab"
-            aria-current={active === t.id ? "page" : undefined}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      <div className="tab-panel">
-        {active === "match" && <MatchTab token={token} view={view} reload={load} />}
-        {active === "wishlist" && <MyWishlistTab token={token} view={view} reload={load} />}
-        {active === "group" && <GroupTab view={view} selfUrl={selfUrl} />}
-        {active === "organize" && <OrganizeTab token={token} view={view} reload={load} />}
+        <section className="xpage__detail" aria-label={META[active].label}>
+          <BackBar href={base} label={exchange.name} />
+          <h2 className="xpage__title">{META[active].label}</h2>
+          {META[active].panel(props)}
+        </section>
       </div>
     </Shell>
   );

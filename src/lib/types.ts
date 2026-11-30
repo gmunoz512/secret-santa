@@ -4,6 +4,7 @@ export type WishItem = {
   url: string | null;
   price: string | null;
   notes: string | null;
+  image_url?: string | null;
 };
 
 export type Message = { id: string; mine: boolean; body: string; created_at: string };
@@ -14,7 +15,14 @@ export type Person = {
   is_organizer: boolean;
   takes_part: boolean;
   wish_count: number;
+  /** Added by the organizer and hasn't opened their personal invite yet. */
+  pending?: boolean;
+  /** Organizer only: the one-time code for a pending person's personal invite. */
+  claim_code?: string | null;
 };
+
+export type Occasion = "christmas" | "hanukkah" | "halloween" | "thanksgiving" | "newyear" | "other";
+export type Theme = "giftbox" | "ornaments" | "snow" | "red" | "lights" | "knit";
 
 export type ExchangeInfo = {
   name: string;
@@ -25,6 +33,12 @@ export type ExchangeInfo = {
   drawn_at?: string | null;
   invite_code?: string | null;
   organizer_name: string | null;
+  occasion?: Occasion;
+  theme?: Theme;
+  /** When a scheduled draw will run (null = the organizer draws by hand). */
+  draw_at?: string | null;
+  /** Organizer only: why the last scheduled draw couldn't run. */
+  draw_error?: string | null;
 };
 
 export type MyView = {
@@ -37,4 +51,6 @@ export type MyView = {
   santa: { thread: Message[] } | null;
 };
 
-export type Invite = Omit<ExchangeInfo, "invite_code" | "drawn_at"> & { people: string[] };
+export type Invite = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { people: string[] };
+
+export type Claim = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { person_name: string };

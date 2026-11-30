@@ -1,8 +1,12 @@
-// POST { token } — runs the Secret Santa draw for the organizer's exchange.
+// POST { token }  — runs the Secret Santa draw for the organizer's exchange.
+// POST { cron: true } — runs every scheduled draw whose time has passed
+//   (called each minute by pg_cron; only ever draws exchanges that are due,
+//   so it is safe without a secret).
 // The draw runs here (server side) so no browser, including the organizer's,
 // ever sees the full list of who drew whom.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { DrawError, drawNames, type Exclusion } from "../_shared/draw.ts";
+import { drawErrorMessage, runDueDraws, type Rpc } from "../_shared/scheduled.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -17,14 +21,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
 
-  let token: unknown;
+  let body: { token?: unknown; cron?: unknown };
   try {
-    ({ token } = await req.json());
+    body = await req.json();
   } catch {
     return json({ error: "Send a JSON body with your link token." }, 400);
-  }
-  if (typeof token !== "string" || token.length < 10 || token.length > 100) {
-    return json({ error: "This link doesn't match anyone." }, 400);
   }
 
   const supabase = createClient(
@@ -32,6 +33,20 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
+
+  if (body.cron === true) {
+    const rpc: Rpc = async (fn, args) => {
+      const { data, error } = await supabase.rpc(fn, args);
+      return { data, error };
+    };
+    const result = await runDueDraws(rpc);
+    return json({ ok: true, drawn: result.drawn.length, failed: result.failed.length });
+  }
+
+  const token = body.token;
+  if (typeof token !== "string" || token.length < 10 || token.length > 100) {
+    return json({ error: "This link doesn't match anyone." }, 400);
+  }
 
   const { data, error } = await supabase.rpc("draw_inputs", { p_token: token });
   if (error) return json({ error: error.message }, 400);
@@ -44,14 +59,7 @@ Deno.serve(async (req) => {
   try {
     pairs = drawNames(people.map((p) => p.id), exclusions);
   } catch (e) {
-    if (e instanceof DrawError) {
-      let message = e.message;
-      if (e.code === "no_options") {
-        const names = e.people.map((id) => nameOf.get(id) ?? "Someone").join(" and ");
-        message = `${names} can't be matched with anyone because of the exclusions. Remove one of their exclusions and try again.`;
-      }
-      return json({ error: message, code: e.code }, 422);
-    }
+    if (e instanceof DrawError) return json({ error: drawErrorMessage(e, nameOf), code: e.code }, 422);
     throw e;
   }
 

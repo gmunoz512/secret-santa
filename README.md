@@ -1,8 +1,9 @@
 # Santaclaude: Secret Santa, sorted
 
-A small web app for running a Secret Santa gift exchange from one link: create
-an exchange, invite people, keep couples apart, draw names, share wishlists, and
-ask your giftee questions anonymously.
+A small web app for running a Secret Santa gift exchange from one link: pick an
+occasion and theme, invite people (link, QR, message), keep couples apart, draw
+names now or on a schedule, share wishlists with product photos, and ask your
+giftee questions anonymously. Accounts are optional.
 
 - Feature map: [FEATURES.md](FEATURES.md)
 - Architecture and security rules: [CONTRACT.md](CONTRACT.md)
@@ -23,4 +24,5 @@ npm run build        # verify, then production build into dist/
 VITE_SUPABASE_URL=... VITE_SUPABASE_ANON_KEY=... npm run smoke:api
 pip install playwright && playwright install chromium
 npm run e2e -- https://your-url /tmp/shots
+npm run screens -- https://your-url /tmp/screens   # every screen, phone + desktop
 ```

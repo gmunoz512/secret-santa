@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end API smoke test against the live Supabase project.
 # Creates a throwaway exchange, joins 3 people, adds an exclusion, draws,
-# and checks that the anon key cannot read raw tables.
+# and checks that the anon key cannot read raw tables. Also covers one-time
+# claim links, draw scheduling + the cron-mode draw, account RPC lockdown and
+# the link-preview safety checks.
 set -euo pipefail
 URL="${VITE_SUPABASE_URL:?}"; KEY="${VITE_SUPABASE_ANON_KEY:?}"
 rpc() { curl -s "$URL/rest/v1/rpc/$1" -H "apikey: $KEY" -H "Content-Type: application/json" -d "$2"; }
@@ -56,4 +58,48 @@ for T in exchanges participants assignments messages wish_items; do
 done
 R=$(curl -s "$URL/rest/v1/assignments?select=*" -H "apikey: $KEY" -H "Accept-Profile: app")
 echo "$R" | grep -q '^\[{' && fail "anon can read app.assignments"
+
+# --- Organizer-added people claim a one-time link ---
+X=$(rpc create_exchange '{"p_name":"Smoke claim","p_budget":null,"p_exchange_date":null,"p_message":null,"p_organizer_name":"Org","p_organizer_email":null,"p_takes_part":true,"p_occasion":"hanukkah","p_theme":"snow"}')
+XT=$(echo "$X" | jq -r .token)
+[ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .exchange.theme)" = snow ] || fail "theme not stored"
+P=$(rpc add_person "{\"p_token\":\"$XT\",\"p_name\":\"Dana\"}"); CC=$(echo "$P" | jq -r .claim_code)
+[ "$CC" != null ] || fail "add_person: $P"
+rpc get_claim "{\"p_code\":\"$CC\"}" | jq -e '.person_name == "Dana"' >/dev/null || fail "get_claim"
+DT=$(rpc claim_spot "{\"p_code\":\"$CC\"}" | jq -r .token)
+[ "$(rpc get_my_view "{\"p_token\":\"$DT\"}" | jq -r .me.name)" = Dana ] || fail "claimed token"
+rpc claim_spot "{\"p_code\":\"$CC\"}" | grep -q "already" || fail "claim link reusable"
+NOTORG=$(rpc add_person "{\"p_token\":\"$DT\",\"p_name\":\"Eve\"}")
+echo "$NOTORG" | grep -q "Only the organizer" || fail "non-organizer could add people: $NOTORG"
+
+# --- Scheduling: validation, then the cron path draws it ---
+PAST=$(rpc set_draw_schedule "{\"p_token\":\"$XT\",\"p_draw_at\":\"2020-01-01T00:00:00Z\"}")
+echo "$PAST" | grep -qi "future" || fail "past schedule accepted: $PAST"
+rpc add_person "{\"p_token\":\"$XT\",\"p_name\":\"Finn\"}" >/dev/null
+SOON=$(date -u -d "+75 seconds" +%Y-%m-%dT%H:%M:%SZ)
+rpc set_draw_schedule "{\"p_token\":\"$XT\",\"p_draw_at\":\"$SOON\"}" >/dev/null
+[ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .exchange.draw_at)" != null ] || fail "schedule not saved"
+for T in due_draws set_draw_error; do
+  R=$(rpc $T '{}'); echo "$R" | grep -qi "permission denied\|Could not find" || fail "anon could call $T: $R"
+done
+if [ "${SMOKE_WAIT_CRON:-1}" = 1 ]; then
+  for i in $(seq 1 30); do
+    sleep 10
+    [ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .exchange.status)" = drawn ] && break
+  done
+  [ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .giftee.name)" != null ] || fail "scheduled draw did not run"
+fi
+
+# --- Accounts: anon cannot use the account RPCs or read the link table ---
+R=$(rpc account_links '{}'); echo "$R" | grep -qi "permission denied\|Could not find\|not signed in" || fail "anon could call account_links: $R"
+R=$(curl -s "$URL/rest/v1/account_links?select=*" -H "apikey: $KEY" -H "Accept-Profile: app")
+echo "$R" | grep -q '^\[{' && fail "anon can read app.account_links"
+
+# --- Link preview: real product page works, private addresses refused ---
+IMG=$(curl -s "$URL/functions/v1/link-preview" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"url":"https://bellroy.com/products/tokyo-tote"}' | jq -r .image)
+case "$IMG" in https://*) ;; *) fail "link-preview found no image: $IMG";; esac
+for U in http://169.254.169.254/latest/meta-data/ http://localhost:5432/ https://10.0.0.1/; do
+  R=$(curl -s "$URL/functions/v1/link-preview" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"url\":\"$U\"}" | jq -r .image)
+  [ "$R" = null ] || fail "link-preview fetched $U"
+done
 echo "PASS: api smoke ($CODE)"

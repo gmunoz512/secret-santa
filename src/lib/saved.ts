@@ -97,3 +97,12 @@ export function markRevealed(token: string) {
   localStorage.setItem(revealKey(token), "1");
   notify();
 }
+
+const ONBOARDED_KEY = "santaclaude:onboarded";
+/** Whether this device has been through the splash/sign-up screens (or joined something). */
+export function isOnboarded(): boolean {
+  return localStorage.getItem(ONBOARDED_KEY) === "1" || listSaved().length > 0;
+}
+export function markOnboarded() {
+  localStorage.setItem(ONBOARDED_KEY, "1");
+}

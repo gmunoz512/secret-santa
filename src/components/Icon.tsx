@@ -28,6 +28,19 @@ const paths = {
   user: <><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5.5H4.5V6H10" /></>,
+  mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  bolt: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />,
+  qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v1.5M14 20h1.5" /></>,
+  pair: <><circle cx="8" cy="9" r="3" /><circle cx="16.5" cy="9" r="3" /><path d="M2.5 19.5c.4-3 2.6-4.8 5.5-4.8 1.5 0 2.8.5 3.8 1.3M12.5 16c1-.8 2.4-1.3 4-1.3 2.9 0 5.1 1.8 5.5 4.8" /></>,
+  share: <><circle cx="17.5" cy="5.5" r="2.5" /><circle cx="6.5" cy="12" r="2.5" /><circle cx="17.5" cy="18.5" r="2.5" /><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4" /></>,
+  info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.2" /></>,
+  arrowRight: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
+  arrowLeft: <path d="M19.5 12h-15M10.5 6l-6 6 6 6" />,
+  edit: <><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></>,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  image: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m4 18 5-5 4 4 2.5-2.5L20 19" /></>,
+  download: <><path d="M12 4v11M7 10.5l5 5 5-5" /><path d="M4.5 19.5h15" /></>,
+  sms: <><path d="M4 5.5h16v11H9l-5 4v-15Z" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" strokeWidth="2.2" /></>,
 } as const;
 
 export type IconName = keyof typeof paths;

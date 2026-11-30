@@ -1,0 +1,91 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { BackBar } from "../components/flow";
+import { Icon } from "../components/Icon";
+import { Shell } from "../components/Shell";
+import { ErrorNote } from "../components/ui";
+import { api } from "../lib/api";
+import { linkToken, useSession } from "../lib/auth";
+import { BUDGETS, defaultDate, defaultExchangeName } from "../lib/catalog";
+import { navigate } from "../lib/router";
+import { getDisplayName, remember, setDisplayName } from "../lib/saved";
+
+/** Quick Start: one screen, sensible Christmas defaults, straight to "All set". */
+export function Quick() {
+  const session = useSession();
+  const today = new Date();
+  const [form, setForm] = useState({
+    name: defaultExchangeName("christmas", today.getFullYear()),
+    date: defaultDate("christmas", today),
+    budget: "$50",
+    me: getDisplayName(),
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.title = "Quick Start | Santaclaude";
+  }, []);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api.createExchange({
+        name: form.name.trim(), budget: form.budget, date: form.date, message: "", occasion: "christmas", theme: "giftbox",
+        organizerName: form.me.trim(), organizerEmail: session?.email ?? "", takesPart: true,
+      });
+      remember({ token: r.token, name: form.name.trim(), me: form.me.trim() });
+      if (!getDisplayName()) setDisplayName(form.me);
+      void linkToken(r.token);
+      navigate(`/ready/${r.token}`, { replace: true });
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Shell chrome="bare">
+      <div className="wizard">
+        <form className="wizard__card" onSubmit={submit}>
+          <div className="wizard__top"><BackBar href="/" label="Home" /></div>
+          <h1 className="flow-title wizard__title">Quick Start Secret Santa</h1>
+          <p className="wizard__lede">Four fields, then share the link. You can add a theme, restrictions or a schedule later.</p>
+          <div className="wizard__body form-stack">
+            <label className="ffield">
+              <span className="ffield__label">Exchange Name</span>
+              <input className="ffield__input" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </label>
+            <div className="ffield-row">
+              <label className="ffield">
+                <span className="ffield__label">Exchange Date</span>
+                <input className="ffield__input" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              </label>
+              <label className="ffield">
+                <span className="ffield__label">Gift Budget (USD)</span>
+                <span className="ffield__wrap">
+                  <select className="ffield__input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })}>
+                    {BUDGETS.map((b) => <option key={b} value={b}>{b}</option>)}
+                    <option value="">No set budget</option>
+                  </select>
+                  <Icon name="chevronDown" size={18} className="ffield__caret" />
+                </span>
+              </label>
+            </div>
+            <label className="ffield">
+              <span className="ffield__label">Your Name</span>
+              <input className="ffield__input" required maxLength={60} autoComplete="name" value={form.me} onChange={(e) => setForm({ ...form, me: e.target.value })} />
+            </label>
+          </div>
+          <div className="wizard__foot">
+            <ErrorNote>{error}</ErrorNote>
+            <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>
+              {busy ? "Creating…" : <>Create Exchange <span aria-hidden="true">✨</span></>}
+            </button>
+          </div>
+        </form>
+      </div>
+    </Shell>
+  );
+}

@@ -2,123 +2,154 @@ import { useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { hostOf, safeHref } from "../lib/format";
 import type { WishItem } from "../lib/types";
+import { Sheet } from "./flow";
+import { Icon } from "./Icon";
 import { ErrorNote, Field } from "./ui";
+
+/** A product photo if we found one for the link, otherwise a gift icon. */
+function WishThumb({ item }: { item: WishItem }) {
+  const [broken, setBroken] = useState(false);
+  if (item.image_url && !broken) {
+    return <img className="wish-row__img" src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
+  }
+  return <span className="wish-row__img wish-row__img--empty"><Icon name="gift" size={22} /></span>;
+}
+
+function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
+  const href = safeHref(item.url);
+  const body = (
+    <>
+      <WishThumb item={item} />
+      <span className="wish-row__text">
+        <span className="wish-row__title">{item.title}</span>
+        <span className="wish-row__meta">
+          {item.price && <span className="wish-row__price">{item.price}</span>}
+          {item.notes && <span className="wish-row__notes">{item.notes}</span>}
+          {!item.price && !item.notes && href && <span className="wish-row__notes">{hostOf(href)}</span>}
+        </span>
+      </span>
+    </>
+  );
+  return (
+    <li className="wish-row">
+      {onEdit ? (
+        <button type="button" className="wish-row__main" onClick={onEdit} aria-label={`Edit ${item.title}`}>{body}</button>
+      ) : (
+        <span className="wish-row__main">{body}</span>
+      )}
+      {href && (
+        <a className="wish-row__link" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${item.title} on ${hostOf(href)}`}>
+          <Icon name="external" size={18} />
+        </a>
+      )}
+    </li>
+  );
+}
 
 /** Read-only wishlist, shown to the person who drew you. */
 export function WishList({ items }: { items: WishItem[] }) {
   return (
-    <ul className="wishes">
-      {items.map((w) => (
-        <li key={w.id} className="wish">
-          <WishBody item={w} />
-        </li>
-      ))}
+    <ul className="wish-rows">
+      {items.map((w) => <WishRow key={w.id} item={w} />)}
     </ul>
   );
 }
 
-function WishBody({ item }: { item: WishItem }) {
-  const href = safeHref(item.url);
-  return (
-    <div className="wish__body">
-      <div className="wish__head">
-        <span className="wish__title">{item.title}</span>
-        {item.price && <span className="wish__price">{item.price}</span>}
-      </div>
-      {item.notes && <p className="wish__notes">{item.notes}</p>}
-      {href && (
-        <a className="wish__link" href={href} target="_blank" rel="noopener noreferrer">
-          View on {hostOf(href)}
-        </a>
-      )}
-    </div>
-  );
-}
-
-type Draft = { id?: string; title: string; url: string; price: string; notes: string };
+type Draft = { id?: string; title: string; url: string; price: string; notes: string; image_url?: string | null };
 const empty: Draft = { title: "", url: "", price: "", notes: "" };
 
-/** Your own wishlist, editable. */
-export function WishlistEditor({ token, items, onChange }: { token: string; items: WishItem[]; onChange: () => Promise<void> }) {
+/** Your own wishlist: tap an item to edit it; the + button (or `adding`) opens the add sheet. */
+export function WishlistEditor({ token, items, onChange, adding, setAdding }: {
+  token: string;
+  items: WishItem[];
+  onChange: () => Promise<void>;
+  adding: boolean;
+  setAdding: (v: boolean) => void;
+}) {
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "photo" | "save" | "delete">("");
   const [error, setError] = useState("");
+  const open = draft ?? (adding ? empty : null);
+  const close = () => {
+    setDraft(null);
+    setAdding(false);
+    setError("");
+  };
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (!draft) return;
-    setBusy(true);
+    if (!open) return;
     setError("");
     try {
-      await api.saveWish(token, draft);
+      let image = open.image_url ?? null;
+      const prev = items.find((i) => i.id === open.id);
+      if (open.url.trim() && (!prev || prev.url !== open.url.trim() || !image)) {
+        setBusy("photo");
+        image = await api.linkImage(open.url.trim());
+      }
+      if (!open.url.trim()) image = null;
+      setBusy("save");
+      await api.saveWish(token, { ...open, image_url: image });
       await onChange();
-      setDraft(null);
+      close();
     } catch (err) {
       setError((err as Error).message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   };
 
-  const remove = async (id: string) => {
-    setBusy(true);
+  const remove = async () => {
+    if (!open?.id) return;
+    setBusy("delete");
     try {
-      await api.deleteWish(token, id);
+      await api.deleteWish(token, open.id);
       await onChange();
+      close();
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   };
-
-  const form = draft && (
-    <form className="wish-form" onSubmit={save}>
-      <Field label="What would you like?" required maxLength={120} autoFocus value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Wool socks, size M" />
-      <Field label="Link" optional inputMode="url" maxLength={500} value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="https://" />
-      <div className="field-row">
-        <Field label="Price" optional maxLength={30} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder="$25" />
-        <Field label="Notes" optional maxLength={300} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} placeholder="Any colour but yellow" />
-      </div>
-      <ErrorNote>{error}</ErrorNote>
-      <div className="row">
-        <button className="btn btn--green" disabled={busy}>
-          {draft.id ? "Save changes" : "Add to wishlist"}
-        </button>
-        <button type="button" className="btn btn--quiet" onClick={() => { setDraft(null); setError(""); }}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
 
   return (
     <div>
-      {items.length === 0 && !draft && (
-        <p className="muted">Your wishlist is empty. Add a few ideas so whoever draws you isn't guessing.</p>
+      {items.length === 0 ? (
+        <div className="empty-wish">
+          <span className="empty-wish__icon"><Icon name="heart" size={26} /></span>
+          <p><strong>Your list is empty.</strong> Add a few ideas so whoever draws you isn't guessing. Paste a link and we'll grab the product photo.</p>
+          <button type="button" className="btn btn--red btn--pill" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Add an item</button>
+        </div>
+      ) : (
+        <ul className="wish-rows">
+          {items.map((w) => (
+            <WishRow key={w.id} item={w} onEdit={() => setDraft({ id: w.id, title: w.title, url: w.url ?? "", price: w.price ?? "", notes: w.notes ?? "", image_url: w.image_url })} />
+          ))}
+        </ul>
       )}
-      <ul className="wishes">
-        {items.map((w) =>
-          draft?.id === w.id ? (
-            <li key={w.id} className="wish wish--editing">{form}</li>
-          ) : (
-            <li key={w.id} className="wish">
-              <WishBody item={w} />
-              <div className="wish__actions">
-                <button type="button" className="btn btn--small btn--quiet" disabled={busy} onClick={() => setDraft({ id: w.id, title: w.title, url: w.url ?? "", price: w.price ?? "", notes: w.notes ?? "" })}>
-                  Edit
-                </button>
-                <button type="button" className="btn btn--small btn--quiet" disabled={busy} onClick={() => remove(w.id)} aria-label={`Remove ${w.title}`}>
-                  Remove
-                </button>
-              </div>
-            </li>
-          ),
+
+      <Sheet open={open !== null} onClose={close} title={open?.id ? "Edit item" : "Add to your wishlist"}>
+        {open && (
+          <form className="form-stack" onSubmit={save}>
+            <Field label="What would you like?" required maxLength={120} autoFocus value={open.title} onChange={(e) => setDraft({ ...open, title: e.target.value })} placeholder="Canvas tote bag" />
+            <Field label="Link" optional inputMode="url" maxLength={500} value={open.url} onChange={(e) => setDraft({ ...open, url: e.target.value })} placeholder="https://" hint="We'll fetch the product photo from the page." />
+            <div className="field-row">
+              <Field label="Price" optional maxLength={30} value={open.price} onChange={(e) => setDraft({ ...open, price: e.target.value })} placeholder="$38.00" />
+              <Field label="Notes" optional maxLength={300} value={open.notes} onChange={(e) => setDraft({ ...open, notes: e.target.value })} placeholder="Size M, any colour" />
+            </div>
+            <ErrorNote>{error}</ErrorNote>
+            <button className="btn btn--red btn--pill btn--block btn--large" disabled={busy !== ""}>
+              {busy === "photo" ? "Finding a photo…" : busy === "save" ? "Saving…" : open.id ? "Save changes" : "Add to wishlist"}
+            </button>
+            {open.id && (
+              <button type="button" className="btn btn--quiet btn--danger btn--block" disabled={busy !== ""} onClick={remove}>
+                <Icon name="trash" size={18} /> Remove from list
+              </button>
+            )}
+          </form>
         )}
-      </ul>
-      {draft && !draft.id ? form : !draft && (
-        <button type="button" className="btn" onClick={() => setDraft(empty)}>
-          Add an item
-        </button>
-      )}
+      </Sheet>
     </div>
   );
 }

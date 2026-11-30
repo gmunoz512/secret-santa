@@ -1,73 +1,102 @@
 # Feature map
 
 Every route, screen and core flow, and where it lives. Update this file in the
-same change as any feature you add, move or remove.
+same change as any feature you add, move or remove. Screen numbers follow
+German's 15-screen flow mockup (Nov 30, 2026).
 
 ## App frame (`src/components/Shell.tsx`)
 
-- Desktop (≥ 960px): green sidebar with Home, My Groups, Wishes, Settings; bell and avatar top right.
-- Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Groups, Wishes, Settings.
-- **Bell** (`Bell`): red dot when any saved group has anonymous messages you haven't seen; the menu links to each group's match tab. Reading the match tab clears it.
-- **Avatar** (`Avatar`): initials from your name on this device; menu links to My groups and Settings.
-- Toasts (`src/components/Toast.tsx`) confirm copies and draws.
+- Desktop (≥ 960px): green sidebar with Home, Exchanges, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
+- Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Wishlist, People.
+- `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
+- **Bell**: red dot when a saved exchange has anonymous messages you haven't read; links to that exchange's chat.
+- **Avatar**: initials; menu shows the signed-in email (or a Sign in link), Exchanges and Settings.
+- Toasts (`src/components/Toast.tsx`) confirm copies, draws and saves.
 
 ## Routes
 
-| Route | Screen | File |
-| --- | --- | --- |
-| `/` | Home: hero, "Your groups" (up to 3 cards, or an empty card), "More from Santaclaude" cards | `src/pages/Home.tsx` |
-| `/groups` | My groups: every group saved on this device, plus "Have a link?" box that opens a pasted invite or private link | `src/pages/Groups.tsx` |
-| `/wishes` | Wishes: per group, edit your wishlist and see your match's list (only after you've turned over your tag) | `src/pages/Wishes.tsx` |
-| `/settings` | Your name on this device, forget all groups, how privacy works | `src/pages/Settings.tsx` |
-| `/ideas` | Gift inspiration by budget | `src/pages/Ideas.tsx` |
-| `/new` | Create a group (name, budget, date, note, organizer name/email, "taking part" toggle) | `src/pages/NewExchange.tsx` |
-| `/join/:code` | Invite page: group details, who's joined, join form; closed state after the draw | `src/pages/Join.tsx` |
-| `/p/:token` | A person's private group page (tabs below). `?tab=match|wishlist|group|organize` opens a tab | `src/pages/PersonPage.tsx` |
-| anything else | "Nothing under this tree" 404 (also bad invite/private links) | `src/pages/NotFound.tsx` |
-
-## Group card (`src/components/GroupCard.tsx`)
-
-Icon, title, note (or organizer), status pill, stats (exchange date, budget, participants, draw status), actions:
-
-| Who / state | Primary (red) | Outlined | `…` menu |
+| # | Route | Screen | File |
 | --- | --- | --- | --- |
-| Organizer, before draw | Draw names (disabled under 3 people; asks to confirm) | View wishlists, Invite people (share sheet on phones, copy on desktop) | Open group page, Copy my private link, Remove from this device |
-| Anyone after draw, in the draw | See your match | View wishlists, Open group | same |
-| Otherwise | Open group | View wishlists, Open group/Invite | same |
+| 1 | `/start` | Splash: script/serif wordmark, Get Started, I Have an Account. `/` redirects here until the device is onboarded | `src/pages/Splash.tsx` |
+| 2 | `/signup`, `/login` | Create Account / Welcome Back: Apple, Google (marked "Soon" while the provider is off in Supabase), email magic link + 6-digit code, "Continue without an account" | `src/pages/Auth.tsx`, `src/lib/auth.ts` |
+| 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
+| 4 | `/` | Home: greeting, red Create New Exchange card, Quick Start photo card, your exchanges | `src/pages/Home.tsx` |
+| 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
+| 12 | `/ready/:token` | All Set: summary card, Invite Participants (share sheet / copy), View Exchange | `src/pages/Ready.tsx` |
+| 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |
+| 15 | `/wishes` | My Wishlist: My List / Gift Ideas tabs, exchange picker, `+` adds an item. `#<token>` preselects an exchange | `src/pages/Wishes.tsx` |
+| | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
+| | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
+| | `/people` | Who's in each exchange and who still needs a wishlist | `src/pages/People.tsx` |
+| | `/settings` | Your name, account (sign in/out), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
+| | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
+| | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
+| | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
-A saved link that stops working (person removed) shows a muted card with "Remove from this device".
+Moved: `/groups` → `/exchanges`, `/ideas` → `/wishes?tab=ideas`, `/new` → `/new/occasion`.
 
-## Private page tabs (`/p/:token`)
+## Wizard (screens 5–11)
 
-| Tab | Who sees it | What it does | File |
-| --- | --- | --- | --- |
-| Your match | People in the draw | Before draw: waiting tag. After: tap-to-reveal gift tag, giftee's wishlist, anonymous thread with giftee, anonymous thread with your own Secret Santa | `src/pages/person/MatchTab.tsx` |
-| Wishlist | People in the draw | Add, edit, remove items (title, link, price, notes; max 30) | `src/pages/person/MyWishlistTab.tsx`, `src/components/Wishlist.tsx` |
-| Group | Everyone | Organizer's note, who's in and wishlist counts, your private link | `src/pages/person/GroupTab.tsx` |
-| Organize | Organizer only | Draw names / reset draw, invite link, keep people apart, remove people, organizer in/out of draw, edit details | `src/pages/person/OrganizeTab.tsx` |
+State lives in `sessionStorage` (`santaclaude:wizard`), so a refresh keeps your place. The exchange is created when you leave **Details**; later steps edit it.
+
+| Step | What it does |
+| --- | --- |
+| Occasion | Photo tiles: Christmas, Hanukkah, Halloween, Thanksgiving, New Year's Eve, Other. Sets the default name and date |
+| Details | Exchange name, date, budget (preset list + no budget), your name if the device doesn't know it |
+| When to draw | "Draw names now" (you press Draw on the exchange page once people are in) or "Schedule a draw" (date + time, at least a minute ahead) |
+| Restrictions | Add people by name (each gets a one-time personal link) and keep pairs apart |
+| Note | Up to 250 characters, shown on the invite and exchange page |
+| Invite | Email (mailto), Copy link, QR code sheet (save PNG / copy), Message (native share sheet or `sms:`), plus each added person's personal link |
+| Theme | Gift box, Ornaments, Snowy trees, Red wrapping, Warm lights, Cozy knit. Drives the banner on the invite and exchange page |
+
+## Exchange page sections (`/p/:token/<section>`)
+
+Phone shows the card + menu, and each row opens its section full screen. Desktop shows the menu on the left and the open section on the right.
+
+| Who / state | Rows |
+| --- | --- |
+| Organizer, before the draw (screen 13) | Invite Participants, Manage Participants, Edit Details, Draw Names, View Link / QR, My Wishlist (if taking part) |
+| Anyone, after the draw (screen 14) | View My Match, My Wishlist, Exchange Chat (unread count), Participants, Exchange Details |
+| Participant, before the draw | View My Match (waiting), My Wishlist, Participants, Exchange Details |
+
+- **Draw Names**: draw now (3+ people) or schedule/cancel a draw; a failed scheduled draw shows its reason.
+- **Manage**: add by name, remove, keep apart (sheet), organizer in/out of the draw.
+- **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
+- **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
+- `…` menu: copy private link, edit, reset the draw (organizer), remove from this device.
+
+## Wishlist items (`src/components/Wishlist.tsx`)
+
+Title, link, price, notes, max 30. When an item has a link, `link-preview` fetches the page's `og:image` server-side; rows show that photo or a gift icon.
+
+## Accounts (optional, `src/lib/auth.ts`)
+
+Supabase Auth over `fetch` (no SDK). Signing in links every exchange on the device to the account (`link_account`), and opening the app signed in on another device pulls them back (`account_links`). Without an account everything works from links, as before.
 
 ## Stored on this device (`src/lib/saved.ts`)
 
-Saved groups (token, name, your name), your display name, which messages you've seen, which tags you've turned over. Nothing else; no accounts. Groups load through `GroupsProvider` (`src/lib/groups.tsx`).
+Saved exchanges (token, name, your name), display name, onboarded flag, seen messages, turned-over tags, and the auth session if signed in.
 
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
-1. Organizer creates a group and lands on their private page with a welcome banner and private link.
-2. Organizer copies/shares the invite link.
-3. Friends open the invite, join with a name (email optional), and get their own private link. Duplicate names are rejected.
-4. People add wishlist items; edit and remove work.
-5. Organizer adds exclusions (pairs who can't draw each other).
-6. Organizer draws names (server side), from the Organize tab or the group card. Fewer than 3 people disables it; impossible exclusions show a clear error naming who is stuck.
-7. Each person taps their tag to see who they drew plus that person's wishlist.
-8. Giver asks the giftee a question anonymously; giftee answers their Secret Santa; both see the thread (polls every 10s). The bell shows unseen messages.
-9. Organizer can reset the draw (deletes matches and messages) and draw again.
-10. Home and My groups list groups opened on this device; "Remove from this device" forgets one.
+1. Fresh device: splash → Create Account → Continue without an account → Welcome.
+2. Wizard: occasion → details → draw → add someone by name + restriction → note → invite (copy link, QR, personal link) → theme → All Set → exchange page.
+3. Friends open the invite (theme banner, note), join with a name; duplicates are rejected.
+4. The person added by name opens their one-time `/claim/` link; it can't be used twice.
+5. Wishlists: add (with product photo from the link), edit, remove.
+6. Organizer keeps two people apart and draws names (or a scheduled draw runs on its own).
+7. Everyone reveals their match; the draw is a valid permutation and respects restrictions.
+8. Anonymous messages both ways; the Santa's name never appears.
 
 ## Backend
 
 | Piece | File |
 | --- | --- |
-| Schema, RLS, RPC functions | `supabase/migrations/*.sql` |
+| Schema, RLS, RPC functions | `supabase/migrations/*.sql` (flow v2: `20261130150000_flow_v2.sql`) |
+| Scheduled draws: pg_cron job `santaclaude-due-draws` (every minute) → `draw` function in cron mode | `supabase/migrations/20261130150100_draw_cron.sql` |
 | Draw algorithm (shared by edge function and tests) | `supabase/functions/_shared/draw.ts` |
-| Draw edge function | `supabase/functions/draw/index.ts` |
+| Due-draw runner (shared by edge function and tests) | `supabase/functions/_shared/scheduled.ts` |
+| Draw edge function (`{token}` manual, `{cron:true}` scheduled) | `supabase/functions/draw/index.ts` |
+| Link preview edge function + URL safety checks | `supabase/functions/link-preview/index.ts`, `supabase/functions/_shared/preview.ts` |
 | Browser API client | `src/lib/api.ts` |
+| Occasions, themes, budgets, images | `src/lib/catalog.ts`, `public/img/` (sources in `art/gen/`) |

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
-import { getSeen, listSaved, onDeviceChange, type Saved } from "./saved";
+import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
 import type { MyView } from "./types";
 
 /** ok: loaded. gone: the saved link no longer works. offline: couldn't reach the server. */
@@ -15,9 +15,10 @@ export type GroupStatus = { label: string; tone: "ready" | "waiting" | "drawn" }
 
 export function groupStatus(view: MyView): GroupStatus {
   const inDraw = view.participants.filter((p) => p.takes_part).length;
-  if (view.exchange.status === "drawn") return { label: "Names drawn", tone: "drawn" };
+  if (view.exchange.status === "drawn") return { label: "Names Drawn", tone: "drawn" };
+  if (view.exchange.draw_at) return { label: "Draw scheduled", tone: "ready" };
   if (!view.me.is_organizer) return { label: "Waiting for the draw", tone: "waiting" };
-  if (inDraw < 3) return { label: "Waiting for people", tone: "waiting" };
+  if (inDraw < 3) return { label: "Setup in progress", tone: "waiting" };
   return { label: "Ready to draw", tone: "ready" };
 }
 
@@ -42,6 +43,12 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
       ),
     );
     setGroups(results);
+    // Links pulled in from an account arrive without names; fill them in.
+    for (const g of results) {
+      if (g.view && (g.saved.name !== g.view.exchange.name || g.saved.me !== g.view.me.name)) {
+        remember({ token: g.saved.token, name: g.view.exchange.name, me: g.view.me.name });
+      }
+    }
   }, []);
 
   useEffect(() => {

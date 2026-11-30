@@ -6,18 +6,20 @@ import { Bow, GiftLineArt } from "./Art";
 import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
 import { Toaster } from "./Toast";
+import { useSession } from "../lib/auth";
 
-type NavKey = "home" | "groups" | "wishes" | "settings";
-const NAV: { key: NavKey; href: string; label: string; short: string; icon: IconName }[] = [
-  { key: "home", href: "/", label: "Home", short: "Home", icon: "home" },
-  { key: "groups", href: "/groups", label: "My Groups", short: "Groups", icon: "layers" },
-  { key: "wishes", href: "/wishes", label: "Wishes", short: "Wishes", icon: "heart" },
-  { key: "settings", href: "/settings", label: "Settings", short: "Settings", icon: "gear" },
+type NavKey = "home" | "exchanges" | "wishes" | "people" | "settings";
+const NAV: { key: NavKey; href: string; label: string; icon: IconName }[] = [
+  { key: "home", href: "/", label: "Home", icon: "home" },
+  { key: "exchanges", href: "/exchanges", label: "Exchanges", icon: "gift" },
+  { key: "wishes", href: "/wishes", label: "Wishlist", icon: "heart" },
+  { key: "people", href: "/people", label: "People", icon: "users" },
 ];
 
 function activeNav(path: string): NavKey {
-  if (path.startsWith("/groups") || path.startsWith("/p/") || path.startsWith("/join") || path === "/new") return "groups";
-  if (path.startsWith("/wishes")) return "wishes";
+  if (/^\/(exchanges|groups|p|join|claim|new|ready|quick)(\/|$)/.test(path)) return "exchanges";
+  if (path.startsWith("/wishes") || path.startsWith("/ideas")) return "wishes";
+  if (path.startsWith("/people")) return "people";
   if (path.startsWith("/settings")) return "settings";
   return "home";
 }
@@ -52,7 +54,7 @@ function Bell() {
             <p className="menu__empty">You're all caught up. New anonymous messages show up here.</p>
           ) : (
             unread.map((g) => (
-              <Link key={g.saved.token} href={`/p/${g.saved.token}?tab=match`} className="menu__item" onClick={close}>
+              <Link key={g.saved.token} href={`/p/${g.saved.token}/chat`} className="menu__item" onClick={close}>
                 <Icon name="message" />
                 <span>
                   <strong>{g.view?.exchange.name}</strong>
@@ -71,6 +73,7 @@ function Bell() {
 
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
+  const session = useSession();
   const name = getDisplayName();
   const ini = initials(name);
   return (
@@ -86,27 +89,41 @@ function Avatar() {
     >
       {(close) => (
         <div className="menu">
-          <p className="menu__title">{name || "Not named yet"}</p>
-          <Link href="/groups" className="menu__item" onClick={close}>
-            <Icon name="layers" />
-            <span>My groups</span>
+          <p className="menu__title">
+            {name || "Not named yet"}
+            {session && <small className="menu__sub">{session.email}</small>}
+          </p>
+          <Link href="/exchanges" className="menu__item" onClick={close}>
+            <Icon name="gift" />
+            <span>My exchanges</span>
           </Link>
           <Link href="/settings" className="menu__item" onClick={close}>
             <Icon name="gear" />
             <span>{name ? "Settings" : "Set your name"}</span>
           </Link>
+          {!session && (
+            <Link href="/login" className="menu__item" onClick={close}>
+              <Icon name="user" />
+              <span>Sign in</span>
+            </Link>
+          )}
         </div>
       )}
     </Popover>
   );
 }
 
-export function Shell({ children }: { children: ReactNode; wide?: boolean }) {
+/**
+ * chrome (phone only; desktop always shows the sidebar):
+ *  full = top bar + bottom tabs, back = page draws its own back header + bottom tabs,
+ *  bare = nothing (wizard steps with their own sticky button).
+ */
+export function Shell({ children, chrome = "full" }: { children: ReactNode; chrome?: "full" | "back" | "bare" }) {
   const { path } = useLocation();
   const active = activeNav(path);
 
   return (
-    <div className="app">
+    <div className={`app app--${chrome}`}>
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar__inner">
         <Link href="/" className="sidebar__brand" aria-label="Santaclaude home">
@@ -121,6 +138,10 @@ export function Shell({ children }: { children: ReactNode; wide?: boolean }) {
             </Link>
           ))}
         </nav>
+        <Link href="/settings" className="sidebar__link sidebar__link--foot" aria-current={active === "settings" ? "page" : undefined}>
+          <Icon name="gear" />
+          Settings
+        </Link>
         <GiftLineArt className="sidebar__art" />
         </div>
       </aside>
@@ -142,7 +163,7 @@ export function Shell({ children }: { children: ReactNode; wide?: boolean }) {
         {NAV.map((n) => (
           <Link key={n.key} href={n.href} className="tabbar__link" aria-current={active === n.key ? "page" : undefined}>
             <Icon name={n.icon} size={22} />
-            <span>{n.short}</span>
+            <span>{n.label}</span>
           </Link>
         ))}
       </nav>

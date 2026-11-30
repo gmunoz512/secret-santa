@@ -1,0 +1,56 @@
+import { Initial } from "../components/flow";
+import { Icon } from "../components/Icon";
+import { Shell } from "../components/Shell";
+import { useGroups } from "../lib/groups";
+import { Link } from "../lib/router";
+
+/** Everyone you're doing an exchange with, grouped by exchange. */
+export function People() {
+  const { groups } = useGroups();
+  const loaded = (groups ?? []).filter((g) => g.view);
+  return (
+    <Shell>
+      <div className="page-head">
+        <h1 className="section-head__title">People</h1>
+        <p className="muted page-head__note">Who's in each of your exchanges, and who still needs to make a wishlist.</p>
+      </div>
+      {groups === null && <p className="muted loading">Loading…</p>}
+      {groups !== null && loaded.length === 0 && (
+        <div className="empty-card">
+          <span className="group-card__icon"><Icon name="users" size={24} /></span>
+          <div>
+            <h3>Nobody here yet</h3>
+            <p className="muted">People show up here once you create or join an exchange.</p>
+          </div>
+          <Link href="/new/occasion" className="btn btn--red btn--pill"><Icon name="plus" /> Create an exchange</Link>
+        </div>
+      )}
+      <div className="people-page">
+        {loaded.map(({ saved, view }) => {
+          const v = view!;
+          return (
+            <section key={saved.token} className="panel">
+              <div className="people-page__head">
+                <h2 className="subhead">{v.exchange.name}</h2>
+                <Link href={`/p/${saved.token}/${v.me.is_organizer && v.exchange.status === "open" ? "manage" : "people"}`} className="see-all">
+                  {v.me.is_organizer && v.exchange.status === "open" ? "Manage" : "Open"} <Icon name="chevronRight" size={16} />
+                </Link>
+              </div>
+              <ul className="people-list">
+                {v.participants.map((p) => (
+                  <li key={p.id} className="people-list__row">
+                    <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+                    <span className="people-list__name">
+                      {p.name}{p.id === v.me.id && " (you)"}
+                      <small>{[p.is_organizer && "Organizer", p.pending ? "hasn't opened their invite" : p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet"].filter(Boolean).join(" · ")}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+}

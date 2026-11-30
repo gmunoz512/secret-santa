@@ -7,15 +7,24 @@ clip-art.
 
 ## Two layouts
 
-| | Phone (< 960px) | Desktop (≥ 960px) |
-| --- | --- | --- |
-| Navigation | Header (red bow + wordmark, bell, avatar) and a fixed bottom tab bar: Home, Groups, Wishes, Settings. Active tab is red. | Full-height green sidebar: line-art bow over the cream wordmark, nav items with line icons, active item on a lighter green rounded highlight, faint gold gift box at the bottom. Bell + avatar top right. |
-| Hero | Headline and subline stacked, small gift illustration at the right | Large headline left, gift illustration right |
-| "Your groups" | Title + small round green `+` | Title + green pill "+ Create group" |
-| Group card | Icon, title, subtitle, status pill under the title; stats as a stacked label/value list; full-width red primary button, then two half-width outlined buttons and a square `…` | Status pill top right; 4 stats in a row with thin vertical dividers; red primary, two outlined buttons, square `…` in one row |
-| More from Santaclaude | Stacked outlined cards | 3 outlined cards in a row |
+Every screen has a phone layout (< 960px) built first and a desktop layout in
+`@media (min-width: 960px)` blocks. The 15-screen flow styles live in
+`src/styles/flow.css`; tokens and shared components in `src/styles/app.css`.
 
-Build phone first; desktop overrides live in `@media (min-width: 960px)` blocks.
+| Screen | Phone | Desktop |
+| --- | --- | --- |
+| Splash | Full-bleed deep green, script "Santa" over serif "claude", two pill buttons, gift photo at the bottom | Two columns: wordmark + buttons left, photo right, full height |
+| Create Account / Log in | Gift tag hero, pill provider buttons, "or" divider | One card split in two: art left, form right |
+| Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
+| Home | Greeting, red Create card, photo Quick Start card, compact exchange cards | Sidebar; the two cards side by side, exchanges in a 2-up grid |
+| Wizard | Back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
+| All Set | Deep green, gold gift with sparkles, cream summary card | Same, centred |
+| Exchange page | Theme banner card with ribbon, chips (date, budget, people), menu rows; each row opens a full screen | Card + rows on the left, the open section on the right (master-detail) |
+| Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet | Same column (max 760px) with a red round `+`; sheet becomes a centred dialog |
+
+Navigation: phone header (red bow + wordmark, bell, avatar) and a fixed bottom
+tab bar (Home, Exchanges, Wishlist, People; active tab red). Desktop: full-height
+green sidebar with the same items, Settings at the foot, faint gold gift line art.
 
 ## Colour (tokens in `src/styles/app.css`)
 
@@ -30,19 +39,20 @@ Build phone first; desktop overrides live in `@media (min-width: 960px)` blocks.
 | `--gold` / `--gold-soft` | `#B8975A` / `#D8C39A` | Line art, twine, focus ring, note rule |
 | `--ink` / `--muted` | `#1F2A22` / `#6B6F63` | Text / secondary text |
 
-Status pills: green "Ready to draw", gold "Waiting…", red "Names drawn".
+Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"; gold "Waiting for the draw" / "Setup in progress".
 
 ## Type
 
 - Display: **Fraunces** (variable, opsz 144 for big headlines, 400–600, italic available). Headlines, section titles, card titles, the name on the gift tag (italic), organizer notes (italic).
 - Body: **Hanken Grotesk** 400–700.
-- Hero: "Santaclaude: Secret Santa, *sorted.*" with "sorted." italic and a hand-drawn red underline (`Scribble` in `src/components/Art.tsx`). This is the only accented word in the app.
-- Sentence case everywhere.
+- Script: **Great Vibes**, only for "Santa" in the splash wordmark (`--font-script`).
+- Screen titles follow the mockup in Title Case ("Create Your Account", "What's the Occasion?"); body copy, hints and errors are sentence case.
 
 ## Icons and art
 
 - All icons come from `src/components/Icon.tsx`: 24px grid, 1.5px stroke, round caps. Don't import an icon library.
-- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`.
+- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`, `CornerRibbon` (satin ribbon + bow on cards). Apple/Google marks in `src/components/BrandIcons.tsx`.
+- Photography (`public/img/`): generated still lifes on cream linen or deep green, warm natural light, ribbon red accents, no text, no faces. Occasion tiles are square; theme banners 4:3. Keep new images in that family.
 - Hero illustration: `public/hero-gift.webp` (desktop) and `hero-gift-sm.webp` (phone). Source in `art/hero-gift-source.jpg`. Its background was normalised to white and it's drawn with `mix-blend-mode: multiply` plus a soft radial mask, so it sits on the cream paper with no box.
 
 ## Shape and depth
@@ -57,6 +67,6 @@ Status pills: green "Ready to draw", gold "Waiting…", red "Names drawn".
 
 ## Copy
 
-- Plain verbs. Buttons say what happens: "Draw names", "Create group", "Join exchange", "Add to wishlist", "Keep apart".
+- Plain verbs. Buttons say what happens: "Draw Names", "Create Exchange", "Join exchange", "Add to wishlist", "Invite Participants".
 - Errors say what went wrong and what to do; they never apologise.
 - Never reveal or hint at who someone's Secret Santa is.
