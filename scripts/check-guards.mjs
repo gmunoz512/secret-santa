@@ -1,0 +1,57 @@
+// Static guard checks that run in `npm run verify` (and so block CI and every
+// Vercel build). They protect the rules in CONTRACT.md that tests can't see.
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const failures = [];
+const fail = (msg) => failures.push(msg);
+
+// 1. Database: private tables, RLS everywhere, locked-down functions.
+const migDir = "supabase/migrations";
+const sql = readdirSync(migDir)
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .map((f) => readFileSync(join(migDir, f), "utf8"))
+  .join("\n");
+
+const tables = [...sql.matchAll(/create table\s+([a-z_]+)\.([a-z_]+)/gi)];
+for (const [, schema, table] of tables) {
+  if (schema !== "app") fail(`Table ${schema}.${table} must live in the private "app" schema.`);
+  if (!new RegExp(`alter table ${schema}\\.${table} enable row level security`, "i").test(sql)) {
+    fail(`Table ${schema}.${table} is missing "enable row level security".`);
+  }
+}
+for (const m of sql.matchAll(/create (?:or replace )?function\s+([a-z_.]+)\([\s\S]*?\$\$;/gi)) {
+  const def = m[0];
+  if (/security definer/i.test(def) && !/set search_path = ''/i.test(def)) {
+    fail(`Function ${m[1]} is SECURITY DEFINER without "set search_path = ''".`);
+  }
+}
+if (/grant[^;]+on[^;]+(schema|table)[^;]+app[^;]+to\s+(anon|authenticated|public)/i.test(sql)) {
+  fail(`Never grant the "app" schema or its tables to anon/authenticated/public.`);
+}
+if (/grant execute on function[^;]*(draw_inputs|save_draw)[^;]*to[^;]*(anon|authenticated)/i.test(sql)) {
+  fail(`draw_inputs/save_draw must only be executable by service_role.`);
+}
+
+// 2. Client code: no secret keys, no direct table access.
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
+for (const file of walk("src")) {
+  const text = readFileSync(file, "utf8");
+  if (/service_role|sb_secret_|SERVICE_ROLE/i.test(text)) fail(`${file} references a secret/service key.`);
+  if (/\/rest\/v1\/(?!rpc\/)/.test(text)) fail(`${file} reads tables directly; use an RPC in src/lib/api.ts.`);
+  if (/dangerouslySetInnerHTML/.test(text)) fail(`${file} uses dangerouslySetInnerHTML.`);
+}
+
+// 3. The draw function and the tests share one implementation.
+const fn = readFileSync("supabase/functions/draw/index.ts", "utf8");
+if (!fn.includes('from "../_shared/draw.ts"')) fail("The draw edge function must import ../_shared/draw.ts.");
+
+if (failures.length) {
+  console.error("Guard checks failed:\n- " + failures.join("\n- "));
+  process.exit(1);
+}
+console.log(`Guard checks passed (${tables.length} tables checked).`);

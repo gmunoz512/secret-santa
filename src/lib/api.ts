@@ -1,0 +1,91 @@
+import { SUPABASE_KEY, SUPABASE_URL } from "../config";
+import type { Invite, MyView } from "./types";
+
+export class ApiError extends Error {}
+
+const headers = {
+  apikey: SUPABASE_KEY,
+  "Content-Type": "application/json",
+};
+
+async function call<T>(path: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError("Couldn't reach the server. Check your connection and try again.");
+  }
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const message = data?.message ?? data?.error;
+    throw new ApiError(friendly(message));
+  }
+  return data as T;
+}
+
+// Postgres check-constraint errors are not written for people; translate the common ones.
+function friendly(message: unknown): string {
+  if (typeof message !== "string" || !message) return "Something went wrong. Try again.";
+  if (message.includes("violates check constraint")) {
+    if (message.includes("email")) return "That email doesn't look right.";
+    if (message.includes("url")) return "That link doesn't look right.";
+    return "One of the fields is empty or too long.";
+  }
+  if (message.includes("invalid input syntax for type date")) return "That date doesn't look right.";
+  return message;
+}
+
+const rpc = <T = void>(fn: string, args: Record<string, unknown>) => call<T>(`/rest/v1/rpc/${fn}`, args);
+
+export const api = {
+  createExchange: (a: {
+    name: string;
+    budget: string;
+    date: string;
+    message: string;
+    organizerName: string;
+    organizerEmail: string;
+    takesPart: boolean;
+  }) =>
+    rpc<{ token: string; invite_code: string }>("create_exchange", {
+      p_name: a.name,
+      p_budget: a.budget,
+      p_exchange_date: a.date || null,
+      p_message: a.message,
+      p_organizer_name: a.organizerName,
+      p_organizer_email: a.organizerEmail,
+      p_takes_part: a.takesPart,
+    }),
+  getInvite: (code: string) => rpc<Invite>("get_invite", { p_code: code }),
+  join: (code: string, name: string, email: string) =>
+    rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, p_email: email }),
+  view: (token: string) => rpc<MyView>("get_my_view", { p_token: token }),
+  saveWish: (token: string, item: { id?: string; title: string; url: string; price: string; notes: string }) =>
+    rpc<{ id: string }>("save_wish_item", {
+      p_token: token,
+      p_id: item.id ?? null,
+      p_title: item.title,
+      p_url: item.url,
+      p_price: item.price,
+      p_notes: item.notes,
+    }),
+  deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
+  send: (token: string, to: "giftee" | "santa", body: string) =>
+    rpc("send_message", { p_token: token, p_to: to, p_body: body }),
+  updateExchange: (token: string, e: { name: string; budget: string; date: string; message: string }) =>
+    rpc("update_exchange", {
+      p_token: token,
+      p_name: e.name,
+      p_budget: e.budget,
+      p_exchange_date: e.date || null,
+      p_message: e.message,
+    }),
+  addExclusion: (token: string, a: string, b: string) => rpc("add_exclusion", { p_token: token, p_a: a, p_b: b }),
+  removeExclusion: (token: string, id: string) => rpc("remove_exclusion", { p_token: token, p_id: id }),
+  removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
+  setTakesPart: (token: string, takesPart: boolean) =>
+    rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),
+  resetDraw: (token: string) => rpc("reset_draw", { p_token: token }),
+  draw: (token: string) => call<{ ok: true; count: number }>("/functions/v1/draw", { token }),
+};
