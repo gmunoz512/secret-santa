@@ -52,6 +52,14 @@ for T in "$OT" "$B" "$C"; do
   fi
 done
 
+# Rename after the draw: allowed for the organizer, and every match and restriction stays put
+pairs() { for T in "$OT" "$A" "$B" "$C"; do rpc get_my_view "{\"p_token\":\"$T\"}" | jq -r '"\(.me.name)>\(.giftee.name)"'; done | sort | tr '\n' ' '; }
+BEFORE=$(pairs | sed 's/\bAna\b/Ana Paula/g')
+rpc rename_person "{\"p_token\":\"$OT\",\"p_id\":\"$AID\",\"p_name\":\"Ana Paula\"}" | jq -e '.name == "Ana Paula"' >/dev/null || fail "rename after draw"
+AFTER=$(pairs)
+[ "$BEFORE" = "$AFTER" ] || fail "rename changed assignments: $BEFORE vs $AFTER"
+rpc get_my_view "{\"p_token\":\"$OT\"}" | jq -e --arg a "$AID" --arg b "$BID" '[.exclusions[] | select((.a_id==$a and .b_id==$b) or (.a_id==$b and .b_id==$a))] | length == 1' >/dev/null || fail "rename broke the restriction"
+
 for T in exchanges participants assignments messages wish_items; do
   R=$(curl -s "$URL/rest/v1/$T?select=*" -H "apikey: $KEY")
   echo "$R" | grep -q '^\[{' && fail "anon can read $T: $R"
@@ -65,9 +73,21 @@ XT=$(echo "$X" | jq -r .token)
 [ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .exchange.theme)" = snow ] || fail "theme not stored"
 P=$(rpc add_person "{\"p_token\":\"$XT\",\"p_name\":\"Dana\"}"); CC=$(echo "$P" | jq -r .claim_code)
 [ "$CC" != null ] || fail "add_person: $P"
-rpc get_claim "{\"p_code\":\"$CC\"}" | jq -e '.person_name == "Dana"' >/dev/null || fail "get_claim"
+DID=$(echo "$P" | jq -r .id)
+# Organizer renames before the claim; the one-time link keeps working (keyed by id)
+rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$DID\",\"p_name\":\"Dana Rae\"}" | jq -e '.name == "Dana Rae"' >/dev/null || fail "organizer rename"
+rpc get_claim "{\"p_code\":\"$CC\"}" | jq -e '.person_name == "Dana Rae"' >/dev/null || fail "get_claim after rename"
 DT=$(rpc claim_spot "{\"p_code\":\"$CC\"}" | jq -r .token)
-[ "$(rpc get_my_view "{\"p_token\":\"$DT\"}" | jq -r .me.name)" = Dana ] || fail "claimed token"
+[ "$(rpc get_my_view "{\"p_token\":\"$DT\"}" | jq -r .me.name)" = "Dana Rae" ] || fail "claimed token"
+# A participant can rename themselves, but nobody else
+rpc rename_person "{\"p_token\":\"$DT\",\"p_id\":\"$DID\",\"p_name\":\"Dana R\"}" | jq -e '.name == "Dana R"' >/dev/null || fail "self rename"
+XOID=$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r '.me.id')
+R=$(rpc rename_person "{\"p_token\":\"$DT\",\"p_id\":\"$XOID\",\"p_name\":\"Hacked\"}")
+echo "$R" | grep -q "Only the organizer" || fail "participant renamed someone else: $R"
+R=$(rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$DID\",\"p_name\":\" org \"}")
+echo "$R" | grep -q "already in" || fail "duplicate rename allowed: $R"
+R=$(rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$AID\",\"p_name\":\"Other exchange\"}")
+echo "$R" | grep -q "isn't in this exchange" || fail "renamed someone in another exchange: $R"
 rpc claim_spot "{\"p_code\":\"$CC\"}" | grep -q "already" || fail "claim link reusable"
 NOTORG=$(rpc add_person "{\"p_token\":\"$DT\",\"p_name\":\"Eve\"}")
 echo "$NOTORG" | grep -q "Only the organizer" || fail "non-organizer could add people: $NOTORG"
@@ -90,10 +110,8 @@ if [ "${SMOKE_WAIT_CRON:-1}" = 1 ]; then
   [ "$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r .giftee.name)" != null ] || fail "scheduled draw did not run"
 fi
 
-# --- Accounts: anon cannot use the account RPCs or read the link table ---
-R=$(rpc account_links '{}'); echo "$R" | grep -qi "permission denied\|Could not find\|not signed in" || fail "anon could call account_links: $R"
-R=$(curl -s "$URL/rest/v1/account_links?select=*" -H "apikey: $KEY" -H "Accept-Profile: app")
-echo "$R" | grep -q '^\[{' && fail "anon can read app.account_links"
+# --- Accounts were removed: their RPCs must not exist ---
+R=$(rpc account_links '{}'); echo "$R" | grep -qi "Could not find\|permission denied" || fail "account_links still callable: $R"
 
 # --- Link preview: real product page works, private addresses refused ---
 IMG=$(curl -s "$URL/functions/v1/link-preview" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"url":"https://bellroy.com/products/tokyo-tote"}' | jq -r .image)

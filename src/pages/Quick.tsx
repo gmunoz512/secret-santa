@@ -4,14 +4,12 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { ErrorNote } from "../components/ui";
 import { api } from "../lib/api";
-import { linkToken, useSession } from "../lib/auth";
 import { BUDGETS, defaultDate, defaultExchangeName } from "../lib/catalog";
 import { navigate } from "../lib/router";
 import { getDisplayName, remember, setDisplayName } from "../lib/saved";
 
 /** Quick Start: one screen, sensible Christmas defaults, straight to "All set". */
 export function Quick() {
-  const session = useSession();
   const today = new Date();
   const [form, setForm] = useState({
     name: defaultExchangeName("christmas", today.getFullYear()),
@@ -33,11 +31,10 @@ export function Quick() {
     try {
       const r = await api.createExchange({
         name: form.name.trim(), budget: form.budget, date: form.date, message: "", occasion: "christmas", theme: "giftbox",
-        organizerName: form.me.trim(), organizerEmail: session?.email ?? "", takesPart: true,
+        organizerName: form.me.trim(), organizerEmail: "", takesPart: true,
       });
       remember({ token: r.token, name: form.name.trim(), me: form.me.trim() });
       if (!getDisplayName()) setDisplayName(form.me);
-      void linkToken(r.token);
       navigate(`/ready/${r.token}`, { replace: true });
     } catch (err) {
       setError((err as Error).message);

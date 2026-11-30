@@ -3,7 +3,6 @@ import { InviteHead } from "../components/InviteHead";
 import { Shell } from "../components/Shell";
 import { ErrorNote } from "../components/ui";
 import { api } from "../lib/api";
-import { linkToken } from "../lib/auth";
 import { navigate } from "../lib/router";
 import { getDisplayName, markOnboarded, remember, setDisplayName } from "../lib/saved";
 import type { Claim as ClaimInfo } from "../lib/types";
@@ -20,7 +19,7 @@ export function Claim({ code }: { code: string }) {
     api.getClaim(code).then(
       (c) => {
         if (!c) {
-          setLoadError("This personal invite has already been used. If that wasn't you, ask the organizer for a new one. If it was, open the exchange from the device you used, or sign in.");
+          setLoadError("This personal invite has already been used. If that wasn't you, ask the organizer for a new one. If it was, open the exchange from the device you used, or paste your private link there.");
           return;
         }
         setInfo(c);
@@ -41,7 +40,6 @@ export function Claim({ code }: { code: string }) {
       remember({ token, name: info.name, me: info.person_name });
       markOnboarded();
       if (!getDisplayName()) setDisplayName(info.person_name);
-      void linkToken(token);
       navigate(`/p/${token}?welcome=joined`, { replace: true });
     } catch (e) {
       setError((e as Error).message);

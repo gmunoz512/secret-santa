@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Bow } from "../components/Art";
+import { Sheet } from "../components/flow";
+import { OpenLink } from "../components/OpenLink";
 import { Link } from "../lib/router";
 
 /** Screen 1: the deep-green front door. */
 export function Splash() {
+  const [pasting, setPasting] = useState(false);
   useEffect(() => {
     document.title = "Santaclaude: plan your Secret Santa";
   }, []);
@@ -17,17 +20,20 @@ export function Splash() {
         </h1>
         <p className="splash__tag">Plan, draw, and manage Secret Santa exchanges with your people.</p>
         <div className="splash__actions">
-          <Link href="/signup" className="btn btn--red btn--large btn--pill btn--block">
+          <Link href="/name" className="btn btn--red btn--large btn--pill btn--block">
             Get Started
           </Link>
-          <Link href="/login" className="btn btn--ghost-light btn--large btn--pill btn--block">
-            I Have an Account
-          </Link>
+          <button type="button" className="btn btn--ghost-light btn--large btn--pill btn--block" onClick={() => setPasting(true)}>
+            Have a link? Paste it
+          </button>
         </div>
       </div>
       <div className="splash__art" aria-hidden="true">
         <img src="/img/splash.webp" alt="" width={1200} height={900} />
       </div>
+      <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
+        <OpenLink label="Paste an invite, personal invite or your private link" id="splash-open-link" autoFocus />
+      </Sheet>
     </div>
   );
 }

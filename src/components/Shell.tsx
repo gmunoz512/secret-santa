@@ -6,7 +6,6 @@ import { Bow, GiftLineArt } from "./Art";
 import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
 import { Toaster } from "./Toast";
-import { useSession } from "../lib/auth";
 
 type NavKey = "home" | "exchanges" | "wishes" | "people" | "settings";
 const NAV: { key: NavKey; href: string; label: string; icon: IconName }[] = [
@@ -73,7 +72,6 @@ function Bell() {
 
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
-  const session = useSession();
   const name = getDisplayName();
   const ini = initials(name);
   return (
@@ -91,7 +89,6 @@ function Avatar() {
         <div className="menu">
           <p className="menu__title">
             {name || "Not named yet"}
-            {session && <small className="menu__sub">{session.email}</small>}
           </p>
           <Link href="/exchanges" className="menu__item" onClick={close}>
             <Icon name="gift" />
@@ -101,12 +98,6 @@ function Avatar() {
             <Icon name="gear" />
             <span>{name ? "Settings" : "Set your name"}</span>
           </Link>
-          {!session && (
-            <Link href="/login" className="menu__item" onClick={close}>
-              <Icon name="user" />
-              <span>Sign in</span>
-            </Link>
-          )}
         </div>
       )}
     </Popover>

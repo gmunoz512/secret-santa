@@ -5,7 +5,6 @@ import { Shell } from "../components/Shell";
 import { copyText } from "../components/Toast";
 import { ErrorNote } from "../components/ui";
 import { api } from "../lib/api";
-import { linkToken, useSession } from "../lib/auth";
 import { BUDGETS, OCCASIONS, THEMES, themeImage } from "../lib/catalog";
 import { navigate } from "../lib/router";
 import { getDisplayName, remember, setDisplayName } from "../lib/saved";
@@ -38,7 +37,6 @@ const TITLES: Record<Step, string> = {
 export function Wizard({ step: rawStep }: { step: string | undefined }) {
   const [s, dispatch] = useReducer(reducer, undefined, load);
   const [askName] = useState(() => !getDisplayName());
-  const session = useSession();
   const [view, setView] = useState<MyView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -90,11 +88,10 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
       if (step === "details") {
         if (!s.token) {
           const organizerName = s.organizerName.trim();
-          const r = await api.createExchange({ ...fields(), organizerName, organizerEmail: session?.email ?? "", takesPart: true });
+          const r = await api.createExchange({ ...fields(), organizerName, organizerEmail: "", takesPart: true });
           dispatch({ type: "created", token: r.token, inviteCode: r.invite_code });
           remember({ token: r.token, name: s.name.trim(), me: organizerName });
           if (!getDisplayName()) setDisplayName(organizerName);
-          void linkToken(r.token);
         } else {
           await api.updateExchange(s.token, fields());
         }

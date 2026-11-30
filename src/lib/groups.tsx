@@ -43,7 +43,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
       ),
     );
     setGroups(results);
-    // Links pulled in from an account arrive without names; fill them in.
+    // Keep saved names in step with renames (exchange or your own name).
     for (const g of results) {
       if (g.view && (g.saved.name !== g.view.exchange.name || g.saved.me !== g.view.me.name)) {
         remember({ token: g.saved.token, name: g.view.exchange.name, me: g.view.me.name });

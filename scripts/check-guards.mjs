@@ -33,8 +33,8 @@ if (/grant[^;]+on[^;]+(schema|table)[^;]+app[^;]+to\s+(anon|authenticated|public
 if (/grant execute on function[^;]*(draw_inputs|save_draw|due_draws|set_draw_error)[^;]*to[^;]*(anon|authenticated|public)/i.test(sql)) {
   fail(`Draw and cron RPCs (draw_inputs*, save_draw*, due_draws, set_draw_error) must only be executable by service_role.`);
 }
-if (/grant execute on function[^;]*(link_account|account_links)[^;]*to[^;]*(anon|public)/i.test(sql)) {
-  fail(`Account RPCs must only be executable by signed-in users (authenticated).`);
+if (!/drop table if exists app\.account_links/i.test(sql)) {
+  fail(`No accounts: app.account_links must stay dropped (see CONTRACT.md).`);
 }
 
 // 2. Client code: no secret keys, no direct table access.
@@ -47,6 +47,7 @@ for (const file of walk("src")) {
   if (/service_role|sb_secret_|SERVICE_ROLE/i.test(text)) fail(`${file} references a secret/service key.`);
   if (/\/rest\/v1\/(?!rpc\/)/.test(text)) fail(`${file} reads tables directly; use an RPC in src/lib/api.ts.`);
   if (/dangerouslySetInnerHTML/.test(text)) fail(`${file} uses dangerouslySetInnerHTML.`);
+  if (/\/auth\/v1|link_account|account_links/.test(text)) fail(`${file} uses accounts/auth; Santaclaude has no accounts (CONTRACT.md).`);
 }
 
 // 3. No dead links: every static in-app href must be a route in src/App.tsx.

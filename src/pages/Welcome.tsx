@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { CornerRibbon } from "../components/Art";
 import { BackBar } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
-import { toast } from "../components/Toast";
-import { Link, navigate } from "../lib/router";
+import { Link } from "../lib/router";
 import { markOnboarded } from "../lib/saved";
 
 const STEPS: { icon: IconName; label: string }[] = [
@@ -14,15 +13,11 @@ const STEPS: { icon: IconName; label: string }[] = [
 ];
 
 /** Screen 3: what happens next, then straight into the wizard. */
-export function Welcome({ signedIn }: { signedIn: boolean }) {
+export function Welcome() {
   useEffect(() => {
     document.title = "Welcome | Santaclaude";
     markOnboarded();
-    if (signedIn) {
-      toast("You're signed in");
-      navigate("/welcome", { replace: true });
-    }
-  }, [signedIn]);
+  }, []);
 
   return (
     <div className="welcome-screen">

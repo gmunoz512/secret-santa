@@ -4,13 +4,11 @@ import { Shell } from "../components/Shell";
 import { toast } from "../components/Toast";
 import { Field } from "../components/ui";
 import { useGroups } from "../lib/groups";
-import { signOut, syncAccount, useSession } from "../lib/auth";
-import { Link } from "../lib/router";
+import { OpenLink } from "../components/OpenLink";
 import { forgetAll, getDisplayName, setDisplayName } from "../lib/saved";
 
 export function Settings() {
   const { groups } = useGroups();
-  const session = useSession();
   const [name, setName] = useState(getDisplayName);
   const count = groups?.length ?? 0;
 
@@ -24,7 +22,7 @@ export function Settings() {
     <Shell>
       <div className="page-head">
         <h1 className="section-head__title">Settings</h1>
-        <p className="muted page-head__note">Your name and saved exchanges live on this device. Sign in to keep your exchanges on every device.</p>
+        <p className="muted page-head__note">Your name and saved exchanges live on this device. No accounts, no passwords.</p>
       </div>
       <div className="settings">
         <section className="panel">
@@ -36,21 +34,9 @@ export function Settings() {
         </section>
 
         <section className="panel">
-          <h2 className="subhead">Account</h2>
-          {session ? (
-            <>
-              <p className="muted">Signed in as <strong>{session.email}</strong>. Exchanges you open are saved to your account.</p>
-              <div className="row">
-                <button type="button" className="btn btn--outline btn--pill" onClick={() => syncAccount().then(() => toast("Synced"))}>Sync now</button>
-                <button type="button" className="btn btn--quiet" onClick={() => signOut().then(() => toast("Signed out"))}>Sign out</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="muted">Optional. An account remembers your exchanges so they show up on your phone and computer.</p>
-              <Link href="/signup" className="btn btn--red btn--pill">Create an account or sign in</Link>
-            </>
-          )}
+          <h2 className="subhead">On another phone or computer</h2>
+          <p className="muted">There are no accounts. Each exchange gives you a private link; open it on any device to pick up where you left off. You'll find it under the <strong>…</strong> menu on each exchange.</p>
+          <OpenLink id="settings-open-link" />
         </section>
 
         <section className="panel">

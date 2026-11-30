@@ -3,10 +3,9 @@ import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
 export class ApiError extends Error {}
 
-async function call<T>(path: string, body: unknown, bearer?: string): Promise<T> {
+async function call<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   const headers: Record<string, string> = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
-  if (bearer) headers.Authorization = `Bearer ${bearer}`;
   try {
     res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   } catch {
@@ -36,8 +35,8 @@ export function friendly(message: unknown): string {
   return message;
 }
 
-const rpc = <T = void>(fn: string, args: Record<string, unknown>, bearer?: string) =>
-  call<T>(`/rest/v1/rpc/${fn}`, args, bearer);
+const rpc = <T = void>(fn: string, args: Record<string, unknown>) =>
+  call<T>(`/rest/v1/rpc/${fn}`, args);
 
 export type ExchangeFields = {
   name: string;
@@ -120,8 +119,4 @@ export const api = {
       return null;
     }
   },
-  // Accounts (signed-in only)
-  linkAccount: (accessToken: string, tokens: string[]) =>
-    rpc<number>("link_account", { p_tokens: tokens }, accessToken),
-  accountLinks: (accessToken: string) => rpc<{ token: string }[]>("account_links", {}, accessToken),
 };

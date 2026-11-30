@@ -3,7 +3,6 @@ import { InviteHead } from "../components/InviteHead";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";
 import { api } from "../lib/api";
-import { linkToken } from "../lib/auth";
 import { navigate } from "../lib/router";
 import { getDisplayName, markOnboarded, remember, setDisplayName } from "../lib/saved";
 import type { Invite } from "../lib/types";
@@ -44,7 +43,6 @@ export function Join({ code }: { code: string }) {
       remember({ token, name: invite.name, me: name.trim() });
       markOnboarded();
       if (!localStorage.getItem("santaclaude:name")) setDisplayName(name);
-      void linkToken(token);
       navigate(`/p/${token}?welcome=joined`, { replace: true });
     } catch (err) {
       setError((err as Error).message);
