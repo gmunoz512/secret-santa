@@ -40,7 +40,7 @@ const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) =
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), "people", "details"];
+    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), me.is_organizer ? "manage" : "people", "details"];
   }
   if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : [])];
   return ["match", "wishlist", "people", "details"];

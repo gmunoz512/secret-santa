@@ -377,6 +377,20 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .people-list__actions { display: flex; gap: 6px; }
 .people-list .round-btn { width: 40px; height: 40px; border-color: transparent; background: transparent; }
 .people-list .round-btn:hover:not(:disabled) { background: var(--sand); }
+/* Inline rename (EditableName) */
+.name-edit { flex: 1; min-width: 0; display: grid; gap: 6px; padding: 8px 0; }
+.name-edit__row { display: flex; align-items: center; gap: 6px; }
+.name-edit__input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--gold); border-radius: 12px; background: #fffefb;
+  font: inherit; font-weight: 600; font-size: 1rem; color: var(--ink);
+}
+.name-edit__input:focus { outline: none; box-shadow: 0 0 0 3px rgb(184 151 90 / 0.25); }
+.name-edit__input[aria-invalid="true"] { border-color: var(--red); }
+.name-edit__error { color: var(--red-deep); font-size: 0.84rem; }
+.people-list .name-edit .round-btn { width: 44px; height: 44px; flex: none; }
+.people-list .name-edit .round-btn--red { background: var(--red); color: #fff8ef; }
+.people-list .name-edit .round-btn--red:hover:not(:disabled) { background: var(--red-deep); }
 .pair-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .pair-chips li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 999px; background: #f8e9e4; color: var(--red-deep); font-weight: 600; font-size: 0.86rem; }
 .pair-chips button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgb(155 28 31 / 0.12); color: var(--red-deep); cursor: pointer; }

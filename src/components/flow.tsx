@@ -1,6 +1,7 @@
 // Building blocks for the phone-first flow screens (see STYLEGUIDE.md "Flow").
 import { useEffect, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
+import { NAME_MAX, cleanName, nameProblem } from "../lib/names";
 import { Link, navigate } from "../lib/router";
 import { initials } from "../lib/saved";
 import { Icon, type IconName } from "./Icon";
@@ -72,6 +73,73 @@ export function Chip({ icon, children }: { icon: IconName; children: ReactNode }
 
 export function Initial({ name, tone = "green" }: { name: string; tone?: "green" | "red" | "gold" }) {
   return <span className={`initial initial--${tone}`} aria-hidden="true">{initials(name).slice(0, 1) || "?"}</span>;
+}
+
+/**
+ * A person's name in a people list, with an inline rename: pencil → text field
+ * with save (✓) and cancel (✕). Enter saves, Escape cancels. `sub` is the small
+ * line under the name; `extra` sits after the pencil (other row actions).
+ */
+export function EditableName({ id, name, suffix, sub, people, canEdit, onRename, extra }: {
+  id: string; name: string; suffix?: string; sub?: ReactNode;
+  people: { id: string; name: string }[]; canEdit: boolean;
+  onRename: (name: string) => Promise<void>; extra?: ReactNode;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const open = () => { setValue(name); setError(""); setEditing(true); };
+  const cancel = () => { setEditing(false); setError(""); };
+  const save = async () => {
+    const next = cleanName(value);
+    if (next === name) return cancel();
+    const problem = nameProblem(next, people, id);
+    if (problem) return setError(problem);
+    setBusy(true);
+    try {
+      await onRename(next);
+      setEditing(false);
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <form className="name-edit" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <div className="name-edit__row">
+          <label htmlFor={`rename-${id}`} className="visually-hidden">New name for {name}</label>
+          <input
+            id={`rename-${id}`} className="name-edit__input" value={value} maxLength={NAME_MAX} autoFocus autoComplete="off"
+            aria-invalid={error ? true : undefined} aria-describedby={error ? `rename-${id}-error` : undefined}
+            onChange={(e) => { setValue(e.target.value); setError(""); }}
+            onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancel(); } }}
+          />
+          <button className="round-btn round-btn--red" aria-label={`Save name for ${name}`} disabled={busy}><Icon name="check" size={18} strokeWidth={2.2} /></button>
+          <button type="button" className="round-btn" aria-label="Cancel renaming" disabled={busy} onClick={cancel}><Icon name="close" size={18} /></button>
+        </div>
+        {error && <p id={`rename-${id}-error`} className="name-edit__error" role="alert">{error}</p>}
+      </form>
+    );
+  }
+  return (
+    <>
+      <span className="people-list__name">
+        <span>{name}{suffix}</span>
+        {sub && <small>{sub}</small>}
+      </span>
+      <span className="people-list__actions">
+        {canEdit && (
+          <button type="button" className="round-btn" aria-label={`Rename ${name}`} onClick={open}><Icon name="edit" size={18} /></button>
+        )}
+        {extra}
+      </span>
+    </>
+  );
 }
 
 /** Bottom sheet on phones, centered dialog on desktop. */

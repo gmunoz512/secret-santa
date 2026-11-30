@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
-import { BackBar, Dots, Initial, InviteActions, Sheet } from "../components/flow";
+import { BackBar, Dots, EditableName, Initial, InviteActions, Sheet } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { copyText } from "../components/Toast";
@@ -287,13 +287,16 @@ function RestrictionsStep({ token, view, refresh }: { token: string; view: MyVie
           return (
             <li key={p.id} className="people-list__row">
               <Initial name={p.name} />
-              <span className="people-list__name">
-                {p.name}
-                <small>{p.is_organizer ? "Organizer (you)" : p.pending ? "Added by you, gets a personal invite" : "Joined"}{apart.length > 0 && ` · Not with ${apart.join(", ")}`}</small>
-              </span>
-              <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={people.length < 2} onClick={() => setPairFor(p.id)}>
-                <Icon name="pair" size={20} />
-              </button>
+              <EditableName
+                id={p.id} name={p.name} people={people} canEdit
+                sub={<>{p.is_organizer ? "Organizer (you)" : p.pending ? "Added by you, gets a personal invite" : "Joined"}{apart.length > 0 && ` · Not with ${apart.join(", ")}`}</>}
+                onRename={async (next) => { await api.renamePerson(token, p.id, next); await refresh(); }}
+                extra={
+                  <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={people.length < 2} onClick={() => setPairFor(p.id)}>
+                    <Icon name="pair" size={20} />
+                  </button>
+                }
+              />
             </li>
           );
         })}

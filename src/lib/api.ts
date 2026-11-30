@@ -103,6 +103,9 @@ export const api = {
     rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name }),
   addExclusion: (token: string, a: string, b: string) => rpc("add_exclusion", { p_token: token, p_a: a, p_b: b }),
   removeExclusion: (token: string, id: string) => rpc("remove_exclusion", { p_token: token, p_id: id }),
+  /** Organizer renames anyone; others can only rename themselves (pass their own id). */
+  renamePerson: (token: string, id: string, name: string) =>
+    rpc<{ id: string; name: string }>("rename_person", { p_token: token, p_id: id, p_name: name }),
   removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
   setTakesPart: (token: string, takesPart: boolean) =>
     rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),

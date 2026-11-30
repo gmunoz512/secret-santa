@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
 import { WishList, WishlistEditor } from "../../components/Wishlist";
-import { Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
+import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
 import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
@@ -86,33 +86,37 @@ export function ManageSection({ token, view, reload }: Props) {
           <button className="btn btn--outline btn--pill" disabled={busy || !name.trim()}><Icon name="plus" size={18} /> Add</button>
         </form>
       )}
-      <p className="muted">{inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}</p>
+      <p className="muted">
+        {inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}
+        {drawn && " · names are drawn, so you can rename people but not add, remove or pair them. Matches stay the same."}
+      </p>
       <ul className="people-list">
         {participants.map((p) => {
           const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
           return (
             <li key={p.id} className="people-list__row">
               <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
-              <span className="people-list__name">
-                {p.name}{p.id === me.id && " (you)"}
-                <small>
+              <EditableName
+                id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants} canEdit
+                sub={<>
                   {p.is_organizer ? "Organizer" : p.pending ? "Invited, hasn't opened their link" : "Joined"}
                   {!p.takes_part && " · sitting out"}
                   {apart.length > 0 && ` · not with ${apart.map((x) => nameOf(x.a_id === p.id ? x.b_id : x.a_id)).join(", ")}`}
-                </small>
-              </span>
-              {!drawn && (
-                <span className="people-list__actions">
-                  <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={busy || participants.length < 2} onClick={() => setPairFor(p.id)}>
-                    <Icon name="pair" size={20} />
-                  </button>
-                  {p.id !== me.id && (
-                    <button type="button" className="round-btn" aria-label={`Remove ${p.name}`} disabled={busy} onClick={() => { if (confirm(`Remove ${p.name} from the exchange?`)) run(() => api.removePerson(token, p.id), `${p.name} removed`); }}>
-                      <Icon name="trash" size={18} />
+                </>}
+                onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
+                extra={!drawn && (
+                  <>
+                    <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={busy || participants.length < 2} onClick={() => setPairFor(p.id)}>
+                      <Icon name="pair" size={20} />
                     </button>
-                  )}
-                </span>
-              )}
+                    {p.id !== me.id && (
+                      <button type="button" className="round-btn" aria-label={`Remove ${p.name}`} disabled={busy} onClick={() => { if (confirm(`Remove ${p.name} from the exchange?`)) run(() => api.removePerson(token, p.id), `${p.name} removed`); }}>
+                        <Icon name="trash" size={18} />
+                      </button>
+                    )}
+                  </>
+                )}
+              />
             </li>
           );
         })}
@@ -362,22 +366,25 @@ export function ChatSection({ token, view, reload }: Props) {
   );
 }
 
-export function PeopleSection({ view }: Props) {
+export function PeopleSection({ token, view, reload }: Props) {
   const { participants, me } = view;
   return (
-    <ul className="people-list">
-      {participants.map((p) => (
-        <li key={p.id} className="people-list__row">
-          <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
-          <span className="people-list__name">
-            {p.name}{p.id === me.id && " (you)"}
-            <small>
-              {[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
-            </small>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="section-stack">
+      <ul className="people-list">
+        {participants.map((p) => (
+          <li key={p.id} className="people-list__row">
+            <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+            <EditableName
+              id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants}
+              canEdit={p.id === me.id || me.is_organizer}
+              sub={[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
+              onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">{me.is_organizer ? "Tap the pencil to fix anyone's name." : "Tap the pencil to fix how your name shows. Only you and the organizer can change it."}</p>
+    </div>
   );
 }
 
