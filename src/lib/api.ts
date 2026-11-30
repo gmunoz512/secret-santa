@@ -1,5 +1,6 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 import type { Contact } from "./contact";
+import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
 export class ApiError extends Error {}
@@ -169,3 +170,8 @@ export const api = {
     }
   },
 };
+
+/** Gifts German added from the admin page (public, read-only). Empty list if the server can't be reached. */
+export function fetchAddedGifts(): Promise<AddedGift[]> {
+  return rpc<AddedGift[]>("guide_gifts", {}).catch(() => []);
+}
