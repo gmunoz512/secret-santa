@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage } from "../components/gifts";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { CATEGORIES, FEATURED_BRANDS, GUIDES, PRODUCTS, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
+import { CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
 import { AFFILIATE_REL, amazonUrl, approxPrice } from "../lib/gifts/amazon";
 import { isFiltered, type GiftQuery } from "../lib/gifts/filter";
-import { getProductSource } from "../lib/gifts/productSource";
+import { getProductSource, loadProductSource } from "../lib/gifts/productSource";
 import { Link } from "../lib/router";
 
 const isCategory = (v: string | null): v is CategoryId => CATEGORIES.some((c) => c.id === v);
@@ -46,7 +46,7 @@ function heading(q: GiftQuery): string {
 
 /** The Gift Guide: hand-picked Amazon gifts by category, budget and brand. */
 export function GiftGuide({ search }: { search: URLSearchParams }) {
-  const source = getProductSource();
+  const [source, setSource] = useState(getProductSource);
   const [q, setQ] = useState<GiftQuery>(() => readQuery(search));
   const [text, setText] = useState(q.text ?? "");
   const [results, setResults] = useState<Product[] | null>(null);
@@ -54,6 +54,14 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
+
+  useEffect(() => {
+    let live = true;
+    void loadProductSource().then((s) => live && setSource(s));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -177,7 +185,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
                 <h3>Nothing matches yet</h3>
                 <p className="muted">Try a broader word like “kitchen” or “game”, or clear a filter. We keep this list short and hand-picked.</p>
               </div>
-              <button type="button" className="btn btn--outline btn--pill" onClick={clear}>Show all {PRODUCTS.length} gifts</button>
+              <button type="button" className="btn btn--outline btn--pill" onClick={clear}>Show all gifts</button>
             </div>
           )}
           {results && results.length > 0 && (

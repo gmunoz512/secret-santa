@@ -1,0 +1,34 @@
+/* Gift admin (/admin/gifts). Loaded only with the admin code. */
+.adm { display: grid; gap: 18px; padding-top: 8px; }
+.adm--narrow { max-width: 480px; margin: 40px auto; padding: 0 20px; }
+.adm__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.adm__title { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; color: var(--green); }
+.adm__grid { display: grid; gap: 18px; }
+.adm-card { display: grid; gap: 14px; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-card); }
+.adm-card__title { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--green-deep); }
+.adm-field { display: grid; gap: 6px; min-width: 0; }
+.adm-field > span { font-weight: 600; font-size: 0.9rem; }
+.adm-field em { font-style: normal; font-weight: 400; color: var(--muted); }
+.adm-field input, .adm-field select, .adm-field textarea {
+  min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px;
+  background: #fffefb; font: inherit; font-size: 1rem; color: var(--ink); min-width: 0; width: 100%;
+}
+.adm-field textarea { resize: vertical; }
+.adm-field input:focus, .adm-field select:focus, .adm-field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgb(184 151 90 / 0.25); }
+.adm-field small { font-size: 0.8rem; overflow-wrap: anywhere; }
+.adm-field__ok { color: #2f6b3e; }
+.adm-field__err { color: var(--red-deep); }
+.adm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.adm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.adm-note { color: #2f6b3e; font-size: 0.9rem; }
+.adm-error { color: var(--red-deep); font-size: 0.9rem; }
+.adm-preview { display: grid; gap: 12px; align-content: start; }
+.adm-preview__grid { grid-template-columns: minmax(0, 260px) !important; }
+.adm-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.adm-list__row { display: flex; align-items: center; gap: 8px; min-height: 60px; }
+.adm-list__row + .adm-list__row { border-top: 1px solid var(--line); }
+.adm-list__name { flex: 1; min-width: 0; display: grid; }
+.adm-list__name small { color: var(--muted); font-size: 0.8rem; }
+@media (min-width: 960px) {
+  .adm__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+}
