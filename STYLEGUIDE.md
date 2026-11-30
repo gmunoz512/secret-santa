@@ -16,14 +16,14 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | Splash | Full-bleed deep green, script "Santa" over serif "claude", two pill buttons, gift photo at the bottom | Two columns: wordmark + buttons left, photo right, full height |
 | What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
-| Home | Greeting, red Create card, photo Quick Start card, compact exchange cards | Sidebar; the two cards side by side, exchanges in a 2-up grid |
+| Home | Greeting; the two start cards side by side (glossy red glass Create card, frosted photo Quick Start card, each with a frosted icon tile); compact exchange rows | Sidebar; the same two glass cards, larger; exchange rows in a 2-up grid |
 | Wizard | Back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
 | All Set | Deep green, gold gift with sparkles, cream summary card | Same, centred |
 | Exchange page | Theme banner card with ribbon, chips (date, budget, people), menu rows; each row opens a full screen | Card + rows on the left, the open section on the right (master-detail) |
 | Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet | Same column (max 760px) with a red round `+`; sheet becomes a centred dialog |
 
 Navigation: phone header (red bow + wordmark, bell, avatar) and a fixed bottom
-tab bar (Home, Exchanges, Wishlist, People; active tab red). Desktop: full-height
+tab bar (Home, Exchanges, Gift Guide, Wishlist, People; active tab red). Desktop: full-height
 green sidebar with the same items, Settings at the foot, faint gold gift line art.
 
 ## Colour (tokens in `src/styles/app.css`)
@@ -86,3 +86,11 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 - Plain verbs. Buttons say what happens: "Draw Names", "Create Exchange", "Join exchange", "Add to wishlist", "Invite Participants".
 - Errors say what went wrong and what to do; they never apologise.
 - Never reveal or hint at who someone's Secret Santa is.
+
+## Home (mockup v3, Nov 30 2026)
+
+- Start cards: 22px radius (26px desktop), a glass rim (`inset 0 0 0 1.5px` white at 35%) and a soft top sheen.
+  Create = red glass gradient with a red glow shadow; Quick Start = `/img/quickstart.webp` under a warm translucent brown shade.
+  Each card has a 45px frosted icon tile (white 16% + 50% border + backdrop blur): gift for Create, Santa hat for Quick Start.
+- Exchange rows (`HomeExchanges`): white rounded row, light-green 46px gift tile, serif name, calendar + short date ("Dec 15"),
+  status pill (Active green until names are drawn, then Drawn; Done after the date), chevron. The full cards stay on /exchanges.

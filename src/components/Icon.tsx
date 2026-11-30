@@ -34,6 +34,7 @@ const paths = {
   pair: <><circle cx="8" cy="9" r="3" /><circle cx="16.5" cy="9" r="3" /><path d="M2.5 19.5c.4-3 2.6-4.8 5.5-4.8 1.5 0 2.8.5 3.8 1.3M12.5 16c1-.8 2.4-1.3 4-1.3 2.9 0 5.1 1.8 5.5 4.8" /></>,
   share: <><circle cx="17.5" cy="5.5" r="2.5" /><circle cx="6.5" cy="12" r="2.5" /><circle cx="17.5" cy="18.5" r="2.5" /><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4" /></>,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.2" /></>,
+  santaHat: <><path d="M4.5 15.5C5 9 8.5 5 13 5c3.2 0 5.3 2.2 5.9 5.3" /><path d="M17.5 15.5c.2-1.6.1-2.9-.3-4" /><circle cx="19.2" cy="12.2" r="1.8" /><rect x="2.5" y="15.5" width="17" height="4" rx="2" /></>,
   arrowRight: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
   arrowLeft: <path d="M19.5 12h-15M10.5 6l-6 6 6 6" />,
   edit: <><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></>,

@@ -75,3 +75,11 @@ export function formatShortDate(iso: string | null | undefined): string | null {
   if (!y || !m || !d) return null;
   return shortFmt.format(new Date(y, m - 1, d));
 }
+
+const monthDayFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+/** "2026-12-15" -> "Dec 15" */
+export function formatMonthDay(iso: string | null | undefined): string | null {
+  const day = localDay(iso);
+  return day ? monthDayFmt.format(day) : null;
+}

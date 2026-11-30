@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { GroupList } from "../components/GroupList";
+import { HomeExchanges } from "../components/HomeExchanges";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Link, navigate } from "../lib/router";
@@ -27,20 +27,25 @@ export function Home() {
 
         <div className="home__cards">
           <Link href="/new/occasion" className="start-card start-card--red">
-            <span className="start-card__icon"><Icon name="gift" size={30} /></span>
-            <span className="start-card__row">
-              <span className="start-card__title">Create New Exchange</span>
-              <Icon name="chevronRight" size={22} />
+            <span className="start-card__icon"><Icon name="gift" size={24} /></span>
+            <span className="start-card__text">
+              <span className="start-card__row">
+                <span className="start-card__title">Create New Exchange</span>
+                <Icon name="chevronRight" size={20} className="start-card__chev" />
+              </span>
+              <span className="start-card__sub">Occasion, budget, invites and the draw, step by step.</span>
             </span>
-            <span className="start-card__sub">Occasion, budget, invites and the draw, step by step.</span>
           </Link>
           <Link href="/quick" className="start-card start-card--photo">
             <img src="/img/quickstart.webp" alt="" className="start-card__bg" width={1024} height={576} />
             <span className="start-card__shade" />
-            <span className="start-card__title start-card__title--big">Quick Start<br />Secret Santa</span>
-            <span className="start-card__row">
-              <span className="start-card__sub">Set it up in under 2 minutes</span>
-              <Icon name="arrowRight" size={20} />
+            <span className="start-card__icon"><Icon name="santaHat" size={28} /></span>
+            <span className="start-card__text">
+              <span className="start-card__row">
+                <span className="start-card__title">Quick Start Secret Santa</span>
+                <Icon name="chevronRight" size={20} className="start-card__chev" />
+              </span>
+              <span className="start-card__sub">Set it up in under 2 minutes.</span>
             </span>
           </Link>
         </div>
@@ -51,7 +56,7 @@ export function Home() {
               <h2 className="section-head__title section-head__title--sm">Your exchanges</h2>
               <Link href="/exchanges" className="see-all">See all <Icon name="chevronRight" size={16} /></Link>
             </div>
-            <GroupList limit={3} />
+            <HomeExchanges limit={3} />
           </div>
         )}
       </section>

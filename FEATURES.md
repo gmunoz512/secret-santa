@@ -20,7 +20,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | 1 | `/start` | Splash: script/serif wordmark, Get Started, "Have a link? Paste it" (sheet). `/` redirects here until the device is onboarded | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
 | 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
-| 4 | `/` | Home: greeting, red Create New Exchange card, Quick Start photo card, your exchanges | `src/pages/Home.tsx` |
+| 4 | `/` | Home (mockup v3): greeting, glass Create New Exchange and Quick Start cards side by side, your exchanges as compact rows (gift tile, date, Active/Drawn/Done) | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
 | 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
 | 12 | `/ready/:token` | All Set: summary card, Invite Participants (share sheet / copy), View Exchange | `src/pages/Ready.tsx` |
 | 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |

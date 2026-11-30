@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownLabel, dateTimeLabel, daysUntil, hostOf, safeHref } from "../src/lib/format.ts";
+import { countdownLabel, dateTimeLabel, formatMonthDay, daysUntil, hostOf, safeHref } from "../src/lib/format.ts";
 
 describe("format helpers", () => {
   it("counts days in local time", () => {
@@ -25,5 +25,13 @@ describe("dateTimeLabel", () => {
     expect(plain).toMatch(/Nov 30/);
     expect(plain).toMatch(/3:08/);
     expect(dateTimeLabel(iso, { weekday: true })).toMatch(/Mon/);
+  });
+});
+
+describe("formatMonthDay", () => {
+  it("shows a local month and day without the weekday", () => {
+    expect(formatMonthDay("2026-12-15")).toMatch(/Dec\w* 15|15 Dec/);
+    expect(formatMonthDay(null)).toBeNull();
+    expect(formatMonthDay("nope")).toBeNull();
   });
 });
