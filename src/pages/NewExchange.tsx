@@ -3,7 +3,7 @@ import { Shell } from "../components/Shell";
 import { ErrorNote, Field, TextArea } from "../components/ui";
 import { api } from "../lib/api";
 import { navigate } from "../lib/router";
-import { remember } from "../lib/saved";
+import { getDisplayName, remember, setDisplayName } from "../lib/saved";
 
 export function NewExchange() {
   const [form, setForm] = useState({
@@ -11,7 +11,7 @@ export function NewExchange() {
     budget: "",
     date: "",
     message: "",
-    organizerName: "",
+    organizerName: getDisplayName(),
     organizerEmail: "",
     takesPart: true,
   });
@@ -27,6 +27,7 @@ export function NewExchange() {
     try {
       const { token } = await api.createExchange(form);
       remember({ token, name: form.name.trim(), me: form.organizerName.trim() });
+      if (!localStorage.getItem("santaclaude:name")) setDisplayName(form.organizerName);
       navigate(`/p/${token}?welcome=organizer`, { replace: true });
     } catch (err) {
       setError((err as Error).message);
@@ -36,9 +37,11 @@ export function NewExchange() {
 
   return (
     <Shell>
-      <h1 className="display display--md">Start an exchange</h1>
-      <p className="lede">You can change any of this later.</p>
-      <form className="form" onSubmit={submit}>
+      <div className="page-head">
+        <h1 className="section-head__title">Create a group</h1>
+        <p className="muted page-head__note">One group per gift exchange. You can change any of this later.</p>
+      </div>
+      <form className="form panel form-panel" onSubmit={submit}>
         <fieldset>
           <legend>The exchange</legend>
           <Field label="Name" placeholder="Munoz family Christmas" required maxLength={80} value={form.name} onChange={set("name")} />
@@ -75,8 +78,8 @@ export function NewExchange() {
           </label>
         </fieldset>
         <ErrorNote>{error}</ErrorNote>
-        <button className="btn btn--primary btn--large" disabled={busy}>
-          {busy ? "Creating…" : "Create exchange"}
+        <button className="btn btn--red btn--large" disabled={busy}>
+          {busy ? "Creating…" : "Create group"}
         </button>
       </form>
     </Shell>

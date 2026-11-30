@@ -1,16 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
 import { WishList } from "../../components/Wishlist";
 import type { MyView } from "../../lib/types";
+import { incomingCount } from "../../lib/groups";
+import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 
 type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
-const revealKey = (token: string) => `twine:revealed:${token}`;
 
 export function MatchTab({ token, view, reload }: Props) {
   const { giftee, santa, exchange } = view;
-  const [revealed, setRevealed] = useState(() => localStorage.getItem(revealKey(token)) === "1");
+  const [revealed, setRevealed] = useState(() => isRevealed(token));
+
+  // Reading this tab counts as seeing your messages (clears the bell dot).
+  useEffect(() => {
+    if (revealed || !giftee) setSeen(token, incomingCount(view));
+  }, [token, view, revealed, giftee]);
 
   if (!giftee) {
     return (
@@ -24,7 +30,7 @@ export function MatchTab({ token, view, reload }: Props) {
   }
 
   const open = () => {
-    localStorage.setItem(revealKey(token), "1");
+    markRevealed(token);
     setRevealed(true);
   };
   const first = giftee.name.split(" ")[0];

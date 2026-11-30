@@ -80,7 +80,7 @@ export function WishlistEditor({ token, items, onChange }: { token: string; item
       </div>
       <ErrorNote>{error}</ErrorNote>
       <div className="row">
-        <button className="btn btn--primary" disabled={busy}>
+        <button className="btn btn--green" disabled={busy}>
           {draft.id ? "Save changes" : "Add to wishlist"}
         </button>
         <button type="button" className="btn btn--quiet" onClick={() => { setDraft(null); setError(""); }}>

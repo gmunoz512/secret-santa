@@ -1,5 +1,5 @@
 {
-  "name": "twine-secret-santa",
+  "name": "santaclaude",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "guards": "node scripts/check-guards.mjs",
     "e2e": "python3 scripts/e2e_flow.py",
-    "smoke:api": "bash scripts/api-smoke.sh"
+    "smoke:api": "bash scripts/api-smoke.sh",
+    "screens": "python3 scripts/screens.py"
   },
   "dependencies": {
     "react": "19.3.1",

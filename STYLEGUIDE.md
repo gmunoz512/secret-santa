@@ -1,45 +1,62 @@
 # Style guide
 
-Twine should feel like a well-made paper gift tag: festive through material and
-colour, never through clip-art. One signature element (the gift tag), everything
-around it quiet.
+Santaclaude follows German's mockup: a dark forest-green sidebar on desktop, warm
+cream paper for content, ribbon red for the one action that matters, and muted
+gold line art. Festive through materials (kraft paper, satin ribbon, pine), not
+clip-art.
+
+## Two layouts
+
+| | Phone (< 960px) | Desktop (≥ 960px) |
+| --- | --- | --- |
+| Navigation | Header (red bow + wordmark, bell, avatar) and a fixed bottom tab bar: Home, Groups, Wishes, Settings. Active tab is red. | Full-height green sidebar: line-art bow over the cream wordmark, nav items with line icons, active item on a lighter green rounded highlight, faint gold gift box at the bottom. Bell + avatar top right. |
+| Hero | Headline and subline stacked, small gift illustration at the right | Large headline left, gift illustration right |
+| "Your groups" | Title + small round green `+` | Title + green pill "+ Create group" |
+| Group card | Icon, title, subtitle, status pill under the title; stats as a stacked label/value list; full-width red primary button, then two half-width outlined buttons and a square `…` | Status pill top right; 4 stats in a row with thin vertical dividers; red primary, two outlined buttons, square `…` in one row |
+| More from Santaclaude | Stacked outlined cards | 3 outlined cards in a row |
+
+Build phone first; desktop overrides live in `@media (min-width: 960px)` blocks.
 
 ## Colour (tokens in `src/styles/app.css`)
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--frost` | `#EDF1EE` | Page background. Cool, not cream. |
-| `--paper` | `#FBFCF9` | Surfaces: tag front, wish items, inputs, feature panels |
-| `--spruce` / `--spruce-deep` | `#1D4433` / `#133026` | Primary buttons, headings, tag back |
-| `--cranberry` | `#A8243A` | The draw only: "Draw names" button, wax seal, active tab underline, destructive confirm |
-| `--brass` | `#B08A3E` | Twine, tag hole ring, focus ring, step numerals, note rule |
-| `--ink` / `--muted` | `#1B2420` / `#56655E` | Body text / secondary text |
-| `--line` | `#D3DDD7` | Dividers and input borders |
+| `--cream` | `#F5EFE4` | Page background (paper) |
+| `--card` | `#FFFCF6` | Cards, panels, inputs, menus |
+| `--sand` | `#F1E6D3` | Icon tiles, tab track, hover |
+| `--line` / `--line-strong` | `#E4D9C6` / `#D6C8B0` | Card borders, dividers / outlined buttons |
+| `--green` / `--green-2` / `--green-deep` | `#1F3D2B` / `#2B5139` / `#162C1F` | Sidebar, avatar, secondary filled buttons / active nav / headings |
+| `--red` / `--red-deep` | `#9B1C1F` / `#7E1518` | Primary action per screen (Draw names, See your match, Join, Create), bow, bell dot, active phone tab, hero underline |
+| `--gold` / `--gold-soft` | `#B8975A` / `#D8C39A` | Line art, twine, focus ring, note rule |
+| `--ink` / `--muted` | `#1F2A22` / `#6B6F63` | Text / secondary text |
 
-Cranberry is rationed. If a new screen wants red, it probably wants spruce.
+Status pills: green "Ready to draw", gold "Waiting…", red "Names drawn".
 
 ## Type
 
-- Display: **Young Serif** (one weight). Page titles, section titles, the name on the tag, organizer notes.
-- Body: **Hanken Grotesk** 400/500/600.
-- Scale: 14, 16, 18, 22, 28, clamp(32–44), clamp(44–72). Use the `--step-*` tokens, never raw sizes.
-- Sentence case everywhere. No all-caps labels, no eyebrow labels above headings, no accenting one word in a headline.
-- Line length under ~70 characters (`max-width: 34–40em` on text blocks).
+- Display: **Fraunces** (variable, opsz 144 for big headlines, 400–600, italic available). Headlines, section titles, card titles, the name on the gift tag (italic), organizer notes (italic).
+- Body: **Hanken Grotesk** 400–700.
+- Hero: "Santaclaude: Secret Santa, *sorted.*" with "sorted." italic and a hand-drawn red underline (`Scribble` in `src/components/Art.tsx`). This is the only accented word in the app.
+- Sentence case everywhere.
 
-## Layout
+## Icons and art
 
-- Phone first: single column, 20–24px side padding, 44px minimum tap targets.
-- Desktop (≥900px): content up to 1120px; match and organize tabs go two-column.
-- Left aligned. Only the gift tag is centred.
-- Hierarchy through spacing and type, not boxes. Use paper panels only for the one thing that matters on a screen (the draw panel, the join form, wish items).
+- All icons come from `src/components/Icon.tsx`: 24px grid, 1.5px stroke, round caps. Don't import an icon library.
+- Brand art in `src/components/Art.tsx`: `Bow` (line or filled red), `GiftLineArt` (gold), `Scribble`.
+- Hero illustration: `public/hero-gift.webp` (desktop) and `hero-gift-sm.webp` (phone). Source in `art/hero-gift-source.jpg`. Its background was normalised to white and it's drawn with `mix-blend-mode: multiply` plus a soft radial mask, so it sits on the cream paper with no box.
+
+## Shape and depth
+
+- Radius: 10px small controls, 12px buttons and inputs, 14px icon tiles and menus, 20px cards and panels, pills fully round.
+- Shadows are soft and warm (`--shadow-card`, `--shadow-pop`). Only cards, the group header, the draw panel and popovers get a shadow.
 
 ## Motion
 
-- One orchestrated moment: the tag flip on reveal (900ms), with the content below rising in once. Nothing else animates on its own.
-- Respect `prefers-reduced-motion` (flip and rise are disabled).
+- One orchestrated moment: the gift tag flip on reveal (900ms) with the content below rising once. Everything else is instant or a 120ms colour change.
+- `prefers-reduced-motion` disables the flip and rise.
 
 ## Copy
 
-- Plain verbs, second person, sentence case. Buttons say what happens: "Draw names", "Join exchange", "Add to wishlist", "Keep apart".
+- Plain verbs. Buttons say what happens: "Draw names", "Create group", "Join exchange", "Add to wishlist", "Keep apart".
 - Errors say what went wrong and what to do; they never apologise.
 - Never reveal or hint at who someone's Secret Santa is.

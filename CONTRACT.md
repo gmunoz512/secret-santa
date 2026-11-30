@@ -5,7 +5,7 @@ enforce the mechanical ones; reviewers enforce the rest.
 
 ## Stack
 
-- Frontend: React 19 + TypeScript + Vite, static SPA hosted on Vercel. No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md). Tiny in-house router (`src/lib/router.tsx`).
+- Frontend (Santaclaude): React 19 + TypeScript + Vite, static SPA hosted on Vercel (santaclaude.vercel.app / twine-santa.vercel.app). No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
 - Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres + one edge function (`draw`).
 - No user accounts. Identity is a per-person secret link: `/p/<token>`.
 

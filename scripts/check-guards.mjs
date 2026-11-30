@@ -46,7 +46,18 @@ for (const file of walk("src")) {
   if (/dangerouslySetInnerHTML/.test(text)) fail(`${file} uses dangerouslySetInnerHTML.`);
 }
 
-// 3. The draw function and the tests share one implementation.
+// 3. No dead links: every static in-app href must be a route in src/App.tsx.
+const app = readFileSync("src/App.tsx", "utf8");
+const hrefs = new Set();
+for (const file of walk("src")) {
+  const text = readFileSync(file, "utf8");
+  for (const m of text.matchAll(/href(?:=|:\s*)["'](\/[a-z-]*)["'#]/g)) hrefs.add(m[1]);
+}
+for (const href of hrefs) {
+  if (!app.includes(`path === "${href}"`)) fail(`Link to ${href} has no route in src/App.tsx.`);
+}
+
+// 4. The draw function and the tests share one implementation.
 const fn = readFileSync("supabase/functions/draw/index.ts", "utf8");
 if (!fn.includes('from "../_shared/draw.ts"')) fail("The draw edge function must import ../_shared/draw.ts.");
 
@@ -54,4 +65,4 @@ if (failures.length) {
   console.error("Guard checks failed:\n- " + failures.join("\n- "));
   process.exit(1);
 }
-console.log(`Guard checks passed (${tables.length} tables checked).`);
+console.log(`Guard checks passed (${tables.length} tables, ${hrefs.size} in-app links checked).`);

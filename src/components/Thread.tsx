@@ -68,7 +68,7 @@ export function Thread({ token, to, messages, theirLabel, placeholder, onSent }:
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(e);
           }}
         />
-        <button className="btn btn--primary" disabled={busy || !body.trim()}>
+        <button className="btn btn--green" disabled={busy || !body.trim()}>
           Send
         </button>
       </form>

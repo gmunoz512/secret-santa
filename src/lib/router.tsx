@@ -1,7 +1,7 @@
 // Minimal client-side router: five routes don't need a dependency.
 import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
-const EVENT = "twine:navigate";
+const EVENT = "santaclaude:navigate";
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   if (opts.replace) history.replaceState(null, "", to);

@@ -1,4 +1,4 @@
-# Twine: Secret Santa, sorted
+# Santaclaude: Secret Santa, sorted
 
 A small web app for running a Secret Santa gift exchange from one link: create
 an exchange, invite people, keep couples apart, draw names, share wishlists, and

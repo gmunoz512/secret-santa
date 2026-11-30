@@ -74,7 +74,7 @@ export function OrganizeTab({ token, view, reload }: Props) {
                 ? `You need at least 3 people. ${inDraw.length === 0 ? "Nobody has" : `${inDraw.length} ${inDraw.length === 1 ? "person has" : "people have"}`} joined so far.`
                 : `${inDraw.length} people, ${exclusions?.length ?? 0} ${exclusions?.length === 1 ? "pair" : "pairs"} kept apart. Once you draw, the group is locked and everyone sees their match.`}
             </p>
-            <button type="button" className="btn btn--accent btn--large" disabled={busy || inDraw.length < 3} onClick={() => run(() => api.draw(token), "Names drawn. Tell everyone to open their page.")}>
+            <button type="button" className="btn btn--red btn--large" disabled={busy || inDraw.length < 3} onClick={() => run(() => api.draw(token), "Names drawn. Tell everyone to open their page.")}>
               {busy ? "Drawing…" : "Draw names"}
             </button>
           </>
@@ -201,7 +201,7 @@ function EditDetails({ token, view, reload }: Props) {
           <TextArea label="Note to everyone" optional rows={3} maxLength={600} value={form.message} onChange={(ev) => setForm({ ...form, message: ev.target.value })} />
           <ErrorNote>{error}</ErrorNote>
           <div className="row">
-            <button className="btn btn--primary" disabled={busy}>Save changes</button>
+            <button className="btn btn--green" disabled={busy}>Save changes</button>
             <button type="button" className="btn btn--quiet" onClick={() => setOpen(false)}>Cancel</button>
           </div>
         </form>

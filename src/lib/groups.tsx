@@ -1,0 +1,61 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { api } from "./api";
+import { getSeen, listSaved, onDeviceChange, type Saved } from "./saved";
+import type { MyView } from "./types";
+
+/** ok: loaded. gone: the saved link no longer works. offline: couldn't reach the server. */
+export type Group = { saved: Saved; view: MyView | null; state: "ok" | "gone" | "offline"; unread: number };
+
+export function incomingCount(view: MyView): number {
+  const theirs = (list: { mine: boolean }[] | undefined) => (list ?? []).filter((m) => !m.mine).length;
+  return theirs(view.giftee?.thread) + theirs(view.santa?.thread);
+}
+
+export type GroupStatus = { label: string; tone: "ready" | "waiting" | "drawn" };
+
+export function groupStatus(view: MyView): GroupStatus {
+  const inDraw = view.participants.filter((p) => p.takes_part).length;
+  if (view.exchange.status === "drawn") return { label: "Names drawn", tone: "drawn" };
+  if (!view.me.is_organizer) return { label: "Waiting for the draw", tone: "waiting" };
+  if (inDraw < 3) return { label: "Waiting for people", tone: "waiting" };
+  return { label: "Ready to draw", tone: "ready" };
+}
+
+type Ctx = { groups: Group[] | null; reload: () => Promise<void> };
+const GroupsContext = createContext<Ctx>({ groups: null, reload: async () => {} });
+
+/** Loads every exchange saved on this device, once, for the whole app. */
+export function GroupsProvider({ children }: { children: ReactNode }) {
+  const [groups, setGroups] = useState<Group[] | null>(null);
+
+  const reload = useCallback(async () => {
+    const saved = listSaved();
+    const results = await Promise.all(
+      saved.map((s) =>
+        api.view(s.token).then(
+          (view): Group =>
+            view
+              ? { saved: s, view, state: "ok", unread: Math.max(0, incomingCount(view) - getSeen(s.token)) }
+              : { saved: s, view: null, state: "gone", unread: 0 },
+          (): Group => ({ saved: s, view: null, state: "offline", unread: 0 }),
+        ),
+      ),
+    );
+    setGroups(results);
+  }, []);
+
+  useEffect(() => {
+    const first = setTimeout(reload, 0);
+    const off = onDeviceChange(() => void reload());
+    const id = setInterval(() => document.visibilityState === "visible" && reload(), 30_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+      off();
+    };
+  }, [reload]);
+
+  return <GroupsContext.Provider value={{ groups, reload }}>{children}</GroupsContext.Provider>;
+}
+
+export const useGroups = () => useContext(GroupsContext);

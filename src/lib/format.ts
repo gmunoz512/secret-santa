@@ -50,3 +50,13 @@ export function hostOf(url: string): string {
     return url;
   }
 }
+
+const shortFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+/** "2026-12-20" -> "Sun, Dec 20" */
+export function formatShortDate(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return shortFmt.format(new Date(y, m - 1, d));
+}

@@ -88,15 +88,3 @@ export function ShareLink({ url, label, shareText }: { url: string; label: strin
     </div>
   );
 }
-
-export function Logo() {
-  return (
-    <span className="logo">
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <path d="M6 9 L11 4 H24 V24 H11 L6 19 Z" />
-        <circle cx="10.5" cy="14" r="1.8" />
-      </svg>
-      Twine
-    </span>
-  );
-}

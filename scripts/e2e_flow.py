@@ -35,14 +35,14 @@ with sync_playwright() as pw:
     # Organizer on desktop
     org = ctx(b, DESK)
     org.goto(BASE + "/"); shot(org, "desktop-01-home")
-    org.get_by_role("link", name="Start an exchange").click()
+    org.get_by_role("link", name="Create group").first.click()
     org.get_by_label("Name", exact=True).fill(f"Munoz family Christmas {stamp}")
     org.get_by_label("Budget").fill("$40")
     org.get_by_label("Gift swap day").fill("2026-12-24")
     org.get_by_label("Note to everyone").fill("We'll swap after dinner on the 24th. Homemade gifts count!")
     org.get_by_label("Your name").fill("German")
     shot(org, "desktop-02-new-exchange")
-    org.get_by_role("button", name="Create exchange").click()
+    org.get_by_role("button", name="Create group").click()
     org.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+$"))
     org_url = org.url
     expect(org.get_by_text("Your exchange is ready.")).to_be_visible()
@@ -136,8 +136,8 @@ with sync_playwright() as pw:
     shot(ana, "phone-13-reply-received")
 
     # Group tab + phone views of other screens
-    ana.get_by_role("button", name="Group").click(); shot(ana, "phone-14-group")
-    p = ctx(b, PHONE); p.goto(BASE + "/"); shot(p, "phone-15-home-saved-empty")
+    ana.get_by_role("button", name="Group", exact=True).click(); shot(ana, "phone-14-group")
+    p = ctx(b, PHONE); p.goto(BASE + "/"); shot(p, "phone-15-home-empty")
     p.goto(BASE + "/p/doesnotexist0000000000"); expect(p.get_by_text("Nothing under this tree.")).to_be_visible(); shot(p, "phone-16-bad-link")
     p.goto(org_url); p.get_by_role("button", name="Organize").click(); shot(p, "phone-17-organize-drawn")
     ana.goto(BASE + "/"); shot(ana, "phone-18-home-with-saved")
