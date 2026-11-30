@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
+import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage } from "../components/gifts";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { CATEGORIES, FEATURED_BRANDS, GUIDES, PRODUCTS, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
@@ -148,7 +148,9 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
 
         {!filtered && featured && (
           <section className="gg-spot" aria-label="Wish of the Week">
-            <img src="/img/guide-50to100.webp" alt="" width={640} height={480} loading="lazy" />
+            <a className="gg-spot__media" href={amazonUrl(featured.asin)} target="_blank" rel={AFFILIATE_REL} tabIndex={-1} aria-hidden="true">
+              <ProductImage product={featured} eager />
+            </a>
             <div className="gg-spot__body">
               <p className="gg-spot__eyebrow"><Icon name="sparkle" size={14} /> Wish of the Week</p>
               <h2 className="gg-spot__name">{featured.name}</h2>

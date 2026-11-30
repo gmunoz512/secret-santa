@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../lib/api";
 import { CATEGORIES, type Product } from "../lib/gifts/catalog";
-import { AFFILIATE_REL, amazonUrl, approxPrice } from "../lib/gifts/amazon";
+import { AFFILIATE_REL, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
 import { useGroups, type Group } from "../lib/groups";
 import { Link } from "../lib/router";
 import { Sheet } from "./flow";
@@ -69,6 +69,7 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
         url: amazonUrl(product.asin),
         price: approxPrice(product.price),
         notes: `${product.brand === "Books" ? "Book" : product.brand}, from the Santaclaude gift guide`,
+        image_url: productImages(product)[0],
       });
       setAdded(true);
       toast(`Added to your wishlist for ${g.view!.exchange.name}`);
@@ -117,11 +118,47 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
   );
 }
 
-/** Typographic product tile: no Amazon photos, just the facts and two actions. */
+/**
+ * Product photo, hotlinked (never copied): tries each URL from productImages() in turn,
+ * treating a load error or Amazon's 1x1 "no image" pixel as a miss, then falls back to an icon.
+ */
+export function ProductImage({ product, eager }: { product: Product; eager?: boolean }) {
+  const sources = productImages(product);
+  const [i, setI] = useState(0);
+  const cat = mainCategory(product);
+  const next = () => setI((n) => n + 1);
+  return (
+    <span className="gg-img">
+      {i < sources.length ? (
+        <img
+          key={sources[i]}
+          src={sources[i]}
+          alt={product.name}
+          width={250}
+          height={250}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={(e) => e.currentTarget.naturalWidth < 2 && next()}
+          onError={next}
+        />
+      ) : (
+        <span className="gg-img__fallback" role="img" aria-label={product.name}>
+          <Icon name={CATEGORY_ICON[cat] ?? "gift"} size={34} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Product tile: photo, the facts, and two actions. */
 export function ProductCard({ product }: { product: Product }) {
   const cat = mainCategory(product);
   return (
     <li className={`gg-card gg-card--${cat}`}>
+      <a className="gg-card__media" href={amazonUrl(product.asin)} target="_blank" rel={AFFILIATE_REL} tabIndex={-1} aria-hidden="true">
+        <ProductImage product={product} />
+      </a>
       <div className="gg-card__top">
         <span className="gg-card__cat"><Icon name={CATEGORY_ICON[cat] ?? "gift"} size={14} />{categoryLabel(cat)}</span>
         <span className="gg-card__brand">{product.brand}</span>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
-import { AFFILIATE_REL, amazonUrl, approxPrice, isTaggedAmazonUrl } from "../src/lib/gifts/amazon";
+import { AFFILIATE_REL, amazonCdnImage, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, isFiltered, matchesText } from "../src/lib/gifts/filter";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
@@ -32,6 +32,31 @@ describe("amazonUrl", () => {
   it("shows prices as approximate", () => {
     expect(approxPrice(23.6)).toBe("~$24");
     expect(approxPrice(null)).toBe("Any amount");
+  });
+});
+
+describe("product images", () => {
+  it("uses Amazon's affiliate AsinImage widget link, with the tag", () => {
+    expect(amazonWidgetImage("B00FLYWNYQ", "emeraldglass-20")).toBe(
+      "https://ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B00FLYWNYQ&Format=_SL250_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=emeraldglass-20",
+    );
+    expect(amazonWidgetImage("B00FLYWNYQ", "")).not.toContain("tag=");
+  });
+  it("tries Amazon's ASIN image on its CDN first, then the widget link", () => {
+    expect(amazonCdnImage("B00FLYWNYQ")).toBe("https://m.media-amazon.com/images/P/B00FLYWNYQ.01._SCLZZZZZZZ_SX500_.jpg");
+    expect(productImages({ asin: "B00FLYWNYQ" })).toEqual([amazonCdnImage("B00FLYWNYQ"), amazonWidgetImage("B00FLYWNYQ")]);
+  });
+  it("uses the brand photo only where the catalog sets one", () => {
+    const withBrand = PRODUCTS.filter((p) => p.brandImage);
+    expect(withBrand.map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    for (const p of withBrand) {
+      expect(productImages(p)).toEqual([p.brandImage]);
+      expect(p.brandImage).toMatch(/^https:\/\//);
+      expect(p.brandImage).not.toMatch(/amazon/);
+    }
+  });
+  it("every product has at least one image source", () => {
+    for (const p of PRODUCTS) expect(productImages(p).length, p.asin).toBeGreaterThan(0);
   });
 });
 

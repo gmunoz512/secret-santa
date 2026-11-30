@@ -67,7 +67,6 @@
   display: grid; overflow: hidden;
   background: var(--green); color: var(--on-green); border-radius: var(--r-l); box-shadow: var(--shadow-card);
 }
-.gg-spot img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .gg-spot__body { display: grid; gap: 8px; padding: 16px 18px 18px; }
 .gg-spot__eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-soft); }
 .gg-spot__name { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; line-height: 1.15; color: #fbf4e6; }
@@ -149,7 +148,6 @@
   .gg-guide__label strong { font-size: 1.15rem; }
   .gg-card__actions .btn { font-size: 0.85rem; }
   .gg-spot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
-  .gg-spot img { aspect-ratio: 4 / 3; height: 100%; }
   .gg-spot__body { padding: 28px 32px; gap: 10px; }
   .gg-spot__name { font-size: 1.9rem; }
   .gg-spot .gg-card__actions { grid-template-columns: auto auto; justify-content: start; }
@@ -164,4 +162,26 @@
 @media (prefers-reduced-motion: reduce) {
   .gg-guide, .gg-chip, .gg-brand { transition: none; }
   .gg-guide:hover { transform: none; }
+}
+
+/* Product photos: square, white, contained (product shots come on white). */
+.gg-card__media { display: block; margin: -12px -12px 4px; border-radius: 17px 17px 0 0; overflow: hidden; }
+.gg-img { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; background: #fff; border-bottom: 1px solid var(--line); overflow: hidden; }
+.gg-img img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
+.gg-img__fallback { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tint, var(--sand)); color: var(--tone, var(--green)); }
+.gg-card:hover .gg-img img { transform: scale(1.03); }
+.gg-img img { transition: transform 200ms ease; }
+
+.gg-spot__media { display: block; background: #fff; }
+.gg-spot__media .gg-img { border-bottom: 0; width: min(100%, 300px); margin: 0 auto; }
+
+@media (min-width: 960px) {
+  .gg-card__media { margin: -16px -16px 6px; }
+  .gg-spot__media { align-self: stretch; display: grid; place-items: center; }
+  .gg-spot__media .gg-img { width: 100%; height: 100%; aspect-ratio: auto; min-height: 340px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-img img { transition: none; }
+  .gg-card:hover .gg-img img { transform: none; }
 }

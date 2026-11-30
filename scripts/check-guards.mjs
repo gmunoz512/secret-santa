@@ -73,19 +73,39 @@ if (!/isSafeUrl/.test(preview) || !preview.includes('from "../_shared/preview.ts
 }
 if (!/redirect:\s*"manual"/.test(preview)) fail("link-preview must follow redirects manually so each hop is checked.");
 
-// 6. Amazon affiliate links: one builder, always marked sponsored, never Amazon's photos.
+// 6. Amazon affiliate links and photos: one builder, always marked sponsored.
+// Photos may only be Amazon's affiliate image links for an ASIN (the widget host,
+// or the same /images/P/{ASIN} image on Amazon's CDN), built in amazon.ts and
+// hotlinked. Scraped image IDs (/images/I/...), other Amazon image hosts and
+// copies saved into the repo are all blocked (CONTRACT.md "Affiliate links").
+const amazonTs = join("src", "lib", "gifts", "amazon.ts");
 for (const file of walk("src")) {
   const text = readFileSync(file, "utf8");
-  if (file !== join("src", "lib", "gifts", "amazon.ts") && /amazon\.com\/(dp|gp)\//.test(text)) {
+  if (file !== amazonTs && /amazon\.com\/(dp|gp)\//.test(text)) {
     fail(`${file} builds an Amazon link by hand; use amazonUrl() from src/lib/gifts/amazon.ts.`);
   }
-  if (/media-amazon\.com|images-amazon\.com|ssl-images-amazon/.test(text)) {
-    fail(`${file} uses an Amazon-hosted image; the gift guide must not hotlink Amazon photos (CONTRACT.md).`);
+  if (file !== amazonTs && /amazon-adsystem\.com|media-amazon\.com/.test(text)) {
+    fail(`${file} builds an Amazon image URL by hand; use productImages() from src/lib/gifts/amazon.ts.`);
+  }
+  if (/images-amazon\.com|ssl-images-amazon|media-amazon\.com\/images\/(?!P\/\$\{)/.test(text)) {
+    fail(`${file} uses a scraped Amazon image URL; only the ASIN-based affiliate image links are allowed (CONTRACT.md).`);
+  }
+  if (/amazon-adsystem\.com\/(?!widgets\/q\?)/.test(text)) {
+    fail(`${file} uses an Amazon ad host other than the AsinImage widget.`);
   }
   for (const m of text.matchAll(/href=\{amazonUrl\([^}]*\}/g)) {
     const tag = text.slice(text.lastIndexOf("<", m.index), text.indexOf(">", m.index) + 1);
     if (!/rel=\{AFFILIATE_REL\}/.test(tag) || !/target="_blank"/.test(tag)) {
       fail(`${file}: every Amazon link needs target="_blank" rel={AFFILIATE_REL} (sponsored nofollow noopener).`);
+    }
+  }
+}
+
+// Never rehost Amazon photos: no Amazon images saved into public/ or art/.
+for (const dir of ["public", "art"]) {
+  for (const file of walk(dir)) {
+    if (/\.(jpe?g|png|webp|gif|avif)$/i.test(file) && /(amazon|asin|\b[B0-9][A-Z0-9]{9}\b)/i.test(file.split("/").pop())) {
+      fail(`${file} looks like a saved Amazon product photo; hotlink Amazon's affiliate image instead (CONTRACT.md).`);
     }
   }
 }

@@ -57,7 +57,7 @@ Status pills: deep green "Names Drawn"; green "Ready to draw" / "Draw scheduled"
 
 ## Gift Guide
 
-- Product tiles are typographic: category pill (tinted by category), brand in small caps, serif name (max 3 lines), "~$price · price may change", green "View on Amazon" and outline "Add to my wishlist". No product photos.
+- Product tiles: a square white photo area (object-fit contain, 10% inset, lazy-loaded, category icon if it fails), then the category pill (tinted by category), brand in small caps, serif name (max 3 lines), "~$price · price may change", green "View on Amazon" and outline "Add to my wishlist".
 - Rows (categories, guides, brands) scroll sideways on phones with the row bleeding to the screen edge, and wrap / become a 4-column grid on desktop. Selected chip = green, selected brand = red, selected guide card = red border.
 - Budget guide art: `public/img/guide-*.webp` (640×480), same cream-linen still-life family.
 

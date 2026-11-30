@@ -37,7 +37,13 @@ enforce the mechanical ones; reviewers enforce the rest.
 ## Affiliate links (Gift Guide)
 
 - Every Amazon link is built by `amazonUrl()` in `src/lib/gifts/amazon.ts` and rendered with `target="_blank" rel={AFFILIATE_REL}` (`sponsored nofollow noopener`). Guard check 6 fails the build on hand-built `amazon.com/dp` links or a missing rel.
-- Never show or hotlink Amazon product images (guard check 6 bans Amazon image hosts). Tiles are typographic; guide cards use our own generated art.
+- Product photos are hotlinked, never downloaded or rehosted. Amazon's Associates terms let affiliates show product images only as Amazon serves them through its affiliate tools, so we use Amazon's ASIN-addressed image links, built only in `productImages()` (`src/lib/gifts/amazon.ts`):
+  1. `https://m.media-amazon.com/images/P/{ASIN}.01._SCLZZZZZZZ_SX500_.jpg`. This is the image the SiteStripe / AsinImage widget serves. It's tried first because ad blockers block `amazon-adsystem.com`, so many visitors couldn't load the widget host.
+  2. `https://ws-na.amazon-adsystem.com/widgets/q?…&ID=AsinImage&…&tag=…`, the widget link itself, as a fallback.
+  3. Where Amazon's image for an ASIN is missing (a 1x1 pixel) or shows the wrong product, the catalog's `brandImage` hotlinks the brand's own official product photo.
+  4. If every source fails at runtime, the tile shows a category icon.
+- Guard check 6 allows only those two Amazon forms, and only in `amazon.ts`. It blocks scraped image IDs (`/images/I/…`), other Amazon image hosts, and any Amazon-looking image file saved under `public/` or `art/`. Guide cards use our own generated art.
+- When the Creators API / PA-API is connected, switch to the image URLs it returns. Those are the officially sanctioned image links.
 - Prices are approximate and always labelled ("~$24 · price may change") until a live ProductSource supplies Amazon's prices.
 - The disclosure ("We may earn commissions…" + "As an Amazon Associate I earn from qualifying purchases.") appears wherever product links appear.
 - The tag is public (`VITE_AMAZON_ASSOCIATE_TAG`, default `emeraldglass-20`). API keys for the Creators API / PA-API are secrets: Supabase edge function secrets only, never `VITE_`.

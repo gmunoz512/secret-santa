@@ -75,6 +75,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 - `filter.ts`: search (every word must match name, brand or keywords; case/accent/apostrophe-insensitive) AND category AND budget AND brand.
 - `productSource.ts`: the `ProductSource` adapter the page talks to. Today `curatedSource()`; a live Creators API / PA-API source plugs in here (keys server-side in a Supabase edge function).
 - Add to my wishlist: one exchange = one tap; several = a picker sheet; none = "Create an exchange". Saves title, the tagged Amazon link, "~$X" and "Brand, from the Santaclaude gift guide". Already-added items toast instead of duplicating.
+- Photos: every tile and the Wish of the Week show a product photo. `productImages()` tries Amazon's ASIN image on its CDN, then Amazon's AsinImage widget link, or uses the brand's photo for the 5 products where Amazon's image was missing or wrong (Ember, Therabody, Barefoot Dreams, YETI, Victorinox). Images are hotlinked, lazy-loaded, and fall back to a category icon. Added wishlist items carry the photo.
 - Tag: `VITE_AMAZON_ASSOCIATE_TAG` (Vercel, Production + Preview), default `emeraldglass-20` in `src/config.ts`.
 
 ## Wishlist items (`src/components/Wishlist.tsx`)

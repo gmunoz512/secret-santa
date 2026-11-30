@@ -2,8 +2,11 @@
 //
 // Every product is a real Amazon.com listing, checked by ASIN on 30 Nov 2026.
 // Prices are approximate (what the listing showed when it was picked) and are
-// always shown with "~" and "price may change". We never copy Amazon's product
-// photos; tiles are typographic and the guide cards use our own art.
+// always shown with "~" and "price may change".
+// Photos: Amazon's affiliate image links for the ASIN, hotlinked, never copied
+// (see productImages() in amazon.ts). Where Amazon's image for an ASIN is
+// missing or wrong, `brandImage` points at the brand's own product photo
+// (checked 30 Nov 2026), also hotlinked.
 // When Amazon's Creators API / PA-API is connected, a live ProductSource
 // replaces this list (see productSource.ts) and prices come from Amazon.
 
@@ -32,6 +35,8 @@ export type Product = {
   keywords: string;
   /** One line used when the product is the Wish of the Week. */
   pitch?: string;
+  /** The brand's official product photo, used when Amazon's image for this ASIN doesn't work. */
+  brandImage?: string;
 };
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
@@ -77,24 +82,24 @@ export const PRODUCTS: Product[] = [
   { asin: "B0BP9SNVH9", name: "Fire TV Stick 4K Max", brand: "Amazon Fire TV", price: 45, categories: ["tech"], keywords: "streaming tv movies" },
   { asin: "B0BWP15J1P", name: "Instax Mini 12 instant camera, Blossom Pink", brand: "Fujifilm Instax", price: 80, categories: ["tech", "her", "kids"], keywords: "camera instant photos polaroid" },
   { asin: "B00EB4ADQW", name: "Instax Mini film, twin pack (20 photos)", brand: "Fujifilm Instax", price: 16, categories: ["stocking"], keywords: "camera film instant photos" },
-  { asin: "B07NQRM6ML", name: "Ember Mug 2, temperature control smart mug (10 oz)", brand: "Ember", price: 130, categories: ["tech", "home"], keywords: "coffee tea mug heated" },
-  { asin: "B0DV7JN7ZD", name: "Theragun Mini (3rd gen) massage gun", brand: "Therabody", price: 155, categories: ["tech", "new", "him"], keywords: "massage recovery fitness wellness" },
+  { asin: "B07NQRM6ML", name: "Ember Mug 2, temperature control smart mug (10 oz)", brand: "Ember", price: 130, categories: ["tech", "home"], keywords: "coffee tea mug heated", brandImage: "https://ember.com/cdn/shop/files/Ember_Ortho_F_Black.png?v=1788104822&width=600" },
+  { asin: "B0DV7JN7ZD", name: "Theragun Mini (3rd gen) massage gun", brand: "Therabody", price: 155, categories: ["tech", "new", "him"], keywords: "massage recovery fitness wellness", brandImage: "https://www.therabody.com/cdn/shop/files/Mini-Gen-3-Black-PLP-Thumbnail-1.png?v=1741752124&width=600" },
   { asin: "B06ZXWVZ3X", name: "Rocketbook Core reusable smart notebook, Executive", brand: "Rocketbook", price: 26, categories: ["tech", "him"], keywords: "notebook reusable office" },
 
   // Home & kitchen
   { asin: "B00FLYWNYQ", name: "Instant Pot Duo 7-in-1 pressure cooker (6 qt)", brand: "Instant Pot", price: 60, categories: ["home", "trending"], keywords: "kitchen cooking pressure cooker" },
   { asin: "B07FDJMC9Q", name: "Ninja Air Fryer AF101 (4 qt)", brand: "Ninja", price: 80, categories: ["home", "trending"], keywords: "kitchen cooking air fryer" },
   { asin: "B00006JSUA", name: "Lodge cast iron skillet (10.25 in)", brand: "Lodge", price: 20, categories: ["home", "him"], keywords: "kitchen cooking pan cast iron" },
-  { asin: "B005ABX0NS", name: "CozyChic throw blanket, Cream", brand: "Barefoot Dreams", price: 125, categories: ["home", "her"], keywords: "blanket throw cozy soft" },
+  { asin: "B005ABX0NS", name: "CozyChic throw blanket, Cream", brand: "Barefoot Dreams", price: 125, categories: ["home", "her"], keywords: "blanket throw cozy soft", brandImage: "https://cdn.shopify.com/s/files/1/0270/6977/5965/files/B503_Cream_1_W.jpg?v=1752173628&width=600" },
   { asin: "B0F3DPXQP1", name: "Balsam & Cedar large jar candle (22 oz)", brand: "Yankee Candle", price: 25, categories: ["home", "her", "new"], keywords: "candle scented christmas pine" },
   { asin: "B08HW1L75J", name: "LEGO Botanicals Flower Bouquet (10280)", brand: "LEGO", price: 60, categories: ["home", "her", "trending"], keywords: "lego flowers building adults", pitch: "Flowers that never wilt, and two relaxing evenings of building." },
 
   // Drinkware & everyday carry
   { asin: "B0CJZMP7L1", name: "Quencher H2.0 tumbler (30 oz)", brand: "Stanley", price: 35, categories: ["her", "trending"], keywords: "tumbler water bottle cup" },
   { asin: "B085DTZQNZ", name: "FreeSip insulated water bottle (24 oz)", brand: "Owala", price: 28, categories: ["her", "kids", "trending"], keywords: "water bottle insulated" },
-  { asin: "B073WJMKHN", name: "Rambler tumbler with MagSlider lid (20 oz)", brand: "YETI", price: 35, categories: ["him"], keywords: "tumbler coffee travel mug" },
+  { asin: "B073WJMKHN", name: "Rambler tumbler with MagSlider lid (20 oz)", brand: "YETI", price: 35, categories: ["him"], keywords: "tumbler coffee travel mug", brandImage: "https://cdn.shopify.com/s/files/1/0236/0328/2000/products/Drinkware_Tumbler_20oz_Black_Studio_PrimaryB.png?v=1690516364&width=600" },
   { asin: "B002G9UDYG", name: "Knit cuffed beanie (A18)", brand: "Carhartt", price: 20, categories: ["him", "stocking", "trending"], keywords: "hat beanie winter" },
-  { asin: "B00004YVB2", name: "Classic SD Swiss Army pocket knife", brand: "Victorinox", price: 23, categories: ["him", "stocking"], keywords: "pocket knife tool keychain" },
+  { asin: "B00004YVB2", name: "Classic SD Swiss Army pocket knife", brand: "Victorinox", price: 23, categories: ["him", "stocking"], keywords: "pocket knife tool keychain", brandImage: "https://imageengine.victorinox.com/transform/d391e6ed-e58b-4081-896e-046d554293a4/SAK_0-6223_S1?imgeng=/w_600" },
   { asin: "B006QF3TW4", name: "LifeStraw personal water filter", brand: "LifeStraw", price: 15, categories: ["him", "stocking"], keywords: "camping hiking outdoors travel" },
   { asin: "8883701127", name: "Classic notebook, large, ruled, hard cover", brand: "Moleskine", price: 22, categories: ["her", "stocking"], keywords: "notebook journal writing" },
 
