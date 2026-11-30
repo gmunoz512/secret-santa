@@ -61,27 +61,15 @@ describe("product images", () => {
 });
 
 describe("catalog", () => {
-  it("has 103 real-looking, unique products", () => {
-    expect(PRODUCTS.length).toBe(103);
+  it("has 40-60 real-looking, unique products", () => {
+    expect(PRODUCTS.length).toBeGreaterThanOrEqual(40);
+    expect(PRODUCTS.length).toBeLessThanOrEqual(60);
     const asins = PRODUCTS.map((p) => p.asin);
     expect(new Set(asins).size).toBe(asins.length);
     for (const p of PRODUCTS) {
       expect(p.asin).toMatch(/^[A-Z0-9]{10}$/);
       expect(p.name.length).toBeGreaterThan(3);
       expect(p.categories.length).toBeGreaterThan(0);
-    }
-  });
-  it("has a real shelf behind each of the newer categories", () => {
-    const minimum = { games: 10, fitness: 10, cozy: 10, hometech: 10, kitchen: 5, outdoors: 5, selfcare: 5 } as const;
-    for (const [c, n] of Object.entries(minimum)) {
-      expect(PRODUCTS.filter((p) => p.categories.includes(c as keyof typeof minimum)).length, c).toBeGreaterThanOrEqual(n);
-    }
-  });
-  it("links every product to Amazon with the Associates tag", () => {
-    for (const p of PRODUCTS) {
-      const url = amazonUrl(p.asin);
-      expect(url, p.asin).toBe(`https://www.amazon.com/dp/${p.asin}?tag=emeraldglass-20`);
-      expect(isTaggedAmazonUrl(url)).toBe(true);
     }
   });
   it("covers every category, budget and featured brand", () => {

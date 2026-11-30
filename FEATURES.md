@@ -70,7 +70,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 
 ## Gift Guide (`src/lib/gifts/`)
 
-- `catalog.ts`: 103 hand-picked, real Amazon.com products (ASIN, name, brand, approximate price, categories, search keywords), the categories (incl. Games, Fitness, Candles & Cozy, Home Tech, Kitchen & Coffee, Outdoors, Self-Care), the 4 budget guides, the featured brands and the Wish of the Week shortlist (rotates weekly). Budget edges go to the cheaper guide ($25 = "$25 & Under").
+- `catalog.ts`: 47 hand-picked, real Amazon.com products (ASIN, name, brand, approximate price, categories, search keywords), the categories, the 4 budget guides, the featured brands and the Wish of the Week shortlist (rotates weekly). Budget edges go to the cheaper guide ($25 = "$25 & Under").
 - `amazon.ts`: `amazonUrl(asin)` builds every Amazon link as `https://www.amazon.com/dp/{ASIN}?tag={tag}`; `AFFILIATE_REL` = `sponsored nofollow noopener`; prices shown as "~$24 · price may change".
 - `filter.ts`: search (every word must match name, brand or keywords; case/accent/apostrophe-insensitive) AND category AND budget AND brand. Results list the $25–50 gifts first (`frontLoad`); everything else keeps its catalog order behind them, including $25 & Under.
 - `productSource.ts`: the `ProductSource` adapter the page talks to. Today `curatedSource()`; a live Creators API / PA-API source plugs in here (keys server-side in a Supabase edge function).
