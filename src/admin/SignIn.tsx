@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
-import { requestLink, signInFrom } from "./session";
+import { requestLink, signInFrom, verifyCode } from "./session";
 
 /** Reached only at /admin/gifts#signin. Says nothing about who is an admin. */
 export function SignIn({ initialError, onSignedIn }: { initialError: string; onSignedIn: () => void }) {
@@ -28,7 +28,9 @@ export function SignIn({ initialError, onSignedIn }: { initialError: string; onS
     setBusy(true);
     setError("");
     try {
-      await signInFrom(pasted);
+      const v = pasted.trim();
+      if (/^\d[\d\s]{4,12}$/.test(v)) await verifyCode(email, v);
+      else await signInFrom(v);
       onSignedIn();
     } catch (err) {
       setError((err as Error).message);
@@ -47,16 +49,18 @@ export function SignIn({ initialError, onSignedIn }: { initialError: string; onS
           <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <button className="btn btn--green btn--pill" disabled={busy}>Email me a sign-in link</button>
-        {sent && <p className="adm-note">If that address can sign in here, an email is on its way. It can take a minute.</p>}
+        {sent && <p className="adm-note">If that address can sign in here, an email with a code is on its way. It can take a minute.</p>}
       </form>
-      <form className="adm-card" onSubmit={use}>
-        <label className="adm-field">
-          <span>Paste the sign-in link from the email</span>
-          <textarea rows={3} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="https://…" />
-        </label>
-        <p className="adm-note">Press and hold the link in the email, choose Copy, and paste it here. (If you opened it and landed on an error page, paste that page's address instead.)</p>
-        <button className="btn btn--outline btn--pill" disabled={busy || !pasted.trim()}>Sign in</button>
-      </form>
+      {sent && (
+        <form className="adm-card" onSubmit={use}>
+          <label className="adm-field">
+            <span>Enter the code from the email</span>
+            <input autoComplete="one-time-code" inputMode="numeric" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="6-digit code" />
+          </label>
+          <p className="adm-note">No code in the email? Press and hold the link in it, choose Copy, and paste it here instead.</p>
+          <button className="btn btn--green btn--pill" disabled={busy || !pasted.trim()}>Sign in</button>
+        </form>
+      )}
       {error && <p className="adm-error" role="alert">{error}</p>}
     </div>
     </Shell>

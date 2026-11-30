@@ -31,14 +31,30 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new AdminError(data?.msg ?? data?.error_description ?? data?.message ?? "That sign-in link didn't work. Ask for a new one.");
+  if (!res.ok) {
+    if (res.status === 429) throw new AdminError("Too many sign-in emails were sent in the last hour. Try again later.");
+    throw new AdminError(data?.msg ?? data?.error_description ?? data?.message ?? "That didn't work. Ask for a new code.");
+  }
   return data as T;
 }
 
 type TokenReply = { access_token: string; refresh_token: string; expires_in: number };
 const toSession = (t: TokenReply): Session => ({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 });
 
-/** Ask for a sign-in email. The server only emails allowlisted admins and always answers the same way. */
+/** Signs in with the 6-digit code from the email. */
+export async function verifyCode(email: string, code: string): Promise<void> {
+  const token = code.replace(/\s/g, "");
+  if (!/^\d{6,10}$/.test(token)) throw new AdminError("Enter the 6-digit code from the email.");
+  let t: TokenReply;
+  try {
+    t = await auth<TokenReply>("verify", { type: "email", email: email.trim().toLowerCase(), token });
+  } catch {
+    t = await auth<TokenReply>("verify", { type: "signup", email: email.trim().toLowerCase(), token });
+  }
+  save(toSession(t));
+}
+
+/** Ask for an admin sign-in email. The server only emails allowlisted admins and always answers the same way. */
 export async function requestLink(email: string): Promise<void> {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-link`, {
     method: "POST",
