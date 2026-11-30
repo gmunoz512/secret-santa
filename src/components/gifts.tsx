@@ -10,6 +10,7 @@ import { toast } from "./Toast";
 
 const CATEGORY_ICON: Record<string, IconName> = {
   tech: "bolt", home: "home", kids: "sparkle", treats: "gift", her: "heart", him: "user", stocking: "bag", trending: "sparkle", new: "sparkle",
+  games: "layers", fitness: "bolt", cozy: "heart", hometech: "home", kitchen: "home", outdoors: "sparkle", selfcare: "heart",
 };
 const categoryLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? "";
 const mainCategory = (p: Product) => p.categories.find((c) => c !== "trending" && c !== "new") ?? p.categories[0];
