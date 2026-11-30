@@ -1,4 +1,4 @@
-/* Santaclaude design system. Tokens first; see STYLEGUIDE.md before adding
+/* Santaclo design system. Tokens first; see STYLEGUIDE.md before adding
    colours, sizes or new components. Phone layout is the default; the desktop
    layout (sidebar + top bar) starts at 960px. */
 :root {
@@ -693,7 +693,7 @@ img { max-width: 100%; display: block; }
   .empty-card { grid-template-columns: auto 1fr auto; align-items: center; padding: 26px 28px; gap: 20px; }
 }
 
-/* more from Santaclaude */
+/* more from Santaclo */
 
 .more .section-head__title { margin-bottom: 16px; }
 .more__grid { display: grid; gap: 12px; }

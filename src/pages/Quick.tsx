@@ -23,7 +23,7 @@ export function Quick() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    document.title = "Quick Start | Santaclaude";
+    document.title = "Quick Start | Santaclo";
   }, []);
 
   const submit = async (e: FormEvent) => {

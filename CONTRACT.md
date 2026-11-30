@@ -5,7 +5,7 @@ enforce the mechanical ones; reviewers enforce the rest.
 
 ## Stack
 
-- Frontend (Santaclaude): React 19 + TypeScript + Vite, static SPA hosted on Vercel (santaclaude.vercel.app / twine-santa.vercel.app). No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
+- Frontend (Santaclo): React 19 + TypeScript + Vite, static SPA hosted on Vercel at https://santaclo.app (www redirects to it; santaclo.vercel.app, santaclaude.vercel.app and twine-santa.vercel.app still work). DNS for santaclo.app is on Cloudflare (registrar: Cloudflare), DNS-only records pointing at Vercel. No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
 - Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, and three edge functions (`draw`, `link-preview`, `notify`), all deployed with `verify_jwt: false` because they authorize by token, by the service role inside, or not at all.
 - **No accounts.** Identity is a per-person secret link: `/p/<token>`. People get in through invite links, one-time personal links and their private link; their display name is saved on the device. Don't add sign-up, log-in or Supabase Auth calls (a guard fails on `/auth/v1` or account RPCs in `src/`).
 
@@ -39,7 +39,7 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 7. **Dry run until keys exist.** A channel with any key missing logs a redacted line instead of sending and marks the delivery `dry_run`; the organizer sees "Sending not set up yet". Nothing else changes when keys are added; no redeploy needed.
 8. **Lost your link?** `request_lost_links` always answers `{ok:true}`, whether or not the contact exists, and rate-limits before looking anything up: 3 per contact and 10 per IP per hour (hashed with the Vault key, rows kept a day). Links only ever go to the contact saved for that person.
 9. **Throttles:** at most 5 messages per person per hour (`app.send_allowed`), so resend buttons can't be used to spam someone.
-10. **Texts** start with "Santaclaude:" and end with "Reply STOP to opt out."; Twilio handles STOP, and a STOPped number shows as failed with a plain reason. Every form that takes a number shows "Msg & data rates may apply. Reply STOP to opt out." and a one-line privacy note.
+10. **Texts** start with "Santaclo:" and end with "Reply STOP to opt out."; Twilio handles STOP, and a STOPped number shows as failed with a plain reason. Every form that takes a number shows "Msg & data rates may apply. Reply STOP to opt out." and a one-line privacy note.
 
 ## Code rules
 

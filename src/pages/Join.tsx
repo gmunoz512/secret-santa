@@ -26,7 +26,7 @@ export function Join({ code }: { code: string }) {
           return;
         }
         setInvite(i);
-        document.title = `Join ${i.name} | Santaclaude`;
+        document.title = `Join ${i.name} | Santaclo`;
       },
       (e) => setLoadError((e as Error).message),
     );

@@ -15,7 +15,7 @@ const STEPS: { icon: IconName; label: string }[] = [
 /** Screen 3: what happens next, then straight into the wizard. */
 export function Welcome() {
   useEffect(() => {
-    document.title = "Welcome | Santaclaude";
+    document.title = "Welcome | Santaclo";
     markOnboarded();
   }, []);
 
@@ -25,7 +25,7 @@ export function Welcome() {
         <CornerRibbon className="corner-ribbon" />
         <BackBar href="/" label="Home" />
         <h1 className="flow-title welcome-screen__title">
-          Welcome to <span className="nowrap">Santaclaude! <span aria-hidden="true">✨</span></span>
+          Welcome to <span className="nowrap">Santaclo! <span aria-hidden="true">✨</span></span>
         </h1>
         <p className="muted welcome-screen__lede">Let's set up your first exchange in a few simple steps.</p>
         <ol className="steps-card">

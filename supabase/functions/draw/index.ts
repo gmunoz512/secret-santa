@@ -13,7 +13,7 @@ import { processQueue, providersFromEnv } from "../_shared/notify.ts";
 // everyone in it; send them straight away (cron would pick them up anyway).
 async function sendQueued(rpc: Rpc) {
   try {
-    const site = Deno.env.get("SITE_URL") ?? "https://santaclaude.vercel.app";
+    const site = Deno.env.get("SITE_URL") ?? "https://santaclo.app";
     // eslint-disable-next-line no-console -- the dry-run log is the point
     await processQueue(rpc, providersFromEnv((n) => Deno.env.get(n), fetch, btoa), site, (line) => console.log(line));
   } catch (e) {

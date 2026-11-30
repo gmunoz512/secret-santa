@@ -4,7 +4,7 @@ import {
   type Delivery, type Fetch, type Rpc,
 } from "../supabase/functions/_shared/notify";
 
-const SITE = "https://santaclaude.vercel.app";
+const SITE = "https://santaclo.app";
 const base: Delivery = {
   id: "d1", channel: "email", to: "ana@example.com", kind: "match",
   exchange_name: "Office Party", organizer_name: "German", token: "TOKEN123456789abcdef", claim_code: null,
@@ -41,7 +41,7 @@ describe("messages", () => {
   });
   it("texts carry the brand and the STOP opt-out", () => {
     const msg = composeMessage({ ...base, channel: "sms", to: "+15552014477" }, linkFor(base, SITE)!);
-    expect(msg.text.startsWith("Santaclaude: You've been matched in Office Party!")).toBe(true);
+    expect(msg.text.startsWith("Santaclo: You've been matched in Office Party!")).toBe(true);
     expect(msg.text.endsWith(SMS_OPT_OUT)).toBe(true);
   });
   it("invites use the one-time claim link for people added by name", () => {
@@ -89,7 +89,7 @@ describe("dry run (no keys)", () => {
 
 describe("live providers (with a fake fetch; nothing is really sent)", () => {
   const env = (n: string) => ({
-    RESEND_API_KEY: "re_test", RESEND_FROM: "Santaclaude <hello@example.com>",
+    RESEND_API_KEY: "re_test", RESEND_FROM: "Santaclo <hello@example.com>",
     TWILIO_ACCOUNT_SID: "ACtest", TWILIO_AUTH_TOKEN: "secret", TWILIO_FROM: "+15550006666",
   } as Record<string, string>)[n];
 
@@ -104,7 +104,7 @@ describe("live providers (with a fake fetch; nothing is really sent)", () => {
     expect(r).toEqual({ sent: 2, failed: 0, dry_run: 0 });
     expect(calls[0].url).toBe("https://api.resend.com/emails");
     expect(calls[0].init.headers.Authorization).toBe("Bearer re_test");
-    expect(JSON.parse(calls[0].init.body)).toMatchObject({ from: "Santaclaude <hello@example.com>", to: ["ana@example.com"], subject: "You've been matched in Office Party" });
+    expect(JSON.parse(calls[0].init.body)).toMatchObject({ from: "Santaclo <hello@example.com>", to: ["ana@example.com"], subject: "You've been matched in Office Party" });
     expect(calls[1].url).toBe("https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages.json");
     expect(calls[1].init.headers.Authorization).toBe(`Basic ${b64("ACtest:secret")}`);
     const form = new URLSearchParams(calls[1].init.body);

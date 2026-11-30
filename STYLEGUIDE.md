@@ -1,6 +1,6 @@
 # Style guide
 
-Santaclaude follows German's mockup: a dark forest-green sidebar on desktop, warm
+Santaclo follows German's mockup: a dark forest-green sidebar on desktop, warm
 cream paper for content, ribbon red for the one action that matters, and muted
 gold line art. Festive through materials (kraft paper, satin ribbon, pine), not
 clip-art.

@@ -1,4 +1,4 @@
-# Santaclaude: Secret Santa, sorted
+# Santaclo: Secret Santa, sorted
 
 A small web app for running a Secret Santa gift exchange from one link: pick an
 occasion and theme, invite people (link, QR, message), keep couples apart, draw
@@ -29,11 +29,11 @@ Messages go out from the Supabase `notify` edge function. Until keys are set it 
 | Secret | Example |
 | --- | --- |
 | `RESEND_API_KEY` | `re_…` from resend.com → API Keys |
-| `RESEND_FROM` | `Santaclaude <hello@yourdomain.com>` (domain verified in Resend) |
+| `RESEND_FROM` | `Santaclo <hello@yourdomain.com>` (domain verified in Resend) |
 | `TWILIO_ACCOUNT_SID` | `AC…` from the Twilio console |
 | `TWILIO_AUTH_TOKEN` | from the Twilio console |
 | `TWILIO_FROM` | `+1…` (your Twilio number) or `MG…` (a Messaging Service) |
-| `SITE_URL` (optional) | defaults to `https://santaclaude.vercel.app` |
+| `SITE_URL` (optional) | defaults to `https://santaclo.app` |
 
 Never put these in Vercel or any `VITE_` variable; the browser must not see them.
 

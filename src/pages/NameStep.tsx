@@ -14,7 +14,7 @@ export function NameStep() {
   const [error, setError] = useState("");
   const [pasting, setPasting] = useState(false);
   useEffect(() => {
-    document.title = "What's your name? | Santaclaude";
+    document.title = "What's your name? | Santaclo";
   }, []);
 
   const submit = (e: FormEvent) => {

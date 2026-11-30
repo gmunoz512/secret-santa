@@ -29,7 +29,7 @@ export function DisclosureSheet({ open, onClose }: { open: boolean; onClose: () 
     <Sheet open={open} onClose={onClose} title="About these links">
       <div className="gg-sheet-copy">
         <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
-        <p>Santaclaude is free to use. When you buy something through a "View on Amazon" link, Amazon may pay us a small commission. You pay the same price either way.</p>
+        <p>Santaclo is free to use. When you buy something through a "View on Amazon" link, Amazon may pay us a small commission. You pay the same price either way.</p>
         <p>We pick these gifts by hand. Prices are approximate and come from Amazon when we chose them, so the price on Amazon may be different. Amazon has the final say on price and availability.</p>
         <p>We don't share your exchanges, wishlists or name with Amazon. Amazon's own privacy notice applies once you're on their site.</p>
       </div>
@@ -68,7 +68,7 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
         title: product.name,
         url: amazonUrl(product.asin),
         price: approxPrice(product.price),
-        notes: `${product.brand === "Books" ? "Book" : product.brand}, from the Santaclaude gift guide`,
+        notes: `${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`,
         image_url: productImages(product)[0],
       });
       setAdded(true);

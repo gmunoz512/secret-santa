@@ -29,7 +29,7 @@ export function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
   return (
     <span className={`wordmark wordmark--${bow}`}>
       <Bow className="wordmark__bow" filled={bow === "red"} />
-      <span className="wordmark__text">Santaclaude</span>
+      <span className="wordmark__text">Santaclo</span>
     </span>
   );
 }
@@ -119,9 +119,9 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
     <div className={`app app--${chrome}`}>
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar__inner">
-        <Link href="/" className="sidebar__brand" aria-label="Santaclaude home">
+        <Link href="/" className="sidebar__brand" aria-label="Santaclo home">
           <Bow className="sidebar__bow" />
-          <span className="sidebar__word">Santaclaude</span>
+          <span className="sidebar__word">Santaclo</span>
         </Link>
         <nav className="sidebar__nav">
           {NAV.map((n) => (
@@ -141,7 +141,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
 
       <div className="app__main">
         <header className="topbar">
-          <Link href="/" className="topbar__brand" aria-label="Santaclaude home">
+          <Link href="/" className="topbar__brand" aria-label="Santaclo home">
             <Wordmark bow="red" />
           </Link>
           <div className="topbar__actions">

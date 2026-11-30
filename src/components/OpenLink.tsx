@@ -13,7 +13,7 @@ export function OpenLink({ label = "Have a link? Paste it", id = "open-link", au
     e.preventDefault();
     const to = routeForPastedLink(value);
     if (to) navigate(to);
-    else setError("That doesn't look like a Santaclaude link. Paste the whole link someone sent you, or the one from your own private page.");
+    else setError("That doesn't look like a Santaclo link. Paste the whole link someone sent you, or the one from your own private page.");
   };
   if (lost) {
     return (

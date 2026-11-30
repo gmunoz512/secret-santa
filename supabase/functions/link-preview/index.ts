@@ -33,7 +33,7 @@ async function fetchHtml(start: URL): Promise<{ html: string; url: string } | nu
       redirect: "manual",
       signal: AbortSignal.timeout(6000),
       headers: {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 SantaclaudeLinkPreview/1.0 (+https://santaclaude.vercel.app)",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 SantacloLinkPreview/1.0 (+https://santaclo.app)",
         Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9",
       },

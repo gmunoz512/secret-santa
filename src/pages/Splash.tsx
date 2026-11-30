@@ -10,15 +10,15 @@ export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
   useEffect(() => {
-    document.title = "Santaclaude: plan your Secret Santa";
+    document.title = "Santaclo: plan your Secret Santa";
   }, []);
   return (
     <div className="splash">
       <div className="splash__content">
         <Bow className="splash__bow" />
-        <h1 className="splash__brand" aria-label="Santaclaude">
+        <h1 className="splash__brand" aria-label="Santaclo">
           <span className="splash__script">Santa</span>
-          <span className="splash__serif">claude</span>
+          <span className="splash__serif">clo</span>
         </h1>
         <p className="splash__tag">Plan, draw, and manage Secret Santa exchanges with your people.</p>
         <div className="splash__actions">

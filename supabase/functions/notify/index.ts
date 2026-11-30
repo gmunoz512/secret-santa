@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error };
   };
-  const site = Deno.env.get("SITE_URL") ?? "https://santaclaude.vercel.app";
+  const site = Deno.env.get("SITE_URL") ?? "https://santaclo.app";
   // eslint-disable-next-line no-console -- the dry-run log is the point
   const result = await processQueue(rpc, providers, site, (line) => console.log(line));
   return json({ ok: true, ...result, ...sendingStatus(providers) });

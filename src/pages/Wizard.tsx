@@ -50,7 +50,7 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
   }, [s]);
 
   useEffect(() => {
-    document.title = `${TITLES[step]} | Santaclaude`;
+    document.title = `${TITLES[step]} | Santaclo`;
     if (rawStep !== step) navigate(`/new/${step}`, { replace: true });
     else if (!canOpen(step, s)) navigate("/new/details", { replace: true });
   }, [step, rawStep, s]);

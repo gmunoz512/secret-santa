@@ -50,26 +50,26 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
     case "invite":
       return {
         subject: `You're invited to ${exchange}`,
-        line: `${organizer ? `${organizer} added you` : "You've been added"} to ${exchange} on Santaclaude. Tap to join and make your wishlist: ${link}`,
+        line: `${organizer ? `${organizer} added you` : "You've been added"} to ${exchange} on Santaclo. Tap to join and make your wishlist: ${link}`,
         button: "Join the exchange",
       };
     case "joined":
-      return { subject: `You're in ${exchange}`, line: `You're in ${exchange}! Here's your private Santaclaude link. Keep it to yourself: ${link}`, button: "Open my exchange" };
+      return { subject: `You're in ${exchange}`, line: `You're in ${exchange}! Here's your private Santaclo link. Keep it to yourself: ${link}`, button: "Open my exchange" };
     case "created":
-      return { subject: `${exchange} is ready`, line: `${exchange} is ready on Santaclaude. Your private organizer link (keep it to yourself): ${link}`, button: "Open my exchange" };
+      return { subject: `${exchange} is ready`, line: `${exchange} is ready on Santaclo. Your private organizer link (keep it to yourself): ${link}`, button: "Open my exchange" };
     case "lost_link":
-      return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclaude link for ${exchange}: ${link}`, button: "Open my exchange" };
+      return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclo link for ${exchange}: ${link}`, button: "Open my exchange" };
   }
 }
 
 export function composeMessage(d: Delivery, link: string): Message {
   const { subject, line, button } = messageLines(d.kind, d.exchange_name, d.organizer_name, link);
-  if (d.channel === "sms") return { subject, text: `Santaclaude: ${line} ${SMS_OPT_OUT}`, html: "", link };
-  const privacy = "You're getting this because this address was added to a Santaclaude gift exchange. We only use it to send your private links, and only you and the organizer can see it. Not you? Just ignore this email.";
+  if (d.channel === "sms") return { subject, text: `Santaclo: ${line} ${SMS_OPT_OUT}`, html: "", link };
+  const privacy = "You're getting this because this address was added to a Santaclo gift exchange. We only use it to send your private links, and only you and the organizer can see it. Not you? Just ignore this email.";
   const text = `${line}\n\nThis link is private to you, so please don't forward it.\n\n${privacy}`;
   const lead = esc(line.slice(0, line.lastIndexOf(link)).replace(/[:\s]+$/, "."));
   const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;color:#1f2a22;background:#f5efe4">
-<p style="font-size:22px;color:#1f3d2b;margin:0 0 16px">Santaclaude</p>
+<p style="font-size:22px;color:#1f3d2b;margin:0 0 16px">Santaclo</p>
 <p style="font-size:17px;line-height:1.5;margin:0 0 20px">${lead}</p>
 <p style="margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#9b1c1f;color:#fff8ef;padding:12px 22px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold">${esc(button)}</a></p>
 <p style="font-size:13px;color:#6b6f63;font-family:Arial,sans-serif;margin:0 0 8px">This link is private to you, so please don't forward it. If the button doesn't work, paste this into your browser:<br>${esc(link)}</p>

@@ -11,7 +11,7 @@ import type { MyView } from "../lib/types";
 export function Ready({ token }: { token: string }) {
   const [view, setView] = useState<MyView | null>(null);
   useEffect(() => {
-    document.title = "All set! | Santaclaude";
+    document.title = "All set! | Santaclo";
     api.view(token).then(setView, () => {});
   }, [token]);
 

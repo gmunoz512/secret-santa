@@ -6,7 +6,7 @@ import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
   it("adds the Associates tag", () => {
-    expect(amazonUrl("B00FLYWNYQ", "santaclaude-20")).toBe("https://www.amazon.com/dp/B00FLYWNYQ?tag=santaclaude-20");
+    expect(amazonUrl("B00FLYWNYQ", "santaclo-20")).toBe("https://www.amazon.com/dp/B00FLYWNYQ?tag=santaclo-20");
   });
   it("works without a tag when none is configured", () => {
     expect(amazonUrl("B00FLYWNYQ", "")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");

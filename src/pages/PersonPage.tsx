@@ -61,7 +61,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
         return;
       }
       setView(v);
-      document.title = `${v.exchange.name} | Santaclaude`;
+      document.title = `${v.exchange.name} | Santaclo`;
     } catch (e) {
       if (e instanceof ApiError) setError(e.message);
     }

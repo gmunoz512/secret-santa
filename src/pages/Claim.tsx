@@ -26,7 +26,7 @@ export function Claim({ code }: { code: string }) {
           return;
         }
         setInfo(c);
-        document.title = `${c.name} | Santaclaude`;
+        document.title = `${c.name} | Santaclo`;
       },
       (e) => setLoadError((e as Error).message),
     );

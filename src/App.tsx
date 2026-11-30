@@ -19,12 +19,12 @@ import { PersonPage } from "./pages/PersonPage";
 import { NotFound } from "./pages/NotFound";
 
 const TITLES: Record<string, string> = {
-  "/": "Santaclaude: Secret Santa, sorted",
-  "/exchanges": "My exchanges | Santaclaude",
-  "/wishes": "My Wishlist | Santaclaude",
-  "/gifts": "Gift Guide | Santaclaude",
-  "/people": "People | Santaclaude",
-  "/settings": "Settings | Santaclaude",
+  "/": "Santaclo: Secret Santa, sorted",
+  "/exchanges": "My exchanges | Santaclo",
+  "/wishes": "My Wishlist | Santaclo",
+  "/gifts": "Gift Guide | Santaclo",
+  "/people": "People | Santaclo",
+  "/settings": "Settings | Santaclo",
 };
 
 // Old addresses from the first version keep working.
