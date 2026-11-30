@@ -1,21 +1,22 @@
 import { useState } from "react";
 import { BackBar } from "../components/flow";
+import { Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
+import { GUIDES, PRODUCTS, tierForBudget, tierOf } from "../lib/gifts/catalog";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { WishList, WishlistEditor } from "../components/Wishlist";
 import { useGroups } from "../lib/groups";
-import { IDEAS } from "../lib/ideas";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
 import type { MyView } from "../lib/types";
 
 /** Screen 15: My Wishlist, with Gift Ideas for the person you're buying for. */
-export function Wishes({ initialTab }: { initialTab: string | null }) {
+export function Wishes({ initialTab, startAdding = false }: { initialTab: string | null; startAdding?: boolean }) {
   const { groups, reload } = useGroups();
   const mine = (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
   const [tab, setTab] = useState<"list" | "ideas">(initialTab === "ideas" ? "ideas" : "list");
   const [picked, setPicked] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
   const current = mine.find((g) => g.saved.token === picked) ?? mine[0];
 
   return (
@@ -68,17 +69,7 @@ export function Wishes({ initialTab }: { initialTab: string | null }) {
         {tab === "ideas" && (
           <div className="wishlist-page__body ideas-tab">
             {current && <GifteeIdeas token={current.saved.token} view={current.view!} />}
-            <div className="ideas">
-              {IDEAS.map((group) => (
-                <section key={group.budget} className="panel idea">
-                  <h2 className="idea__budget">{group.budget}</h2>
-                  <p className="muted">{group.note}</p>
-                  <ul className="idea__list">
-                    {group.items.map((i) => <li key={i}>{i}</li>)}
-                  </ul>
-                </section>
-              ))}
-            </div>
+            <GuidePicks budget={current?.view?.exchange.budget ?? null} />
           </div>
         )}
       </div>
@@ -101,6 +92,29 @@ function GifteeIdeas({ token, view }: { token: string; view: MyView }) {
     <section className="panel">
       <h2 className="subhead">{first}'s wishlist</h2>
       {giftee.wishlist.length ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
+    </section>
+  );
+}
+
+/** A few Gift Guide picks that fit the exchange's budget, with a way into the full guide. */
+function GuidePicks({ budget }: { budget: string | null }) {
+  const [about, setAbout] = useState(false);
+  const tier = tierForBudget(budget);
+  const guide = GUIDES.find((g) => g.id === tier);
+  const picks = PRODUCTS.filter((p) => (tier ? tierOf(p.price) === tier : p.categories.includes("trending"))).slice(0, 4);
+  const href = tier ? `/gifts?budget=${tier}` : "/gifts";
+  return (
+    <section className="gg-picks">
+      <div className="gg-results__head">
+        <h2 className="subhead">{guide ? `Gift Guide: ${guide.label}` : "Trending in the Gift Guide"}</h2>
+        <Link href={href} className="gg-clear">See all</Link>
+      </div>
+      <Disclosure onReadMore={() => setAbout(true)} />
+      <ul className="gg-grid gg-grid--picks">
+        {picks.map((p) => <ProductCard key={p.asin} product={p} />)}
+      </ul>
+      <Link href={href} className="btn btn--outline btn--pill btn--block"><Icon name="bag" size={18} /> Browse the Gift Guide</Link>
+      <DisclosureSheet open={about} onClose={() => setAbout(false)} />
     </section>
   );
 }

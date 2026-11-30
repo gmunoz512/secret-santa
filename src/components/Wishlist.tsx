@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { hostOf, safeHref } from "../lib/format";
+import { AFFILIATE_REL, isTaggedAmazonUrl } from "../lib/gifts/amazon";
 import type { WishItem } from "../lib/types";
 import { Sheet } from "./flow";
 import { Icon } from "./Icon";
@@ -38,7 +39,7 @@ function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
         <span className="wish-row__main">{body}</span>
       )}
       {href && (
-        <a className="wish-row__link" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${item.title} on ${hostOf(href)}`}>
+        <a className="wish-row__link" href={href} target="_blank" rel={isTaggedAmazonUrl(href) ? AFFILIATE_REL : "noopener noreferrer"} aria-label={`Open ${item.title} on ${hostOf(href)}`}>
           <Icon name="external" size={18} />
         </a>
       )}

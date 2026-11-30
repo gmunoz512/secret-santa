@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
+import { AFFILIATE_REL, amazonUrl, approxPrice, isTaggedAmazonUrl } from "../src/lib/gifts/amazon";
+import { filterProducts, isFiltered, matchesText } from "../src/lib/gifts/filter";
+import { curatedSource } from "../src/lib/gifts/productSource";
+
+describe("amazonUrl", () => {
+  it("adds the Associates tag", () => {
+    expect(amazonUrl("B00FLYWNYQ", "santaclaude-20")).toBe("https://www.amazon.com/dp/B00FLYWNYQ?tag=santaclaude-20");
+  });
+  it("works without a tag when none is configured", () => {
+    expect(amazonUrl("B00FLYWNYQ", "")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
+    expect(amazonUrl("B00FLYWNYQ", "   ")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
+  });
+  it("defaults to the env tag (unset in tests)", () => {
+    expect(amazonUrl("B00FLYWNYQ")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
+  });
+  it("ignores a malformed tag instead of breaking the link", () => {
+    expect(amazonUrl("B00FLYWNYQ", "bad tag&x=1")).toBe("https://www.amazon.com/dp/B00FLYWNYQ");
+  });
+  it("normalises ASINs and rejects anything else", () => {
+    expect(amazonUrl(" b00flywnyq ", "a-20")).toBe("https://www.amazon.com/dp/B00FLYWNYQ?tag=a-20");
+    expect(() => amazonUrl("https://evil.example/", "a-20")).toThrow();
+    expect(() => amazonUrl("B00FLY", "a-20")).toThrow();
+  });
+  it("marks links as sponsored", () => {
+    expect(AFFILIATE_REL).toBe("sponsored nofollow noopener");
+    expect(isTaggedAmazonUrl("https://www.amazon.com/dp/B00FLYWNYQ?tag=x-20")).toBe(true);
+    expect(isTaggedAmazonUrl("https://www.amazon.com/dp/B00FLYWNYQ")).toBe(false);
+    expect(isTaggedAmazonUrl("https://amazon.com.evil.example/dp/X?tag=x-20")).toBe(false);
+  });
+  it("shows prices as approximate", () => {
+    expect(approxPrice(23.6)).toBe("~$24");
+    expect(approxPrice(null)).toBe("Any amount");
+  });
+});
+
+describe("catalog", () => {
+  it("has 40-60 real-looking, unique products", () => {
+    expect(PRODUCTS.length).toBeGreaterThanOrEqual(40);
+    expect(PRODUCTS.length).toBeLessThanOrEqual(60);
+    const asins = PRODUCTS.map((p) => p.asin);
+    expect(new Set(asins).size).toBe(asins.length);
+    for (const p of PRODUCTS) {
+      expect(p.asin).toMatch(/^[A-Z0-9]{10}$/);
+      expect(p.name.length).toBeGreaterThan(3);
+      expect(p.categories.length).toBeGreaterThan(0);
+    }
+  });
+  it("covers every category, budget and featured brand", () => {
+    for (const c of CATEGORIES) expect(filterProducts(PRODUCTS, { category: c.id }).length, c.id).toBeGreaterThan(0);
+    for (const t of ["under25", "25to50", "50to100", "over100"] as const) {
+      expect(PRODUCTS.filter((p) => tierOf(p.price) === t).length, t).toBeGreaterThanOrEqual(5);
+    }
+    for (const b of FEATURED_BRANDS) expect(PRODUCTS.some((p) => p.brand === b), b).toBe(true);
+  });
+  it("puts budget edges in the cheaper guide", () => {
+    expect(tierOf(25)).toBe("under25");
+    expect(tierOf(25.01)).toBe("25to50");
+    expect(tierOf(50)).toBe("25to50");
+    expect(tierOf(99)).toBe("50to100");
+    expect(tierOf(100)).toBe("over100");
+    expect(tierOf(null)).toBeNull();
+  });
+  it("reads an exchange's free-text budget", () => {
+    expect(tierForBudget("$25")).toBe("under25");
+    expect(tierForBudget("about 40 dollars")).toBe("25to50");
+    expect(tierForBudget("$1,000")).toBe("over100");
+    expect(tierForBudget("no limit")).toBeNull();
+    expect(tierForBudget(null)).toBeNull();
+  });
+  it("rotates the Wish of the Week by week, stable within a week", () => {
+    const mon = wishOfTheWeek(new Date(2026, 10, 30));
+    expect(mon).not.toBeNull();
+    expect(wishOfTheWeek(new Date(2026, 11, 2))).toBe(mon);
+    expect(wishOfTheWeek(new Date(2026, 11, 7))).not.toBe(mon);
+  });
+});
+
+describe("filtering", () => {
+  it("searches name, brand and keywords, every word must match", () => {
+    const r = filterProducts(PRODUCTS, { text: "noise cancelling" }).map((p) => p.brand);
+    expect(r).toEqual(expect.arrayContaining(["Bose", "Sony", "Apple"]));
+    expect(filterProducts(PRODUCTS, { text: "lego flowers" }).map((p) => p.asin)).toEqual(["B08HW1L75J"]);
+    expect(filterProducts(PRODUCTS, { text: "zzz-not-a-gift" })).toEqual([]);
+  });
+  it("is case, accent and apostrophe insensitive", () => {
+    expect(matchesText(PRODUCTS.find((p) => p.brand === "Burt's Bees")!, "BURTS")).toBe(true);
+    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(1);
+  });
+  it("filters by category chip", () => {
+    const kids = filterProducts(PRODUCTS, { category: "kids" });
+    expect(kids.length).toBeGreaterThan(3);
+    expect(kids.every((p) => p.categories.includes("kids"))).toBe(true);
+  });
+  it("filters by budget guide", () => {
+    const cheap = filterProducts(PRODUCTS, { tier: "under25" });
+    expect(cheap.every((p) => p.price !== null && p.price <= 25)).toBe(true);
+    const big = filterProducts(PRODUCTS, { tier: "over100" });
+    expect(big.every((p) => p.price! >= 100)).toBe(true);
+  });
+  it("combines search, category, budget and brand", () => {
+    const r = filterProducts(PRODUCTS, { text: "game", category: "kids", tier: "under25" });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((p) => p.categories.includes("kids") && p.price! <= 25)).toBe(true);
+    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0D1XD1ZV3", "B0DGHMNQ5Z"].sort());
+  });
+  it("Wish of the Week chip shows exactly the featured product", () => {
+    const day = new Date(2026, 10, 30);
+    expect(filterProducts(PRODUCTS, { category: "wish-of-the-week" }, day)).toEqual([wishOfTheWeek(day)]);
+  });
+  it("knows when nothing is filtered", () => {
+    expect(isFiltered({ text: "  ", category: null })).toBe(false);
+    expect(isFiltered({ tier: "under25" })).toBe(true);
+  });
+  it("the curated ProductSource uses the same filtering", async () => {
+    const src = curatedSource();
+    expect(src.live).toBe(false);
+    expect(await src.search({})).toHaveLength(PRODUCTS.length);
+    expect((await src.search({ category: "tech" })).every((p) => p.categories.includes("tech"))).toBe(true);
+    expect((await src.get("B00FLYWNYQ"))?.brand).toBe("Instant Pot");
+    expect(await src.get("B000000000")).toBeNull();
+  });
+});

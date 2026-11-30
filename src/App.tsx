@@ -4,6 +4,7 @@ import { navigate, useLocation } from "./lib/router";
 import { Home } from "./pages/Home";
 import { Exchanges } from "./pages/Exchanges";
 import { Wishes } from "./pages/Wishes";
+import { GiftGuide } from "./pages/GiftGuide";
 import { People } from "./pages/People";
 import { Settings } from "./pages/Settings";
 import { Splash } from "./pages/Splash";
@@ -21,13 +22,14 @@ const TITLES: Record<string, string> = {
   "/": "Santaclaude: Secret Santa, sorted",
   "/exchanges": "My exchanges | Santaclaude",
   "/wishes": "My Wishlist | Santaclaude",
+  "/gifts": "Gift Guide | Santaclaude",
   "/people": "People | Santaclaude",
   "/settings": "Settings | Santaclaude",
 };
 
 // Old addresses from the first version keep working.
 // Sign-up and log-in were removed (no accounts); those addresses go to the name step.
-const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/wishes?tab=ideas", "/new": "/new/occasion", "/signup": "/name", "/login": "/name" };
+const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/name", "/login": "/name" };
 
 function Routes() {
   const { path, search } = useLocation();
@@ -47,7 +49,8 @@ function Routes() {
   if (path === "/name") return <NameStep />;
   if (path === "/welcome") return <Welcome />;
   if (path === "/exchanges") return <Exchanges />;
-  if (path === "/wishes") return <Wishes initialTab={search.get("tab")} />;
+  if (path === "/wishes") return <Wishes initialTab={search.get("tab")} startAdding={search.get("add") === "1"} />;
+  if (path === "/gifts") return <GiftGuide search={search} />;
   if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
   if (path === "/quick") return <Quick />;

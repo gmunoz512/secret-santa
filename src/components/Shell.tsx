@@ -7,17 +7,19 @@ import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
 import { Toaster } from "./Toast";
 
-type NavKey = "home" | "exchanges" | "wishes" | "people" | "settings";
+type NavKey = "home" | "exchanges" | "gifts" | "wishes" | "people" | "settings";
 const NAV: { key: NavKey; href: string; label: string; icon: IconName }[] = [
   { key: "home", href: "/", label: "Home", icon: "home" },
   { key: "exchanges", href: "/exchanges", label: "Exchanges", icon: "gift" },
+  { key: "gifts", href: "/gifts", label: "Gift Guide", icon: "bag" },
   { key: "wishes", href: "/wishes", label: "Wishlist", icon: "heart" },
   { key: "people", href: "/people", label: "People", icon: "users" },
 ];
 
 function activeNav(path: string): NavKey {
   if (/^\/(exchanges|groups|p|join|claim|new|ready|quick)(\/|$)/.test(path)) return "exchanges";
-  if (path.startsWith("/wishes") || path.startsWith("/ideas")) return "wishes";
+  if (path.startsWith("/gifts") || path.startsWith("/ideas")) return "gifts";
+  if (path.startsWith("/wishes")) return "wishes";
   if (path.startsWith("/people")) return "people";
   if (path.startsWith("/settings")) return "settings";
   return "home";
