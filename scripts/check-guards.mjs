@@ -48,8 +48,8 @@ for (const file of walk("src")) {
   if (/\/rest\/v1\/(?!rpc\/)/.test(text)) fail(`${file} reads tables directly; use an RPC in src/lib/api.ts.`);
   if (/dangerouslySetInnerHTML/.test(text)) fail(`${file} uses dangerouslySetInnerHTML.`);
   // The one exception: the admin-only gift admin (src/admin/) signs German in with a magic link.
-  if (/link_account|account_links/.test(text) || (/\/auth\/v1/.test(text) && !file.startsWith(join("src", "admin")))) {
-    fail(`${file} uses accounts/auth; Santaclo has no accounts outside the admin-only src/admin/ (CONTRACT.md).`);
+  if (/link_account|account_links/.test(text) || (/\/auth\/v1/.test(text) && !file.startsWith(join("src", "admin")) && !file.startsWith(join("src", "auth")))) {
+    fail(`${file} uses accounts/auth; Supabase Auth calls belong in src/auth/ (CONTRACT.md).`);
   }
 }
 

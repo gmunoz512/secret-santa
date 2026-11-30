@@ -7,7 +7,7 @@ enforce the mechanical ones; reviewers enforce the rest.
 
 - Frontend (Santaclo): React 19 + TypeScript + Vite, static SPA hosted on Vercel at https://santaclo.app (www redirects to it). The old addresses (santaclaude.vercel.app, twine-santa.vercel.app, santaclo.vercel.app) still serve the app, but `src/lib/carry.ts` moves visitors to the same path on santaclo.app and carries this device's saved exchanges and name in the URL fragment (fragments never reach a server; the data is the same private links the device already held). Nothing already saved on santaclo.app is overwritten. DNS for santaclo.app is on Cloudflare (registrar: Cloudflare), DNS-only records pointing at Vercel. No UI framework; plain CSS with tokens (`src/styles/app.css`, see STYLEGUIDE.md), in-house line icons (`src/components/Icon.tsx`), tiny in-house router (`src/lib/router.tsx`). Two layouts: phone (bottom tabs) and desktop (sidebar) at 960px.
 - Backend: Supabase project `secret-santa` (ref `gqpglwvsmyevtdnsvtwi`): Postgres, pg_cron + pg_net, and three edge functions (`draw`, `link-preview`, `notify`), all deployed with `verify_jwt: false` because they authorize by token, by the service role inside, or not at all.
-- **No accounts.** Identity is a per-person secret link: `/p/<token>`. People get in through invite links, one-time personal links and their private link; their display name is saved on the device. Don't add sign-up, log-in or Supabase Auth calls (a guard fails on `/auth/v1` or account RPCs in `src/`). The single exception is the admin-only gift admin below, confined to `src/admin/`.
+- **Accounts are optional and minimal.** Anyone can sign in with an emailed code (`/signin`, code in `src/auth/`); an account is just an email + a session on the device and unlocks nothing except, for admins, `/admin/gifts`. Exchange identity is still a per-person secret link: `/p/<token>`. People get in through invite links, one-time personal links and their private link; their display name is saved on the device. Supabase Auth calls live only in `src/auth/` (and `src/admin/`); a guard fails on `/auth/v1` elsewhere or on the old account RPCs.
 
 ## Data access rules (security)
 
@@ -43,12 +43,12 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 
 ## Gift admin (the one sign-in)
 
-1. Only German signs in, and only to add gifts to the Gift Guide: `/admin/gifts` (README "Gift admin" has the steps). Supabase Auth magic link, email only; regular users still have no accounts.
+1. Anyone may sign in; only admins (German) get `/admin/gifts` to add gifts to the Gift Guide (README "Sign in and gift admin"). The avatar menu shows "Gift admin" only after the server's `admin_check()` returns true for the signed-in account.
 2. Admins are the emails in `app.admins` (RLS on, no policies, no grants; data lives only in the database, never in the repo or frontend). `app.is_admin()` = authenticated, not anonymous, JWT email in `app.admins`.
 3. `app.guide_gifts`: RLS read for everyone, insert/update/delete only when `app.is_admin()`. Public read goes through `public.guide_gifts()`; writes only through `admin_save_gift` / `admin_delete_gift` / `admin_list_gifts`, which raise `Not allowed.` for anyone else. `admin_check()` returns false for anon and non-admins.
 4. Checks in the table too: ASIN `^[A-Z0-9]{10}$`, positive price, known category, image `https://`, never `/images/I/`, and on Amazon hosts only the official `m.media-amazon.com/images/P/{ASIN}.…` form. Blank image = Amazon's official image for the ASIN; links are always rebuilt by `amazonUrl()` (tag enforced, `rel="sponsored nofollow noopener"`).
-5. Sign-in emails go out only from the `admin-link` edge function, and only to emails on the admin list; it answers `{ok:true}` either way so the page never reveals who is an admin.
-6. `/admin/gifts` renders the normal 404 for everyone without a sign-in in progress or an admin session, and for signed-in non-admins. The sign-in code is a lazy chunk; the gift manager is a second lazy chunk loaded only after `admin_check()` is true. No link or nav item points at it.
+5. Sign-in codes are sent by Supabase Auth to any address (`/auth/v1/otp`). The older `admin-link` edge function (admins only) stays deployed but unused.
+6. `/admin/gifts` renders the normal 404 when signed out and for signed-in non-admins. The sign-in code is a lazy chunk; the gift manager is a second lazy chunk loaded only after `admin_check()` is true. No link or nav item points at it.
 7. Added gifts join the guide after the built-in catalog (duplicates of built-in ASINs are skipped; the 47 built-in products are unchanged) and the usual $25–50-first ordering applies to the combined list.
 
 ## Code rules

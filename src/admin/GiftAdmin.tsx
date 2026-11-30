@@ -5,7 +5,7 @@ import { Shell } from "../components/Shell";
 import { ADDED_CATEGORIES, addedToProduct, type AddedCategory, type AddedGift } from "../lib/gifts/added";
 import { AFFILIATE_REL, amazonUrl, approxPrice, checkGiftImage, parseAsin } from "../lib/gifts/amazon";
 import { CATEGORIES, GUIDES, tierOf } from "../lib/gifts/catalog";
-import { adminRpc, signOut } from "./session";
+import { adminRpc, signOut } from "../auth/session";
 
 type Draft = { id: string | null; link: string; title: string; brand: string; price: string; category: AddedCategory; image: string };
 const EMPTY: Draft = { id: null, link: "", title: "", brand: "", price: "", category: "trending", image: "" };

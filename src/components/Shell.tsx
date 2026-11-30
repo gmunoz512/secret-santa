@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { isAdmin, signedInEmail, signOut } from "../auth/session";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { getDisplayName, initials } from "../lib/saved";
@@ -72,10 +73,35 @@ function Bell() {
   );
 }
 
+/** Signed-in state for the avatar menu; admin is asked of the server, never decided here. */
+function useAccount() {
+  const [email, setEmail] = useState(signedInEmail);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const on = () => setEmail(signedInEmail());
+    window.addEventListener("santaclo:auth", on);
+    window.addEventListener("storage", on);
+    return () => {
+      window.removeEventListener("santaclo:auth", on);
+      window.removeEventListener("storage", on);
+    };
+  }, []);
+  useEffect(() => {
+    let live = true;
+    if (email) void isAdmin().then((ok) => live && setAdmin(ok));
+    return () => {
+      live = false;
+      setAdmin(false);
+    };
+  }, [email]);
+  return { email, admin: !!email && admin };
+}
+
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
+  const { email, admin } = useAccount();
   const name = getDisplayName();
-  const ini = initials(name);
+  const ini = initials(name) || (email ? email.slice(0, 2).toUpperCase() : "");
   return (
     <Popover
       label="Your menu"
@@ -100,6 +126,23 @@ function Avatar() {
             <Icon name="gear" />
             <span>{name ? "Settings" : "Set your name"}</span>
           </Link>
+          {admin && (
+            <Link href="/admin/gifts" className="menu__item" onClick={close}>
+              <Icon name="edit" />
+              <span>Gift admin</span>
+            </Link>
+          )}
+          {email ? (
+            <button type="button" className="menu__item" onClick={() => { close(); signOut(); }}>
+              <Icon name="user" />
+              <span>Sign out <small>{email}</small></span>
+            </button>
+          ) : (
+            <Link href="/signin" className="menu__item" onClick={close}>
+              <Icon name="user" />
+              <span>Sign in</span>
+            </Link>
+          )}
         </div>
       )}
     </Popover>

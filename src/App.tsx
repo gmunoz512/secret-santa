@@ -18,6 +18,7 @@ import { Claim } from "./pages/Claim";
 import { PersonPage } from "./pages/PersonPage";
 import { NotFound } from "./pages/NotFound";
 import { AdminEntry } from "./pages/AdminEntry";
+import { SignIn } from "./pages/SignIn";
 
 const TITLES: Record<string, string> = {
   "/": "Santaclo: Secret Santa, sorted",
@@ -26,11 +27,11 @@ const TITLES: Record<string, string> = {
   "/gifts": "Gift Guide | Santaclo",
   "/people": "People | Santaclo",
   "/settings": "Settings | Santaclo",
+  "/signin": "Sign in | Santaclo",
 };
 
 // Old addresses from the first version keep working.
-// Sign-up and log-in were removed (no accounts); those addresses go to the name step.
-const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/name", "/login": "/name" };
+const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/signin", "/login": "/signin" };
 
 function Routes() {
   const { path, search } = useLocation();
@@ -56,6 +57,7 @@ function Routes() {
   if (path === "/settings") return <Settings />;
   if (path === "/quick") return <Quick />;
   if (path === "/admin/gifts") return <AdminEntry />;
+  if (path === "/signin") return <SignIn />;
   if (wizard) return <Wizard step={wizard[1]} />;
   if (ready) return <Ready token={ready[1]} />;
   if (join) return <Join code={join[1]} />;

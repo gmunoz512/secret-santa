@@ -37,19 +37,18 @@ Messages go out from the Supabase `notify` edge function. Until keys are set it 
 
 Never put these in Vercel or any `VITE_` variable; the browser must not see them.
 
-## Gift admin (German only)
+## Sign in and gift admin
 
-Private page: **https://santaclo.app/admin/gifts#signin** (not linked anywhere; without a sign-in in progress or an admin session the address shows the normal "Nothing under this tree" page and none of the admin code is downloaded).
+Anyone can sign in (or sign up; it's the same steps): tap the round avatar in the header → **Sign in** (or open https://santaclo.app/signin), type your email, tap **Email me a code**, then type the 6-digit code from the email on the same page. The session stays on that device; the avatar menu shows **Sign out** with your email. An account is only an email + session: exchanges still work through personal links, exactly as before.
 
-How to sign in (all on the site):
-1. Open https://santaclo.app/admin/gifts#signin, type your admin email and tap **Email me a sign-in link**. The page answers the same way for any address; only addresses on the server-side admin list get an email (from Supabase, `noreply@mail.app.supabase.io`; check Junk the first time).
-2. A code box appears on the same page. Type the 6-digit code from the email and tap **Sign in**. If the email has no code (see the one-time setup below), press and hold the link in it, choose **Copy**, and paste it into the same box instead.
-3. You stay signed in on that device; next time just open https://santaclo.app/admin/gifts. **Sign out** is at the top of the page.
+German (gmunoz512@icloud.com) signs in the same way. Because his email is on the server-side admin list, his avatar menu also shows **Gift admin**, which opens https://santaclo.app/admin/gifts. Signed-out visitors and every other account get the normal "Nothing under this tree" page there and never see that menu item.
 
-One-time Supabase dashboard setup (can't be done from the repo; no management token is stored anywhere):
-- Authentication → Emails → Templates: in **Magic Link** and **Confirm signup**, add a line such as `<p>Your code: {{ .Token }}</p>` so the email carries the 6-digit code.
-- Authentication → URL Configuration: Site URL `https://santaclo.app`; Redirect URLs add `https://santaclo.app/**`. Then tapping the link in the email lands on the admin page signed in.
-- Optional: Supabase's built-in mailer is rate-limited (a few emails per hour per project) and meant for testing; set a custom SMTP under Authentication → Emails for reliable delivery.
+Until the email templates carry the code (below), the email only has a link: press and hold it, choose Copy, and paste it into the code box instead.
+
+One-time Supabase dashboard setup (not possible from the repo):
+- Authentication → Emails → Templates: in **Magic Link** and **Confirm signup**, add `<p>Your code: {{ .Token }}</p>`.
+- Authentication → URL Configuration: Site URL `https://santaclo.app`; Redirect URLs `https://santaclo.app/**` (so links in emails open the site, not localhost).
+- Authentication → Emails → SMTP: Supabase's built-in mailer sends only a few emails per hour and is meant for testing (its docs say it only delivers to the project team's addresses). Add a custom SMTP sender before real people sign in.
 
 Who is an admin is decided only in the database: `app.admins` (emails, not in this repo). Add one with SQL: `insert into app.admins(email) values ('someone@example.com');`. The frontend only asks `admin_check()`; every write RPC re-checks `app.is_admin()` (signed-in, non-anonymous JWT whose email is in `app.admins`), and RLS on `app.guide_gifts` allows reads to everyone and writes only to admins.
 

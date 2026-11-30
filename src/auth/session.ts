@@ -1,8 +1,11 @@
-// Admin sign-in for the one part of Santaclo that has accounts: German's gift admin.
-// Plain fetch against Supabase Auth (no SDK). Loaded only on /admin/gifts.
+// Email sign-in (Supabase Auth, plain fetch, no SDK). Anyone can sign in with an emailed code;
+// an account is just an email + a session on this device. Admin rights come only from the
+// server (app.admins + RLS); the browser merely asks admin_check().
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 
-const KEY = "santaclo:admin";
+export const SESSION_KEY = "santaclo:session";
+const KEY = SESSION_KEY;
+const changed = () => window.dispatchEvent(new Event("santaclo:auth"));
 type Session = { access_token: string; refresh_token: string; expires_at: number };
 
 export class AdminError extends Error {}
@@ -17,10 +20,25 @@ function read(): Session | null {
 }
 function save(s: Session) {
   localStorage.setItem(KEY, JSON.stringify(s));
+  changed();
+}
+export function isSignedIn(): boolean {
+  return read() !== null;
+}
+/** The signed-in email (from the token), or null. */
+export function signedInEmail(): string | null {
+  const s = read();
+  if (!s) return null;
+  try {
+    return JSON.parse(atob(s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email ?? null;
+  } catch {
+    return null;
+  }
 }
 export function signOut() {
   const s = read();
   localStorage.removeItem(KEY);
+  changed();
   if (s) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => undefined);
 }
 
@@ -41,6 +59,11 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
 type TokenReply = { access_token: string; refresh_token: string; expires_in: number };
 const toSession = (t: TokenReply): Session => ({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 });
 
+/** Emails a sign-in code to any address; creates the account on first use. */
+export async function sendCode(email: string): Promise<void> {
+  await auth("otp", { email: email.trim().toLowerCase(), create_user: true });
+}
+
 /** Signs in with the 6-digit code from the email. */
 export async function verifyCode(email: string, code: string): Promise<void> {
   const token = code.replace(/\s/g, "");
@@ -52,16 +75,6 @@ export async function verifyCode(email: string, code: string): Promise<void> {
     t = await auth<TokenReply>("verify", { type: "signup", email: email.trim().toLowerCase(), token });
   }
   save(toSession(t));
-}
-
-/** Ask for an admin sign-in email. The server only emails allowlisted admins and always answers the same way. */
-export async function requestLink(email: string): Promise<void> {
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-link`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
-  if (!res.ok) throw new AdminError("Couldn't send right now. Try again in a minute.");
 }
 
 /**
@@ -99,6 +112,7 @@ export async function accessToken(): Promise<string | null> {
     return t.access_token;
   } catch {
     localStorage.removeItem(KEY);
+    changed();
     return null;
   }
 }

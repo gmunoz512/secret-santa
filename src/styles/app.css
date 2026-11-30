@@ -1338,3 +1338,15 @@ select {
 .dpill--btn:hover { filter: brightness(0.96); }
 .dpill--btn svg { flex: none; }
 .open-link__lost { text-align: left; }
+
+/* /signin: plain email + code form */
+.signin { display: grid; gap: 14px; max-width: 420px; margin: 24px auto 0; }
+.signin__title { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; color: var(--green); }
+.signin__form { display: grid; gap: 12px; }
+.signin__form label { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.signin__form input { min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong, #d8cbb3); border-radius: 12px; background: #fffefb; font: inherit; font-size: 1rem; font-weight: 400; }
+.signin__small { font-size: 0.85rem; }
+.signin__link { justify-self: start; padding: 0; border: 0; background: none; color: var(--green); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.9rem; }
+.signin__error { color: var(--red-deep); font-size: 0.9rem; }
+button.menu__item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.menu__item small { display: block; font-size: 0.78rem; }
