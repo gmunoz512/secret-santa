@@ -2,7 +2,7 @@
 # End-to-end API smoke test against the live Supabase project.
 # Creates a throwaway exchange, joins 3 people, adds an exclusion, draws,
 # and checks that the anon key cannot read raw tables. Also covers one-time
-# claim links, draw scheduling + the cron-mode draw, account + admin RPC lockdown and
+# claim links, draw scheduling + the cron-mode draw, account RPC lockdown and
 # the link-preview safety checks.
 set -euo pipefail
 URL="${VITE_SUPABASE_URL:?}"; KEY="${VITE_SUPABASE_ANON_KEY:?}"
@@ -112,15 +112,6 @@ fi
 
 # --- Accounts were removed: their RPCs must not exist ---
 R=$(rpc account_links '{}'); echo "$R" | grep -qi "Could not find\|permission denied" || fail "account_links still callable: $R"
-
-# --- Gift admin: public read, anon can't write or list, no admin-status leak ---
-[ "$(rpc guide_gifts '{}' | jq -r type)" = array ] || fail "guide_gifts not readable"
-[ "$(rpc admin_check '{}')" = false ] || fail "anon passes admin_check"
-for F in admin_list_gifts 'admin_delete_gift {"p_id":"00000000-0000-0000-0000-000000000000"}' 'admin_save_gift {"p_id":null,"p_asin":"B0TEST0001","p_title":"x x","p_brand":null,"p_price":30,"p_category":"home","p_image_url":null}'; do
-  set -- $F; R=$(rpc "$1" "${F#"$1"}"); echo "$R" | grep -qi "not allowed\|permission denied" || fail "$1 open to anon: $R"
-done
-R=$(curl -s "$URL/functions/v1/admin-link" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"email":"smoke@example.com"}' | jq -r .ok)
-[ "$R" = true ] || fail "admin-link should answer ok for anyone (and email nobody who isn't an admin)"
 
 # --- Link preview: real product page works, private addresses refused ---
 IMG=$(curl -s "$URL/functions/v1/link-preview" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"url":"https://bellroy.com/products/tokyo-tote"}' | jq -r .image)

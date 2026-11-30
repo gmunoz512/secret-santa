@@ -17,7 +17,6 @@ import { Join } from "./pages/Join";
 import { Claim } from "./pages/Claim";
 import { PersonPage } from "./pages/PersonPage";
 import { NotFound } from "./pages/NotFound";
-import { AdminEntry } from "./pages/AdminEntry";
 
 const TITLES: Record<string, string> = {
   "/": "Santaclo: Secret Santa, sorted",
@@ -55,7 +54,6 @@ function Routes() {
   if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
   if (path === "/quick") return <Quick />;
-  if (path === "/admin/gifts") return <AdminEntry />;
   if (wizard) return <Wizard step={wizard[1]} />;
   if (ready) return <Ready token={ready[1]} />;
   if (join) return <Join code={join[1]} />;

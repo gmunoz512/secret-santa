@@ -32,7 +32,6 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/settings` | Your name, "On another phone or computer" (paste your private link), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
-| | `/admin/gifts` | German's gift admin (unlinked; 404 for everyone else; see README "Gift admin") | `src/pages/AdminEntry.tsx`, `src/admin/` |
 | | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
 Moved: `/groups` → `/exchanges`, `/ideas` → `/gifts`, `/new` → `/new/occasion`, `/signup` and `/login` → `/name`.
@@ -97,7 +96,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## No accounts
 
-There is no sign-up or log-in (the only exception is German's private gift admin at `/admin/gifts`). You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+There is no sign-up or log-in. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 

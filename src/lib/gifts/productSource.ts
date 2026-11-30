@@ -11,8 +11,6 @@
 //    from getProductSource() when it's configured. Links still go through
 //    amazonUrl() so the Associates tag and rel="sponsored" stay consistent.
 
-import { fetchAddedGifts } from "../api";
-import { mergeAdded } from "./added";
 import { PRODUCTS, type Product } from "./catalog";
 import { filterProducts, type GiftQuery } from "./filter";
 
@@ -41,11 +39,4 @@ let source: ProductSource | null = null;
 export function getProductSource(): ProductSource {
   source ??= curatedSource();
   return source;
-}
-
-let withAdded: Promise<ProductSource> | null = null;
-/** The catalog plus the gifts German added from the admin page (loaded once per visit). */
-export function loadProductSource(): Promise<ProductSource> {
-  withAdded ??= fetchAddedGifts().then((added) => (source = curatedSource(mergeAdded(PRODUCTS, added))));
-  return withAdded;
 }

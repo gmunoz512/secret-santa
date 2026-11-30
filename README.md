@@ -37,19 +37,6 @@ Messages go out from the Supabase `notify` edge function. Until keys are set it 
 
 Never put these in Vercel or any `VITE_` variable; the browser must not see them.
 
-## Gift admin (German only)
-
-Private page: **https://santaclo.app/admin/gifts#signin** (not linked anywhere; without a sign-in in progress or an admin session the address shows the normal "Nothing under this tree" page and none of the admin code is downloaded).
-
-How to sign in:
-1. Open https://santaclo.app/admin/gifts#signin, type your admin email and tap **Email me a sign-in link**. The page answers the same way for any address; only addresses on the server-side admin list get an email (from Supabase, `noreply@mail.app.supabase.io`; check Junk the first time).
-2. In the email, press and hold the link, choose **Copy**, and paste it into **Paste the sign-in link from the email** on the same page, then tap **Sign in**. (If you tapped the link and landed on a broken `localhost:3000` page, paste that page's address instead; it works too.)
-3. You stay signed in on that device; next time just open https://santaclo.app/admin/gifts. **Sign out** is at the top of the page.
-
-Once the Supabase Auth URL settings point at the site (Dashboard → Authentication → URL Configuration: Site URL `https://santaclo.app`, Redirect URLs `https://santaclo.app/**`), tapping the link in the email signs you straight in and step 2's pasting is no longer needed.
-
-Who is an admin is decided only in the database: `app.admins` (emails, not in this repo). Add one with SQL: `insert into app.admins(email) values ('someone@example.com');`. The frontend only asks `admin_check()`; every write RPC re-checks `app.is_admin()` (signed-in, non-anonymous JWT whose email is in `app.admins`), and RLS on `app.guide_gifts` allows reads to everyone and writes only to admins.
-
 ## Checks against a running site
 
 ```bash
