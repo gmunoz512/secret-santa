@@ -269,11 +269,12 @@ select.ffield__input { padding-right: 40px; }
 }
 .home__hello--festive .home__hi {
   color: #fff5e4;
-  font-family: var(--font-body);
-  font-size: clamp(1.8rem, 10vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 9.5vw, 3rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
 }
 .home__hello--festive .muted {
   max-width: 24rem;
