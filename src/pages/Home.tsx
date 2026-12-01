@@ -20,9 +20,9 @@ export function Home() {
   return (
     <Shell>
       <section className="home">
-        <div className="home__hello">
-          <h1 className={signedIn ? "home__hi" : "home__hi home__hi--signed-out"}>
-            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : "Let’s swap gifts"}
+        <div className={signedIn ? "home__hello" : "home__hello home__hello--festive"}>
+          <h1 className="home__hi">
+            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : "Ho ho ho!"}
           </h1>
           <p className="muted">Invite your group, draw names, and share wishlists.</p>
         </div>

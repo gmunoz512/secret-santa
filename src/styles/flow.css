@@ -254,8 +254,47 @@ select.ffield__input { padding-right: 40px; }
 .home { display: grid; gap: 22px; padding-top: 14px; }
 .home__hello { display: grid; gap: 4px; }
 .home__hi { font-family: var(--font-display); font-weight: 600; font-size: 2.16rem; color: var(--green); line-height: 1.1; letter-spacing: -0.01em; }
-.home__hi--signed-out { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.025em; }
 .home__hello .muted { font-size: 1.04rem; color: #6f6a62; }
+.home__hello--festive {
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+  min-height: 158px;
+  padding: 20px 38% 20px 20px;
+  border-radius: 22px;
+  background:
+    linear-gradient(90deg, #152c20 36%, transparent 75%),
+    url("/img/theme-giftbox-sm.webp") right center / auto 108% no-repeat,
+    #152c20;
+}
+.home__hello--festive .home__hi {
+  color: #fff5e4;
+  font-family: var(--font-body);
+  font-size: clamp(1.8rem, 10vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+.home__hello--festive .muted {
+  max-width: 24rem;
+  color: #e9dfcd;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+@media (min-width: 960px) {
+  .home__hello--festive {
+    min-height: 219px;
+    padding: 32px 42% 32px 34px;
+    border-radius: 26px;
+    background-image:
+      linear-gradient(90deg, #152c20 66%, transparent 83%),
+      url("/img/theme-giftbox.webp");
+    background-size: auto, auto 110%;
+    background-position: left center, right center;
+  }
+  .home__hello--festive .home__hi { font-size: 4.25rem; }
+  .home__hello--festive .muted { font-size: 1rem; }
+}
 .home__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 9px -1px 0; }
 
 /* The two start cards: glossy red glass and a frosted photo, each with a frosted icon tile. */
