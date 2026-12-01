@@ -98,7 +98,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## No accounts
 
-Signing in is optional (avatar menu → Sign in; email + code). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get "Gift admin". You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email + code). Signed out, home says "Let’s swap gifts" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get "Gift admin". You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 

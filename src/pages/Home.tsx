@@ -22,9 +22,9 @@ export function Home() {
       <section className="home">
         <div className="home__hello">
           <h1 className={signedIn ? "home__hi" : "home__hi home__hi--signed-out"}>
-            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : <>Ho ho ho! <span aria-hidden="true">🎅</span></>}
+            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : "Let’s swap gifts"}
           </h1>
-          <p className="muted">Ready to plan some gift magic?</p>
+          <p className="muted">Invite your group, draw names, and share wishlists.</p>
         </div>
 
         <div className="home__cards">
