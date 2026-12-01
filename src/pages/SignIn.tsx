@@ -1,17 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
-import { finishEmailSignIn, isEmailSignInReturn, sendSignInEmail, signInFrom, verifyCode } from "../auth/session";
-import { navigate } from "../lib/router";
+import { finishEmailSignIn, isAdminPasswordEmail, isEmailSignInReturn, sendSignInEmail, signInFrom, verifyCode } from "../auth/session";
+import { Link, navigate } from "../lib/router";
 import { markOnboarded } from "../lib/saved";
 import { syncAccountExchanges } from "../auth/account";
 
-async function openAccount() {
+async function openAccount(forAdminPassword: boolean) {
   markOnboarded();
   await syncAccountExchanges();
-  navigate("/", { replace: true });
+  navigate(forAdminPassword ? "/admin/gifts?password=1" : "/", { replace: true });
 }
 
 export function SignIn() {
+  const [forAdminPassword] = useState(() => new URLSearchParams(location.search).get("next") === "admin-password"
+    || (isEmailSignInReturn() && isAdminPasswordEmail()));
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -21,11 +23,11 @@ export function SignIn() {
   useEffect(() => {
     const callback = finishEmailSignIn();
     if (!callback) return;
-    void callback.then(openAccount).catch((err: Error) => {
+    void callback.then(() => openAccount(forAdminPassword)).catch((err: Error) => {
       setError(err.message);
       setBusy(false);
     });
-  }, []);
+  }, [forAdminPassword]);
 
   const run = (fn: () => Promise<void>) => async (e: FormEvent) => {
     e.preventDefault();
@@ -40,21 +42,21 @@ export function SignIn() {
     }
   };
   const send = run(async () => {
-    await sendSignInEmail(email);
+    await sendSignInEmail(email, forAdminPassword);
     setSent(true);
   });
   const finish = run(async () => {
     const v = code.trim();
     if (/^https?:\/\//.test(v)) await signInFrom(v);
     else await verifyCode(email, v);
-    await openAccount();
+    await openAccount(forAdminPassword);
   });
 
   return (
     <Shell>
       <div className="signin">
-        <h1 className="signin__title">Sign in</h1>
-        <p className="muted">New here? Same steps: we make your account the first time.</p>
+        <h1 className="signin__title">{forAdminPassword ? "Set or reset your admin password" : "Sign in"}</h1>
+        <p className="muted">{forAdminPassword ? "Verify your admin email to choose a password." : "New here? Same steps: we make your account the first time."}</p>
         {!sent ? (
           <form onSubmit={send} className="signin__form">
             <label>
@@ -76,6 +78,7 @@ export function SignIn() {
           </form>
         )}
         {error && <p className="signin__error" role="alert">{error}</p>}
+        <Link href="/admin/gifts" className="signin__link">Gift admin sign-in</Link>
       </div>
     </Shell>
   );

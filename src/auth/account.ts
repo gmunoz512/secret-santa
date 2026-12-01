@@ -3,7 +3,7 @@
 // device's saved exchanges, so every page works exactly as with a personal link).
 import { useEffect, useState } from "react";
 import { forget, listSaved, markOnboarded, remember } from "../lib/saved";
-import { adminRpc, isAdmin, signedInEmail, signOut as endSession } from "./session";
+import { adminRpc, isAdmin, isRememberedSession, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 
 const ADDED_KEY = "santaclo:account-tokens";
 type Membership = { token: string; name: string; me: string };
@@ -19,14 +19,15 @@ function added(): string[] {
 
 /** Adds the account's own exchanges to this device (de-duplicated by token). */
 export async function syncAccountExchanges(): Promise<void> {
-  if (!signedInEmail()) return;
+  const email = signedInEmail();
+  if (!email || !isRememberedSession()) return;
   let rows: Membership[];
   try {
     rows = await adminRpc<Membership[]>("my_exchanges");
   } catch {
     return;
   }
-  if (!Array.isArray(rows)) return;
+  if (!Array.isArray(rows) || signedInEmail() !== email || !isRememberedSession()) return;
   const have = new Set(listSaved().map((s) => s.token));
   const mine = new Set(added());
   for (const r of rows) {
@@ -49,15 +50,7 @@ export function signOut() {
 export function useAccount() {
   const [email, setEmail] = useState(signedInEmail);
   const [admin, setAdmin] = useState(false);
-  useEffect(() => {
-    const on = () => setEmail(signedInEmail());
-    window.addEventListener("santaclo:auth", on);
-    window.addEventListener("storage", on);
-    return () => {
-      window.removeEventListener("santaclo:auth", on);
-      window.removeEventListener("storage", on);
-    };
-  }, []);
+  useEffect(() => subscribeToSession(() => setEmail(signedInEmail())), []);
   useEffect(() => {
     let live = true;
     if (email) void isAdmin().then((ok) => live && setAdmin(ok));

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { AccountMode } from "../components/AccountMode";
 import { ProductCard } from "../components/gifts";
 import { Icon } from "../components/Icon";
-import { Shell } from "../components/Shell";
+import { Toaster } from "../components/Toast";
 import { ADDED_CATEGORIES, addedToProduct, type AddedCategory, type AddedGift } from "../lib/gifts/added";
 import { AFFILIATE_REL, amazonUrl, approxPrice, checkGiftImage, parseAsin } from "../lib/gifts/amazon";
 import { CATEGORIES, GUIDES, tierOf } from "../lib/gifts/catalog";
 import { signOut } from "../auth/account";
 import { adminRpc } from "../auth/session";
+import { AdminPassword } from "./AdminPassword";
 
 type Draft = { id: string | null; link: string; title: string; brand: string; price: string; category: AddedCategory; image: string };
 const EMPTY: Draft = { id: null, link: "", title: "", brand: "", price: "", category: "trending", image: "" };
@@ -81,15 +83,19 @@ export default function GiftAdmin() {
   const err = (k: keyof Draft) => touched && v.errors[k] ? <small className="adm-field__err">{v.errors[k]}</small> : null;
 
   return (
-    <Shell>
-      <div className="adm">
+    <main className="adm adm--workspace">
+        <div className="adm__toolbar">
+          <AccountMode admin />
+          <button type="button" className="btn btn--outline btn--small" onClick={signOut}>Sign out</button>
+        </div>
         <div className="adm__head">
           <div>
             <h1 className="adm__title">Gift admin</h1>
             <p className="muted">Gifts you add here appear in the public Gift Guide after the hand-picked ones, with $25–50 gifts listed first.</p>
           </div>
-          <button type="button" className="btn btn--outline btn--small" onClick={() => { signOut(); location.assign("/"); }}>Sign out</button>
         </div>
+
+        <AdminPassword />
 
         <div className="adm__grid">
           <form className="adm-card" onSubmit={save} noValidate>
@@ -157,7 +163,7 @@ export default function GiftAdmin() {
             </ul>
           )}
         </section>
-      </div>
-    </Shell>
+      <Toaster />
+    </main>
   );
 }

@@ -1,5 +1,6 @@
 // The panels behind each row on the exchange page (screens 13 and 14).
 import { useEffect, useState, type FormEvent } from "react";
+import { useAccount } from "../../auth/account";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
@@ -72,6 +73,7 @@ export function InviteSection({ view }: Props) {
 }
 
 export function ManageSection({ token, view, reload }: Props) {
+  const { admin } = useAccount();
   const { participants, exclusions, me, exchange } = view;
   const drawn = exchange.status === "drawn";
   const { busy, error, run } = useRun(reload);
@@ -121,7 +123,7 @@ export function ManageSection({ token, view, reload }: Props) {
       )}
       <p className="muted">
         {inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}
-        {drawn && " · names are drawn, so you can rename people but not add, remove or pair them. Matches stay the same."}
+        {drawn && " · names are drawn. Name edits keep the matches in place."}
       </p>
       <ul className="people-list">
         {participants.map((p) => {
@@ -130,14 +132,14 @@ export function ManageSection({ token, view, reload }: Props) {
             <li key={p.id} className="people-list__row">
               <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
               <EditableName
-                id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants} canEdit
+                id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants} canEdit={admin || p.id === me.id}
                 sub={<>
                   {p.is_organizer ? "Organizer" : p.pending ? "Invited, hasn't opened their link" : "Joined"}
                   {!p.takes_part && " · sitting out"}
                   {apart.length > 0 && ` · not with ${apart.map((x) => nameOf(x.a_id === p.id ? x.b_id : x.a_id)).join(", ")}`}
                   <DeliveryPill person={p} onClick={() => setContactFor(p.id)} label={`How ${p.id === me.id ? "you get" : `${p.name} gets`} the private link`} />
                 </>}
-                onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
+                onRename={async (next) => { await api.renamePerson(token, p.id, next, p.id !== me.id); await reload(); toast(`Renamed to ${next}`); }}
                 extra={!drawn && (
                   <>
                     <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={busy || participants.length < 2} onClick={() => setPairFor(p.id)}>
@@ -413,6 +415,7 @@ export function ChatSection({ token, view, reload }: Props) {
 }
 
 export function PeopleSection({ token, view, reload }: Props) {
+  const { admin } = useAccount();
   const { participants, me } = view;
   return (
     <div className="section-stack">
@@ -422,14 +425,14 @@ export function PeopleSection({ token, view, reload }: Props) {
             <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
             <EditableName
               id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants}
-              canEdit={p.id === me.id || me.is_organizer}
+              canEdit={p.id === me.id || admin}
               sub={[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
-              onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
+              onRename={async (next) => { await api.renamePerson(token, p.id, next, p.id !== me.id); await reload(); toast(`Renamed to ${next}`); }}
             />
           </li>
         ))}
       </ul>
-      <p className="muted small">{me.is_organizer ? "Tap the pencil to fix anyone's name." : "Tap the pencil to fix how your name shows. Only you and the organizer can change it."}</p>
+      <p className="muted small">{admin ? "Tap the pencil to edit a name in this exchange." : "Tap the pencil beside your name to change how it appears."}</p>
     </div>
   );
 }

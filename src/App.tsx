@@ -28,6 +28,7 @@ const TITLES: Record<string, string> = {
   "/people": "People | Santaclo",
   "/settings": "Settings | Santaclo",
   "/signin": "Sign in | Santaclo",
+  "/admin/gifts": "Gift admin | Santaclo",
 };
 
 // Old addresses from the first version keep working.

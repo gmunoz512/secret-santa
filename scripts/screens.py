@@ -112,7 +112,7 @@ with sync_playwright() as pw:
 
         # 4-13 on German's device
         c = b.new_context(**opts); c.add_init_script(SEED); p = c.new_page(); watch(p)
-        p.goto(BASE + "/"); p.wait_for_selector(".x-card"); snap(p, "04-home")
+        p.goto(BASE + "/"); p.wait_for_selector(".hx-row"); snap(p, "04-home")
         p.get_by_role("link", name="Create New Exchange").click(); p.wait_for_selector(".tiles")
         snap(p, "05-occasion")
         nxt = lambda: p.locator(".wizard__foot .btn").click()
@@ -128,12 +128,12 @@ with sync_playwright() as pw:
         snap(p, "08b-restriction-sheet", full=False)
         p.locator(".sheet .row-item", has_text="Test1").click(); p.wait_for_selector(".pair-chips")
         # Inline rename: edit state, duplicate-name error, saved
-        p.get_by_role("button", name="Rename Test1").click(); p.locator("input.name-edit__input").fill("test")
+        p.get_by_role("button", name="Rename German Munoz").click(); p.locator("input.name-edit__input").fill("test")
         p.locator(".name-edit button[aria-label^='Save']").click(); p.wait_for_selector(".name-edit__error")
         snap(p, "08c-rename-duplicate")
-        p.locator("input.name-edit__input").fill("Test One"); snap(p, "08d-rename-editing")
-        p.locator(".name-edit button[aria-label^='Save']").click(); p.wait_for_selector(".people-list__name:has-text('Test One')")
-        p.wait_for_selector(".pair-chips:has-text('Test One')"); snap(p, "08e-renamed")
+        p.locator("input.name-edit__input").fill("German M."); snap(p, "08d-rename-editing")
+        p.locator(".name-edit button[aria-label^='Save']").click(); p.wait_for_selector(".people-list__name:has-text('German M.')")
+        p.wait_for_selector(".pair-chips:has-text('Test1')"); snap(p, "08e-renamed")
         nxt(); p.wait_for_selector(".note-box"); p.fill(".note-box textarea", NOTE); snap(p, "09-note")
         nxt(); p.wait_for_selector("text=Send Invite via Email"); snap(p, "10-invite")
         p.get_by_role("button", name="Share QR Code").click(); p.wait_for_selector(".qr-sheet img"); snap(p, "10b-qr", full=False)
@@ -146,12 +146,18 @@ with sync_playwright() as pw:
             p.goto(f"{new_page}/{sec}"); p.wait_for_selector(".xpage__detail .section-stack, .xpage__detail .people-list"); snap(p, f"13{'bcd'[['manage','draw','qr'].index(sec)]}-exchange-{sec}")
 
         # 14-15 on the drawn exchange
-        p.goto(f"{BASE}/p/{xmas['token']}/manage"); p.wait_for_selector(".people-list")
+        p.goto(f"{BASE}/p/{toks['Kimberly']}/people"); p.wait_for_selector(".people-list")
         p.get_by_role("button", name="Rename Kimberly").click(); p.locator("input.name-edit__input").fill("Kimberly Chen")
-        snap(p, "14d-manage-rename-after-draw")
+        snap(p, "14d-personal-rename-after-draw")
         p.locator(".name-edit button[aria-label^='Save']").click(); p.wait_for_selector(".people-list__name:has-text('Kimberly Chen')")
-        rpc("rename_person", {"p_token": xmas["token"], "p_id": rpc("get_my_view", {"p_token": toks["Kimberly"]})["me"]["id"], "p_name": "Kimberly"})
+        rpc("rename_person", {"p_token": toks["Kimberly"], "p_id": rpc("get_my_view", {"p_token": toks["Kimberly"]})["me"]["id"], "p_name": "Kimberly"})
         p.goto(f"{BASE}/p/{xmas['token']}"); p.wait_for_selector(".xcard"); snap(p, "14-exchange-drawn")
+        # Visiting Kimberly's private page saved her token. Restore the organizer's device fixture.
+        p.evaluate("""token => {
+            const key = 'santaclaude:exchanges';
+            const exchanges = JSON.parse(localStorage.getItem(key) || '[]');
+            localStorage.setItem(key, JSON.stringify(exchanges.filter(exchange => exchange.token !== token)));
+        }""", toks["Kimberly"])
         p.goto(f"{BASE}/p/{xmas['token']}/match"); p.wait_for_selector(".tag__card"); p.locator(".tag__card").click(); p.wait_for_timeout(1300)
         snap(p, "14b-my-match")
         p.goto(f"{BASE}/p/{xmas['token']}/chat"); p.wait_for_selector(".seg"); p.get_by_role("tab", name="From your Santa").click(); snap(p, "14c-chat")
