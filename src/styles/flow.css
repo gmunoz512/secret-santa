@@ -13,8 +13,6 @@
 /* ---------- shared bits ---------- */
 
 .btn--block { width: 100%; }
-.btn--ghost-light { background: transparent; border: 1.5px solid rgb(243 234 216 / 0.7); color: #fbf4e6; }
-.btn--ghost-light:hover:not(:disabled) { background: rgb(255 255 255 / 0.06); border-color: #fbf4e6; }
 .btn--soft { background: var(--sand); border-color: var(--sand); }
 .btn--soft:hover:not(:disabled) { border-color: var(--gold-soft); }
 .round-btn--red { background: var(--red); border-color: var(--red); color: #fff8ef; width: 40px; height: 40px; }
@@ -145,40 +143,172 @@ select.ffield__input { padding-right: 40px; }
 /* ---------- 1. Splash ---------- */
 
 .splash {
-  position: relative; min-height: 100dvh; overflow: hidden;
-  display: grid; grid-template-rows: 1fr auto;
-  background: radial-gradient(120% 70% at 50% 0%, #1b3d2c 0%, var(--splash) 60%);
-  color: #fbf4e6;
+  min-height: 100dvh;
+  padding: max(30px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 40%, #fffbf3 20%, #f4e9db 100%);
 }
-.splash__content {
-  position: relative; z-index: 1;
-  display: grid; justify-items: center; align-content: center; gap: 18px;
-  padding: 64px 28px 12px; text-align: center;
+.splash__frame {
+  display: grid;
+  grid-template-areas: "brand" "intro" "art" "details";
+  gap: 16px;
+  max-width: 520px;
+  margin-inline: auto;
 }
-.splash__bow { width: 56px; height: 36px; color: var(--gold-soft); }
-.splash__brand { display: grid; justify-items: center; line-height: 0.9; margin-top: 4px; }
-.splash__serif { font-family: var(--font-display); font-weight: 500; font-size: 3.4rem; letter-spacing: -0.02em; color: #fbf4e6; }
-.splash__script { font-family: var(--font-script); font-size: 4.2rem; color: #d2393c; text-shadow: 0 2px 18px rgb(0 0 0 / 0.25); margin-bottom: -6px; }
-.splash__tag { max-width: 19em; font-size: 1.08rem; color: rgb(251 244 230 / 0.88); }
-.splash__actions { display: grid; gap: 14px; width: min(100%, 320px); margin-top: 18px; }
-.splash__lost { justify-self: center; border: 0; background: none; padding: 6px 10px; color: #f3ead8; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.splash__art { position: relative; margin-top: -12px; }
-.splash__art img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 70% 100%; }
-.splash__art::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 45%;
-  background: linear-gradient(var(--splash), transparent); z-index: 1;
+.splash__brand {
+  grid-area: brand;
+  justify-self: start;
+}
+.splash__brand em { color: var(--red); }
+.splash__art {
+  grid-area: art;
+  position: relative;
+  aspect-ratio: 1.18;
+  overflow: hidden;
+  border-radius: 29px;
+  background: var(--green-deep);
+}
+.splash__art img { width: 100%; height: 100%; object-fit: cover; }
+.splash__intro {
+  grid-area: intro;
+  position: relative;
+  text-align: center;
+}
+.splash__frame { position: relative; }
+.splash__frame > .splash__brand::after {
+  content: "";
+  position: absolute;
+  inset: 8px 8px auto auto;
+  width: 15px;
+  aspect-ratio: 1;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
 }
 
+.splash__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--gold);
+}
+.splash__ornament::before, .splash__ornament::after {
+  content: "";
+  width: clamp(26px, 11vw, 62px);
+  height: 1px;
+  background: currentColor;
+}
+.splash__ornament-bow { width: 33px; height: 24px; }
+.splash__intro h1 img { width: 100%; height: auto; }
+@media (max-width: 959px) {
+  .splash { position: relative; padding-bottom: max(44px, env(safe-area-inset-bottom)); }
+  .splash::after {
+    content: "";
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 125px;
+    aspect-ratio: 1862 / 845;
+    background: url("/img/splash-ribbon.webp") center / contain no-repeat;
+    transform: rotate(180deg);
+    pointer-events: none;
+  }
+}
+.splash__details { grid-area: details; display: grid; gap: 20px; }
+.splash__details p {
+  max-width: 32ch;
+  margin-inline: auto;
+  text-align: center;
+  color: #565249;
+  line-height: 1.45;
+}
+.splash__actions {
+  display: grid;
+  gap: 10px;
+  margin-inline: 4px;
+}
+.splash__actions .btn { justify-content: space-between; padding-inline: 28px; font-size: 1.06rem; }
+.splash__actions .btn--green,
+.splash__actions .btn--green:hover:not(:disabled) {
+  border-color: #27502a;
+  background:
+    radial-gradient(56px 24px at 26px 2px, rgb(234 247 232 / 0.76), transparent 100%),
+    linear-gradient(177deg, rgb(159 194 156 / 0.34), transparent 46%),
+    linear-gradient(180deg, #335f35, #092f0b 47%, #041f04 76%, #123f15);
+  box-shadow:
+    inset 0 1px 1px rgb(213 234 210 / 0.68),
+    inset 0 -2px 3px rgb(108 161 110 / 0.55),
+    0 0 0 2px rgb(47 101 50 / 0.18),
+    0 5px 14px rgb(26 73 27 / 0.42),
+    0 10px 21px -9px rgb(15 58 16 / 0.53);
+}
+.splash__actions .btn--green:hover:not(:disabled) { filter: brightness(1.06); }
+.splash__actions .btn--outline { background: transparent; color: var(--green); }
+.splash__lost {
+  justify-self: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--green);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.splash__lost:hover { color: var(--red); }
+
 @media (min-width: 960px) {
-  .splash { grid-template-rows: none; grid-template-columns: minmax(420px, 1fr) 1.15fr; }
-  .splash__content { justify-items: start; text-align: left; padding: 72px 40px 72px max(72px, 8vw); }
-  .splash__brand { justify-items: start; }
-  .splash__serif { font-size: 4.6rem; }
-  .splash__script { font-size: 5.6rem; }
-  .splash__tag { font-size: 1.2rem; }
-  .splash__art { margin: 0; display: grid; align-items: end; }
-  .splash__art img { height: 100dvh; aspect-ratio: auto; object-position: 62% 80%; }
-  .splash__art::before { inset: 0 auto 0 0; width: 40%; height: auto; background: linear-gradient(90deg, var(--splash), transparent); }
+  .splash {
+    display: grid;
+    align-items: center;
+    padding: 36px;
+    background: radial-gradient(ellipse at 50% 33%, #fcf2e7 7%, #e9d9ca 100%);
+  }
+  .splash__frame {
+    position: relative;
+    overflow: clip;
+    grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas: "brand brand" "intro art" "details art";
+    gap: 16px clamp(25px, 3vw, 46px);
+    width: 100%;
+    max-width: 1160px;
+    min-height: clamp(620px, 82dvh, 760px);
+    padding: 28px 28px 48px clamp(38px, 4.6vw, 64px);
+    border: 2px solid #fffcf4;
+    border-radius: 36px;
+    background: radial-gradient(ellipse at 53% 45%, #fffbf2 20%, #f4e6d7 100%);
+    box-shadow: 0 24px 38px -25px rgb(84 49 27 / 0.52), 0 3px 9px rgb(84 49 27 / 0.1);
+  }
+  .splash__frame::before, .splash__frame::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -2px -2px auto auto;
+    width: clamp(166px, 18vw, 242px);
+    aspect-ratio: 1862 / 845;
+    background: url("/img/splash-ribbon.webp") center / contain no-repeat;
+    filter: drop-shadow(0 8px 12px rgb(72 31 15 / 0.17));
+    pointer-events: none;
+  }
+  .splash__frame::after {
+    inset: auto auto -2px -2px;
+    width: clamp(140px, 15vw, 200px);
+    transform: rotate(180deg);
+  }
+  .splash__art { min-height: 400px; aspect-ratio: auto; border-radius: 34px; }
+  .splash__art img { position: absolute; inset: 0; }
+  .splash__frame > .splash__brand::after { inset: 36px 22% auto auto; }
+  .splash__intro { align-self: end; }
+  .splash__ornament { margin-top: 18px; }
+  .splash__ornament-bow { width: 43px; height: 33px; }
+  .splash__details { align-self: start; gap: 24px; width: min(100%, 444px); }
+  .splash__details p { margin: 0; text-align: left; font-size: clamp(1rem, 1.45vw, 1.24rem); }
+  .splash__actions { margin-inline: 0; }
+  .splash__actions .btn { min-height: 56px; padding-inline: 34px; font-size: 1.12rem; }
 }
 
 /* ---------- 2. What's your name? ---------- */
