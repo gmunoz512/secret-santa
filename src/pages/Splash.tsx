@@ -15,9 +15,11 @@ export function Splash() {
   return (
     <main className="splash">
       <div className="splash__frame">
-        <div className="splash__brand wordmark">
-          <Bow className="wordmark__bow" filled />
-          Santaclo
+        <div className="splash__intro">
+          <div className="splash__ornament" aria-hidden="true">
+            <Bow className="splash__ornament-bow" />
+          </div>
+          <h1>Secret Santa, <em>sorted.</em></h1>
         </div>
         <div className="splash__art">
           <img
@@ -30,25 +32,25 @@ export function Splash() {
             fetchPriority="high"
           />
         </div>
-        <div className="splash__intro">
-          <div className="splash__ornament" aria-hidden="true">
-            <Bow className="splash__ornament-bow" />
-          </div>
-          <h1>Secret Santa, <em>sorted.</em></h1>
-          <p>Plan an exchange, draw names, and share wishlists with your group.</p>
+        <div className="splash__brand wordmark">
+          <Bow className="wordmark__bow" filled />
+          <span>Santa<span className="splash__brand-accent">clo</span></span>
         </div>
-        <div className="splash__actions">
-          <Link href="/name" className="btn btn--red btn--large btn--pill">
-            Get Started
-            <Icon name="arrowRight" size={20} />
-          </Link>
-          <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>
-            Have a link? Paste it
-            <Icon name="link" size={19} />
-          </button>
-          <button type="button" className="splash__lost" onClick={() => setLost(true)}>
-            Lost your link?
-          </button>
+        <div className="splash__details">
+          <p>Plan an exchange, draw names, and share wishlists with your group.</p>
+          <div className="splash__actions">
+            <Link href="/name" className="btn btn--red btn--large btn--pill">
+              Get Started
+              <Icon name="arrowRight" size={20} />
+            </Link>
+            <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>
+              Have a link? Paste it
+              <Icon name="link" size={19} />
+            </button>
+            <button type="button" className="splash__lost" onClick={() => setLost(true)}>
+              Lost your link?
+            </button>
+          </div>
         </div>
       </div>
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">

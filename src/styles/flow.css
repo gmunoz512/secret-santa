@@ -150,16 +150,16 @@ select.ffield__input { padding-right: 40px; }
 }
 .splash__frame {
   display: grid;
-  grid-template-areas: "brand" "art" "intro" "actions";
-  gap: 20px;
+  grid-template-areas: "intro" "art" "brand" "details";
+  gap: 16px;
   max-width: 520px;
   margin-inline: auto;
 }
 .splash__brand {
   grid-area: brand;
-  justify-self: start;
-  margin-inline-start: 8px;
+  justify-self: center;
 }
+.splash__brand-accent { color: var(--red); }
 .splash__art {
   grid-area: art;
   position: relative;
@@ -213,14 +213,15 @@ select.ffield__input { padding-right: 40px; }
   font-weight: 500;
   text-shadow: 0 0.035em 0.1em rgb(175 23 32 / 0.34), 0 0 0.18em rgb(206 35 45 / 0.16);
 }
-.splash__intro p {
+.splash__details { grid-area: details; display: grid; gap: 20px; }
+.splash__details p {
   max-width: 32ch;
-  margin: 12px auto 0;
+  margin-inline: auto;
+  text-align: center;
   color: #565249;
   line-height: 1.45;
 }
 .splash__actions {
-  grid-area: actions;
   display: grid;
   gap: 10px;
   margin-inline: 4px;
@@ -269,8 +270,8 @@ select.ffield__input { padding-right: 40px; }
     position: relative;
     overflow: clip;
     grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
-    grid-template-rows: auto 1fr auto auto 1fr;
-    grid-template-areas: "brand brand" ". art" "intro art" "actions art" ". art";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "intro intro" "details art" ". brand";
     gap: 16px clamp(25px, 3vw, 46px);
     width: 100%;
     max-width: 1160px;
@@ -299,14 +300,14 @@ select.ffield__input { padding-right: 40px; }
   }
   .splash__art { aspect-ratio: auto; border-radius: 34px; }
   .splash__art img { position: absolute; inset: 0; }
-  .splash__intro { text-align: left; }
-  .splash__intro::before { inset: 5px 5% auto auto; width: 20px; }
-  .splash__intro::after { inset: 26px 1% auto auto; width: 13px; }
-  .splash__ornament { width: min(86%, 420px); margin-bottom: 12px; }
+  .splash__intro { width: min(100%, 760px); justify-self: center; }
+  .splash__ornament { margin-bottom: 12px; }
   .splash__ornament-bow { width: 43px; height: 33px; }
-  .splash__intro h1 { font-size: clamp(3.25rem, 7vw, 6.2rem); }
-  .splash__intro p { margin: 18px 0 0; font-size: clamp(1rem, 1.45vw, 1.24rem); }
-  .splash__actions { width: min(100%, 444px); margin: 15px 0 0; }
+  .splash__intro h1 { font-size: clamp(3.25rem, 6vw, 5.25rem); }
+  .splash__intro em { display: inline; }
+  .splash__details { align-self: center; gap: 24px; width: min(100%, 444px); }
+  .splash__details p { margin: 0; text-align: left; font-size: clamp(1rem, 1.45vw, 1.24rem); }
+  .splash__actions { margin-inline: 0; }
   .splash__actions .btn { min-height: 56px; padding-inline: 34px; font-size: 1.12rem; }
 }
 
