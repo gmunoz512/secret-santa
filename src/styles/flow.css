@@ -255,6 +255,34 @@ select.ffield__input { padding-right: 40px; }
 .home__hello { display: grid; gap: 4px; }
 .home__hi { font-family: var(--font-display); font-weight: 600; font-size: 2.16rem; color: var(--green); line-height: 1.1; letter-spacing: -0.01em; }
 .home__hello .muted { font-size: 1.04rem; color: #6f6a62; }
+.home__hello--festive {
+  position: relative;
+  aspect-ratio: 1610 / 977;
+  border-radius: 22px;
+  background: #10291c url("/img/home-holiday-mobile.webp") center / cover no-repeat;
+}
+.home__hello--festive .muted {
+  position: absolute;
+  top: 67%;
+  left: 8%;
+  max-width: 56%;
+  color: #fff5e4;
+  font-size: clamp(0.75rem, 3.6vw, 0.95rem);
+  line-height: 1.4;
+}
+@media (min-width: 960px) {
+  .home__hello--festive {
+    aspect-ratio: 2042 / 770;
+    border-radius: 26px;
+    background-image: url("/img/home-holiday.webp");
+  }
+  .home__hello--festive .muted {
+    top: 74%;
+    left: 5%;
+    max-width: 59%;
+    font-size: clamp(0.9rem, 1.2vw, 1.08rem);
+  }
+}
 .home__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 9px -1px 0; }
 
 /* The two start cards: glossy red glass and a frosted photo, each with a frosted icon tile. */

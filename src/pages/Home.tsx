@@ -20,11 +20,11 @@ export function Home() {
   return (
     <Shell>
       <section className="home">
-        <div className="home__hello">
-          <h1 className="home__hi">
-            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : <>Ho ho ho! <span aria-hidden="true">🎅</span></>}
+        <div className={signedIn ? "home__hello" : "home__hello home__hello--festive"}>
+          <h1 className={signedIn ? "home__hi" : "visually-hidden"}>
+            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : "Ho ho ho!"}
           </h1>
-          <p className="muted">Ready to plan some gift magic?</p>
+          <p className="muted">Invite your group, draw names, and share wishlists.</p>
         </div>
 
         <div className="home__cards">
