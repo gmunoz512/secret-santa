@@ -150,16 +150,16 @@ select.ffield__input { padding-right: 40px; }
 }
 .splash__frame {
   display: grid;
-  grid-template-areas: "intro" "art" "brand" "details";
+  grid-template-areas: "brand" "intro" "art" "details";
   gap: 16px;
   max-width: 520px;
   margin-inline: auto;
 }
 .splash__brand {
   grid-area: brand;
-  justify-self: center;
+  justify-self: start;
 }
-.splash__brand-accent { color: var(--red); }
+.splash__brand em { color: var(--red); }
 .splash__art {
   grid-area: art;
   position: relative;
@@ -174,22 +174,23 @@ select.ffield__input { padding-right: 40px; }
   position: relative;
   text-align: center;
 }
-.splash__intro::before, .splash__intro::after {
+.splash__frame { position: relative; }
+.splash__frame > .splash__brand::after {
   content: "";
   position: absolute;
-  inset: 4px auto auto 4%;
+  inset: 8px 8px auto auto;
   width: 15px;
   aspect-ratio: 1;
   background: var(--gold);
   clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
 }
-.splash__intro::after { inset: 15px 5% auto auto; width: 12px; }
+
 .splash__ornament {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 7px;
+  margin-top: 14px;
   color: var(--gold);
 }
 .splash__ornament::before, .splash__ornament::after {
@@ -202,16 +203,11 @@ select.ffield__input { padding-right: 40px; }
 .splash__intro h1 {
   color: var(--green-deep);
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 13vw, 3.6rem);
+  font-size: clamp(2.75rem, 21vw, 6rem);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.98;
-}
-.splash__intro em {
-  display: block;
-  color: #a21721;
-  font-weight: 500;
-  text-shadow: 0 0.035em 0.1em rgb(175 23 32 / 0.34), 0 0 0.18em rgb(206 35 45 / 0.16);
+  text-shadow: 0 -1px 0 #789078, 0 2px 1px #0b2416, 0 4px 8px rgb(22 53 30 / 0.48);
 }
 .splash__details { grid-area: details; display: grid; gap: 20px; }
 .splash__details p {
@@ -227,21 +223,21 @@ select.ffield__input { padding-right: 40px; }
   margin-inline: 4px;
 }
 .splash__actions .btn { justify-content: space-between; padding-inline: 28px; font-size: 1.06rem; }
-.splash__actions .btn--red,
-.splash__actions .btn--red:hover:not(:disabled) {
-  border-color: #bc444b;
+.splash__actions .btn--green,
+.splash__actions .btn--green:hover:not(:disabled) {
+  border-color: #54745a;
   background:
-    radial-gradient(56px 24px at 26px 2px, rgb(255 238 232 / 0.76), transparent 100%),
-    linear-gradient(177deg, rgb(255 185 185 / 0.34), transparent 46%),
-    linear-gradient(180deg, #ac222b, #93151d 47%, #861018 76%, #a91b23);
+    radial-gradient(56px 24px at 26px 2px, rgb(235 255 224 / 0.76), transparent 100%),
+    linear-gradient(177deg, rgb(183 219 170 / 0.34), transparent 46%),
+    linear-gradient(180deg, #315b38, #143b23 47%, #102d1b 76%, #234b2b);
   box-shadow:
-    inset 0 1px 1px rgb(255 232 225 / 0.68),
-    inset 0 -2px 3px rgb(255 126 130 / 0.55),
-    0 0 0 2px rgb(216 67 74 / 0.18),
-    0 5px 14px rgb(204 35 48 / 0.42),
-    0 10px 21px -9px rgb(196 23 37 / 0.53);
+    inset 0 1px 1px rgb(230 254 218 / 0.68),
+    inset 0 -2px 3px rgb(146 200 135 / 0.55),
+    0 0 0 2px rgb(74 124 75 / 0.18),
+    0 5px 14px rgb(31 78 41 / 0.42),
+    0 10px 21px -9px rgb(27 72 38 / 0.53);
 }
-.splash__actions .btn--red:hover:not(:disabled) { filter: brightness(1.06); }
+.splash__actions .btn--green:hover:not(:disabled) { filter: brightness(1.06); }
 .splash__actions .btn--outline { background: transparent; color: var(--green); }
 .splash__lost {
   justify-self: center;
@@ -270,8 +266,8 @@ select.ffield__input { padding-right: 40px; }
     position: relative;
     overflow: clip;
     grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "intro intro" "details art" ". brand";
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas: "brand brand" "intro art" "details art";
     gap: 16px clamp(25px, 3vw, 46px);
     width: 100%;
     max-width: 1160px;
@@ -298,14 +294,14 @@ select.ffield__input { padding-right: 40px; }
     width: clamp(140px, 15vw, 200px);
     transform: rotate(180deg);
   }
-  .splash__art { aspect-ratio: auto; border-radius: 34px; }
+  .splash__art { min-height: 400px; aspect-ratio: auto; border-radius: 34px; }
   .splash__art img { position: absolute; inset: 0; }
-  .splash__intro { width: min(100%, 760px); justify-self: center; }
-  .splash__ornament { margin-bottom: 12px; }
+  .splash__frame > .splash__brand::after { inset: 36px 22% auto auto; }
+  .splash__intro { align-self: end; }
+  .splash__ornament { margin-top: 18px; }
   .splash__ornament-bow { width: 43px; height: 33px; }
-  .splash__intro h1 { font-size: clamp(3.25rem, 6vw, 5.25rem); }
-  .splash__intro em { display: inline; }
-  .splash__details { align-self: center; gap: 24px; width: min(100%, 444px); }
+  .splash__intro h1 { font-size: clamp(3.5rem, 8vw, 7rem); }
+  .splash__details { align-self: start; gap: 24px; width: min(100%, 444px); }
   .splash__details p { margin: 0; text-align: left; font-size: clamp(1rem, 1.45vw, 1.24rem); }
   .splash__actions { margin-inline: 0; }
   .splash__actions .btn { min-height: 56px; padding-inline: 34px; font-size: 1.12rem; }
