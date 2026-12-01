@@ -1,5 +1,5 @@
 import { lazy, Suspense, useSyncExternalStore, type ComponentType } from "react";
-import { isSignedIn, subscribeToSession } from "../auth/session";
+import { signedInEmail, subscribeToSession } from "../auth/session";
 import { AdminSignIn } from "./AdminSignIn";
 import { NotFound } from "./NotFound";
 
@@ -9,7 +9,7 @@ const AdminRoot = lazy<ComponentType>(
 
 /** The gift manager is loaded only after the signed-in account passes the server check. */
 export function AdminEntry() {
-  const signedIn = useSyncExternalStore(subscribeToSession, isSignedIn);
-  if (!signedIn) return <AdminSignIn />;
-  return <Suspense fallback={null}><AdminRoot /></Suspense>;
+  const email = useSyncExternalStore(subscribeToSession, signedInEmail);
+  if (!email) return <AdminSignIn />;
+  return <Suspense fallback={null}><AdminRoot key={email} /></Suspense>;
 }

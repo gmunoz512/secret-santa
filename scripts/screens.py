@@ -152,6 +152,12 @@ with sync_playwright() as pw:
         p.locator(".name-edit button[aria-label^='Save']").click(); p.wait_for_selector(".people-list__name:has-text('Kimberly Chen')")
         rpc("rename_person", {"p_token": toks["Kimberly"], "p_id": rpc("get_my_view", {"p_token": toks["Kimberly"]})["me"]["id"], "p_name": "Kimberly"})
         p.goto(f"{BASE}/p/{xmas['token']}"); p.wait_for_selector(".xcard"); snap(p, "14-exchange-drawn")
+        # Visiting Kimberly's private page saved her token. Restore the organizer's device fixture.
+        p.evaluate("""token => {
+            const key = 'santaclaude:exchanges';
+            const exchanges = JSON.parse(localStorage.getItem(key) || '[]');
+            localStorage.setItem(key, JSON.stringify(exchanges.filter(exchange => exchange.token !== token)));
+        }""", toks["Kimberly"])
         p.goto(f"{BASE}/p/{xmas['token']}/match"); p.wait_for_selector(".tag__card"); p.locator(".tag__card").click(); p.wait_for_timeout(1300)
         snap(p, "14b-my-match")
         p.goto(f"{BASE}/p/{xmas['token']}/chat"); p.wait_for_selector(".seg"); p.get_by_role("tab", name="From your Santa").click(); snap(p, "14c-chat")

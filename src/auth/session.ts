@@ -31,9 +31,6 @@ function save(s: Session, remember = true) {
   other.removeItem(KEY);
   changed();
 }
-export function isSignedIn(): boolean {
-  return read() !== null;
-}
 export function isRememberedSession(): boolean {
   return read()?.store === localStorage;
 }
