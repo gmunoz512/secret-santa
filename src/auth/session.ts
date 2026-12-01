@@ -6,29 +6,48 @@ import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 export const SESSION_KEY = "santaclo:session";
 const KEY = SESSION_KEY;
 const VERIFIER_KEY = "santaclo:email-verifier";
+const PURPOSE_KEY = "santaclo:email-purpose";
 const changed = () => window.dispatchEvent(new Event("santaclo:auth"));
 type Session = { access_token: string; refresh_token: string; expires_at: number };
 
 export class AdminError extends Error {}
 
-function read(): Session | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return s && typeof s.access_token === "string" && typeof s.refresh_token === "string" ? s : null;
-  } catch {
-    return null;
+function read(): { session: Session; store: Storage } | null {
+  for (const name of ["sessionStorage", "localStorage"] as const) {
+    try {
+      const store = window[name];
+      const s = JSON.parse(store.getItem(KEY) ?? "null");
+      if (s && typeof s.access_token === "string" && typeof s.refresh_token === "string") return { session: s, store };
+    } catch {
+      // A missing or damaged entry in one store should not hide the other.
+    }
   }
+  return null;
 }
-function save(s: Session) {
-  localStorage.setItem(KEY, JSON.stringify(s));
+function save(s: Session, remember = true) {
+  const store = remember ? localStorage : sessionStorage;
+  const other = remember ? sessionStorage : localStorage;
+  store.setItem(KEY, JSON.stringify(s));
+  other.removeItem(KEY);
   changed();
 }
 export function isSignedIn(): boolean {
   return read() !== null;
 }
+export function isRememberedSession(): boolean {
+  return read()?.store === localStorage;
+}
+export function subscribeToSession(listener: () => void): () => void {
+  window.addEventListener("santaclo:auth", listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("santaclo:auth", listener);
+    window.removeEventListener("storage", listener);
+  };
+}
 /** The signed-in email (from the token), or null. */
 export function signedInEmail(): string | null {
-  const s = read();
+  const s = read()?.session;
   if (!s) return null;
   try {
     return JSON.parse(atob(s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email ?? null;
@@ -37,8 +56,9 @@ export function signedInEmail(): string | null {
   }
 }
 export function signOut() {
-  const s = read();
+  const s = read()?.session;
   localStorage.removeItem(KEY);
+  sessionStorage.removeItem(KEY);
   changed();
   if (s) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => undefined);
 }
@@ -51,8 +71,8 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 429) throw new AdminError("Too many sign-in emails were sent in the last hour. Try again later.");
-    throw new AdminError(data?.msg ?? data?.error_description ?? data?.message ?? "That didn't work. Ask for a new code.");
+    if (res.status === 429) throw new AdminError(path.startsWith("otp") ? "Too many sign-in emails were sent in the last hour. Try again later." : "Too many attempts. Try again later.");
+    throw new AdminError(data?.msg ?? data?.error_description ?? data?.message ?? "Sign-in failed. Try again.");
   }
   return data as T;
 }
@@ -61,7 +81,7 @@ type TokenReply = { access_token: string; refresh_token: string; expires_in: num
 const toSession = (t: TokenReply): Session => ({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 });
 
 /** The email link can only finish in a browser holding this request's PKCE verifier. */
-export async function sendSignInEmail(email: string): Promise<void> {
+export async function sendSignInEmail(email: string, forAdminPassword = false): Promise<void> {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -74,6 +94,12 @@ export async function sendSignInEmail(email: string): Promise<void> {
     code_challenge_method: "s256",
   });
   localStorage.setItem(VERIFIER_KEY, verifier);
+  if (forAdminPassword) localStorage.setItem(PURPOSE_KEY, "admin-password");
+  else localStorage.removeItem(PURPOSE_KEY);
+}
+
+export function isAdminPasswordEmail(): boolean {
+  return localStorage.getItem(PURPOSE_KEY) === "admin-password";
 }
 
 async function exchangeEmailCode(code: string): Promise<void> {
@@ -81,7 +107,10 @@ async function exchangeEmailCode(code: string): Promise<void> {
   if (!verifier) throw new AdminError("Open the email link in the browser where you requested it, or request a new email here.");
   const reply = await auth<TokenReply>("token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
   save(toSession(reply));
-  if (localStorage.getItem(VERIFIER_KEY) === verifier) localStorage.removeItem(VERIFIER_KEY);
+  if (localStorage.getItem(VERIFIER_KEY) === verifier) {
+    localStorage.removeItem(VERIFIER_KEY);
+    localStorage.removeItem(PURPOSE_KEY);
+  }
 }
 
 function emailCallback(url: URL) {
@@ -129,6 +158,7 @@ export async function verifyCode(email: string, code: string): Promise<void> {
   }
   save(toSession(t));
   localStorage.removeItem(VERIFIER_KEY);
+  localStorage.removeItem(PURPOSE_KEY);
 }
 
 /**
@@ -160,26 +190,51 @@ export async function signInFrom(pasted: string): Promise<void> {
   save(toSession(await auth<TokenReply>("verify", { type, token_hash: token })));
 }
 
-/** A fresh access token, refreshing it when it's about to expire; null when signed out. */
-export async function accessToken(): Promise<string | null> {
-  const s = read();
-  if (!s) return null;
-  if (s.expires_at - Date.now() > 60_000) return s.access_token;
+type StoredSession = NonNullable<ReturnType<typeof read>>;
+let refreshing: { token: string; result: Promise<string | null> } | null = null;
+
+async function refreshSession({ session, store }: StoredSession): Promise<string | null> {
+  const stillCurrent = () => {
+    const current = read();
+    return current?.store === store && current.session.refresh_token === session.refresh_token;
+  };
   try {
-    const t = await auth<TokenReply>("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
-    save(toSession(t));
+    const t = await auth<TokenReply>("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+    if (!stillCurrent()) return null;
+    store.setItem(KEY, JSON.stringify(toSession(t)));
+    changed();
     return t.access_token;
   } catch {
-    localStorage.removeItem(KEY);
-    changed();
+    if (stillCurrent()) {
+      store.removeItem(KEY);
+      changed();
+    }
     return null;
   }
+}
+
+/** A fresh access token, refreshing in the same store chosen at sign-in. */
+export async function accessToken(): Promise<string | null> {
+  const current = read();
+  if (!current) return null;
+  const { session } = current;
+  if (session.expires_at - Date.now() > 60_000) return session.access_token;
+  if (refreshing?.token === session.refresh_token) return refreshing.result;
+  const result = refreshSession(current).finally(() => {
+    if (refreshing?.result === result) refreshing = null;
+  });
+  refreshing = { token: session.refresh_token, result };
+  return result;
 }
 
 /** Calls an admin RPC with the signed-in JWT. The database decides who is an admin. */
 export async function adminRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const token = await accessToken();
   if (!token) throw new AdminError("Signed out.");
+  return rpcWithToken<T>(token, fn, args);
+}
+
+async function rpcWithToken<T>(token: string, fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -193,6 +248,28 @@ export async function adminRpc<T>(fn: string, args: Record<string, unknown> = {}
     throw new AdminError(msg || "Something went wrong. Try again.");
   }
   return data as T;
+}
+
+export async function signInAdminWithPassword(email: string, password: string, remember: boolean): Promise<void> {
+  const reply = await auth<TokenReply>("token?grant_type=password", { email: email.trim().toLowerCase(), password });
+  if (await rpcWithToken<boolean>(reply.access_token, "admin_check") !== true) {
+    throw new AdminError("This account doesn't have Gift admin access.");
+  }
+  save(toSession(reply), remember);
+}
+
+export async function setAdminPassword(password: string): Promise<void> {
+  const token = await accessToken();
+  if (!token) throw new AdminError("Sign in to set your password.");
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new AdminError(data?.msg ?? data?.message ?? "Couldn't save your password. Try again.");
+  }
 }
 
 /** True only when the database says the signed-in user is an admin. */

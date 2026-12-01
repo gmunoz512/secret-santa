@@ -8,7 +8,7 @@ All Set -> exchange page. Three people join by invite link, one claims the
 organizer's personal link, wishlists are made (with a product photo found by
 link-preview), a restriction is added, names are drawn, every match is
 checked, anonymous messages go both ways, and names are edited after the
-draw (organizer renames someone, a participant renames themselves) without
+draw (a participant renames themselves) without
 changing any match. No accounts anywhere. Saves screenshots on the way.
 """
 import re, sys, time
@@ -58,11 +58,10 @@ with sync_playwright() as pw:
     org.get_by_label("Your email").fill("german.e2e@example.com")
     shot(org, "desktop-02-wizard-details"); nxt()
     expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
-    org.fill("#add-person", "Dee"); org.locator(".add-person button").click()
-    expect(org.locator(".people-list__name", has_text="Dee")).to_be_visible()
-    org.get_by_role("button", name="Rename Dee").click(); org.locator("input.name-edit__input").fill("Dee Lee")
-    org.get_by_role("button", name=re.compile("^Save name")).click()
-    expect(org.locator(".people-list__name", has_text="Dee Lee")).to_be_visible(); nxt()
+    org.fill("#add-person", "Dee Lee"); org.locator(".add-person button").click()
+    expect(org.locator(".people-list__name", has_text="Dee Lee")).to_be_visible()
+    expect(org.get_by_role("button", name="Rename Dee Lee")).to_have_count(0)
+    nxt()
     org.locator(".note-box textarea").fill("We'll swap on the last night. Homemade gifts count!"); nxt()
     invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
     invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
@@ -172,12 +171,10 @@ with sync_playwright() as pw:
 
     # --- Rename after the draw: matches stay the same ---
     org.goto(f"{org_url}/manage")
-    org.get_by_role("button", name="Rename Cy").click(); org.locator("input.name-edit__input").fill("Cy Young")
-    shot(org, "desktop-12-rename-after-draw")
-    org.get_by_role("button", name=re.compile("^Save name")).click()
-    expect(org.locator(".people-list__name", has_text="Cy Young")).to_be_visible()
+    expect(org.get_by_role("button", name="Rename Cy")).to_have_count(0)
     ben.goto(f"{BASE}/p/{token_of(ben)}/people")
     ben.get_by_role("button", name="Rename Ben").click(); ben.locator("input.name-edit__input").fill("Benjamin")
+    shot(ben, "phone-12-rename-after-draw")
     ben.get_by_role("button", name=re.compile("^Save name")).click()
     expect(ben.locator(".people-list__name", has_text="Benjamin")).to_be_visible()
     assert ben.get_by_role("button", name=re.compile("^Rename (Ana|German)")).count() == 0, "participant can rename others"
@@ -185,7 +182,7 @@ with sync_playwright() as pw:
         p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".tag__card")
         if p.locator(".tag__card.is-open").count() == 0: p.locator(".tag__card").click(); p.wait_for_timeout(900)
         now = p.locator(".tag__name").inner_text().split(" ")[0]
-        expected = {"Cy": "Cy", "Ben": "Benjamin"}.get(matches[name], matches[name])
+        expected = {"Ben": "Benjamin"}.get(matches[name], matches[name])
         assert now == expected, f"{name}'s match changed after rename: {now} vs {expected}"
 
     # --- Odds and ends ---

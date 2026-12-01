@@ -52,10 +52,10 @@ for T in "$OT" "$B" "$C"; do
   fi
 done
 
-# Rename after the draw: allowed for the organizer, and every match and restriction stays put
+# Rename yourself after the draw and confirm the matches and restriction stay put.
 pairs() { for T in "$OT" "$A" "$B" "$C"; do rpc get_my_view "{\"p_token\":\"$T\"}" | jq -r '"\(.me.name)>\(.giftee.name)"'; done | sort | tr '\n' ' '; }
 BEFORE=$(pairs | sed 's/\bAna\b/Ana Paula/g')
-rpc rename_person "{\"p_token\":\"$OT\",\"p_id\":\"$AID\",\"p_name\":\"Ana Paula\"}" | jq -e '.name == "Ana Paula"' >/dev/null || fail "rename after draw"
+rpc rename_person "{\"p_token\":\"$A\",\"p_id\":\"$AID\",\"p_name\":\"Ana Paula\"}" | jq -e '.name == "Ana Paula"' >/dev/null || fail "rename after draw"
 AFTER=$(pairs)
 [ "$BEFORE" = "$AFTER" ] || fail "rename changed assignments: $BEFORE vs $AFTER"
 rpc get_my_view "{\"p_token\":\"$OT\"}" | jq -e --arg a "$AID" --arg b "$BID" '[.exclusions[] | select((.a_id==$a and .b_id==$b) or (.a_id==$b and .b_id==$a))] | length == 1' >/dev/null || fail "rename broke the restriction"
@@ -74,17 +74,17 @@ XT=$(echo "$X" | jq -r .token)
 P=$(rpc add_person "{\"p_token\":\"$XT\",\"p_name\":\"Dana\"}"); CC=$(echo "$P" | jq -r .claim_code)
 [ "$CC" != null ] || fail "add_person: $P"
 DID=$(echo "$P" | jq -r .id)
-# Organizer renames before the claim; the one-time link keeps working (keyed by id)
-rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$DID\",\"p_name\":\"Dana Rae\"}" | jq -e '.name == "Dana Rae"' >/dev/null || fail "organizer rename"
-rpc get_claim "{\"p_code\":\"$CC\"}" | jq -e '.person_name == "Dana Rae"' >/dev/null || fail "get_claim after rename"
+# An ordinary organizer cannot rename a participant. The claim still works.
+rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$DID\",\"p_name\":\"Dana Rae\"}" | grep -q "only edit your own name" || fail "organizer renamed someone else"
+rpc get_claim "{\"p_code\":\"$CC\"}" | jq -e '.person_name == "Dana"' >/dev/null || fail "get_claim"
 DT=$(rpc claim_spot "{\"p_code\":\"$CC\"}" | jq -r .token)
-[ "$(rpc get_my_view "{\"p_token\":\"$DT\"}" | jq -r .me.name)" = "Dana Rae" ] || fail "claimed token"
+[ "$(rpc get_my_view "{\"p_token\":\"$DT\"}" | jq -r .me.name)" = "Dana" ] || fail "claimed token"
 # A participant can rename themselves, but nobody else
 rpc rename_person "{\"p_token\":\"$DT\",\"p_id\":\"$DID\",\"p_name\":\"Dana R\"}" | jq -e '.name == "Dana R"' >/dev/null || fail "self rename"
 XOID=$(rpc get_my_view "{\"p_token\":\"$XT\"}" | jq -r '.me.id')
 R=$(rpc rename_person "{\"p_token\":\"$DT\",\"p_id\":\"$XOID\",\"p_name\":\"Hacked\"}")
-echo "$R" | grep -q "Only the organizer" || fail "participant renamed someone else: $R"
-R=$(rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$DID\",\"p_name\":\" org \"}")
+echo "$R" | grep -q "only edit your own name" || fail "participant renamed someone else: $R"
+R=$(rpc rename_person "{\"p_token\":\"$DT\",\"p_id\":\"$DID\",\"p_name\":\" org \"}")
 echo "$R" | grep -q "already in" || fail "duplicate rename allowed: $R"
 R=$(rpc rename_person "{\"p_token\":\"$XT\",\"p_id\":\"$AID\",\"p_name\":\"Other exchange\"}")
 echo "$R" | grep -q "isn't in this exchange" || fail "renamed someone in another exchange: $R"

@@ -1,19 +1,15 @@
-import { useEffect, useState, type ComponentType } from "react";
-import { isSignedIn } from "../auth/session";
+import { lazy, Suspense, useSyncExternalStore, type ComponentType } from "react";
+import { isSignedIn, subscribeToSession } from "../auth/session";
+import { AdminSignIn } from "./AdminSignIn";
 import { NotFound } from "./NotFound";
 
-/**
- * /admin/gifts. Signed out, this is the ordinary not-found page and no admin code is
- * downloaded. Signed in, a small check asks the database whether this account is an admin;
- * the gift manager loads only if it is, and everyone else still gets the not-found page.
- */
+const AdminRoot = lazy<ComponentType>(
+  () => import("../admin/root").then((m) => ({ default: m.AdminRoot }), () => ({ default: NotFound })),
+);
+
+/** The gift manager is loaded only after the signed-in account passes the server check. */
 export function AdminEntry() {
-  const [maybe] = useState(isSignedIn);
-  const [View, setView] = useState<ComponentType | "none" | null>(maybe ? null : "none");
-  useEffect(() => {
-    if (!maybe) return;
-    import("../admin/root").then((m) => setView(() => m.AdminRoot), () => setView("none"));
-  }, [maybe]);
-  if (View === "none") return <NotFound />;
-  return View ? <View /> : null;
+  const signedIn = useSyncExternalStore(subscribeToSession, isSignedIn);
+  if (!signedIn) return <AdminSignIn />;
+  return <Suspense fallback={null}><AdminRoot /></Suspense>;
 }

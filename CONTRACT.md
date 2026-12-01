@@ -22,7 +22,7 @@ enforce the mechanical ones; reviewers enforce the rest.
 9. External links (wishlist URLs) are http(s) only, opened with `rel="noopener noreferrer"`; the site sends `Referrer-Policy: no-referrer` so private links never leak to shops. Product photos (`image_url`) are https only and loaded with `referrerpolicy="no-referrer"`.
 10. **Scheduled draws** run as the service role, never as a person. pg_cron (`santaclaude-due-draws`, every minute) posts `{"cron":true}` to the `draw` function only when an open exchange is due; the function asks `due_draws()` and draws each with `draw_inputs_by_id` / `save_draw_by_id` (same SQL validation as a manual draw). All four cron RPCs, plus `set_draw_error`, are `service_role` only. Anyone may post `{"cron":true}`; it can only draw exchanges whose organizer already chose that time. A failure is stored in `draw_error` (shown to the organizer only) and retried every 15 minutes.
 11. **Personal invites (claim links).** `add_person` creates a participant with no usable token and a one-time `claim_code`. `claim_spot` swaps in a fresh token and clears the code, so the link works once. Trade-off, by design: the organizer can see unclaimed codes (to resend them), so until the person claims their spot the organizer could open it as them. Once claimed, the organizer has no way in.
-12. **Renaming.** `rename_person(token, id, name)`: the organizer can rename anyone in their exchange, anyone else only themselves, before or after the draw. Same rules as joining (1–60 characters, no duplicate ignoring case/spaces). Links, claim codes, restrictions, assignments and messages reference participant ids, never names, so a rename changes nothing else. Keep it that way: never key anything on a name.
+12. **Renaming.** `rename_person(token, id, name)`: a participant can rename themselves, and a verified site admin can rename other participants in an exchange they can open, before or after the draw. Same rules as joining (1–60 characters, no duplicate ignoring case/spaces). Links, claim codes, restrictions, assignments and messages reference participant ids, never names, so a rename changes nothing else. Keep it that way: never key anything on a name.
 13. **Link preview** (`link-preview`) fetches only public http(s) addresses: the host must resolve to public IPs (`isPrivateIp`), redirects are followed by hand (max 4) and each hop re-checked, 6s timeout, first 400KB only, and it returns nothing but an https image URL. Shops that block bots just get the gift icon.
 14. **Accounts were removed** (`20261130181000_drop_accounts.sql` drops `app.account_links`, `link_account`, `account_links`); raw tokens are stored nowhere.
 
@@ -43,12 +43,12 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 
 ## Gift admin (the one sign-in)
 
-1. Anyone may sign in; only admins (German) get `/admin/gifts` to add gifts to the Gift Guide (README "Sign in and gift admin"). The avatar menu shows "Gift admin" only after the server's `admin_check()` returns true for the signed-in account.
+1. Anyone may sign in; only admins (German) get `/admin/gifts` to add gifts to the Gift Guide (README "Sign in and gift admin"). The Customer/Admin switch is shown only after the server's `admin_check()` returns true.
 2. Admins are the emails in `app.admins` (RLS on, no policies, no grants; data lives only in the database, never in the repo or frontend). `app.is_admin()` = authenticated, not anonymous, JWT email in `app.admins`.
 3. `app.guide_gifts`: RLS read for everyone, insert/update/delete only when `app.is_admin()`. Public read goes through `public.guide_gifts()`; writes only through `admin_save_gift` / `admin_delete_gift` / `admin_list_gifts`, which raise `Not allowed.` for anyone else. `admin_check()` returns false for anon and non-admins.
 4. Checks in the table too: ASIN `^[A-Z0-9]{10}$`, positive price, known category, image `https://`, never `/images/I/`, and on Amazon hosts only the official `m.media-amazon.com/images/P/{ASIN}.…` form. Blank image = Amazon's official image for the ASIN; links are always rebuilt by `amazonUrl()` (tag enforced, `rel="sponsored nofollow noopener"`).
 5. Sign-in codes are sent by Supabase Auth to any address (`/auth/v1/otp`). The older `admin-link` edge function (admins only) stays deployed but unused.
-6. `/admin/gifts` renders the normal 404 when signed out and for signed-in non-admins. The sign-in code is a lazy chunk; the gift manager is a second lazy chunk loaded only after `admin_check()` is true. No link or nav item points at it.
+6. `/admin/gifts` shows email and password sign-in to visitors and the ordinary 404 to signed-in non-admins. The gift manager loads only after `admin_check()` confirms access. Admin password sessions use persistent storage when Remember me is selected and tab-scoped storage otherwise.
 7. Added gifts join the guide after the built-in catalog (duplicates of built-in ASINs are skipped; the 47 built-in products are unchanged) and the usual $25–50-first ordering applies to the combined list.
 
 ## Signed-in accounts and their exchanges
@@ -86,7 +86,7 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 
 Before calling a change done, also run against the deployed URL:
 
-- `npm run smoke:api` (live API + security smoke: anon can't read tables, non-organizers can't draw, exclusions hold, santa stays anonymous, claim links work once (also after a rename), renames follow the organizer/self rules and leave matches and restrictions untouched, a scheduled draw runs through cron, cron RPCs are locked, account RPCs are gone, admin RPCs refuse anon, link-preview refuses private addresses). Set `SMOKE_WAIT_CRON=0` to skip the ~2 minute cron wait.
+- `npm run smoke:api` (live API + security smoke: anon can't read tables, non-organizers can't draw, exclusions hold, santa stays anonymous, claim links work once (also after a rename), renames follow the admin/self rules and leave matches and restrictions untouched, a scheduled draw runs through cron, cron RPCs are locked, account RPCs are gone, admin RPCs refuse anon, link-preview refuses private addresses). Set `SMOKE_WAIT_CRON=0` to skip the ~2 minute cron wait.
 - `npm run e2e -- <url> <out-dir>` (full browser flow at phone and desktop sizes, with screenshots)
 - the self-check skill (screenshots reviewed, diff reviewed, slop score < 3)
 

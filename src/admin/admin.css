@@ -1,5 +1,9 @@
 /* Gift admin (/admin/gifts). Loaded only with the admin code. */
 .adm { display: grid; gap: 18px; padding-top: 8px; }
+.adm--workspace { width: min(100%, 1100px); margin: 0 auto; padding: 24px 18px 48px; }
+.adm__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-password summary { cursor: pointer; }
+.adm-password form { max-width: 420px; margin-top: 14px; }
 .adm--narrow { max-width: 480px; margin: 40px auto; padding: 0 20px; }
 .adm__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .adm__title { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; color: var(--green); }

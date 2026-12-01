@@ -4,6 +4,7 @@ import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { getDisplayName, initials } from "../lib/saved";
 import { Bow, GiftLineArt } from "./Art";
+import { AccountMode } from "./AccountMode";
 import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
 import { Toaster } from "./Toast";
@@ -106,12 +107,7 @@ function Avatar() {
             <Icon name="gear" />
             <span>{getDisplayName() ? "Settings" : "Set your name"}</span>
           </Link>
-          {admin && (
-            <Link href="/admin/gifts" className="menu__item" onClick={close}>
-              <Icon name="edit" />
-              <span>Gift admin</span>
-            </Link>
-          )}
+          {admin && <AccountMode admin={false} onNavigate={close} />}
           {email ? (
             <button type="button" className="menu__item" onClick={() => { close(); signOut(); }}>
               <Icon name="user" />

@@ -41,7 +41,9 @@ Never put these in Vercel or any `VITE_` variable; the browser must not see them
 
 Anyone can sign in (or sign up; it's the same steps): tap the round avatar in the header → **Sign in** (or open https://santaclo.app/signin), type your email, tap **Send sign-in email**, then open its link in the same browser. If your mail app opens a different browser, copy the link into the sign-in form. The form also accepts a numeric code when the email template includes one. The session stays on that device; the avatar menu shows **Sign out** with your email. Signed in, home becomes your dashboard: it lists every Secret Santa where you joined (or were added) with that email, plus anything saved on the device. Personal links still work without an account.
 
-German (gmunoz512@icloud.com) signs in the same way. Because his email is on the server-side admin list, his avatar menu also shows **Gift admin**, which opens https://santaclo.app/admin/gifts. Signed-out visitors and every other account get the normal "Nothing under this tree" page there and never see that menu item.
+**Gift admin.** Open https://santaclo.app/admin/gifts and sign in with your admin email and password. Select **Remember me** to stay signed in when you close and reopen the browser. With it unchecked, your session is kept in the current tab and survives reloads. After sign-in, use **Customer** and **Admin** to switch views. In the customer view, the switch is in the avatar menu and appears only to accounts on the server-side admin list.
+
+For your first password or a reset, select **Set or reset your password** on the admin sign-in screen. Verify your admin email with the sign-in link or code, then save a new password in Gift admin.
 
 One-time Supabase dashboard setup (not possible from the repo):
 - Authentication → Emails → Templates: to include a numeric code as well as the link, add `<p>Your code: {{ .Token }}</p>` to **Magic Link** and **Confirm signup**.

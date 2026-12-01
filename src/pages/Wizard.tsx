@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
+import { useAccount } from "../auth/account";
 import { ContactField } from "../components/ContactField";
 import { BackBar, Dots, EditableName, Initial, InviteActions, Sheet } from "../components/flow";
 import { Icon } from "../components/Icon";
@@ -248,6 +249,7 @@ function DrawStep({ s, set }: { s: WizardState; set: (p: Partial<WizardState>) =
 }
 
 function RestrictionsStep({ token, view, refresh }: { token: string; view: MyView | null; refresh: () => Promise<void> }) {
+  const { admin } = useAccount();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -289,9 +291,9 @@ function RestrictionsStep({ token, view, refresh }: { token: string; view: MyVie
             <li key={p.id} className="people-list__row">
               <Initial name={p.name} />
               <EditableName
-                id={p.id} name={p.name} people={people} canEdit
+                id={p.id} name={p.name} people={people} canEdit={admin || p.id === view.me.id}
                 sub={<>{p.is_organizer ? "Organizer (you)" : p.pending ? "Added by you, gets a personal invite" : "Joined"}{apart.length > 0 && ` · Not with ${apart.join(", ")}`}</>}
-                onRename={async (next) => { await api.renamePerson(token, p.id, next); await refresh(); }}
+                onRename={async (next) => { await api.renamePerson(token, p.id, next, p.id !== view.me.id); await refresh(); }}
                 extra={
                   <button type="button" className="round-btn" aria-label={`Keep ${p.name} apart from someone`} disabled={people.length < 2} onClick={() => setPairFor(p.id)}>
                     <Icon name="pair" size={20} />

@@ -33,7 +33,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
 | | `/signin` | Email link or code sign-in / sign-up (reached from the avatar menu) | `src/pages/SignIn.tsx`, `src/auth/session.ts` |
-| | `/admin/gifts` | German's gift admin (unlinked; 404 for everyone else; see README "Gift admin") | `src/pages/AdminEntry.tsx`, `src/admin/` |
+| | `/admin/gifts` | Gift admin listing workspace, with email/password sign-in and Remember me | `src/pages/AdminEntry.tsx`, `src/admin/` |
 | | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
 Moved: `/groups` → `/exchanges`, `/ideas` → `/gifts`, `/new` → `/new/occasion`, `/signup` and `/login` → `/signin`.
@@ -65,7 +65,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 
 - **Draw Names**: draw now (3+ people) or schedule/cancel a draw; a failed scheduled draw shows its reason.
 - **Manage**: add by name, rename, remove, keep apart (sheet), organizer in/out of the draw. After the draw only renaming is allowed.
-- **Participants**: everyone's name and wishlist status; you can rename yourself (the organizer can rename anyone).
+- **Participants**: everyone's name and wishlist status; you can rename yourself (a site admin with access to the exchange can rename others).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
 - `…` menu: copy private link, edit, reset the draw (organizer), remove from this device.
@@ -98,7 +98,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## No accounts
 
-Signing in is optional (avatar menu → Sign in; email link or code). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get "Gift admin". You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email link or code). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 
@@ -118,7 +118,7 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 6. Organizer keeps two people apart and draws names (or a scheduled draw runs on its own).
 7. Everyone reveals their match; the draw is a valid permutation and respects restrictions.
 8. Anonymous messages both ways; the Santa's name never appears.
-9. After the draw the organizer renames someone and a participant renames themselves; every match stays the same (and participants can't rename others).
+9. After the draw a participant renames themselves; every match stays the same. An ordinary organizer cannot rename another participant.
 
 ## Backend
 

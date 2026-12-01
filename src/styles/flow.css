@@ -85,6 +85,8 @@
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 4px; background: var(--sand); border-radius: 999px; }
 .seg__tab { min-height: 40px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; color: var(--ink); cursor: pointer; }
 .seg__tab[aria-selected="true"], .seg__tab[aria-checked="true"] { background: var(--card); box-shadow: var(--pill-shadow); }
+.account-mode .seg__tab { display: grid; place-items: center; padding-inline: 14px; text-decoration: none; }
+.account-mode .seg__tab[aria-current="page"] { background: var(--card); box-shadow: var(--pill-shadow); }
 .seg--red { background: transparent; padding: 0; gap: 10px; }
 .seg--red .seg__tab { background: var(--card); border: 1px solid var(--line); }
 .seg--red .seg__tab[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff8ef; }
