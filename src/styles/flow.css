@@ -144,8 +144,9 @@ select.ffield__input { padding-right: 40px; }
 
 .splash {
   min-height: 100dvh;
-  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-    max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  padding: max(30px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 40%, #fffbf3 20%, #f4e9db 100%);
 }
 .splash__frame {
   display: grid;
@@ -154,30 +155,73 @@ select.ffield__input { padding-right: 40px; }
   max-width: 520px;
   margin-inline: auto;
 }
-.splash__brand { grid-area: brand; justify-self: start; }
+.splash__brand {
+  grid-area: brand;
+  justify-self: start;
+  margin-inline-start: 8px;
+}
 .splash__art {
   grid-area: art;
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1.18;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 29px;
   background: var(--green-deep);
 }
 .splash__art img { width: 100%; height: 100%; object-fit: cover; }
-.splash__intro { grid-area: intro; }
+.splash__intro {
+  grid-area: intro;
+  position: relative;
+  text-align: center;
+}
+.splash__intro::before, .splash__intro::after {
+  content: "";
+  position: absolute;
+  inset: 4px auto auto 4%;
+  width: 15px;
+  aspect-ratio: 1;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+}
+.splash__intro::after { inset: 15px 5% auto auto; width: 12px; }
+.splash__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: var(--gold);
+}
+.splash__ornament::before, .splash__ornament::after {
+  content: "";
+  width: clamp(26px, 11vw, 62px);
+  height: 1px;
+  background: currentColor;
+}
+.splash__ornament-bow { width: 33px; height: 24px; }
 .splash__intro h1 {
   color: var(--green-deep);
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 9vw, 3rem);
+  font-size: clamp(2.1rem, 13vw, 3.6rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
 }
-.splash__intro em { color: var(--red); font-weight: 500; }
-.splash__intro p { max-width: 29rem; margin-top: 10px; color: var(--muted); line-height: 1.5; }
-.splash__actions { grid-area: actions; display: grid; gap: 10px; }
-.splash__actions .btn { justify-content: space-between; padding-inline: 21px; }
-.splash__actions .btn--outline { color: var(--green); }
+.splash__intro em { display: block; color: var(--red); font-weight: 500; }
+.splash__intro p {
+  max-width: 32ch;
+  margin: 12px auto 0;
+  color: #565249;
+  line-height: 1.45;
+}
+.splash__actions {
+  grid-area: actions;
+  display: grid;
+  gap: 10px;
+  margin-inline: 4px;
+}
+.splash__actions .btn { justify-content: space-between; padding-inline: 28px; font-size: 1.06rem; }
+.splash__actions .btn--outline { background: transparent; color: var(--green); }
 .splash__lost {
   justify-self: center;
   min-height: 44px;
@@ -195,27 +239,55 @@ select.ffield__input { padding-right: 40px; }
 .splash__lost:hover { color: var(--red); }
 
 @media (min-width: 960px) {
-  .splash { display: grid; align-items: center; padding: 36px; }
+  .splash {
+    display: grid;
+    align-items: center;
+    padding: 36px;
+    background: radial-gradient(ellipse at 50% 33%, #fcf2e7 7%, #e9d9ca 100%);
+  }
   .splash__frame {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
-    grid-template-rows: 1fr auto auto auto 1fr;
-    grid-template-areas: ". art" "brand art" "intro art" "actions art" ". art";
-    gap: 25px clamp(36px, 5vw, 76px);
+    position: relative;
+    overflow: clip;
+    grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
+    grid-template-rows: auto 1fr auto auto 1fr;
+    grid-template-areas: "brand brand" ". art" "intro art" "actions art" ". art";
+    gap: 16px clamp(25px, 3vw, 46px);
     width: 100%;
     max-width: 1160px;
-    min-height: 610px;
-    padding: 12px 12px 12px clamp(36px, 5vw, 76px);
-    border: 1px solid var(--line);
-    border-radius: 30px;
-    background: var(--card);
-    box-shadow: var(--shadow-card);
+    min-height: clamp(620px, 82dvh, 760px);
+    padding: 28px 28px 48px clamp(38px, 4.6vw, 64px);
+    border: 2px solid #fffcf4;
+    border-radius: 36px;
+    background: radial-gradient(ellipse at 53% 45%, #fffbf2 20%, #f4e6d7 100%);
+    box-shadow: 0 24px 38px -25px rgb(84 49 27 / 0.52), 0 3px 9px rgb(84 49 27 / 0.1);
   }
-  .splash__art { aspect-ratio: auto; border-radius: 20px; }
+  .splash__frame::before, .splash__frame::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -2px -2px auto auto;
+    width: clamp(166px, 18vw, 242px);
+    aspect-ratio: 1862 / 845;
+    background: url("/img/splash-ribbon.webp") center / contain no-repeat;
+    filter: drop-shadow(0 8px 12px rgb(72 31 15 / 0.17));
+    pointer-events: none;
+  }
+  .splash__frame::after {
+    inset: auto auto -2px -2px;
+    width: clamp(140px, 15vw, 200px);
+    transform: rotate(180deg);
+  }
+  .splash__art { aspect-ratio: auto; border-radius: 34px; }
   .splash__art img { position: absolute; inset: 0; }
-  .splash__intro h1 { font-size: clamp(3.25rem, 5vw, 4.5rem); }
-  .splash__intro em { display: block; }
-  .splash__intro p { max-width: 30ch; font-size: 1.08rem; }
-  .splash__actions { width: min(100%, 340px); }
+  .splash__intro { text-align: left; }
+  .splash__intro::before { inset: 5px 5% auto auto; width: 20px; }
+  .splash__intro::after { inset: 26px 1% auto auto; width: 13px; }
+  .splash__ornament { width: min(86%, 420px); margin-bottom: 12px; }
+  .splash__ornament-bow { width: 43px; height: 33px; }
+  .splash__intro h1 { font-size: clamp(3.25rem, 7vw, 6.2rem); }
+  .splash__intro p { margin: 18px 0 0; font-size: clamp(1rem, 1.45vw, 1.24rem); }
+  .splash__actions { width: min(100%, 444px); margin: 15px 0 0; }
+  .splash__actions .btn { min-height: 56px; padding-inline: 34px; font-size: 1.12rem; }
 }
 
 /* ---------- 2. What's your name? ---------- */

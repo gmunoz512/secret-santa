@@ -23,7 +23,7 @@ export function Splash() {
           <img
             src="/img/splash.webp"
             srcSet="/img/splash-sm.webp 680w, /img/splash.webp 1200w"
-            sizes="(min-width: 1200px) 560px, (min-width: 960px) 48vw, (min-width: 560px) 520px, calc(100vw - 40px)"
+            sizes="(min-width: 1200px) 530px, (min-width: 960px) 46vw, (min-width: 560px) 520px, calc(100vw - 36px)"
             alt=""
             width={1200}
             height={1200}
@@ -31,6 +31,9 @@ export function Splash() {
           />
         </div>
         <div className="splash__intro">
+          <div className="splash__ornament" aria-hidden="true">
+            <Bow className="splash__ornament-bow" />
+          </div>
           <h1>Secret Santa, <em>sorted.</em></h1>
           <p>Plan an exchange, draw names, and share wishlists with your group.</p>
         </div>

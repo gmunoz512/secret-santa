@@ -13,7 +13,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 
 | Screen | Phone | Desktop |
 | --- | --- | --- |
-| Splash | Cream canvas with the single-line wordmark, framed gift photo, and stacked actions | Centered cream panel with the wordmark, title, and actions on the left and the gift photo on the right |
+| Splash | Warm cream canvas with the wordmark, gift photo, centered bow divider and title, then stacked actions | Centered cream panel with satin ribbon corners, the wordmark and actions on the left, and the gift photo on the right |
 | What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
 | Home | Greeting; the two start cards side by side (glossy red glass Create card, frosted photo Quick Start card, each with a frosted icon tile); compact exchange rows | Sidebar; the same two glass cards, larger; exchange rows in a 2-up grid |
