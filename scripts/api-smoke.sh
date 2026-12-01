@@ -113,6 +113,9 @@ fi
 # --- Accounts were removed: their RPCs must not exist ---
 R=$(rpc account_links '{}'); echo "$R" | grep -qi "Could not find\|permission denied" || fail "account_links still callable: $R"
 
+# --- Account exchanges: signed-out callers get nothing ---
+R=$(rpc my_exchanges '{}'); echo "$R" | grep -qi "permission denied\|sign in" || fail "my_exchanges open to anon: $R"
+
 # --- Gift admin: public read, anon can't write or list, no admin-status leak ---
 [ "$(rpc guide_gifts '{}' | jq -r type)" = array ] || fail "guide_gifts not readable"
 [ "$(rpc admin_check '{}')" = false ] || fail "anon passes admin_check"

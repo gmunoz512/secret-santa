@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { isAdmin, signedInEmail, signOut } from "../auth/session";
+import { useEffect, type ReactNode } from "react";
+import { signOut, syncAccountExchanges, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { getDisplayName, initials } from "../lib/saved";
@@ -73,35 +73,15 @@ function Bell() {
   );
 }
 
-/** Signed-in state for the avatar menu; admin is asked of the server, never decided here. */
-function useAccount() {
-  const [email, setEmail] = useState(signedInEmail);
-  const [admin, setAdmin] = useState(false);
-  useEffect(() => {
-    const on = () => setEmail(signedInEmail());
-    window.addEventListener("santaclo:auth", on);
-    window.addEventListener("storage", on);
-    return () => {
-      window.removeEventListener("santaclo:auth", on);
-      window.removeEventListener("storage", on);
-    };
-  }, []);
-  useEffect(() => {
-    let live = true;
-    if (email) void isAdmin().then((ok) => live && setAdmin(ok));
-    return () => {
-      live = false;
-      setAdmin(false);
-    };
-  }, [email]);
-  return { email, admin: !!email && admin };
-}
-
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
   const { email, admin } = useAccount();
-  const name = getDisplayName();
-  const ini = initials(name) || (email ? email.slice(0, 2).toUpperCase() : "");
+  useEffect(() => {
+    if (email) void syncAccountExchanges();
+  }, [email]);
+  // Signed out, the device's saved name is not an identity: generic icon, no name.
+  const name = email ? getDisplayName() : "";
+  const ini = email ? initials(name) || email.slice(0, 2).toUpperCase() : "";
   return (
     <Popover
       label="Your menu"
@@ -116,7 +96,7 @@ function Avatar() {
       {(close) => (
         <div className="menu">
           <p className="menu__title">
-            {name || "Not named yet"}
+            {email ? name || email : "Not signed in"}
           </p>
           <Link href="/exchanges" className="menu__item" onClick={close}>
             <Icon name="gift" />
@@ -124,7 +104,7 @@ function Avatar() {
           </Link>
           <Link href="/settings" className="menu__item" onClick={close}>
             <Icon name="gear" />
-            <span>{name ? "Settings" : "Set your name"}</span>
+            <span>{getDisplayName() ? "Settings" : "Set your name"}</span>
           </Link>
           {admin && (
             <Link href="/admin/gifts" className="menu__item" onClick={close}>

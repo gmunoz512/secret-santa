@@ -5,11 +5,13 @@ import { Shell } from "../components/Shell";
 import { Link, navigate } from "../lib/router";
 import { getDisplayName, isOnboarded } from "../lib/saved";
 import { useGroups } from "../lib/groups";
+import { useAccount } from "../auth/account";
 
 /** Screen 4: greeting, the two ways to start, then your exchanges. */
 export function Home() {
   const { groups } = useGroups();
-  const name = getDisplayName().split(" ")[0];
+  const { signedIn } = useAccount();
+  const name = signedIn ? getDisplayName().split(" ")[0] : "";
 
   useEffect(() => {
     if (!isOnboarded()) navigate("/start", { replace: true });
@@ -20,7 +22,7 @@ export function Home() {
       <section className="home">
         <div className="home__hello">
           <h1 className="home__hi">
-            Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span>
+            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : <>Ho ho ho! <span aria-hidden="true">🎅</span></>}
           </h1>
           <p className="muted">Ready to plan some gift magic?</p>
         </div>

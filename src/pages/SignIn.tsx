@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
 import { sendCode, signInFrom, verifyCode } from "../auth/session";
 import { navigate } from "../lib/router";
+import { syncAccountExchanges } from "../auth/account";
 
 /** /signin: email, then the 6-digit code from the email, on the same page. New emails get an account. */
 export function SignIn() {
@@ -31,6 +32,7 @@ export function SignIn() {
     const v = code.trim();
     if (/^https?:\/\//.test(v)) await signInFrom(v);
     else await verifyCode(email, v);
+    await syncAccountExchanges();
     navigate("/", { replace: true });
   });
 

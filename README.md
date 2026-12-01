@@ -39,7 +39,7 @@ Never put these in Vercel or any `VITE_` variable; the browser must not see them
 
 ## Sign in and gift admin
 
-Anyone can sign in (or sign up; it's the same steps): tap the round avatar in the header → **Sign in** (or open https://santaclo.app/signin), type your email, tap **Email me a code**, then type the 6-digit code from the email on the same page. The session stays on that device; the avatar menu shows **Sign out** with your email. An account is only an email + session: exchanges still work through personal links, exactly as before.
+Anyone can sign in (or sign up; it's the same steps): tap the round avatar in the header → **Sign in** (or open https://santaclo.app/signin), type your email, tap **Email me a code**, then type the 6-digit code from the email on the same page. The session stays on that device; the avatar menu shows **Sign out** with your email. Signed in, home becomes your dashboard: it lists every Secret Santa where you joined (or were added) with that email, plus anything saved on the device. Personal links still work without an account.
 
 German (gmunoz512@icloud.com) signs in the same way. Because his email is on the server-side admin list, his avatar menu also shows **Gift admin**, which opens https://santaclo.app/admin/gifts. Signed-out visitors and every other account get the normal "Nothing under this tree" page there and never see that menu item.
 
