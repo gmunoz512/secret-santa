@@ -21,7 +21,7 @@ export function Home() {
     <Shell>
       <section className="home">
         <div className="home__hello">
-          <h1 className="home__hi">
+          <h1 className={signedIn ? "home__hi" : "home__hi home__hi--signed-out"}>
             {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : <>Ho ho ho! <span aria-hidden="true">🎅</span></>}
           </h1>
           <p className="muted">Ready to plan some gift magic?</p>
