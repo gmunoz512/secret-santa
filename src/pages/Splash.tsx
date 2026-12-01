@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Bow } from "../components/Art";
+import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
 import { OpenLink } from "../components/OpenLink";
 import { Link } from "../lib/router";
 
-/** Screen 1: the deep-green front door. */
 export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
@@ -13,28 +13,40 @@ export function Splash() {
     document.title = "Santaclo: plan your Secret Santa";
   }, []);
   return (
-    <div className="splash">
-      <div className="splash__content">
-        <Bow className="splash__bow" />
-        <h1 className="splash__brand" aria-label="Santaclo">
-          <span className="splash__script">Santa</span>
-          <span className="splash__serif">clo</span>
-        </h1>
-        <p className="splash__tag">Plan, draw, and manage Secret Santa exchanges with your people.</p>
+    <main className="splash">
+      <div className="splash__frame">
+        <div className="splash__brand wordmark">
+          <Bow className="wordmark__bow" filled />
+          Santaclo
+        </div>
+        <div className="splash__art">
+          <img
+            src="/img/splash.webp"
+            srcSet="/img/splash-sm.webp 680w, /img/splash.webp 1200w"
+            sizes="(min-width: 1200px) 560px, (min-width: 960px) 48vw, (min-width: 560px) 520px, calc(100vw - 40px)"
+            alt=""
+            width={1200}
+            height={1200}
+            fetchPriority="high"
+          />
+        </div>
+        <div className="splash__intro">
+          <h1>Secret Santa, <em>sorted.</em></h1>
+          <p>Plan an exchange, draw names, and share wishlists with your group.</p>
+        </div>
         <div className="splash__actions">
-          <Link href="/name" className="btn btn--red btn--large btn--pill btn--block">
+          <Link href="/name" className="btn btn--red btn--large btn--pill">
             Get Started
+            <Icon name="arrowRight" size={20} />
           </Link>
-          <button type="button" className="btn btn--ghost-light btn--large btn--pill btn--block" onClick={() => setPasting(true)}>
+          <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>
             Have a link? Paste it
+            <Icon name="link" size={19} />
           </button>
           <button type="button" className="splash__lost" onClick={() => setLost(true)}>
             Lost your link?
           </button>
         </div>
-      </div>
-      <div className="splash__art" aria-hidden="true">
-        <img src="/img/splash.webp" alt="" width={1200} height={900} />
       </div>
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
         <OpenLink label="Paste an invite, personal invite or your private link" id="splash-open-link" autoFocus />
@@ -42,6 +54,6 @@ export function Splash() {
       <Sheet open={lost} onClose={() => setLost(false)} title="Lost your link?">
         <LostLinkForm onDone={() => setLost(false)} />
       </Sheet>
-    </div>
+    </main>
   );
 }

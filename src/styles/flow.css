@@ -13,8 +13,6 @@
 /* ---------- shared bits ---------- */
 
 .btn--block { width: 100%; }
-.btn--ghost-light { background: transparent; border: 1.5px solid rgb(243 234 216 / 0.7); color: #fbf4e6; }
-.btn--ghost-light:hover:not(:disabled) { background: rgb(255 255 255 / 0.06); border-color: #fbf4e6; }
 .btn--soft { background: var(--sand); border-color: var(--sand); }
 .btn--soft:hover:not(:disabled) { border-color: var(--gold-soft); }
 .round-btn--red { background: var(--red); border-color: var(--red); color: #fff8ef; width: 40px; height: 40px; }
@@ -145,40 +143,79 @@ select.ffield__input { padding-right: 40px; }
 /* ---------- 1. Splash ---------- */
 
 .splash {
-  position: relative; min-height: 100dvh; overflow: hidden;
-  display: grid; grid-template-rows: 1fr auto;
-  background: radial-gradient(120% 70% at 50% 0%, #1b3d2c 0%, var(--splash) 60%);
-  color: #fbf4e6;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
-.splash__content {
-  position: relative; z-index: 1;
-  display: grid; justify-items: center; align-content: center; gap: 18px;
-  padding: 64px 28px 12px; text-align: center;
+.splash__frame {
+  display: grid;
+  grid-template-areas: "brand" "art" "intro" "actions";
+  gap: 20px;
+  max-width: 520px;
+  margin-inline: auto;
 }
-.splash__bow { width: 56px; height: 36px; color: var(--gold-soft); }
-.splash__brand { display: grid; justify-items: center; line-height: 0.9; margin-top: 4px; }
-.splash__serif { font-family: var(--font-display); font-weight: 500; font-size: 3.4rem; letter-spacing: -0.02em; color: #fbf4e6; }
-.splash__script { font-family: var(--font-script); font-size: 4.2rem; color: #d2393c; text-shadow: 0 2px 18px rgb(0 0 0 / 0.25); margin-bottom: -6px; }
-.splash__tag { max-width: 19em; font-size: 1.08rem; color: rgb(251 244 230 / 0.88); }
-.splash__actions { display: grid; gap: 14px; width: min(100%, 320px); margin-top: 18px; }
-.splash__lost { justify-self: center; border: 0; background: none; padding: 6px 10px; color: #f3ead8; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.splash__art { position: relative; margin-top: -12px; }
-.splash__art img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 70% 100%; }
-.splash__art::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 45%;
-  background: linear-gradient(var(--splash), transparent); z-index: 1;
+.splash__brand { grid-area: brand; justify-self: start; }
+.splash__art {
+  grid-area: art;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--green-deep);
 }
+.splash__art img { width: 100%; height: 100%; object-fit: cover; }
+.splash__intro { grid-area: intro; }
+.splash__intro h1 {
+  color: var(--green-deep);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 9vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.splash__intro em { color: var(--red); font-weight: 500; }
+.splash__intro p { max-width: 29rem; margin-top: 10px; color: var(--muted); line-height: 1.5; }
+.splash__actions { grid-area: actions; display: grid; gap: 10px; }
+.splash__actions .btn { justify-content: space-between; padding-inline: 21px; }
+.splash__actions .btn--outline { color: var(--green); }
+.splash__lost {
+  justify-self: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--green);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.splash__lost:hover { color: var(--red); }
 
 @media (min-width: 960px) {
-  .splash { grid-template-rows: none; grid-template-columns: minmax(420px, 1fr) 1.15fr; }
-  .splash__content { justify-items: start; text-align: left; padding: 72px 40px 72px max(72px, 8vw); }
-  .splash__brand { justify-items: start; }
-  .splash__serif { font-size: 4.6rem; }
-  .splash__script { font-size: 5.6rem; }
-  .splash__tag { font-size: 1.2rem; }
-  .splash__art { margin: 0; display: grid; align-items: end; }
-  .splash__art img { height: 100dvh; aspect-ratio: auto; object-position: 62% 80%; }
-  .splash__art::before { inset: 0 auto 0 0; width: 40%; height: auto; background: linear-gradient(90deg, var(--splash), transparent); }
+  .splash { display: grid; align-items: center; padding: 36px; }
+  .splash__frame {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: ". art" "brand art" "intro art" "actions art" ". art";
+    gap: 25px clamp(36px, 5vw, 76px);
+    width: 100%;
+    max-width: 1160px;
+    min-height: 610px;
+    padding: 12px 12px 12px clamp(36px, 5vw, 76px);
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+  .splash__art { aspect-ratio: auto; border-radius: 20px; }
+  .splash__art img { position: absolute; inset: 0; }
+  .splash__intro h1 { font-size: clamp(3.25rem, 5vw, 4.5rem); }
+  .splash__intro em { display: block; }
+  .splash__intro p { max-width: 30ch; font-size: 1.08rem; }
+  .splash__actions { width: min(100%, 340px); }
 }
 
 /* ---------- 2. What's your name? ---------- */
