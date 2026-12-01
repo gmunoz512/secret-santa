@@ -122,7 +122,7 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
     navigate(`/ready/${token}`, { replace: true });
   };
 
-  const back = () => (index === 0 ? navigate("/") : go(index - 1));
+  const back = () => (index === 0 ? navigate("/home") : go(index - 1));
   const optional = step === "restrictions" || step === "note";
 
   return (

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { setAdminPassword, signedInEmail } from "../auth/session";
+import { setPassword, signedInEmail } from "../auth/session";
 import { useLocation } from "../lib/router";
 
 export function AdminPassword() {
@@ -19,7 +19,7 @@ export function AdminPassword() {
     setBusy(true);
     setMessage(null);
     try {
-      await setAdminPassword(password);
+      await setPassword(password);
       form.reset();
       setMessage({ error: false, text: "Password saved. Use it the next time you sign in." });
     } catch (err) {

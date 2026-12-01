@@ -1,5 +1,5 @@
-// Email sign-in (Supabase Auth, plain fetch, no SDK). Anyone can sign in by email;
-// an account is just an email + a session on this device. Admin rights come only from the
+// Email + password sign-in (Supabase Auth, plain fetch, no SDK). Anyone can create an account
+// with a password on /signin; an account is just an email + a session on this device. Admin rights come only from the
 // server (app.admins + RLS); the browser merely asks admin_check().
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 
@@ -60,6 +60,14 @@ export function signOut() {
   if (s) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => undefined);
 }
 
+function friendly(code: string | undefined, msg: string | undefined): string {
+  if (code === "invalid_credentials" || msg === "Invalid login credentials") return "That email and password don't match. New here? Create an account. Used an email code before? Choose Forgot password to set one.";
+  if (code === "email_not_confirmed" || msg === "Email not confirmed") return "Confirm your email first: open the link we sent you, then sign in.";
+  if (code === "user_already_exists" || msg === "User already registered") return "That email already has an account. Sign in instead.";
+  if (code === "weak_password") return msg ?? "Choose a longer password.";
+  return msg ?? "Sign-in failed. Try again.";
+}
+
 async function auth<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: "POST",
@@ -68,8 +76,8 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 429) throw new AdminError(path.startsWith("otp") ? "Too many sign-in emails were sent in the last hour. Try again later." : "Too many attempts. Try again later.");
-    throw new AdminError(data?.msg ?? data?.error_description ?? data?.message ?? "Sign-in failed. Try again.");
+    if (res.status === 429) throw new AdminError(/^(signup|recover)/.test(path) ? "Too many emails were sent in the last hour. Try again later." : "Too many attempts. Try again later.");
+    throw new AdminError(friendly(data?.error_code, data?.msg ?? data?.error_description ?? data?.message));
   }
   return data as T;
 }
@@ -77,31 +85,63 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
 type TokenReply = { access_token: string; refresh_token: string; expires_in: number };
 const toSession = (t: TokenReply): Session => ({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 });
 
-/** The email link can only finish in a browser holding this request's PKCE verifier. */
-export async function sendSignInEmail(email: string, forAdminPassword = false): Promise<void> {
+/** Email links (signup confirmation, password reset) can only finish in the browser holding this verifier. */
+async function pkce(purpose: "confirm" | "reset-password"): Promise<{ challenge: string; commit: () => void }> {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  const query = new URLSearchParams({ redirect_to: new URL("/signin", location.origin).href });
-  await auth(`otp?${query}`, {
+  return {
+    challenge,
+    commit: () => {
+      localStorage.setItem(VERIFIER_KEY, verifier);
+      localStorage.setItem(PURPOSE_KEY, purpose);
+    },
+  };
+}
+const returnTo = () => new URLSearchParams({ redirect_to: new URL("/signin", location.origin).href });
+
+/** Email + password sign-in for everyone. Admin rights are still decided only by the server. */
+export async function signInWithPassword(email: string, password: string, remember: boolean): Promise<void> {
+  const reply = await auth<TokenReply>("token?grant_type=password", { email: email.trim().toLowerCase(), password });
+  save(toSession(reply), remember);
+}
+
+/**
+ * Creates an account with a password chosen on the site. With "Confirm email" on in Supabase
+ * Auth, no session comes back and Supabase emails a confirmation link (returns "confirm").
+ */
+export async function signUpWithPassword(email: string, password: string, remember: boolean): Promise<"signed-in" | "confirm"> {
+  const { challenge, commit } = await pkce("confirm");
+  const reply = await auth<Partial<TokenReply>>(`signup?${returnTo()}`, {
     email: email.trim().toLowerCase(),
-    create_user: true,
+    password,
     code_challenge: challenge,
     code_challenge_method: "s256",
   });
-  localStorage.setItem(VERIFIER_KEY, verifier);
-  if (forAdminPassword) localStorage.setItem(PURPOSE_KEY, "admin-password");
-  else localStorage.removeItem(PURPOSE_KEY);
+  if (reply.access_token && reply.refresh_token && reply.expires_in) {
+    save(toSession(reply as TokenReply), remember);
+    return "signed-in";
+  }
+  commit();
+  return "confirm";
 }
 
-export function isAdminPasswordEmail(): boolean {
-  return localStorage.getItem(PURPOSE_KEY) === "admin-password";
+/** Asks Supabase to email a password-reset link (it replies the same whether or not the email has an account). */
+export async function sendPasswordReset(email: string): Promise<void> {
+  const { challenge, commit } = await pkce("reset-password");
+  await auth(`recover?${returnTo()}`, { email: email.trim().toLowerCase(), code_challenge: challenge, code_challenge_method: "s256" });
+  commit();
+}
+
+/** True when the email link being finished was a password reset. Read it before finishEmailSignIn(). */
+export function isPasswordResetReturn(): boolean {
+  return localStorage.getItem(PURPOSE_KEY) === "reset-password";
 }
 
 async function exchangeEmailCode(code: string): Promise<void> {
   const verifier = localStorage.getItem(VERIFIER_KEY);
-  if (!verifier) throw new AdminError("Open the email link in the browser where you requested it, or request a new email here.");
+  if (!verifier) throw new AdminError("Open the email link in the browser where you created your account or asked for the reset, or sign in with your password.");
   const reply = await auth<TokenReply>("token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
   save(toSession(reply));
   if (localStorage.getItem(VERIFIER_KEY) === verifier) {
@@ -137,54 +177,10 @@ export function finishEmailSignIn(): Promise<void> | null {
   history.replaceState(history.state, "", location.pathname);
   if (error) return Promise.reject(new AdminError(
     error === "otp_expired"
-      ? "That sign-in link has expired or was already used. Request a new sign-in email."
-      : "That sign-in link didn't work. Request a new sign-in email.",
+      ? "That email link has expired or was already used. Sign in with your password, or choose Forgot password."
+      : "That email link didn't work. Sign in with your password, or choose Forgot password.",
   ));
   return code ? exchangeEmailCode(code) : null;
-}
-
-/** Signs in with the 6-digit code from the email. */
-export async function verifyCode(email: string, code: string): Promise<void> {
-  const token = code.replace(/\s/g, "");
-  if (!/^\d{6,10}$/.test(token)) throw new AdminError("Enter the 6-digit code from the email.");
-  let t: TokenReply;
-  try {
-    t = await auth<TokenReply>("verify", { type: "email", email: email.trim().toLowerCase(), token });
-  } catch {
-    t = await auth<TokenReply>("verify", { type: "signup", email: email.trim().toLowerCase(), token });
-  }
-  save(toSession(t));
-  localStorage.removeItem(VERIFIER_KEY);
-  localStorage.removeItem(PURPOSE_KEY);
-}
-
-/**
- * Signs in from what the email gave you: the link itself (…/auth/v1/verify?token=…&type=…),
- * or the address you landed on after opening it (…#access_token=…&refresh_token=…).
- */
-export async function signInFrom(pasted: string): Promise<void> {
-  const text = pasted.trim();
-  const hash = new URLSearchParams(text.includes("#") ? text.slice(text.indexOf("#") + 1) : "");
-  if (hash.get("access_token") && hash.get("refresh_token")) {
-    save({ access_token: hash.get("access_token")!, refresh_token: hash.get("refresh_token")!, expires_at: Date.now() + Number(hash.get("expires_in") ?? 3600) * 1000 });
-    return;
-  }
-  if (hash.get("error_description")) throw new AdminError(`${hash.get("error_description")}. Ask for a new link.`);
-  let url: URL;
-  try {
-    url = new URL(text);
-  } catch {
-    throw new AdminError("Paste the whole link from the email.");
-  }
-  const { code } = emailCallback(url);
-  if (code && url.origin === location.origin && ["/", "/signin"].includes(url.pathname)) {
-    await exchangeEmailCode(code);
-    return;
-  }
-  const token = url.searchParams.get("token");
-  const type = url.searchParams.get("type") ?? "magiclink";
-  if (!token || !["magiclink", "signup", "email"].includes(type)) throw new AdminError("That isn't a Santaclo sign-in link. Paste the link from the email.");
-  save(toSession(await auth<TokenReply>("verify", { type, token_hash: token })));
 }
 
 type StoredSession = NonNullable<ReturnType<typeof read>>;
@@ -255,7 +251,7 @@ export async function signInAdminWithPassword(email: string, password: string, r
   save(toSession(reply), remember);
 }
 
-export async function setAdminPassword(password: string): Promise<void> {
+export async function setPassword(password: string): Promise<void> {
   const token = await accessToken();
   if (!token) throw new AdminError("Sign in to set your password.");
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {

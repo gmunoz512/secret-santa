@@ -11,7 +11,7 @@ import { Toaster } from "./Toast";
 
 type NavKey = "home" | "exchanges" | "gifts" | "wishes" | "people" | "settings";
 const NAV: { key: NavKey; href: string; label: string; icon: IconName }[] = [
-  { key: "home", href: "/", label: "Home", icon: "home" },
+  { key: "home", href: "/home", label: "Home", icon: "home" },
   { key: "exchanges", href: "/exchanges", label: "Exchanges", icon: "gift" },
   { key: "gifts", href: "/gifts", label: "Gift Guide", icon: "bag" },
   { key: "wishes", href: "/wishes", label: "Wishlist", icon: "heart" },
@@ -138,7 +138,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
     <div className={`app app--${chrome}`}>
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar__inner">
-        <Link href="/" className="sidebar__brand" aria-label="Santaclo home">
+        <Link href="/home" className="sidebar__brand" aria-label="Santaclo home">
           <Bow className="sidebar__bow" />
           <span className="sidebar__word">Santaclo</span>
         </Link>
@@ -160,7 +160,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
 
       <div className="app__main">
         <header className="topbar">
-          <Link href="/" className="topbar__brand" aria-label="Santaclo home">
+          <Link href="/home" className="topbar__brand" aria-label="Santaclo home">
             <Wordmark bow="red" />
           </Link>
           <div className="topbar__actions">

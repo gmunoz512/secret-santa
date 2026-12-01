@@ -21,7 +21,7 @@ import { AdminEntry } from "./pages/AdminEntry";
 import { SignIn } from "./pages/SignIn";
 
 const TITLES: Record<string, string> = {
-  "/": "Santaclo: Secret Santa, sorted",
+  "/home": "Santaclo: Secret Santa, sorted",
   "/exchanges": "My exchanges | Santaclo",
   "/wishes": "My Wishlist | Santaclo",
   "/gifts": "Gift Guide | Santaclo",
@@ -32,7 +32,7 @@ const TITLES: Record<string, string> = {
 };
 
 // Old addresses from the first version keep working.
-const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/signin", "/login": "/signin" };
+const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/signin?mode=create", "/login": "/signin", "/start": "/" };
 
 function Routes() {
   const { path, search } = useLocation();
@@ -47,8 +47,9 @@ function Routes() {
     if (MOVED[path]) navigate(MOVED[path], { replace: true });
   }, [path]);
 
-  if (path === "/") return <Home />;
-  if (path === "/start") return <Splash />;
+  // Opening the app always starts on the welcome; the dashboard lives at /home (the Home tab).
+  if (path === "/") return <Splash />;
+  if (path === "/home") return <Home />;
   if (path === "/name") return <NameStep />;
   if (path === "/welcome") return <Welcome />;
   if (path === "/exchanges") return <Exchanges />;

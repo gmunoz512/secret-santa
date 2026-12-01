@@ -23,7 +23,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
     <Shell chrome="back">
       <div className="wishlist-page">
         <div className="wishlist-page__head">
-          <BackBar href="/" label="Home" />
+          <BackBar href="/home" label="Home" />
           <h1 className="flow-title">My Wishlist</h1>
           {tab === "list" && current && (
             <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>

@@ -44,7 +44,7 @@ with sync_playwright() as pw:
 
     # --- Organizer, fresh desktop: splash -> wizard -> All Set ---
     org = ctx(b, DESK)
-    org.goto(BASE + "/"); org.wait_for_url("**/start"); shot(org, "desktop-01-splash", full=False)
+    org.goto(BASE + "/"); org.wait_for_selector(".splash__actions"); shot(org, "desktop-01-splash", full=False)
     org.get_by_role("link", name="Get Started").click()
     expect(org.get_by_role("heading", name="What's Your Name?")).to_be_visible()
     assert org.get_by_text(re.compile("Sign up|Log in|Continue with (Apple|Google)")).count() == 0, "account UI still present"

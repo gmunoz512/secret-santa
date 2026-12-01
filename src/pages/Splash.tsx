@@ -5,6 +5,7 @@ import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
 import { OpenLink } from "../components/OpenLink";
 import { Link } from "../lib/router";
+import { isOnboarded } from "../lib/saved";
 
 export function Splash() {
   const [pasting, setPasting] = useState(false);
@@ -39,7 +40,8 @@ export function Splash() {
         <div className="splash__details">
           <p>Plan an exchange, draw names, and share wishlists with your group.</p>
           <div className="splash__actions">
-            <Link href="/name" className="btn btn--green btn--large btn--pill">
+            {/* Returning devices skip the name step and go straight to their home dashboard. */}
+            <Link href={isOnboarded() ? "/home" : "/name"} className="btn btn--green btn--large btn--pill">
               Get Started
               <Icon name="arrowRight" size={20} />
             </Link>

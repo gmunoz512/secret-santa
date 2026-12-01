@@ -1,9 +1,8 @@
-import { useEffect } from "react";
 import { HomeExchanges } from "../components/HomeExchanges";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { Link, navigate } from "../lib/router";
-import { getDisplayName, isOnboarded } from "../lib/saved";
+import { Link } from "../lib/router";
+import { getDisplayName } from "../lib/saved";
 import { useGroups } from "../lib/groups";
 import { useAccount } from "../auth/account";
 
@@ -12,10 +11,6 @@ export function Home() {
   const { groups } = useGroups();
   const { signedIn } = useAccount();
   const name = signedIn ? getDisplayName().split(" ")[0] : "";
-
-  useEffect(() => {
-    if (!isOnboarded()) navigate("/start", { replace: true });
-  }, []);
 
   return (
     <Shell>

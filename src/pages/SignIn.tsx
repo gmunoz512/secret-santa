@@ -1,84 +1,159 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
-import { finishEmailSignIn, isAdminPasswordEmail, isEmailSignInReturn, sendSignInEmail, signInFrom, verifyCode } from "../auth/session";
-import { Link, navigate } from "../lib/router";
+import { finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
+import { navigate, useLocation } from "../lib/router";
 import { markOnboarded } from "../lib/saved";
 import { syncAccountExchanges } from "../auth/account";
 
-async function openAccount(forAdminPassword: boolean) {
+type Mode = "signin" | "create" | "forgot" | "sent" | "new-password";
+
+/** After any sign-in: pull in the account's Secret Santas and open the home dashboard. */
+async function openAccount() {
   markOnboarded();
   await syncAccountExchanges();
-  navigate(forAdminPassword ? "/admin/gifts?password=1" : "/", { replace: true });
+  navigate("/home", { replace: true });
 }
 
+const TITLES: Record<Mode, string> = {
+  signin: "Sign in",
+  create: "Create your account",
+  forgot: "Forgot your password?",
+  sent: "Check your email",
+  "new-password": "Choose a new password",
+};
+
+/** /signin: email + password for everyone. New people create their account and password here. */
 export function SignIn() {
-  const [forAdminPassword] = useState(() => new URLSearchParams(location.search).get("next") === "admin-password"
-    || (isEmailSignInReturn() && isAdminPasswordEmail()));
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [code, setCode] = useState("");
+  const { search } = useLocation();
+  const [mode, setMode] = useState<Mode>(() => (search.get("mode") === "create" ? "create" : search.get("mode") === "forgot" ? "forgot" : "signin"));
+  const [resetReturn] = useState(isPasswordResetReturn);
   const [busy, setBusy] = useState(isEmailSignInReturn);
   const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState({ email: "", why: "confirm" as "confirm" | "reset" });
 
+  // Coming back from a confirmation or reset email link.
   useEffect(() => {
     const callback = finishEmailSignIn();
     if (!callback) return;
-    void callback.then(() => openAccount(forAdminPassword)).catch((err: Error) => {
-      setError(err.message);
-      setBusy(false);
-    });
-  }, [forAdminPassword]);
+    void callback
+      .then(() => (resetReturn ? setMode("new-password") : openAccount()))
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setBusy(false));
+  }, [resetReturn]);
 
-  const run = (fn: () => Promise<void>) => async (e: FormEvent) => {
+  const go = (next: Mode) => { setMode(next); setError(""); };
+  const run = (fn: (fields: FormData) => Promise<void>) => async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const fields = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
     try {
-      await fn();
+      await fn(fields);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
   };
-  const send = run(async () => {
-    await sendSignInEmail(email, forAdminPassword);
-    setSent(true);
+  const text = (f: FormData, k: string) => String(f.get(k) ?? "");
+  const matching = (f: FormData) => {
+    if (text(f, "password") !== text(f, "confirm")) throw new Error("The passwords must match.");
+  };
+
+  const signIn = run(async (f) => {
+    await signInWithPassword(text(f, "email"), text(f, "password"), f.has("remember"));
+    await openAccount();
   });
-  const finish = run(async () => {
-    const v = code.trim();
-    if (/^https?:\/\//.test(v)) await signInFrom(v);
-    else await verifyCode(email, v);
-    await openAccount(forAdminPassword);
+  const create = run(async (f) => {
+    matching(f);
+    const result = await signUpWithPassword(text(f, "email"), text(f, "password"), f.has("remember"));
+    if (result === "signed-in") return openAccount();
+    setSentTo({ email: text(f, "email").trim(), why: "confirm" });
+    setMode("sent");
   });
+  const forgot = run(async (f) => {
+    await sendPasswordReset(text(f, "email"));
+    setSentTo({ email: text(f, "email").trim(), why: "reset" });
+    setMode("sent");
+  });
+  const newPassword = run(async (f) => {
+    matching(f);
+    await setPassword(text(f, "password"));
+    await openAccount();
+  });
+
+  const email = <label><span>Email</span><input type="email" name="email" autoComplete="username" required /></label>;
+  const remember = (
+    <label className="signin__remember">
+      <input type="checkbox" name="remember" defaultChecked />
+      <span>Remember me on this browser</span>
+    </label>
+  );
+  const choose = (
+    <>
+      <label><span>Password</span><input type="password" name="password" autoComplete="new-password" minLength={8} required /></label>
+      <label><span>Confirm password</span><input type="password" name="confirm" autoComplete="new-password" minLength={8} required /></label>
+      <p className="muted signin__small">At least 8 characters.</p>
+    </>
+  );
 
   return (
     <Shell>
       <div className="signin">
-        <h1 className="signin__title">{forAdminPassword ? "Set or reset your admin password" : "Sign in"}</h1>
-        <p className="muted">{forAdminPassword ? "Verify your admin email to choose a password." : "New here? Same steps: we make your account the first time."}</p>
-        {!sent ? (
-          <form onSubmit={send} className="signin__form">
-            <label>
-              <span>Email</span>
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <button className="btn btn--green btn--pill" disabled={busy}>Send sign-in email</button>
-          </form>
-        ) : (
-          <form onSubmit={finish} className="signin__form">
-            <p>We sent a sign-in email to <strong>{email}</strong>. It can take a minute (check Junk).</p>
-            <label>
-              <span>Code or sign-in link</span>
-              <input autoComplete="one-time-code" placeholder="Enter a code or paste the link" value={code} onChange={(e) => setCode(e.target.value)} />
-            </label>
-            <button className="btn btn--green btn--pill" disabled={busy || !code.trim()}>Sign in</button>
-            <p className="muted signin__small">Open the email link in this browser, or copy it and paste it above. If the email contains a code, you can enter it here.</p>
-            <button type="button" className="signin__link" onClick={() => { setSent(false); setCode(""); }}>Use a different email</button>
+        <h1 className="signin__title">{TITLES[mode]}</h1>
+
+        {mode === "signin" && (
+          <form className="signin__form" onSubmit={signIn}>
+            {email}
+            <label><span>Password</span><input type="password" name="password" autoComplete="current-password" required /></label>
+            {remember}
+            <button className="btn btn--green btn--pill" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           </form>
         )}
+
+        {mode === "create" && (
+          <form className="signin__form" onSubmit={create}>
+            {email}
+            {choose}
+            {remember}
+            <button className="btn btn--green btn--pill" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
+          </form>
+        )}
+
+        {mode === "forgot" && (
+          <form className="signin__form" onSubmit={forgot}>
+            <p className="muted">We'll email you a link to choose a new password.</p>
+            {email}
+            <button className="btn btn--green btn--pill" disabled={busy}>{busy ? "Sending…" : "Email me a reset link"}</button>
+          </form>
+        )}
+
+        {mode === "sent" && (
+          <p>
+            {sentTo.why === "confirm"
+              ? <>To finish creating your account, open the confirmation link we sent to <strong>{sentTo.email}</strong> on this device. It can take a minute (check Junk).</>
+              : <>If <strong>{sentTo.email}</strong> has an account, a reset link is on its way. Open it on this device to choose a new password.</>}
+          </p>
+        )}
+
+        {mode === "new-password" && (
+          <form className="signin__form" onSubmit={newPassword}>
+            {choose}
+            <button className="btn btn--green btn--pill" disabled={busy}>{busy ? "Saving…" : "Save password"}</button>
+          </form>
+        )}
+
         {error && <p className="signin__error" role="alert">{error}</p>}
-        <Link href="/admin/gifts" className="signin__link">Gift admin sign-in</Link>
+
+        <div className="signin__links">
+          {mode === "signin" && <>
+            <button type="button" className="signin__link" onClick={() => go("create")}>New here? Create an account</button>
+            <button type="button" className="signin__link" onClick={() => go("forgot")}>Forgot password?</button>
+          </>}
+          {mode !== "signin" && mode !== "new-password" && (
+            <button type="button" className="signin__link" onClick={() => go("signin")}>Back to sign in</button>
+          )}
+        </div>
       </div>
     </Shell>
   );

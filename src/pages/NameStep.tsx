@@ -30,7 +30,7 @@ export function NameStep() {
     <div className="auth">
       <div className="auth__card">
         <div className="auth__art">
-          <BackBar href="/start" />
+          <BackBar href="/" />
           <img src="/hero-gift.webp" alt="" width={720} height={620} className="auth__gift" />
         </div>
         <div className="auth__body">

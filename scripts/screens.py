@@ -98,7 +98,7 @@ with sync_playwright() as pw:
 
         # 1-3 on a fresh device
         c = b.new_context(**opts); p = c.new_page(); watch(p)
-        p.goto(BASE + "/"); p.wait_for_url("**/start"); p.wait_for_selector(".splash__actions")
+        p.goto(BASE + "/"); p.wait_for_selector(".splash__actions")
         snap(p, "01-splash", full=False)
         p.get_by_role("button", name="Have a link? Paste it").click(); p.wait_for_selector(".sheet .open-link")
         snap(p, "01b-paste-link", full=False)
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
 
         # 4-13 on German's device
         c = b.new_context(**opts); c.add_init_script(SEED); p = c.new_page(); watch(p)
-        p.goto(BASE + "/"); p.wait_for_selector(".hx-row"); snap(p, "04-home")
+        p.goto(BASE + "/home"); p.wait_for_selector(".hx-row"); snap(p, "04-home")
         p.get_by_role("link", name="Create New Exchange").click(); p.wait_for_selector(".tiles")
         snap(p, "05-occasion")
         nxt = lambda: p.locator(".wizard__foot .btn").click()

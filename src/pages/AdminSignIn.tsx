@@ -43,7 +43,7 @@ export function AdminSignIn() {
           <button className="btn btn--green btn--pill" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         </form>
         {error && <p className="signin__error" role="alert">{error}</p>}
-        <Link href="/signin?next=admin-password" className="signin__link">Set or reset your password</Link>
+        <Link href="/signin?mode=forgot" className="signin__link">Forgot password?</Link>
       </div>
     </Shell>
   );

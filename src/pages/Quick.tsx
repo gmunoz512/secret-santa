@@ -54,7 +54,7 @@ export function Quick() {
     <Shell chrome="bare">
       <div className="wizard">
         <form className="wizard__card" onSubmit={submit}>
-          <div className="wizard__top"><BackBar href="/" label="Home" /></div>
+          <div className="wizard__top"><BackBar href="/home" label="Home" /></div>
           <h1 className="flow-title wizard__title">Quick Start Secret Santa</h1>
           <p className="wizard__lede">A few fields, then share the link. You can add a theme, restrictions or a schedule later.</p>
           <div className="wizard__body form-stack">

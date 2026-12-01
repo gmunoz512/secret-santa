@@ -23,7 +23,7 @@ export function Welcome() {
     <div className="welcome-screen">
       <div className="welcome-screen__card">
         <CornerRibbon className="corner-ribbon" />
-        <BackBar href="/" label="Home" />
+        <BackBar href="/home" label="Home" />
         <h1 className="flow-title welcome-screen__title">
           Welcome to <span className="nowrap">Santaclo! <span aria-hidden="true">✨</span></span>
         </h1>
@@ -39,7 +39,7 @@ export function Welcome() {
         <Link href="/new/occasion" className="btn btn--red btn--large btn--pill btn--block">
           Create an Exchange
         </Link>
-        <Link href="/" className="welcome-screen__later">Maybe later</Link>
+        <Link href="/home" className="welcome-screen__later">Maybe later</Link>
       </div>
     </div>
   );
