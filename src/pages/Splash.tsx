@@ -20,7 +20,7 @@ export function Splash() {
           <span>Secret Santa, <em>sorted.</em></span>
         </div>
         <div className="splash__intro">
-          <h1>Santaclo.</h1>
+          <h1>Santacl<span className="splash__logo-accent">o</span><span className="splash__logo-period">.</span></h1>
           <div className="splash__ornament" aria-hidden="true">
             <Bow className="splash__ornament-bow" />
           </div>
