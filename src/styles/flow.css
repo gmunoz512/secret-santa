@@ -200,39 +200,18 @@ select.ffield__input { padding-right: 40px; }
   background: currentColor;
 }
 .splash__ornament-bow { width: 33px; height: 24px; }
-.splash__intro h1 {
-  color: #10341c;
-  font-family: var(--font-display);
-  font-size: clamp(2.75rem, 21vw, 6rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.98;
-  white-space: nowrap;
-  text-shadow: 0 -0.015em 0.015em #a1b69a, 0 0.018em 0.014em #06170c,
-    0 0.045em 0.065em rgb(13 47 21 / 0.52);
-}
-.splash__logo-accent { position: relative; }
-.splash__logo-accent::after {
-  content: "";
-  position: absolute;
-  top: 0.17em;
-  left: 0.56em;
-  width: 0.082em;
-  height: 0.21em;
-  border-radius: 72% 65% 55% 15%;
-  background: linear-gradient(110deg, #ed7974, #b3131b 46%, #71090f);
-  transform: rotate(35deg);
-}
-.splash__logo-period {
-  color: #a40d17;
-  text-shadow: 0 -0.015em 0.015em #f8877b, 0 0.018em 0.014em #56060b,
-    0 0.045em 0.065em rgb(103 15 19 / 0.4);
-}
+.splash__intro h1 img { width: 100%; height: auto; }
 @media (max-width: 959px) {
-  .splash {
-    background:
-      url("/img/splash-ribbon.webp") left bottom / 125px auto no-repeat,
-      radial-gradient(ellipse at 50% 40%, #fffbf3 20%, #f4e9db 100%);
+  .splash { position: relative; padding-bottom: max(44px, env(safe-area-inset-bottom)); }
+  .splash::after {
+    content: "";
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 125px;
+    aspect-ratio: 1862 / 845;
+    background: url("/img/splash-ribbon.webp") center / contain no-repeat;
+    transform: rotate(180deg);
+    pointer-events: none;
   }
 }
 .splash__details { grid-area: details; display: grid; gap: 20px; }
@@ -326,7 +305,6 @@ select.ffield__input { padding-right: 40px; }
   .splash__intro { align-self: end; }
   .splash__ornament { margin-top: 18px; }
   .splash__ornament-bow { width: 43px; height: 33px; }
-  .splash__intro h1 { font-size: clamp(3.5rem, 7.35vw, 6.6rem); }
   .splash__details { align-self: start; gap: 24px; width: min(100%, 444px); }
   .splash__details p { margin: 0; text-align: left; font-size: clamp(1rem, 1.45vw, 1.24rem); }
   .splash__actions { margin-inline: 0; }
