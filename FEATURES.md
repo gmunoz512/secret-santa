@@ -32,7 +32,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/settings` | Your name, "On another phone or computer" (paste your private link), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
-| | `/signin` | Email + 6-digit code sign-in / sign-up (reached from the avatar menu) | `src/pages/SignIn.tsx`, `src/auth/session.ts` |
+| | `/signin` | Email link or code sign-in / sign-up (reached from the avatar menu) | `src/pages/SignIn.tsx`, `src/auth/session.ts` |
 | | `/admin/gifts` | German's gift admin (unlinked; 404 for everyone else; see README "Gift admin") | `src/pages/AdminEntry.tsx`, `src/admin/` |
 | | anything else | "Nothing under this tree" 404 (also bad and used links) | `src/pages/NotFound.tsx` |
 
@@ -98,7 +98,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## No accounts
 
-Signing in is optional (avatar menu → Sign in; email + code). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get "Gift admin". You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email link or code). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get "Gift admin". You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 

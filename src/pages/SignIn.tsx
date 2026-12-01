@@ -1,16 +1,31 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
-import { sendCode, signInFrom, verifyCode } from "../auth/session";
+import { finishEmailSignIn, isEmailSignInReturn, sendSignInEmail, signInFrom, verifyCode } from "../auth/session";
 import { navigate } from "../lib/router";
+import { markOnboarded } from "../lib/saved";
 import { syncAccountExchanges } from "../auth/account";
 
-/** /signin: email, then the 6-digit code from the email, on the same page. New emails get an account. */
+async function openAccount() {
+  markOnboarded();
+  await syncAccountExchanges();
+  navigate("/", { replace: true });
+}
+
 export function SignIn() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(isEmailSignInReturn);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const callback = finishEmailSignIn();
+    if (!callback) return;
+    void callback.then(openAccount).catch((err: Error) => {
+      setError(err.message);
+      setBusy(false);
+    });
+  }, []);
 
   const run = (fn: () => Promise<void>) => async (e: FormEvent) => {
     e.preventDefault();
@@ -25,15 +40,14 @@ export function SignIn() {
     }
   };
   const send = run(async () => {
-    await sendCode(email);
+    await sendSignInEmail(email);
     setSent(true);
   });
   const finish = run(async () => {
     const v = code.trim();
     if (/^https?:\/\//.test(v)) await signInFrom(v);
     else await verifyCode(email, v);
-    await syncAccountExchanges();
-    navigate("/", { replace: true });
+    await openAccount();
   });
 
   return (
@@ -47,17 +61,17 @@ export function SignIn() {
               <span>Email</span>
               <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
-            <button className="btn btn--green btn--pill" disabled={busy}>Email me a code</button>
+            <button className="btn btn--green btn--pill" disabled={busy}>Send sign-in email</button>
           </form>
         ) : (
           <form onSubmit={finish} className="signin__form">
-            <p>We emailed a code to <strong>{email}</strong>. It can take a minute (check Junk).</p>
+            <p>We sent a sign-in email to <strong>{email}</strong>. It can take a minute (check Junk).</p>
             <label>
-              <span>Code</span>
-              <input autoComplete="one-time-code" inputMode="numeric" placeholder="6-digit code" value={code} onChange={(e) => setCode(e.target.value)} />
+              <span>Code or sign-in link</span>
+              <input autoComplete="one-time-code" placeholder="Enter a code or paste the link" value={code} onChange={(e) => setCode(e.target.value)} />
             </label>
             <button className="btn btn--green btn--pill" disabled={busy || !code.trim()}>Sign in</button>
-            <p className="muted signin__small">No code in the email? Press and hold its link, choose Copy, and paste it in the box instead.</p>
+            <p className="muted signin__small">Open the email link in this browser, or copy it and paste it above. If the email contains a code, you can enter it here.</p>
             <button type="button" className="signin__link" onClick={() => { setSent(false); setCode(""); }}>Use a different email</button>
           </form>
         )}
