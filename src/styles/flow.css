@@ -256,45 +256,32 @@ select.ffield__input { padding-right: 40px; }
 .home__hi { font-family: var(--font-display); font-weight: 600; font-size: 2.16rem; color: var(--green); line-height: 1.1; letter-spacing: -0.01em; }
 .home__hello .muted { font-size: 1.04rem; color: #6f6a62; }
 .home__hello--festive {
-  align-content: center;
-  justify-items: start;
-  gap: 8px;
-  min-height: 158px;
-  padding: 20px 38% 20px 20px;
+  position: relative;
+  aspect-ratio: 1610 / 977;
   border-radius: 22px;
-  background:
-    linear-gradient(90deg, #152c20 36%, transparent 75%),
-    url("/img/theme-giftbox-sm.webp") right center / auto 108% no-repeat,
-    #152c20;
-}
-.home__hello--festive .home__hi {
-  color: #fff5e4;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 9.5vw, 3rem);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  background: #10291c url("/img/home-holiday-mobile.webp") center / cover no-repeat;
 }
 .home__hello--festive .muted {
-  max-width: 24rem;
-  color: #e9dfcd;
-  font-size: 0.9rem;
+  position: absolute;
+  top: 67%;
+  left: 8%;
+  max-width: 56%;
+  color: #fff5e4;
+  font-size: clamp(0.75rem, 3.6vw, 0.95rem);
   line-height: 1.4;
 }
 @media (min-width: 960px) {
   .home__hello--festive {
-    min-height: 219px;
-    padding: 32px 42% 32px 34px;
+    aspect-ratio: 2042 / 770;
     border-radius: 26px;
-    background-image:
-      linear-gradient(90deg, #152c20 66%, transparent 83%),
-      url("/img/theme-giftbox.webp");
-    background-size: auto, auto 110%;
-    background-position: left center, right center;
+    background-image: url("/img/home-holiday.webp");
   }
-  .home__hello--festive .home__hi { font-size: 4.25rem; }
-  .home__hello--festive .muted { font-size: 1rem; }
+  .home__hello--festive .muted {
+    top: 74%;
+    left: 5%;
+    max-width: 59%;
+    font-size: clamp(0.9rem, 1.2vw, 1.08rem);
+  }
 }
 .home__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 9px -1px 0; }
 
