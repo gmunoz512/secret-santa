@@ -32,6 +32,7 @@ export function Splash() {
             <Link href="/signin" className="welcome-reference__target welcome-reference__signin">Sign in</Link>
             <button type="button" className="welcome-reference__target welcome-reference__paste" onClick={() => setPasting(true)}>Have a link? Paste it</button>
             <button type="button" className="welcome-reference__target welcome-reference__lost" onClick={() => setLost(true)}>Lost your link?</button>
+            <em className="welcome-reference__lost-joke">Po te jodite</em>
           </div>
         </div>
       ) : <div className="entry-screen__frame">
@@ -47,7 +48,7 @@ export function Splash() {
             <div className="entry-screen__links">
               <button type="button" onClick={() => setPasting(true)}><Icon name="link" size={19} /> Have a link? Paste it</button>
               <span aria-hidden="true" className="entry-screen__divider" />
-              <button type="button" onClick={() => setLost(true)}>Lost your link?</button>
+              <button type="button" className="entry-screen__lost" onClick={() => setLost(true)}><span>Lost your link?</span><em>Po te jodite</em></button>
             </div>
           </div>
         </div>

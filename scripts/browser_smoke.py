@@ -79,6 +79,8 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Santacló. Secret Santa")).to_be_visible()
     expect(page.get_by_role("button", name="Have a link? Paste it")).to_be_visible()
     expect(page.locator(".welcome-reference__art img")).to_have_js_property("naturalWidth", 780)
+    expect(page.locator(".welcome-reference__lost-joke")).to_have_text("Po te jodite")
+    expect(page.locator(".welcome-reference__lost-joke")).to_have_css("font-style", "italic")
     assert page.locator(".welcome-reference").evaluate("(el) => Math.abs(el.clientWidth / el.clientHeight - 2/3) < 0.01"), "Approved artwork must keep its aspect ratio"
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", "#04170d")
     if size["width"] < 960:
