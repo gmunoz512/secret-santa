@@ -21,8 +21,8 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
 | 4 | `/home` | Home (mockup v3; the Home tab, brand logo and post-sign-in destination): festive banner for all users, verified membership-name greeting for signed-in users, prioritized exchange rows (active/upcoming before past), then glass Create New Exchange and Quick Start cards; invite/private-link access and load/retry states | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
-| 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
-| 12 | `/ready/:token` | All Set: summary card, Invite Participants (share sheet / copy), View Exchange | `src/pages/Ready.tsx` |
+| 5–11 | `/new/:step` | Christmas-only wizard: `details`, `draw`, `note`, `theme` (old setup URLs redirect safely) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
+| 12 | `/ready/:token` | All Set: verified summary, Invite Participants (share sheet / copy), Manage People & Restrictions, View Exchange; loading and recovery on failure | `src/pages/Ready.tsx` |
 | 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |
 | 15 | `/wishes` | My Wishlist: My List / Gift Ideas tabs, exchange picker, `+` adds an item. `#<token>` preselects an exchange, `?add=1` opens the add sheet. Gift Ideas = your giftee's wishlist (once revealed) + four Gift Guide picks in the exchange's budget | `src/pages/Wishes.tsx` |
 | | `/gifts` | Gift Guide (Amazon affiliate): search, Shop by Category chips, Top Gift Guides budget cards, Shop by Brand, Wish of the Week, product tiles with View on Amazon + Add to my wishlist, disclosure + "Read more" sheet. Filters live in the URL (`?q=&cat=&budget=&brand=`) | `src/pages/GiftGuide.tsx`, `src/components/gifts.tsx`, `src/lib/gifts/` |
@@ -40,16 +40,13 @@ Moved: `/groups` → `/exchanges`, `/ideas` → `/gifts`, `/new` → `/new/occas
 
 ## Wizard (screens 5–11)
 
-State lives in `sessionStorage` (`santaclaude:wizard`), so a refresh keeps your place. The exchange is created when you leave **Details**; later steps edit it.
+State lives in `sessionStorage` (`santaclaude:wizard`). Returning to unfinished setup offers Resume setup or Start a new exchange. New exchanges are Christmas-only and created at final **Create Exchange** confirmation. Existing exchanges keep their occasion and links. A returned token is saved before scheduling, so a scheduling failure resumes the same exchange. Participants and restrictions are managed after creation.
 
 | Step | What it does |
 | --- | --- |
-| Occasion | Photo tiles: Christmas, Hanukkah, Halloween, Thanksgiving, New Year's Eve, Other. Sets the default name and date |
 | Details | Exchange name, date, budget (preset list + no budget), your name if the device doesn't know it |
 | When to draw | "Draw names now" (you press Draw on the exchange page once people are in) or "Schedule a draw" (date + time, at least a minute ahead) |
-| Restrictions | Add people by name (each gets a one-time personal link), rename them inline, and keep pairs apart |
 | Note | Up to 250 characters, shown on the invite and exchange page |
-| Invite | Email (mailto), Copy link, QR code sheet (save PNG / copy), Message (native share sheet or `sms:`), plus each added person's personal link |
 | Theme | Gift box, Ornaments, Snowy trees, Red wrapping, Warm lights, Cozy knit. Drives the banner on the invite and exchange page |
 
 ## Exchange page sections (`/p/:token/<section>`)
@@ -86,7 +83,7 @@ Title, link, price, notes, max 30. When an item has a link, `link-preview` fetch
 
 ## Renaming people (`EditableName` in `src/components/flow.tsx`, `src/lib/names.ts`)
 
-Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape cancels. Used in the wizard's Restrictions step, Manage Participants (before and after the draw) and Participants. The field checks for empty, over 60 characters and duplicate names (ignoring case and spaces) before saving; `rename_person` enforces the same rules and who may rename whom. Links, restrictions, matches and messages are keyed by id, so nothing else changes.
+Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape cancels. Used in Manage Participants (before and after the draw) and Participants. The field checks for empty, over 60 characters and duplicate names (ignoring case and spaces) before saving; `rename_person` enforces the same rules and who may rename whom. Links, restrictions, matches and messages are keyed by id, so nothing else changes.
 
 ## Private links by email or text (`src/components/ContactField.tsx`, `Delivery.tsx`, `LostLink.tsx`)
 
@@ -111,7 +108,7 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
 1. Fresh device: splash → What's Your Name? → Continue as guest → Welcome, or optional account creation/sign-in.
-2. Wizard: occasion → details → draw → add someone by name, rename them, + restriction → note → invite (copy link, QR, personal link) → theme → All Set → exchange page.
+2. Wizard: details → draw → note → theme → Create Exchange → All Set → manage participants, restrictions and invites on the exchange page.
 3. Friends open the invite (theme banner, note), join with a name; duplicates are rejected.
 4. The person added by name opens their one-time `/claim/` link; it can't be used twice.
 5. Wishlists: add (with product photo from the link), edit, remove.

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
 import { BackBar } from "../components/flow";
@@ -14,13 +14,14 @@ import { getDisplayName, remember, setDisplayName } from "../lib/saved";
 export function Quick() {
   const today = new Date();
   const [form, setForm] = useState({
-    name: defaultExchangeName("christmas", today.getFullYear()),
+    name: defaultExchangeName("christmas", Number(defaultDate("christmas", today).slice(0, 4))),
     date: defaultDate("christmas", today),
     budget: "$50",
     me: getDisplayName(),
   });
   const [contact, setContact] = useState(emptyContact);
   const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -29,11 +30,16 @@ export function Quick() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (lock.current) return;
+    if (!form.name.trim() || !form.me.trim()) { setError("Enter an exchange name and your name."); return; }
+    const localToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+    if (form.date && form.date < localToday) { setError("Pick an exchange date that hasn't passed yet."); return; }
     const c = checkContact(contact, true);
     if (!c.ok) {
       setError(c.error);
       return;
     }
+    lock.current = true;
     setBusy(true);
     setError("");
     try {
@@ -45,7 +51,8 @@ export function Quick() {
       if (!getDisplayName()) setDisplayName(form.me);
       navigate(`/ready/${r.token}`, { replace: true });
     } catch (err) {
-      setError((err as Error).message);
+      setError((err as Error).message + " If creation may have succeeded, check your private-link email or text before retrying.");
+      lock.current = false;
       setBusy(false);
     }
   };

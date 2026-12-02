@@ -828,3 +828,6 @@ button.wish-row__main { cursor: pointer; }
       max(40px, env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));
   }
 }
+
+/* A disabled fieldset keeps final creation inputs stable while saving. */
+.wizard__fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }

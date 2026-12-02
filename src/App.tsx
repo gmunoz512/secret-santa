@@ -62,7 +62,7 @@ function Routes() {
   if (path === "/admin/gifts") return <AdminEntry />;
   if (path === "/signin") return <SignIn />;
   if (wizard) return <Wizard step={wizard[1]} />;
-  if (ready) return <Ready token={ready[1]} />;
+  if (ready) return <Ready key={ready[1]} token={ready[1]} />;
   if (join) return <Join code={join[1]} />;
   if (claim) return <Claim code={claim[1]} />;
   if (person) {

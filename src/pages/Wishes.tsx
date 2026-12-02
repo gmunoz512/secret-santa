@@ -13,6 +13,8 @@ import type { MyView } from "../lib/types";
 /** Screen 15: My Wishlist, with Gift Ideas for the person you're buying for. */
 export function Wishes({ initialTab, startAdding = false }: { initialTab: string | null; startAdding?: boolean }) {
   const { groups, reload } = useGroups();
+  const offline = (groups ?? []).some((g) => g.state === "offline");
+  const missing = (groups ?? []).some((g) => g.state === "gone");
   const mine = (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
   const [tab, setTab] = useState<"list" | "ideas">(initialTab === "ideas" ? "ideas" : "list");
   const [picked, setPicked] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
@@ -38,7 +40,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         </div>
 
         {groups === null && <p className="muted loading">Loading your wishlists…</p>}
-        {groups !== null && mine.length === 0 && (
+        {groups !== null && mine.length === 0 && !offline && !missing && (
           <div className="empty-card">
             <span className="group-card__icon"><Icon name="heart" size={24} /></span>
             <div>
@@ -49,6 +51,11 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
           </div>
         )}
 
+      {(offline || missing) && <div className="empty-card" role="status">
+        <p className="muted">{offline ? "Some exchanges could not be loaded. Check your connection and try again." : "Some saved links no longer work."}</p>
+        {offline && <button type="button" className="btn btn--outline btn--pill" onClick={() => void reload()}>Try again</button>}
+        <Link href="/exchanges" className="see-all">Manage saved exchanges</Link>
+      </div>}
         {mine.length > 1 && (
           <div className="pick-row" role="radiogroup" aria-label="Exchange">
             {mine.map((g) => (

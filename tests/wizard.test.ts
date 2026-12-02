@@ -11,7 +11,7 @@ describe("wizard defaults", () => {
     expect(s.date).toBe("2026-12-25");
     expect(s.budget).toBe("$50");
     expect(s.drawMode).toBe("now");
-    expect(STEPS).toHaveLength(7);
+    expect(STEPS).toEqual(["details", "draw", "note", "theme"]);
   });
 
   it("knows the next date for each occasion", () => {
@@ -25,14 +25,9 @@ describe("wizard defaults", () => {
 });
 
 describe("wizard reducer", () => {
-  it("renames the exchange with the occasion until the name is edited", () => {
-    let s = initialState(today, "German");
-    s = reducer(s, { type: "occasion", occasion: "hanukkah", today });
-    expect(s.name).toBe("Hanukkah Gift Exchange 2026");
-    s = reducer(s, { type: "set", patch: { name: "Office swap" } });
-    s = reducer(s, { type: "occasion", occasion: "newyear", today });
-    expect(s.name).toBe("Office swap");
-    expect(s.date).toBe("2026-12-31");
+  it("starts fresh with Christmas defaults", () => {
+    const s = reducer(initialState(today), { type: "set", patch: { name: "Old draft" } });
+    expect(reducer(s, { type: "reset", state: initialState(today) }).name).toBe("Christmas Gift Exchange 2026");
   });
 
   it("caps the note at the counter's limit", () => {
@@ -40,12 +35,13 @@ describe("wizard reducer", () => {
     expect(s.note).toHaveLength(NOTE_MAX);
   });
 
-  it("only opens later steps once the exchange exists", () => {
-    let s = initialState(today, "German");
-    expect(canOpen("details", s)).toBe(true);
-    expect(canOpen("restrictions", s)).toBe(false);
-    s = reducer(s, { type: "created", token: "t".repeat(24), inviteCode: "abcd2345" });
-    expect(canOpen("theme", s)).toBe(true);
+  it("opens later steps after validation without creating an exchange", () => {
+    const s = initialState(today, "German");
+    expect(canOpen("details", s, today)).toBe(true);
+    expect(canOpen("draw", s, today)).toBe(false);
+    const valid = {...s, contact: { kind: "email" as const, text: "g@example.com", country: "US" }};
+    expect(canOpen("theme", valid, today)).toBe(true);
+    expect(valid.token).toBeNull();
   });
 });
 

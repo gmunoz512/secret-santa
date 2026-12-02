@@ -3,13 +3,13 @@
 Usage: python3 scripts/e2e_flow.py <base_url> <out_dir>
 
 Fresh device -> splash -> "What's your name?" -> welcome -> the 7-step
-wizard (Hanukkah, Snowy trees theme, one person added by name and renamed) ->
+wizard (Christmas, Snowy trees theme) ->
 All Set -> exchange page. Three people join by invite link, one claims the
 organizer's personal link, wishlists are made (with a product photo found by
 link-preview), a restriction is added, names are drawn, every match is
 checked, anonymous messages go both ways, and names are edited after the
 draw (a participant renames themselves) without
-changing any match. No accounts anywhere. Saves screenshots on the way.
+changing any match. Guest journey remains available. Saves screenshots on the way.
 """
 import re, sys, time
 from pathlib import Path
@@ -40,36 +40,24 @@ def token_of(page):
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     stamp = time.strftime("%H%M%S")
-    title = f"Munoz family Hanukkah {stamp}"
+    title = f"Test Christmas {stamp}"
 
     # --- Organizer, fresh desktop: splash -> wizard -> All Set ---
     org = ctx(b, DESK)
     org.goto(BASE + "/"); org.wait_for_selector(".splash__actions"); shot(org, "desktop-01-splash", full=False)
     org.get_by_role("link", name="Get Started").click()
     expect(org.get_by_role("heading", name="What's Your Name?")).to_be_visible()
-    assert org.get_by_text(re.compile("Sign up|Log in|Continue with (Apple|Google)")).count() == 0, "account UI still present"
-    org.fill("#your-name", "German"); org.get_by_role("button", name="Continue").click()
+    expect(org.get_by_role("link", name="Create an account")).to_be_visible()
+    org.fill("#your-name", "German"); org.get_by_role("button", name="Continue as guest").click()
     expect(org.get_by_role("heading", name=re.compile("Welcome to"))).to_be_visible()
     org.get_by_role("link", name="Create an Exchange").click()
     nxt = lambda: org.locator(".wizard__foot .btn").click()
-    org.get_by_role("radio", name="Hanukkah").click(); nxt()
     org.get_by_label("Exchange Name").fill(title)
     nxt(); expect(org.get_by_role("alert")).to_contain_text("email")  # the organizer's own contact is required
     org.get_by_label("Your email").fill("german.e2e@example.com")
     shot(org, "desktop-02-wizard-details"); nxt()
     expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
-    org.fill("#add-person", "Dee Lee"); org.locator(".add-person button").click()
-    expect(org.locator(".people-list__name", has_text="Dee Lee")).to_be_visible()
-    expect(org.get_by_role("button", name="Rename Dee Lee")).to_have_count(0)
-    nxt()
-    org.locator(".note-box textarea").fill("We'll swap on the last night. Homemade gifts count!"); nxt()
-    invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
-    invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
-    org.locator(".row-item", has_text="Dee Lee").click()
-    claim_url = org.evaluate("navigator.clipboard.readText()")
-    assert "/claim/" in claim_url, claim_url
-    print("invite", invite_url, "claim", claim_url)
-    nxt()
+    org.locator(".note-box textarea").fill("We'll swap on Christmas. Homemade gifts count!"); nxt()
     org.get_by_role("radio", name="Snowy trees").click(); nxt()
     org.wait_for_url(re.compile(r"/ready/")); expect(org.get_by_role("heading", name="All Set!")).to_be_visible()
     shot(org, "desktop-03-all-set")
@@ -78,6 +66,16 @@ with sync_playwright() as pw:
     expect(org.locator(".xcard")).to_contain_text(title)
     expect(org.locator(".xcard img").first).to_have_attribute("src", re.compile("theme-snow"))
     shot(org, "desktop-04-exchange-setup")
+    org.goto(org_url + "/manage")
+    org.fill("#manage-add", "Dee Lee"); org.locator(".add-person button").click()
+    expect(org.locator(".people-list__name", has_text="Dee Lee")).to_be_visible()
+    expect(org.get_by_role("button", name="Rename Dee Lee")).to_have_count(0)
+    org.goto(org_url + "/invite")
+    invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
+    invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
+    org.locator(".row-item", has_text="Dee Lee").click()
+    claim_url = org.evaluate("navigator.clipboard.readText()")
+    assert "/claim/" in claim_url
 
     # --- Guests join on phones; Dee claims her personal link ---
     people = {}
