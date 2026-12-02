@@ -73,8 +73,7 @@
 .gg-spot__pitch { font-size: 0.95rem; opacity: 0.85; }
 .gg-spot .gg-card__price strong { color: #fbf4e6; }
 .gg-spot .gg-card__price span { color: var(--gold-soft); }
-.gg-spot .btn--green { background: #fbf4e6; border-color: #fbf4e6; color: var(--green-deep); }
-.gg-spot .btn--green:hover:not(:disabled) { background: #fff; border-color: #fff; }
+.gg-spot .btn--green { border-color: var(--gold-soft); }
 .gg-spot .gg-wish { background: transparent; border-color: rgb(243 234 216 / 0.55); color: #fbf4e6; }
 
 /* Results */

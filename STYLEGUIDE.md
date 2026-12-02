@@ -1,7 +1,7 @@
 # Style guide
 
 Santaclo follows German's mockup: a dark forest-green sidebar on desktop, warm
-cream paper for content, ribbon red for the one action that matters, and muted
+cream paper for content, ribbon red and pine green for filled actions, and muted
 gold line art. Festive through materials (kraft paper, satin ribbon, pine), not
 clip-art.
 
@@ -35,7 +35,7 @@ green sidebar with the same items, Settings at the foot, faint gold gift line ar
 | `--sand` | `#F1E6D3` | Icon tiles, tab track, hover |
 | `--line` / `--line-strong` | `#E4D9C6` / `#D6C8B0` | Card borders, dividers / outlined buttons |
 | `--green` / `--green-2` / `--green-deep` | `#1F3D2B` / `#2B5139` / `#162C1F` | Sidebar, avatar, secondary filled buttons / active nav / headings |
-| `--red` / `--red-deep` | `#9B1C1F` / `#7E1518` | Primary action per screen (Draw names, See your match, Join, Create), bow, bell dot, active phone tab, hero underline |
+| `--red` / `--red-deep` | `#9B1C1F` / `#7E1518` | Filled actions where appropriate (Draw names, See your match, Join, Create), bow, bell dot, active phone tab, hero underline |
 | `--gold` / `--gold-soft` | `#B8975A` / `#D8C39A` | Line art, twine, focus ring, note rule |
 | `--ink` / `--muted` | `#1F2A22` / `#6B6F63` | Text / secondary text |
 
@@ -73,7 +73,10 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 ## Shape and depth
 
 - Radius: 10px small controls, 12px buttons and inputs, 14px icon tiles and menus, 20px cards and panels, pills fully round.
-- Shadows are soft and warm (`--shadow-card`, `--shadow-pop`). Only cards, the group header, the draw panel and popovers get a shadow.
+- Shadows are soft and warm (`--shadow-card`, `--shadow-pop`). Filled red/green buttons and primary action cards share the home card's reflective glass treatment; cream surfaces, outline controls and status pills stay restrained.
+- Shared `--glass-red` and `--glass-green` gradients, rim and shadow tokens in app.css are the single source of truth for filled actions. Either color may be chosen to suit the screen. Red/green round actions use the same materials at a smaller scale, with 44px touch targets. Disabled actions lose the glow; focus outlines stay visible; reduced motion removes press translation.
+- Phone Shell and standalone onboarding/confirmation pages respect all applicable safe-area insets. Keep the branded splash artwork and home holiday banner unchanged.
+- Brand wordmark: Santacló with a red period, retaining the existing serif and bow treatment. The sidebar uses a lighter red period against dark green; app name, links and storage identifiers remain Santaclo.
 
 ## Motion
 
