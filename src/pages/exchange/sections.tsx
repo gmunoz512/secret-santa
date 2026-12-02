@@ -132,7 +132,7 @@ export function ManageSection({ token, view, reload }: Props) {
           const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
           return (
             <li key={p.id} className="people-list__row">
-              <ProfilePhoto token={token} person={p} reload={reload} editable={me.is_organizer || p.id === me.id} />
+              <ProfilePhoto token={token} person={p} reload={reload} editable={me.is_organizer || p.id === me.id} allowSecret={me.is_organizer} />
               <EditableName
                 id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants} canEdit={admin || p.id === me.id}
                 sub={<>
@@ -334,6 +334,19 @@ export function LinkSection({ token, view, reload }: Props) {
 export function MatchSection({ token, view }: Props) {
   const { giftee, exchange } = view;
   const [revealed, setRevealed] = useState(() => isRevealed(token));
+  const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
+  const [revealError, setRevealError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const revealKey = giftee ? JSON.stringify([token, exchange.drawn_at, giftee.name]) : "";
+  useEffect(() => {
+    if (!revealed || !revealKey) return;
+    let current = true;
+    api.revealPhoto(token).then(photo => { if (current) { setSecret({ key: revealKey, photo }); setRevealError(""); } }).catch(() => {
+      if (current) { setSecret({ key: revealKey, photo: null }); setRevealError("Couldn't load the secret picture."); }
+    });
+    return () => { current = false; };
+  }, [token, revealKey, revealed, attempt]);
+  const ready = revealed && secret?.key === revealKey;
   if (!giftee) {
     return (
       <div className="match">
@@ -348,10 +361,12 @@ export function MatchSection({ token, view }: Props) {
   return (
     <div className="match">
       <div className="match__tag">
-        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={giftee.photo} />} from="From you, secretly" sealed={!revealed} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
+        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
       </div>
-      {revealed && <GiftPreparation view={view} />}
-      {revealed && (
+      {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
+      {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
+      {ready && <GiftPreparation view={view} />}
+      {ready && (
         <section className="section-stack">
           <h3 className="subhead">{first}'s wishlist</h3>
           {giftee.wishlist.length > 0 ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}

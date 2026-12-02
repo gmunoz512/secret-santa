@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
+    state = {"secret": None, "reveal_reads": 0, "photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -44,6 +44,20 @@ def run(browser, label, size):
             if fn == "create_exchange":
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
+            if fn == "get_participant_reveal_photo":
+                data = route.request.post_data_json
+                assert data["p_token"] == TOKEN
+                if data["p_id"] is None:
+                    assert state["drawn"], "Secret picture requested before draw"
+                    state["reveal_reads"] += 1
+                else:
+                    assert data["p_id"] == "test-member"
+                return route.fulfill(headers=headers, body=__import__("json").dumps(state["secret"]), content_type="application/json")
+            if fn == "set_participant_reveal_photo":
+                data = route.request.post_data_json
+                assert data["p_token"] == TOKEN and data["p_id"] == "test-member"
+                state["secret"] = data["p_photo"]
+                return route.fulfill(headers=headers, json=None)
             if fn == "set_participant_photo":
                 data = route.request.post_data_json
                 assert data["p_token"] == TOKEN and data["p_id"] == "test-member"
@@ -224,13 +238,25 @@ def run(browser, label, size):
     page.locator("input[type=file]").set_input_files({"name": "portrait.png", "mimeType": "image/png", "buffer": base64.b64decode(png)})
     expect(page.locator(".profile-photo__button img")).to_be_visible()
     assert state["photo"]
+    page.goto(BASE + "/p/" + TOKEN + "/manage")
+    page.get_by_role("button", name="Edit photo for Test Guest").click()
+    expect(page.get_by_role("button", name="Add secret picture")).to_be_visible()
+    secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
+    page.get_by_label("Upload secret picture for Test Guest").set_input_files({"name": "secret.png", "mimeType": "image/png", "buffer": base64.b64decode(secret_png)})
+    expect(page.get_by_role("button", name="Replace secret picture")).to_be_visible()
+    assert state["secret"] and state["secret"] != state["photo"]
+    page.keyboard.press("Escape")
+    expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
     page.goto(BASE + "/p/" + TOKEN + "/match")
     expect(page.get_by_role("button", name="Tap to see who you drew")).to_be_visible()
     expect(page.locator(".tag__portrait")).to_have_count(0)
+    assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
     page.get_by_role("button", name="Tap to see who you drew").click()
     expect(page.locator(".tag__name")).to_have_text("Secret Recipient")
     expect(page.locator(".tag__portrait img")).to_be_visible()
+    expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])
+    assert state["reveal_reads"] == 1
     fit(); shot("photo-match")
     state["drawn"] = False
     page.goto(BASE + "/p/" + TOKEN + "/profile")

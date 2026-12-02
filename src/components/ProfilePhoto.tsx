@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { Initial, Sheet } from "./flow";
 import { ErrorNote } from "./ui";
@@ -31,9 +31,9 @@ async function portrait(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function ProfilePhoto({ token, person, reload, editable }: {
+export function ProfilePhoto({ token, person, reload, editable, allowSecret = false }: {
   token: string; person: { id: string; name: string; photo?: string | null; is_organizer: boolean };
-  reload: () => Promise<void>; editable: boolean;
+  reload: () => Promise<void>; editable: boolean; allowSecret?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -59,7 +59,42 @@ export function ProfilePhoto({ token, person, reload, editable }: {
         <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Saving…" : person.photo ? "Replace photo" : "Choose photo"}</button>
         {person.photo && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={() => void save(null)}>Remove photo</button>}
         <ErrorNote>{error}</ErrorNote>
+        {allowSecret && open && <SecretPhotoEditor token={token} person={person} />}
       </div>
     </Sheet>
   </>;
+}
+
+/** Organizer-only controls; the secret photo is not in the normal view payload. */
+function SecretPhotoEditor({ token, person }: { token: string; person: { id: string; name: string } }) {
+  const [photo, setPhoto] = useState<string | null | undefined>(undefined);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let current = true;
+    api.revealPhoto(token, person.id).then(value => { if (current) setPhoto(value); }).catch(e => { if (current) setError((e as Error).message); });
+    return () => { current = false; };
+  }, [token, person.id, attempt]);
+  const save = async (file: File | null) => {
+    setBusy(true); setError("");
+    try {
+      const next = file ? await portrait(file) : null;
+      await api.setRevealPhoto(token, person.id, next);
+      setPhoto(next); toast(file ? "Secret picture saved" : "Secret picture removed");
+    } catch (e) { setError((e as Error).message || "Couldn't save the secret picture."); }
+    finally { setBusy(false); if (input.current) input.current.value = ""; }
+  };
+  return <section className="secret-photo section-stack">
+    <h3 className="subhead">Secret reveal picture</h3>
+    <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag.</p>
+    {photo && <Initial name={person.name} photo={photo} tone="gold" />}
+    {photo === undefined ? <>{error ? <button type="button" className="btn btn--outline btn--pill" onClick={() => { setError(""); setAttempt(a => a + 1); }}>Try again</button> : <p className="muted">Loading secret picture…</p>}</> : <>
+      <input ref={input} type="file" accept="image/*" className="visually-hidden" tabIndex={-1} aria-label={`Upload secret picture for ${person.name}`} disabled={busy} onChange={e => { const file = e.target.files?.[0]; if (file) void save(file); }} />
+      <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Saving…" : photo ? "Replace secret picture" : "Add secret picture"}</button>
+      {photo && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={() => void save(null)}>Remove secret picture</button>}
+    </>}
+    <ErrorNote>{error}</ErrorNote>
+  </section>;
 }
