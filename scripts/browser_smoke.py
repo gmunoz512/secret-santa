@@ -23,16 +23,24 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": []}
+    state = {"creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
             return route.continue_()
-        if url.path.startswith("/rest/v1/rpc/") or url.path.startswith("/functions/v1/"):
+        if url.path.startswith("/rest/v1/rpc/") or url.path.startswith("/functions/v1/") or url.path.startswith("/auth/v1/"):
             headers = {"access-control-allow-origin": BASE, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*"}
             if route.request.method == "OPTIONS":
                 return route.fulfill(status=204, headers=headers)
             fn = url.path.rsplit("/", 1)[-1]
+            if fn == "signup":
+                return route.fulfill(headers=headers, json={"id": "pending-user", "email": "pending@example.com"})
+            if fn == "resend":
+                assert route.request.post_data_json["code_challenge_method"] == "s256"
+                state["resends"] += 1
+                return route.fulfill(headers=headers, json={})
+            if fn == "token":
+                return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
             if fn == "create_exchange":
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
@@ -47,7 +55,10 @@ def run(browser, label, size):
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
                 state["wishes"].append(wish)
                 return route.fulfill(headers=headers, json={"id": wish["id"]})
-            if fn in ("guide_gifts", "my_exchanges"):
+            if fn == "my_exchanges":
+                state["account_imports"] += 1
+                return route.fulfill(headers=headers, json=[])
+            if fn == "guide_gifts":
                 return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
                 return route.fulfill(headers=headers, json={})
@@ -173,6 +184,36 @@ def run(browser, label, size):
     # Force a refresh after switching the mock offline.
     page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
     expect(page.get_by_text("Some exchanges could not be loaded.", exact=False)).to_be_visible()
+    # Pending email can enter Home, but is never treated as a verified identity.
+    state["offline"] = False
+    page.goto(BASE + "/signin?mode=create")
+    page.get_by_label("Email", exact=True).fill("pending@example.com")
+    page.get_by_label("Password", exact=True).fill("test-password-123")
+    page.get_by_label("Confirm password", exact=True).fill("test-password-123")
+    page.get_by_role("button", name="Create account", exact=True).click()
+    expect(page).to_have_url(BASE + "/home")
+    expect(page.locator(".home__hello--festive")).to_be_visible()
+    expect(page.locator(".hx-row")).to_have_count(0)
+    assert state["account_imports"] == 0, "Unverified email triggered a private membership lookup"
+    assert page.evaluate("!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:session')")
+    page.get_by_role("button", name="Your menu").click()
+    expect(page.get_by_text("Email verification pending", exact=True)).to_be_visible()
+    shot("pending-email-menu")
+    page.get_by_role("link", name="Verify email").click()
+    expect(page.get_by_role("button", name="Resend verification email")).to_be_visible()
+    page.get_by_role("button", name="Resend verification email").click()
+    expect(page.get_by_text("If confirmation is pending, a new link has been sent.", exact=False)).to_be_visible()
+    assert state["resends"] == 1
+    fit(); shot("pending-email-settings")
+    page.get_by_role("button", name="Clear pending setup").click()
+    expect(page).to_have_url(BASE + "/home")
+    assert page.evaluate("sessionStorage.getItem('santaclo:pending-email')") is None
+    page.goto(BASE + "/signin")
+    page.get_by_label("Email", exact=True).fill("pending@example.com")
+    page.get_by_label("Password", exact=True).fill("test-password-123")
+    page.locator("form").get_by_role("button", name="Sign in", exact=True).click()
+    expect(page).to_have_url(BASE + "/home")
+    assert state["account_imports"] == 0
     assert not errors, errors
     context.close()
     print(f"{label}: mocked browser smoke passed")

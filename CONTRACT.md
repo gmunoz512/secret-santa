@@ -101,3 +101,7 @@ advisor finding is a real issue.
 ## HTTP privacy hardening
 
 Vercel sends no-referrer, no-sniff, frame-denial and restricted browser-permission headers. Private exchange, invite, auth and user dashboard routes request no-store and noindex. Client RPC requests use no-store and no-referrer. These controls supplement, not replace, the token-checked server authorization rules.
+
+## Deferred account setup
+
+Keep Supabase Confirm email enabled. A successful signup without a session, or the explicit email_not_confirmed sign-in response, can open Home in a verification-pending guest state. Only the proposed email and Remember Me preference are stored in tab sessionStorage; no password, session or account-linked tokens are created. Pending setup is never an authentication identity and cannot call my_exchanges or admin RPCs. Settings supports a PKCE signup-confirmation resend. A real authenticated session clears the pending setup and resumes existing verified account synchronization. Sign-out clears pending setup. Do not disable confirmation: current server authorization relies on verified email.
