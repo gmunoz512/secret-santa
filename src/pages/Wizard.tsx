@@ -127,7 +127,7 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
       <div className="wizard">
         <div className="wizard__card">
           <div className="wizard__top">
-            <BackBar onBack={() => { if (!lock.current) index === 0 ? navigate("/home") : go(index - 1); }} label={index === 0 ? "Home" : "Back"} />
+            <BackBar onBack={() => { if (lock.current) return; if (index === 0) navigate("/home"); else go(index - 1); }} label={index === 0 ? "Home" : "Back"} />
             <Dots total={STEPS.length} current={index} />
           </div>
           <h1 className="flow-title wizard__title">{TITLES[step]}{step === "note" && <span className="wizard__optional">(Optional)</span>}</h1>
