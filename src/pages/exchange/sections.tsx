@@ -5,6 +5,7 @@ import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
+import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
 import { WishList, WishlistEditor } from "../../components/Wishlist";
@@ -60,7 +61,7 @@ export function InviteSection({ view }: Props) {
             {pending.map((p) => (
               <li key={p.id}>
                 <button type="button" className="row-item" onClick={() => copyText(`${location.origin}/claim/${p.claim_code}`, `${p.name}'s invite copied`)}>
-                  <Initial name={p.name} />
+                  <Initial name={p.name} photo={p.photo} />
                   <span className="row-item__text"><span className="row-item__label">{p.name}</span><span className="row-item__sub">Copy personal link</span></span>
                   <Icon name="copy" size={18} className="row-item__chev" />
                 </button>
@@ -131,7 +132,7 @@ export function ManageSection({ token, view, reload }: Props) {
           const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
           return (
             <li key={p.id} className="people-list__row">
-              <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+              <ProfilePhoto token={token} person={p} reload={reload} editable={me.is_organizer || p.id === me.id} />
               <EditableName
                 id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants} canEdit={admin || p.id === me.id}
                 sub={<>
@@ -194,7 +195,7 @@ export function ManageSection({ token, view, reload }: Props) {
         <div className="rows">
           {participants.filter((p) => p.id !== pairFor).map((p) => (
             <button key={p.id} type="button" className="row-item" disabled={busy} onClick={async () => { if (pairFor && (await run(() => api.addExclusion(token, pairFor, p.id), "Restriction added"))) setPairFor(null); }}>
-              <Initial name={p.name} />
+              <Initial name={p.name} photo={p.photo} />
               <span className="row-item__text"><span className="row-item__label">{p.name}</span></span>
               <Icon name="plus" size={18} className="row-item__chev" />
             </button>
@@ -347,7 +348,7 @@ export function MatchSection({ token, view }: Props) {
   return (
     <div className="match">
       <div className="match__tag">
-        <GiftTag to={giftee.name} from="From you, secretly" sealed={!revealed} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
+        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={giftee.photo} />} from="From you, secretly" sealed={!revealed} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
       </div>
       {revealed && <GiftPreparation view={view} />}
       {revealed && (
@@ -416,7 +417,7 @@ export function PeopleSection({ token, view, reload }: Props) {
       <ul className="people-list">
         {participants.map((p) => (
           <li key={p.id} className="people-list__row">
-            <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+            <ProfilePhoto token={token} person={p} reload={reload} editable={me.is_organizer || p.id === me.id} />
             <EditableName
               id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants}
               canEdit={p.id === me.id || admin}
@@ -429,6 +430,14 @@ export function PeopleSection({ token, view, reload }: Props) {
       <p className="muted small">{admin ? "Tap the pencil to edit a name in this exchange." : "Tap the pencil beside your name to change how it appears."}</p>
     </div>
   );
+}
+
+export function ProfileSection({ token, view, reload }: Props) {
+  return <div className="section-stack profile-photo__editor">
+    <ProfilePhoto token={token} person={view.me} reload={reload} editable />
+    <h3 className="subhead">{view.me.name}</h3>
+    <p className="muted">Tap your picture to upload or change it. Your photo is shared only with this exchange.</p>
+  </div>;
 }
 
 export function DetailsSection({ token, view, reload }: Props) {

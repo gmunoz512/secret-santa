@@ -46,7 +46,7 @@ export function People() {
               <ul className="people-list">
                 {v.participants.map((p) => (
                   <li key={p.id} className="people-list__row">
-                    <Initial name={p.name} tone={p.is_organizer ? "red" : "green"} />
+                    <Initial name={p.name} photo={p.photo} tone={p.is_organizer ? "red" : "green"} />
                     <span className="people-list__name">
                       {p.name}{p.id === v.me.id && " (you)"}
                       <small>{[p.is_organizer && "Organizer", p.pending ? "hasn't opened their invite" : p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet"].filter(Boolean).join(" · ")}</small>

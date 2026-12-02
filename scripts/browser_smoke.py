@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
+    state = {"photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -44,12 +44,18 @@ def run(browser, label, size):
             if fn == "create_exchange":
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
+            if fn == "set_participant_photo":
+                data = route.request.post_data_json
+                assert data["p_token"] == TOKEN and data["p_id"] == "test-member"
+                state["photo"] = data["p_photo"]
+                assert state["photo"] is None or (state["photo"].startswith("data:image/jpeg;base64,/9j/") and len(state["photo"]) <= 24576)
+                return route.fulfill(headers=headers, json=None)
             if fn == "get_my_view":
                 state["views"] += 1
                 if state["hold_view"]:
                     state["pending"].append((route, headers))
                     return
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}], "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
@@ -210,6 +216,27 @@ def run(browser, label, size):
     spa("/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     shot("organizer-progress")
+    page.goto(BASE + "/p/" + TOKEN + "/profile")
+    page.get_by_role("button", name="Edit photo for Test Guest").click()
+    import base64
+    png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#a22'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
+    page.locator("input[type=file]").set_input_files({"name": "portrait.png", "mimeType": "image/png", "buffer": base64.b64decode(png)})
+    expect(page.locator(".profile-photo__button img")).to_be_visible()
+    assert state["photo"]
+    state["drawn"] = True
+    page.goto(BASE + "/p/" + TOKEN + "/match")
+    expect(page.get_by_role("button", name="Tap to see who you drew")).to_be_visible()
+    expect(page.locator(".tag__portrait")).to_have_count(0)
+    page.get_by_role("button", name="Tap to see who you drew").click()
+    expect(page.locator(".tag__name")).to_have_text("Secret Recipient")
+    expect(page.locator(".tag__portrait img")).to_be_visible()
+    fit(); shot("photo-match")
+    state["drawn"] = False
+    page.goto(BASE + "/p/" + TOKEN + "/profile")
+    page.get_by_role("button", name="Edit photo for Test Guest").click()
+    page.get_by_role("button", name="Remove photo").click()
+    expect(page.locator(".profile-photo__button img")).to_have_count(0)
+    assert state["photo"] is None
     for path, selector in [("/exchanges", ".x-card"), ("/people", ".people-page .panel"), ("/wishes", ".wishlist-page"), ("/settings", ".settings"), ("/privacy", ".privacy-page"), ("/signin", ".signin")]:
         spa(path)
         expect(page.locator(selector).first).to_be_visible()

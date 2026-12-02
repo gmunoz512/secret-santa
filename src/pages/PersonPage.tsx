@@ -19,15 +19,16 @@ import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
 import {
   ChatSection, DetailsSection, DrawSection, EditSection, InviteSection, LinkSection, ManageSection,
-  MatchSection, PeopleSection, WishlistSection, type Props,
+  MatchSection, PeopleSection, ProfileSection, WishlistSection, type Props,
 } from "./exchange/sections";
 
 const POLL_MS = 10_000;
 
-const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details"] as const;
+const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details", "profile"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) => ReactNode }> = {
+  profile: { label: "My Profile", icon: "users", panel: (p) => <ProfileSection {...p} /> },
   invite: { label: "Invite Participants", icon: "send", panel: (p) => <InviteSection {...p} /> },
   manage: { label: "Manage Participants", icon: "users", panel: (p) => <ManageSection {...p} /> },
   edit: { label: "Edit Details", icon: "edit", panel: (p) => <EditSection {...p} /> },
@@ -43,10 +44,10 @@ const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) =
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), me.is_organizer ? "manage" : "people", "details"];
+    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), me.is_organizer ? "manage" : "people", "details", "profile"];
   }
-  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : [])];
-  return ["match", "wishlist", "people", "details"];
+  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
+  return ["match", "wishlist", "people", "details", "profile"];
 }
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
