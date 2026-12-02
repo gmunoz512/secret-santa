@@ -89,3 +89,43 @@ describe("creating an account", () => {
     expect(s.isPasswordResetReturn()).toBe(true);
   });
 });
+
+
+describe("deferred email verification", () => {
+  it("allows pending setup without a session, never stores a password, and clears it on sign-out", async () => {
+    const s = await load();
+    s.beginPendingEmail(" New@Example.com ", true);
+    expect(s.pendingEmailSetup()).toEqual({ email: "new@example.com", remember: true });
+    expect(s.signedInEmail()).toBeNull();
+    expect(await s.accessToken()).toBeNull();
+    expect(sessionStorage.getItem(s.SESSION_KEY)).toBeNull();
+    expect(localStorage.getItem(s.SESSION_KEY)).toBeNull();
+    s.signOut();
+    expect(s.pendingEmailSetup()).toBeNull();
+  });
+  it("resends verification using a fresh PKCE challenge", async () => {
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => { calls.push({ url, body: JSON.parse(String(init.body)) }); return reply(200, {}); });
+    const s = await load();
+    s.beginPendingEmail("new@example.com", false);
+    await s.resendVerification("new@example.com", false);
+    expect(calls[0].url).toContain("/auth/v1/resend?redirect_to=");
+    expect(calls[0].body).toMatchObject({ type: "signup", email: "new@example.com", code_challenge_method: "s256" });
+    expect(localStorage.getItem("santaclo:email-verifier")).toMatch(/^[0-9a-f]{64}$/);
+    expect(s.signedInEmail()).toBeNull();
+  });
+  it("distinguishes unconfirmed email from wrong credentials", async () => {
+    vi.stubGlobal("fetch", () => reply(400, { error_code: "email_not_confirmed", msg: "Email not confirmed" }));
+    const s = await load();
+    await expect(s.signInWithPassword("a@b.co", "password", false)).rejects.toBeInstanceOf(s.EmailUnconfirmedError);
+    expect(s.signedInEmail()).toBeNull();
+  });
+  it("clears pending setup when real authentication succeeds", async () => {
+    vi.stubGlobal("fetch", () => reply(200, { access_token: jwt("new@example.com"), refresh_token: "r", expires_in: 3600 }));
+    const s = await load();
+    s.beginPendingEmail("new@example.com", false);
+    await s.signInWithPassword("new@example.com", "password", false);
+    expect(s.signedInEmail()).toBe("new@example.com");
+    expect(s.pendingEmailSetup()).toBeNull();
+    expect(sessionStorage.getItem("santaclo:pending-email")).toBeNull();
+  });
+});

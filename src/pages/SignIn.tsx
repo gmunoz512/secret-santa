@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
-import { finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
+import { beginPendingEmail, EmailUnconfirmedError, finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
 import { Link, navigate, useLocation } from "../lib/router";
 import { toast } from "../components/Toast";
 import { markOnboarded } from "../lib/saved";
@@ -62,16 +62,21 @@ export function SignIn() {
     if (text(f, "password") !== text(f, "confirm")) throw new Error("The passwords must match.");
   };
 
+  const openPending = (f: FormData) => {
+    beginPendingEmail(text(f, "email"), f.has("remember"));
+    markOnboarded();
+    navigate("/home", { replace: true });
+  };
   const signIn = run(async (f) => {
-    await signInWithPassword(text(f, "email"), text(f, "password"), f.has("remember"));
+    try { await signInWithPassword(text(f, "email"), text(f, "password"), f.has("remember")); }
+    catch (err) { if (err instanceof EmailUnconfirmedError) { openPending(f); return; } throw err; }
     await openAccount();
   });
   const create = run(async (f) => {
     matching(f);
     const result = await signUpWithPassword(text(f, "email"), text(f, "password"), f.has("remember"));
     if (result === "signed-in") return openAccount();
-    setSentTo({ email: text(f, "email").trim(), why: "confirm" });
-    setMode("sent");
+    openPending(f);
   });
   const forgot = run(async (f) => {
     await sendPasswordReset(text(f, "email"));
@@ -106,7 +111,7 @@ export function SignIn() {
       <div className="signin">
         <h1 className="signin__title">{TITLES[mode]}</h1>
         <p className="muted signin__small"><Link href="/privacy">Privacy &amp; data use</Link></p>
-        {(mode === "signin" || mode === "create") && <p className="muted">An account is optional. Create or join an exchange as a guest, or sign in to find exchanges linked to your verified email.</p>}
+        {(mode === "signin" || mode === "create") && <p className="muted">Get started right away. Verify your email later in Settings to unlock exchanges linked to your address.</p>}
 
         {mode === "signin" && (
           <form className="signin__form" onSubmit={signIn}>

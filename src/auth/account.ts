@@ -1,7 +1,7 @@
 // Account membership links are kept in sessionStorage, not guest storage.
 import { useEffect, useState } from "react";
 import { clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
-import { adminRpc, isAdmin, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
+import { adminRpc, isAdmin, pendingEmailSetup, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
 import { clearTemporaryPersonal } from "../lib/personal";
 
@@ -66,8 +66,9 @@ export function signOut() {
 /** Signed-in state; admin is asked of the server, never decided here. */
 export function useAccount() {
   const [email, setEmail] = useState(signedInEmail);
+  const [pendingEmail, setPendingEmail] = useState(pendingEmailSetup);
   const [admin, setAdmin] = useState(false);
-  useEffect(() => subscribeToSession(() => setEmail(signedInEmail())), []);
+  useEffect(() => subscribeToSession(() => { setEmail(signedInEmail()); setPendingEmail(pendingEmailSetup()); }), []);
   useEffect(() => {
     let live = true;
     if (email) void isAdmin().then((ok) => live && setAdmin(ok));
@@ -76,5 +77,5 @@ export function useAccount() {
       setAdmin(false);
     };
   }, [email]);
-  return { email, signedIn: !!email, admin: !!email && admin };
+  return { email, pendingEmail, signedIn: !!email, admin: !!email && admin };
 }

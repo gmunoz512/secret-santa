@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { signOut, syncAccountExchanges, useAccount } from "../auth/account";
 import { Link } from "../lib/router";
+import { resendVerification } from "../auth/session";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { toast } from "../components/Toast";
@@ -12,7 +13,9 @@ import { forgetAll, getDisplayName, setDisplayName } from "../lib/saved";
 
 export function Settings() {
   const { groups } = useGroups();
-  const { email } = useAccount();
+  const { email, pendingEmail } = useAccount();
+  const [sending, setSending] = useState(false);
+  const [verificationNote, setVerificationNote] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [name, setName] = useState(getDisplayName);
   const count = groups?.length ?? 0;
@@ -38,6 +41,15 @@ export function Settings() {
               <button type="button" className="btn btn--green btn--pill" disabled={syncing} onClick={async () => { setSyncing(true); try { toast(await syncAccountExchanges() ? "Exchanges refreshed" : "Could not refresh exchanges. Try again."); } finally { setSyncing(false); } }}>{syncing ? "Refreshing…" : "Refresh account exchanges"}</button>
               <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Sign out</button>
             </div>
+          </> : pendingEmail ? <>
+            <p className="muted"><strong>Email verification pending</strong> · {pendingEmail.email}</p>
+            <p className="muted">You can use Santaclo now. Confirm the link in your inbox to finish signing in and retrieve exchanges associated with your email.</p>
+            <div className="row">
+              <button type="button" className="btn btn--green btn--pill" disabled={sending} onClick={async () => { setSending(true); setVerificationNote(""); try { await resendVerification(pendingEmail.email, pendingEmail.remember); setVerificationNote("If confirmation is pending, a new link has been sent. Open it in this browser."); } catch (e) { setVerificationNote((e as Error).message); } finally { setSending(false); } }}>{sending ? "Sending…" : "Resend verification email"}</button>
+              <Link href="/signin" className="btn btn--outline btn--pill">Sign in after verifying</Link>
+              <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Clear pending setup</button>
+            </div>
+            {verificationNote && <p className="muted" role="status">{verificationNote}</p>}
           </> : <>
             <p className="muted">You can create, join and draw names without an account. An optional account helps you find exchanges associated with your verified email.</p>
             <div className="row"><Link href="/signin" className="btn btn--green btn--pill">Sign in</Link><Link href="/signin?mode=create" className="btn btn--outline btn--pill">Create account</Link></div>

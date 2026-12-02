@@ -147,3 +147,5 @@ Guest exchange tokens, read state and turned-over tags are in memory only. Displ
 ## Festive entry screens
 
 The public welcome page and request-driven loading screens use the approved Flor de Pascua artwork, ivory wordmark and Secret Santa subtitle, with no feature tiles. Get Started, Sign in, paste-link and recovery remain live controls. The loading bar is indeterminate and only shown while sign-in or initial invite/private exchange lookup is pending; errors return to the existing error UI. Public access rules are unchanged.
+
+- Email confirmation no longer blocks browsing Home after signup or an unconfirmed-email sign-in response. The profile menu shows Email verification pending and links to Settings, where users may resend verification or sign in after verifying. Pending users can use normal guest features and explicit private links, but account-linked exchange recovery requires real authentication.

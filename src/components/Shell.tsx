@@ -83,7 +83,7 @@ function Bell() {
 
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
-  const { email, admin } = useAccount();
+  const { email, pendingEmail, admin } = useAccount();
   // Signed out, the device's saved name is not an identity: generic icon, no name.
   const name = email ? getDisplayName() : "";
   const ini = email ? initials(name) || email.slice(0, 2).toUpperCase() : "";
@@ -101,7 +101,7 @@ function Avatar() {
       {(close) => (
         <div className="menu">
           <p className="menu__title">
-            {email ? name || email : "Guest · Not signed in"}
+            {email ? name || email : pendingEmail ? "Email verification pending" : "Guest · Not signed in"}
           </p>
           <Link href="/exchanges" className="menu__item" onClick={close}>
             <Icon name="gift" />
@@ -112,6 +112,7 @@ function Avatar() {
             <Icon name="gear" />
             <span>{getDisplayName() ? "Settings" : "Set your name"}</span>
           </Link>
+          {pendingEmail && <Link href="/settings" className="menu__item" onClick={close}><Icon name="gear" /><span>Verify email <small>Finish account setup</small></span></Link>}
           {admin && <AccountMode admin={false} onNavigate={close} />}
           {email ? (
             <button type="button" className="menu__item" onClick={() => { close(); signOut(); }}>

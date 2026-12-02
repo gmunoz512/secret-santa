@@ -5,6 +5,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 
 export const SESSION_KEY = "santaclo:session";
 const KEY = SESSION_KEY;
+const PENDING_KEY = "santaclo:pending-email";
 const VERIFIER_KEY = "santaclo:email-verifier";
 const PURPOSE_KEY = "santaclo:email-purpose";
 const REMEMBER_KEY = "santaclo:email-remember";
@@ -12,6 +13,7 @@ const changed = () => window.dispatchEvent(new Event("santaclo:auth"));
 type Session = { access_token: string; refresh_token: string; expires_at: number };
 
 export class AdminError extends Error {}
+export class EmailUnconfirmedError extends AdminError {}
 
 function read(): { session: Session; store: Storage } | null {
   for (const name of ["sessionStorage", "localStorage"] as const) {
@@ -30,6 +32,7 @@ function save(s: Session, remember = true) {
   const other = remember ? sessionStorage : localStorage;
   store.setItem(KEY, JSON.stringify(s));
   other.removeItem(KEY);
+  sessionStorage.removeItem(PENDING_KEY);
   changed();
 }
 export function isRememberedSession(): boolean {
@@ -53,10 +56,24 @@ export function signedInEmail(): string | null {
     return null;
   }
 }
+/** Pending setup is never a login credential or an exchange identity. */
+export function pendingEmailSetup(): { email: string; remember: boolean } | null {
+  if (read()) return null;
+  try {
+    const v = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
+    return typeof v?.email === "string" && v.email ? { email: v.email, remember: v.remember === true } : null;
+  } catch { return null; }
+}
+export function beginPendingEmail(email: string, remember: boolean) {
+  if (read()) signOut();
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email: email.trim().toLowerCase(), remember }));
+  changed();
+}
 export function signOut() {
   const s = read()?.session;
   localStorage.removeItem(KEY);
   sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem(PENDING_KEY);
   changed();
   if (s) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => undefined);
 }
@@ -78,7 +95,9 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 429) throw new AdminError(/^(signup|recover)/.test(path) ? "Too many emails were sent in the last hour. Try again later." : "Too many attempts. Try again later.");
-    throw new AdminError(friendly(data?.error_code, data?.msg ?? data?.error_description ?? data?.message));
+    const msg = data?.msg ?? data?.error_description ?? data?.message;
+    if (data?.error_code === "email_not_confirmed" || msg === "Email not confirmed") throw new EmailUnconfirmedError("Your email is not verified yet.");
+    throw new AdminError(friendly(data?.error_code, msg));
   }
   return data as T;
 }
@@ -127,6 +146,13 @@ export async function signUpWithPassword(email: string, password: string, rememb
   }
   commit();
   return "confirm";
+}
+
+/** Resend signup confirmation with a fresh PKCE challenge; no password is stored. */
+export async function resendVerification(email: string, remember: boolean): Promise<void> {
+  const { challenge, commit } = await pkce("confirm", remember);
+  await auth(`resend?${returnTo()}`, { type: "signup", email: email.trim().toLowerCase(), code_challenge: challenge, code_challenge_method: "s256" });
+  commit();
 }
 
 /** Asks Supabase to email a password-reset link (it replies the same whether or not the email has an account). */
