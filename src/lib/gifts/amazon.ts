@@ -20,13 +20,14 @@ export function amazonUrl(asin: string, tag: string = AMAZON_ASSOCIATE_TAG): str
 }
 
 /** Build a tagged Amazon shopping search, separate from a specific product listing. */
-export function amazonSearchUrl(query: string, tag: string = AMAZON_ASSOCIATE_TAG, budget?: { min: number; max: number }): string {
+export function amazonSearchUrl(query: string, tag: string = AMAZON_ASSOCIATE_TAG, budget?: { min?: number; max?: number }): string {
   const term = query.trim();
   if (!term) throw new Error("Missing shopping search");
   const url = new URL("https://www.amazon.com/s");
   url.searchParams.set("k", term);
-  if (budget) {
-    url.searchParams.set("rh", `p_36:${Math.round(budget.min * 100)}-${Math.round(budget.max * 100)}`);
+  if (budget && (budget.min !== undefined || budget.max !== undefined)) {
+    const cents = (value?: number) => value === undefined ? "" : String(Math.round(value * 100));
+    url.searchParams.set("rh", `p_36:${cents(budget.min)}-${cents(budget.max)}`);
   }
   if (TAG.test(tag.trim())) url.searchParams.set("tag", tag.trim());
   return url.toString();

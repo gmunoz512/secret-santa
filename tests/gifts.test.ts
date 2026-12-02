@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
 import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
-import { RECOMMENDED, recommendedGroups } from "../src/lib/gifts/recommended";
+import { RECOMMENDED, RECOMMENDED_BY_TIER, RECOMMENDED_BUDGETS, recommendedGroups } from "../src/lib/gifts/recommended";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
@@ -187,5 +187,23 @@ describe("recommended Amazon searches", () => {
     expect(recommendedGroups("nonexistentthing")).toEqual([]);
     expect(amazonSearchUrl("Salt & Stone", "")).toBe("https://www.amazon.com/s?k=Salt+%26+Stone");
     expect(() => amazonSearchUrl(" ")).toThrow();
+  });
+});
+
+describe("recommendations for every budget", () => {
+  it("keeps the original 75 ideas and adds 90 new tier-specific search destinations", () => {
+    expect(RECOMMENDED_BY_TIER["25to50"]).toBe(RECOMMENDED);
+    const expected = { under25: [28, "p_36:-2500"], "25to50": [75, "p_36:2500-5000"], "50to100": [30, "p_36:5000-10000"], over100: [32, "p_36:10000-"] } as const;
+    for (const tier of ["under25", "25to50", "50to100", "over100"] as const) {
+      const items = recommendedGroups("", tier).flatMap(group => group.items);
+      expect(items).toHaveLength(expected[tier][0]);
+      expect(new Set(items.map(item => item.query)).size).toBe(items.length);
+      for (const item of items) {
+        const url = new URL(amazonSearchUrl(item.query, undefined, RECOMMENDED_BUDGETS[tier]));
+        expect(url.searchParams.get("rh")).toBe(expected[tier][1]);
+        expect(url.searchParams.get("tag")).toBe("emeraldglass-20");
+      }
+    }
+    expect(recommendedGroups("Nespresso", "over100").flatMap(group => group.items).some(item => item.name === "Nespresso Vertuo machine")).toBe(true);
   });
 });
