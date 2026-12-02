@@ -18,8 +18,6 @@ export function Splash() {
     clearGuestLinks();
     if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
-  return () => window.clearTimeout(timer);
-  }, [returning, pasting, lost]);
   return (
     <main className="splash">
       <div className="splash__frame">

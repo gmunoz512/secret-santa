@@ -13,7 +13,7 @@ type Store = Pick<Storage, "getItem" | "setItem" | "key" | "length">;
 const toB64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
 
-/** Everything this app saved on this device. */
+/** Only non-secret preferences may migrate between hosts. */
 export function savedEntries(store: Store): Entry[] {
   const out: Entry[] = [];
   for (let i = 0; i < store.length; i++) {
@@ -49,7 +49,6 @@ export function receiveCarry(hash: string, store: Store): string | null {
   for (const [k, v] of entries) {
     const here = store.getItem(k);
     if (here === null) store.setItem(k, v);
-
   }
   return keep ? `#${keep}` : "";
 }

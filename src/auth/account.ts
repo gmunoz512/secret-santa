@@ -46,6 +46,7 @@ export function watchAccount() {
     clearAccountLinks();
     clearGuestLinks();
     clearTemporaryPersonal();
+    sessionStorage.removeItem("santaclaude:wizard");
     if (email) void syncAccountExchanges();
   });
 }

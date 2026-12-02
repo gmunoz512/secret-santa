@@ -50,7 +50,7 @@ function Routes() {
     if (MOVED[path]) navigate(MOVED[path], { replace: true });
   }, [path]);
 
-  // Root always shows the branded splash; returning visitors advance automatically.
+  // Root always shows the branded splash and requires an explicit entry choice.
   if (path === "/") return <Splash />;
   if (path === "/home") return <Home />;
   if (path === "/name") return <NameStep />;
