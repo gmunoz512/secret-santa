@@ -116,4 +116,4 @@ Use the approved Flor de Pascua illustration for the shared wordmark and festive
 
 Home invitation card uses the same raised glass edge and deeper shadow as creation cards, in cream. Keep approximately triple the previous separation below the creation cards (105px including the grid gap on phones). The start heading retains its gold rule without a flower. The shared paste-link form uses the owner's exact Dominican-style recovery label, while the recovery flow and welcome artwork stay unchanged.
 
-Home invitation card no longer has a flower topper. A thin gold rule matching the start heading is centered in the generous gap between the creation cards and the cream invitation card; the header logo and other pages remain unchanged.
+Home invitation card no longer has a flower topper. A small gold Santa sleigh and two reindeer glide left to right once in the generous gap between creation cards and the cream invitation card. Use lightweight inline SVG and CSS, keep motion under five seconds and show the static centered illustration when reduced motion is preferred. The gold heading rule, header logo and other pages remain unchanged.
