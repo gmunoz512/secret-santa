@@ -6,6 +6,7 @@ const NAME_KEY = "santaclaude:name";
 const SEEN_KEY = "santaclaude:seen";
 const CHANGE = "santaclaude:device-change";
 const ACCOUNT_KEY = "santaclo:account-exchanges";
+const HIDDEN_PREFIX = "santaclo:hidden-device-exchange:";
 const OLD_ACCOUNT_KEY = "santaclo:account-tokens";
 let guests: Saved[] = [];
 const seen = new Map<string, number>();
@@ -61,10 +62,27 @@ export function listSaved(): Saved[] {
   return [...guests, ...accountSaved().filter((s) => !have.has(s.token))].sort((a, b) => b.savedAt - a.savedAt);
 }
 
-export function syncSavedAccount(rows: Omit<Saved, "savedAt">[]) {
-  if (!signedInEmail()) return;
+// Store only an account-scoped one-way fingerprint, never the private link or email.
+async function hiddenKey(email: string, token: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([email, token])));
+  return HIDDEN_PREFIX + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function restoreRemoved(token: string) {
+  const email = signedInEmail();
+  if (!email) return;
+  const key = await hiddenKey(email, token);
+  if (signedInEmail() === email) localStorage.removeItem(key);
+}
+
+export async function syncSavedAccount(rows: Omit<Saved, "savedAt">[], stillCurrent = () => true) {
+  const email = signedInEmail();
+  if (!email) return;
+  const candidates = await Promise.all(rows.filter(s => s.token).map(async row => ({ row, key: await hiddenKey(email, row.token) })));
+  if (signedInEmail() !== email || !stillCurrent()) return;
+  const visible = candidates.filter(({ key }) => localStorage.getItem(key) !== "1").map(({ row }) => row);
   const prior = new Map(accountSaved().map((s) => [s.token, s]));
-  const unique = new Map(rows.filter((s) => s.token).map((s) => [s.token, { ...s, savedAt: prior.get(s.token)?.savedAt ?? Date.now() }]));
+  const unique = new Map(visible.map((s) => [s.token, { ...s, savedAt: prior.get(s.token)?.savedAt ?? Date.now() }]));
   const next = [...unique.values()];
   if (JSON.stringify(next) === JSON.stringify(accountSaved())) return;
   writeAccount(next);
@@ -95,7 +113,15 @@ export function remember(entry: Omit<Saved, "savedAt">) {
   notify();
 }
 
-export function forget(token: string) {
+export async function forget(token: string) {
+  const email = signedInEmail();
+  if (email) {
+    const key = await hiddenKey(email, token);
+    if (signedInEmail() !== email) return;
+    localStorage.setItem(key, "1");
+  }
+  seen.delete(token);
+  revealed.delete(token);
   guests = guestSaved().filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
   notify();

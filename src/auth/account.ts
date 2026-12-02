@@ -19,7 +19,8 @@ export function syncAccountExchanges(): Promise<boolean> {
     try {
       const rows = await adminRpc<Membership[]>("my_exchanges");
       if (!Array.isArray(rows) || signedInEmail() !== email || generation !== attempt) return false;
-      syncSavedAccount(rows);
+      await syncSavedAccount(rows, () => generation === attempt);
+      if (signedInEmail() !== email || generation !== attempt) return false;
       markOnboarded();
       return true;
     } catch {

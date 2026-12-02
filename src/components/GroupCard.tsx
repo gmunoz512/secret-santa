@@ -23,7 +23,7 @@ export function GroupCard({ group }: { group: Group }) {
           </p>
         </div>
         {group.state === "gone" && (
-          <button type="button" className="btn btn--small btn--outline" onClick={() => forget(saved.token)}>
+          <button type="button" className="btn btn--small btn--outline" onClick={() => { void forget(saved.token).catch(() => {}); }}>
             Remove
           </button>
         )}
