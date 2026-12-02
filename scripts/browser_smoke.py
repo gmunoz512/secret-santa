@@ -41,6 +41,8 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json={})
             if fn == "token":
                 return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
+            if fn == "get_invite":
+                return route.fulfill(headers=headers, json={**VIEW["exchange"], "people": ["Test Guest", "Invited Friend"]})
             if fn == "create_exchange":
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
@@ -134,6 +136,19 @@ def run(browser, label, size):
     spa("/exchanges")
     expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()
     fit(); shot("exchanges-empty")
+    page.goto(BASE + "/join/" + INVITE)
+    expect(page.get_by_role("heading", name="The guest list")).to_be_visible()
+    expect(page.get_by_label("Your name", exact=True)).to_have_count(0)
+    page.get_by_role("radio", name="Invited Friend").check()
+    page.get_by_role("button", name="Confirm my name").click()
+    expect(page.get_by_role("dialog", name="Hi Invited Friend!")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Invite others").click()
+    expect(page.get_by_role("dialog", name="Invite others")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="My name isn\u0027t listed").click()
+    expect(page.get_by_label("Your name", exact=True)).to_be_visible()
+    fit(); shot("invite-roster")
     page.goto(BASE + "/wishes")
     expect(page.get_by_role("radio", name="Personal")).to_be_visible()
     page.locator(".empty-wish button").click()

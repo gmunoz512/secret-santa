@@ -835,3 +835,15 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .home__join.festive-invite { position: relative; overflow: visible; padding-top: 62px; }
 .home__join .festive-invite__art { position: absolute; left: 50%; top: 0; transform: translate(-50%, -28%); justify-content: center; gap: 10px; margin: 0; pointer-events: none; }
 @media (min-width:960px) { .home__join.festive-invite { padding-top: 72px; } .home__join .festive-invite__art .flor { width: 100px; } }
+
+/* Invite landing: select your existing name before showing any forms. */
+.invite-roster { display: grid; gap: 12px; }
+.invite-roster__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.invite-roster__count { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.invite-roster__names { display: grid; gap: 6px; }
+.invite-roster__person { display: flex; align-items: center; gap: 10px; padding: 9px 10px; min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); cursor: pointer; overflow-wrap: anywhere; }
+.invite-roster__person.is-selected { border-color: var(--gold); background: #f1e7d4; box-shadow: inset 0 0 0 1px var(--gold); }
+.invite-roster__person input { flex: none; accent-color: var(--green); width: 17px; height: 17px; margin: 0; }
+.invite-roster__person .initial { width: 34px; height: 34px; flex: none; }
+.invite-roster__person > span:last-child { font-weight: 600; color: var(--green-deep); min-width: 0; }
+.invite-roster > .btn { white-space: normal; }
