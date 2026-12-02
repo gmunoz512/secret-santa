@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
-import { AFFILIATE_REL, amazonCdnImage, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
+import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
+import { RECOMMENDED, recommendedGroups } from "../src/lib/gifts/recommended";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
@@ -164,5 +165,26 @@ describe("front-loading $25–50", () => {
     const cheap = PRODUCTS.filter((p) => tierOf(p.price) === "under25");
     expect(frontLoad(cheap)).toEqual(cheap);
     expect(filterProducts(PRODUCTS, { tier: "under25" })).toEqual(cheap);
+  });
+});
+
+describe("recommended Amazon searches", () => {
+  it("includes all 75 curated shopping searches once, using tagged Amazon links", () => {
+    const items = RECOMMENDED.flatMap(group => group.items);
+    expect(items).toHaveLength(75);
+    expect(new Set(items.map(item => item.query)).size).toBe(75);
+    for (const item of items) {
+      const url = new URL(amazonSearchUrl(item.query));
+      expect(url.origin).toBe("https://www.amazon.com");
+      expect(url.pathname).toBe("/s");
+      expect(url.searchParams.get("k")).toBe(item.query);
+      expect(url.searchParams.get("tag")).toBe("emeraldglass-20");
+    }
+  });
+  it("searches recommendations and refuses empty searches", () => {
+    expect(recommendedGroups("Cyklar")[0].items[0].name).toBe("CYKLAR products");
+    expect(recommendedGroups("nonexistentthing")).toEqual([]);
+    expect(amazonSearchUrl("Salt & Stone", "")).toBe("https://www.amazon.com/s?k=Salt+%26+Stone");
+    expect(() => amazonSearchUrl(" ")).toThrow();
   });
 });

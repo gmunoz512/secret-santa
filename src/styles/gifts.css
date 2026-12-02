@@ -198,3 +198,16 @@
 .gg-disclosure__copy { flex: 1; min-width: 0; }
 .gg-disclosure .link-btn { color: var(--red); font-weight: 700; }
 @media (min-width: 960px) { .gg-head--festive { gap: 18px; } .gg-head--festive .gg-title { font-size: 2.5rem; } .gg-head__art { width: 148px; } .gg-head--festive .gg-sub { font-size: 1rem; } .gg-head--festive .gg-head__wish { min-height: 40px; } }
+
+/* Recommended shopping searches: no invented product price or image. */
+.gg-recommended__groups { display: grid; gap: 8px; }
+.gg-recommended__group { border: 1px solid var(--gold-soft); border-radius: 14px; padding: 0 14px; background: var(--paper, #fffcf6); }
+.gg-recommended__group summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 14px 0; font-weight: 600; color: var(--green-deep); list-style: none; }
+.gg-recommended__group summary::-webkit-details-marker { display: none; }
+.gg-recommended__count { margin-left: auto; font-size: .8rem; font-weight: 400; white-space: nowrap; }
+.gg-recommended__group[open] summary > svg { transform: rotate(90deg); }
+.gg-recommended__links { display: grid; list-style: none; padding: 0; margin: 0 0 10px; }
+.gg-recommended__links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 3px; color: var(--green-deep); border-top: 1px solid var(--gold-soft); text-decoration: none; }
+.gg-recommended__links a svg { flex: 0 0 auto; }
+.gg-recommended__links a:hover { text-decoration: underline; }
+@media (min-width: 960px) { .gg-recommended__links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }

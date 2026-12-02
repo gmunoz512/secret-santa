@@ -3,10 +3,11 @@ import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage }
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
-import { AFFILIATE_REL, amazonUrl, approxPrice } from "../lib/gifts/amazon";
+import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice } from "../lib/gifts/amazon";
 import { isFiltered, type GiftQuery } from "../lib/gifts/filter";
 import { getProductSource, loadProductSource } from "../lib/gifts/productSource";
 import { Link } from "../lib/router";
+import { recommendedGroups } from "../lib/gifts/recommended";
 
 const isCategory = (v: string | null): v is CategoryId => CATEGORIES.some((c) => c.id === v);
 const isTier = (v: string | null): v is TierId => GUIDES.some((g) => g.id === v);
@@ -54,6 +55,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
+  const recommendations = useMemo(() => q.category || q.tier || q.brand ? [] : recommendedGroups(q.text), [q]);
 
   useEffect(() => {
     let live = true;
@@ -169,6 +171,29 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
                 <a className="btn btn--green btn--small" href={amazonUrl(featured.asin)} target="_blank" rel={AFFILIATE_REL}>View on Amazon <Icon name="external" size={14} /></a>
                 <AddToWishlist product={featured} />
               </div>
+            </div>
+          </section>
+        )}
+
+        {recommendations.length > 0 && (
+          <section className="gg-section gg-recommended" aria-labelledby="gg-recommended">
+            <h2 className="gg-h2" id="gg-recommended">Recommended</h2>
+            <p className="muted">More gift ideas to explore. These links open Amazon search results, so you can choose the exact product, style and budget.</p>
+            <div className="gg-recommended__groups">
+              {recommendations.map((group, i) => (
+                <details className="gg-recommended__group" key={group.title} open={i === 0 || !!q.text?.trim()}>
+                  <summary><span>{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
+                  <ul className="gg-recommended__links">
+                    {group.items.map(item => (
+                      <li key={item.query}>
+                        <a href={amazonSearchUrl(item.query)} target="_blank" rel={AFFILIATE_REL}>
+                          <span>{item.name}</span><Icon name="external" size={16} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
             </div>
           </section>
         )}

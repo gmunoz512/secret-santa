@@ -19,6 +19,16 @@ export function amazonUrl(asin: string, tag: string = AMAZON_ASSOCIATE_TAG): str
   return TAG.test(t) ? `${base}?tag=${encodeURIComponent(t)}` : base;
 }
 
+/** Build a tagged Amazon shopping search, separate from a specific product listing. */
+export function amazonSearchUrl(query: string, tag: string = AMAZON_ASSOCIATE_TAG): string {
+  const term = query.trim();
+  if (!term) throw new Error("Missing shopping search");
+  const url = new URL("https://www.amazon.com/s");
+  url.searchParams.set("k", term);
+  if (TAG.test(tag.trim())) url.searchParams.set("tag", tag.trim());
+  return url.toString();
+}
+
 /** True for Amazon product links that carry an Associates tag (used to mark wishlist links as sponsored). */
 export function isTaggedAmazonUrl(url: string): boolean {
   try {
