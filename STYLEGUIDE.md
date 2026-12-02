@@ -113,3 +113,5 @@ The signed-out welcome screen uses the exact approved reference composition as o
 ## Cream dashboard visual refinements
 
 Use the approved Flor de Pascua illustration for the shared wordmark and festive headings. Home invitation and empty-exchange cards use the ivory/gold raised finish and dark green glass invite action. Gift Guide uses the approved gift illustration beside its title and gold rule; shared affiliate notices retain their exact text and action in a tag-icon cream pill. Keep all links, headings, disclosure and actions live. Do not modify the full-bleed welcome or loading artwork.
+
+Home invitation card uses the same raised glass edge and deeper shadow as creation cards, in cream. Keep approximately triple the previous separation below the creation cards (105px including the grid gap on phones). The start heading retains its gold rule without a flower. The shared paste-link form uses the owner's exact Dominican-style recovery label, while the recovery flow and welcome artwork stay unchanged.

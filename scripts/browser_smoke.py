@@ -108,6 +108,8 @@ def run(browser, label, size):
     expect(page.locator(".home__hello--festive")).to_be_visible()
     expect(page.locator(".home__join h2")).to_have_text("No exchanges yet")
     expect(page.locator(".home__join .flor")).to_have_js_property("naturalWidth", 155)
+    expect(page.locator(".home__start .flor")).to_have_count(0)
+    assert page.locator(".home__join").evaluate("(el) => el.getBoundingClientRect().top - document.querySelector('.home__cards').getBoundingClientRect().bottom >= 90"), "Invitation card needs breathing room"
     expect(page.locator(".festive-heading__rule")).to_be_visible()
     fit(); shot("03-home-empty")
     spa("/gifts")
@@ -135,6 +137,7 @@ def run(browser, label, size):
     trigger.scroll_into_view_if_needed(); trigger.focus(); trigger.click()
     dialog = page.get_by_role("dialog", name="Open a link")
     expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="Lost your link? Po te jodite.")).to_be_visible()
     for key in ["Tab", "Tab", "Tab", "Tab", "Shift+Tab"]:
         page.keyboard.press(key)
         assert dialog.evaluate("(el) => el.contains(document.activeElement)"), "Focus escaped dialog"
