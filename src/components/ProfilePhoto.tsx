@@ -4,30 +4,90 @@ import { Initial, Sheet } from "./flow";
 import { ErrorNote } from "./ui";
 import { toast } from "./Toast";
 
+const PHOTO_LIMIT = 24576;
+const JPEG_PREFIX = "data:image/jpeg;base64,";
+
+/** Normalize browser JPEG output and drop optional metadata, including bulky color profiles.
+ * The image has already been oriented, cropped and rendered in an sRGB canvas. */
+function compactJpeg(bytes: Uint8Array): string | null {
+  if (bytes.length < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 ||
+      bytes[bytes.length - 2] !== 255 || bytes[bytes.length - 1] !== 217) return null;
+  const parts = [bytes.subarray(0, 2)];
+  let pos = 2;
+  let scan = false;
+  while (pos < bytes.length - 2) {
+    const start = pos;
+    if (bytes[pos++] !== 255) return null;
+    while (pos < bytes.length && bytes[pos] === 255) pos++;
+    const marker = bytes[pos++];
+    if (marker === 218) { // start of scan: keep compressed pixels and the end marker
+      parts.push(bytes.subarray(start)); scan = true; break;
+    }
+    if (pos + 1 >= bytes.length) return null;
+    const length = bytes[pos] * 256 + bytes[pos + 1];
+    if (length < 2 || pos + length > bytes.length - 2) return null;
+    // Keep JFIF (APP0) and Adobe (APP14), but discard other application metadata and comments.
+    if (!(marker >= 225 && marker <= 239 && marker !== 238) && marker !== 254)
+      parts.push(bytes.subarray(start, pos + length));
+    pos += length;
+  }
+  if (!scan) return null;
+  const size = parts.reduce((n, part) => n + part.length, 0);
+  if (JPEG_PREFIX.length + Math.ceil(size / 3) * 4 > PHOTO_LIMIT) return null;
+  let binary = "";
+  for (const part of parts) for (const byte of part) binary += String.fromCharCode(byte);
+  const result = JPEG_PREFIX + btoa(binary);
+  return result.startsWith(JPEG_PREFIX + "/9j/") ? result : null;
+}
+
+/** Prefer asynchronous Blob encoding; some mobile browsers behave differently for data URLs. */
+async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promise<string | null> {
+  try {
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (blob) {
+      const result = compactJpeg(new Uint8Array(await blob.arrayBuffer()));
+      if (result) return result;
+    }
+  } catch { /* Try the alternate browser encoder. */ }
+  try {
+    const url = canvas.toDataURL("image/jpeg", quality);
+    const comma = url.indexOf(",");
+    if (comma === -1 || !/^data:image\\/jpeg;base64$/i.test(url.slice(0, comma))) return null;
+    const binary = atob(url.slice(comma + 1));
+    return compactJpeg(Uint8Array.from(binary, c => c.charCodeAt(0)));
+  } catch { return null; }
+}
+
 /** Square crop and re-encode locally: original files and metadata stay on device. */
 async function portrait(file: File): Promise<string> {
-  if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.size > 20 * 1024 * 1024) throw new Error("Choose a photo under 20 MB.");
+  if (file.size > 20 * 1024 * 1024) throw new Error("Choose a photo under 20 MB.");
+  if ((file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml" || /\\.svgz?$/i.test(file.name)) throw new Error("Choose a JPG, PNG or another supported photo.");
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
-    img.src = url;
-    await img.decode();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("This photo format couldn't be opened. Try a JPG, PNG or a screenshot."));
+      img.src = url;
+    });
     if (!img.naturalWidth || !img.naturalHeight) throw new Error("Choose a supported photo.");
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Couldn't prepare the photo.");
     const side = Math.min(img.naturalWidth, img.naturalHeight);
-    for (const size of [160, 128, 96]) {
+    for (const size of [160, 128, 96, 80, 64, 48]) {
+      const canvas = document.createElement("canvas");
       canvas.width = canvas.height = size;
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, size, size);
-      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-      for (const quality of [.85, .7, .55]) {
-        const result = canvas.toDataURL("image/jpeg", quality);
-        if (result.startsWith("data:image/jpeg;base64,/9j/") && result.length <= 24576) return result;
-      }
+      try {
+        const ctx = canvas.getContext("2d", { alpha: false, colorSpace: "srgb" });
+        if (!ctx) throw new Error("Couldn't prepare the photo.");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        for (const quality of [.85, .7, .55, .4, .25]) {
+          const result = await encodePortrait(canvas, quality);
+          if (result) return result;
+        }
+      } finally { canvas.width = canvas.height = 0; }
     }
-    throw new Error("Couldn't compress that photo. Try another one.");
+    throw new Error("This browser couldn't prepare a small JPEG. Try a screenshot or JPG.");
   } finally { URL.revokeObjectURL(url); }
 }
 
