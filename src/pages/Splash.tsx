@@ -4,21 +4,21 @@ import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
 import { OpenLink } from "../components/OpenLink";
-import { Link, navigate } from "../lib/router";
+import { Link } from "../lib/router";
 import { signedInEmail } from "../auth/session";
-import { isOnboarded } from "../lib/saved";
+import { clearGuestLinks, isOnboarded } from "../lib/saved";
 
 export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
   const [returning] = useState(() => isOnboarded() || !!signedInEmail());
+  const [signedIn] = useState(() => !!signedInEmail());
   useEffect(() => {
     document.title = "Santaclo: plan your Secret Santa";
+    clearGuestLinks();
+    if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
-  useEffect(() => {
-    if (!returning || pasting || lost) return;
-    const timer = window.setTimeout(() => navigate("/home", { replace: true }), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
-    return () => window.clearTimeout(timer);
+  return () => window.clearTimeout(timer);
   }, [returning, pasting, lost]);
   return (
     <main className="splash">
@@ -47,11 +47,12 @@ export function Splash() {
         <div className="splash__details">
           <p>Plan an exchange, draw names, and share wishlists with your group.</p>
           <div className="splash__actions">
-            {/* Returning devices skip the name step and go straight to their home dashboard. */}
+            {/* Public entry always requires an explicit choice. */}
             <Link href={returning ? "/home" : "/name"} className="btn btn--green btn--large btn--pill">
-              {returning ? "Open Home" : "Get Started"}
+              {signedIn ? "Open Home" : "Get Started"}
               <Icon name="arrowRight" size={20} />
             </Link>
+            {!signedIn && <Link href="/signin" className="btn btn--red btn--large btn--pill">Sign in</Link>}
             <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>
               Have a link? Paste it
               <Icon name="link" size={19} />

@@ -33,7 +33,7 @@ export function Settings() {
         <section className="panel">
           <h2 className="subhead">Your account</h2>
           {email ? <>
-            <p className="muted">Signed in as {email}. Guest links saved on this device remain available after sign-out.</p>
+            <p className="muted">Signed in as {email}. Signing out closes your private exchanges. Reopen a private link or sign in again.</p>
             <div className="row">
               <button type="button" className="btn btn--green btn--pill" disabled={syncing} onClick={async () => { setSyncing(true); try { toast(await syncAccountExchanges() ? "Exchanges refreshed" : "Could not refresh exchanges. Try again."); } finally { setSyncing(false); } }}>{syncing ? "Refreshing…" : "Refresh account exchanges"}</button>
               <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Sign out</button>
@@ -58,9 +58,9 @@ export function Settings() {
         </section>
 
         <section className="panel">
-          <h2 className="subhead">Exchanges on this device</h2>
+          <h2 className="subhead">Exchanges in this visit</h2>
           <p className="muted">
-            {count === 0 ? "No exchanges saved here." : `${count} exchange${count === 1 ? "" : "s"} saved here.`} Forgetting them removes saved links from this browser session or device, not the exchange itself. Account exchanges may return when you refresh or sign in again.
+            {count === 0 ? "No exchanges open here." : `${count} exchange${count === 1 ? "" : "s"} open here.`} Closing them removes access from this visit, not the exchange itself. Account exchanges may return when you refresh or sign in again.
           </p>
           <button
             type="button"

@@ -1,6 +1,6 @@
 // Account membership links are kept in sessionStorage, not guest storage.
 import { useEffect, useState } from "react";
-import { clearAccountLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
+import { clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
 import { adminRpc, isAdmin, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
 import { clearTemporaryPersonal } from "../lib/personal";
@@ -44,19 +44,22 @@ export function watchAccount() {
     generation++;
     pending = null;
     clearAccountLinks();
+    clearGuestLinks();
     clearTemporaryPersonal();
     if (email) void syncAccountExchanges();
   });
 }
 
-/** Leave account-only pages before removing their imported links. Guest links stay. */
+/** Leave private pages and drop both account and guest access on sign-out. */
 export function signOut() {
   generation++;
   pending = null;
   navigate("/home", { replace: true });
   endSession();
+  clearGuestLinks();
   clearAccountLinks();
   clearTemporaryPersonal();
+  sessionStorage.removeItem("santaclaude:wizard");
 }
 
 /** Signed-in state; admin is asked of the server, never decided here. */

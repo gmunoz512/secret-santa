@@ -1,12 +1,10 @@
 // The app moved from santaclaude.vercel.app to santaclo.app. Browsers keep saved
 // data per web address, so on the old addresses we hand this device's saved
-// exchanges and name to santaclo.app in the URL fragment (never sent to any
-// server) and continue on the new address with everything still there.
+// non-secret preferences to santaclo.app in the URL fragment. Never transfer cached private links.
 
 export const HOME = "https://santaclo.app";
 export const OLD_HOSTS = ["santaclaude.vercel.app", "twine-santa.vercel.app", "santaclo.vercel.app", "secret-santa-six-omega.vercel.app"];
-const PREFIXES = ["santaclaude:", "twine:"];
-const LIST_KEYS = ["santaclaude:exchanges", "twine:exchanges"];
+const SAFE_KEYS = ["santaclaude:name", "santaclaude:onboarded"];
 const MARK = "#carry=";
 
 type Entry = [key: string, value: string];
@@ -21,7 +19,7 @@ export function savedEntries(store: Store): Entry[] {
   for (let i = 0; i < store.length; i++) {
     const k = store.key(i);
     const v = k === null ? null : store.getItem(k);
-    if (k && v !== null && PREFIXES.some((p) => k.startsWith(p))) out.push([k, v]);
+    if (k && v !== null && SAFE_KEYS.includes(k)) out.push([k, v]);
   }
   return out;
 }
@@ -35,7 +33,7 @@ export function carryUrl(loc: Pick<Location, "pathname" | "search" | "hash">, en
 
 /**
  * On santaclo.app: take carried data out of the fragment and save it, without
- * overwriting anything already saved here (exchange lists are merged). Returns
+ * overwriting anything already saved here. Returns
  * the fragment to leave in the address bar, or null when nothing was carried.
  */
 export function receiveCarry(hash: string, store: Store): string | null {
@@ -44,27 +42,16 @@ export function receiveCarry(hash: string, store: Store): string | null {
   let entries: Entry[] = [];
   try {
     const parsed: unknown = JSON.parse(fromB64(data));
-    if (Array.isArray(parsed)) entries = parsed.filter((e): e is Entry => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "string" && PREFIXES.some((p) => e[0].startsWith(p)));
+    if (Array.isArray(parsed)) entries = parsed.filter((e): e is Entry => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "string" && SAFE_KEYS.includes(e[0]));
   } catch {
     return keep ? `#${keep}` : "";
   }
   for (const [k, v] of entries) {
     const here = store.getItem(k);
     if (here === null) store.setItem(k, v);
-    else if (LIST_KEYS.includes(k)) store.setItem(k, mergeLists(here, v));
+
   }
   return keep ? `#${keep}` : "";
-}
-
-function mergeLists(here: string, carried: string): string {
-  try {
-    const a = JSON.parse(here) as { token: string }[];
-    const b = JSON.parse(carried) as { token: string }[];
-    if (!Array.isArray(a) || !Array.isArray(b)) return here;
-    return JSON.stringify([...a, ...b.filter((x) => !a.some((y) => y.token === x.token))]);
-  } catch {
-    return here;
-  }
 }
 
 /** Run before the app renders. Returns true when the page is moving to santaclo.app. */

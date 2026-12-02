@@ -22,12 +22,13 @@ describe("moving saved data to santaclo.app", () => {
     expect(receiveCarry(new URL(url).hash, here)).toBe("#tok");
     expect(here.getItem("santaclaude:name")).toBe("Germán ✨");
     expect(here.getItem("other")).toBeNull();
+    expect(here.getItem("santaclaude:exchanges")).toBeNull();
   });
-  it("merges exchange lists and never overwrites what's already here", () => {
+  it("does not transfer exchange links and never overwrites existing preferences", () => {
     const url = carryUrl({ pathname: "/", search: "", hash: "" }, savedEntries(mem({ "santaclaude:exchanges": list("aaa", "bbb"), "santaclaude:name": "Old" })));
     const here = mem({ "santaclaude:exchanges": list("bbb", "ccc"), "santaclaude:name": "New" });
     expect(receiveCarry(new URL(url).hash, here)).toBe("");
-    expect(JSON.parse(here.getItem("santaclaude:exchanges")!).map((s: { token: string }) => s.token)).toEqual(["bbb", "ccc", "aaa"]);
+    expect(JSON.parse(here.getItem("santaclaude:exchanges")!).map((s: { token: string }) => s.token)).toEqual(["bbb", "ccc"]);
     expect(here.getItem("santaclaude:name")).toBe("New");
   });
   it("redirects without a payload when nothing is saved, and ignores junk", () => {

@@ -17,7 +17,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 
 | # | Route | Screen | File |
 | --- | --- | --- | --- |
-| 1 | `/` | Splash: Santaclo wordmark and gift photo with Get Started, "Have a link? Paste it", and "Lost your link?". First-time visitors use Get Started; returning visitors automatically advance to `/home` after a brief splash | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
+| 1 | `/` | Splash: Santaclo wordmark and gift photo with Get Started, "Have a link? Paste it", and "Lost your link?". All visitors make an explicit choice; signed-out visitors can sign in, start as a guest, or open/recover a private link | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
 | 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
 | 4 | `/home` | Home (mockup v3; the Home tab, brand logo and post-sign-in destination): festive banner for all users, verified membership-name greeting for signed-in users, prioritized exchange rows (active/upcoming before past), then glass Create New Exchange and Quick Start cards; invite/private-link access and load/retry states | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
@@ -95,15 +95,15 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## Optional accounts
 
-Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home keeps the festive banner, greets you by name when available from the matching membership, and lists the Secret Santas your email is part of (`my_exchanges()`, combined with guest links for display, imported links stored in the current tab and cleared on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home keeps the festive banner, greets you by name when available from the matching membership, and lists the Secret Santas your email is part of (`my_exchanges()`, combined only with guest links explicitly opened in the current running app; imported links stored in the current tab and cleared on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 
-Opening any old address (santaclaude.vercel.app, twine-santa.vercel.app, santaclo.vercel.app) jumps to the same page on santaclo.app and brings this device's saved exchanges, name and seen-state along, so returning people land on their usual home screen instead of a first-visit one.
+Opening any old address (santaclaude.vercel.app, twine-santa.vercel.app, santaclo.vercel.app) jumps to the same page on santaclo.app and brings only non-secret display preferences; old cached exchange links are not transferred.
 
 ## Stored on this device (`src/lib/saved.ts`)
 
-Saved exchanges (token, name, your name), display name, onboarded flag, seen messages and turned-over tags. Nothing else.
+Guest exchange tokens, read state and turned-over tags are in memory only. Display name and onboarded flag persist. Legacy bearer-link caches are purged. Account links remain scoped to the signed-in account. Fresh public visits do not retrieve guest exchanges; reopen a private link or sign in.
 
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
