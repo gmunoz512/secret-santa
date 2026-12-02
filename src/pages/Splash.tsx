@@ -11,6 +11,7 @@ import { clearGuestLinks, isOnboarded } from "../lib/saved";
 export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
+  const [artFailed, setArtFailed] = useState(false);
   const [returning] = useState(() => isOnboarded() || !!signedInEmail());
   const [signedIn] = useState(() => !!signedInEmail());
   useEffect(() => {
@@ -19,8 +20,20 @@ export function Splash() {
     if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
   return (
-    <main className="entry-screen entry-screen--welcome">
-      <div className="entry-screen__frame">
+    <main className={`entry-screen entry-screen--welcome${!signedIn && !artFailed ? " entry-screen--exact" : ""}`}>
+      {!signedIn && !artFailed ? (
+        <div className="welcome-reference">
+          <h1 className="welcome-reference__art"><img src="/img/welcome-exact.webp" width={780} height={1170} alt="Santacló. Secret Santa" fetchPriority="high" onError={() => setArtFailed(true)} /></h1>
+          <p className="visually-hidden">Plan an exchange, draw names, and share wish lists with your group.</p>
+          {/* Native keyboard/touch controls aligned to the approved artwork. */}
+          <div className="splash__actions welcome-reference__actions">
+            <Link href={returning ? "/home" : "/name"} className="welcome-reference__target welcome-reference__start">Get Started</Link>
+            <Link href="/signin" className="welcome-reference__target welcome-reference__signin">Sign in</Link>
+            <button type="button" className="welcome-reference__target welcome-reference__paste" onClick={() => setPasting(true)}>Have a link? Paste it</button>
+            <button type="button" className="welcome-reference__target welcome-reference__lost" onClick={() => setLost(true)}>Lost your link?</button>
+          </div>
+        </div>
+      ) : <div className="entry-screen__frame">
         <EntryArtwork variant="welcome" />
         <div className="entry-screen__body">
           <p className="entry-screen__tagline">Plan an exchange, draw names,<br className="entry-screen__break" /> and share wishlists with your group.</p>
@@ -38,7 +51,7 @@ export function Splash() {
           </div>
         </div>
         <img className="entry-screen__gifts" src="/img/welcome-gifts.webp" alt="" width={780} height={270} />
-      </div>
+      </div>}
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
         <OpenLink label="Paste an invite, personal invite or your private link" id="splash-open-link" autoFocus />
       </Sheet>

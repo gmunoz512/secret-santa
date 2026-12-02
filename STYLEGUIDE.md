@@ -107,3 +107,5 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 ## Welcome and entry loading
 
 Use the approved dark pine velvet, poinsettia, gold snowflake rule, ivory Santacló. wordmark, and decorative gift imagery. The shared glass red primary and green secondary buttons are live controls. Do not add feature tiles or bake buttons/progress into artwork. Mobile-first centered composition scales to desktop, with safe-area padding and reduced-motion support.
+
+The signed-out welcome screen uses the exact approved reference composition as optimized artwork, with native accessible links and buttons aligned to the painted controls. Keep its 2:3 ratio intact at all viewport sizes; excess space is dark pine, never stretch or crop the art. Signed-in visitors and an artwork load failure use the live alternate layout. Loading screens remain live text/progress UI.
