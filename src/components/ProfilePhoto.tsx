@@ -52,7 +52,7 @@ async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promi
   try {
     const url = canvas.toDataURL("image/jpeg", quality);
     const comma = url.indexOf(",");
-    if (comma === -1 || !/^data:image\\/jpeg;base64$/i.test(url.slice(0, comma))) return null;
+    if (comma === -1 || url.slice(0, comma).toLowerCase() !== "data:image/jpeg;base64") return null;
     const binary = atob(url.slice(comma + 1));
     return compactJpeg(Uint8Array.from(binary, c => c.charCodeAt(0)));
   } catch { return null; }
@@ -61,7 +61,7 @@ async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promi
 /** Square crop and re-encode locally: original files and metadata stay on device. */
 async function portrait(file: File): Promise<string> {
   if (file.size > 20 * 1024 * 1024) throw new Error("Choose a photo under 20 MB.");
-  if ((file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml" || /\\.svgz?$/i.test(file.name)) throw new Error("Choose a JPG, PNG or another supported photo.");
+  if ((file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml" || [".svg", ".svgz"].some(ext => file.name.toLowerCase().endsWith(ext))) throw new Error("Choose a JPG, PNG or another supported photo.");
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
