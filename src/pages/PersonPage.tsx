@@ -7,14 +7,14 @@ import { BackBar, Chip, MenuRow } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
 import { Popover } from "../components/Popover";
 import { Shell } from "../components/Shell";
-import { copyText } from "../components/Toast";
+import { copyText, toast } from "../components/Toast";
 import { ShareLink } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
 import { groupStatus, incomingCount } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
-import { forget, getSeen, remember } from "../lib/saved";
+import { forget, getSeen, remember, restoreRemoved } from "../lib/saved";
 import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
 import {
@@ -85,6 +85,9 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, load]);
 
+  // An explicit private-link visit restores a locally hidden exchange, once per route.
+  useEffect(() => { void restoreRemoved(token).catch(() => {}); }, [token]);
+
   useEffect(() => {
     if (view) remember({ token, name: view.exchange.name, me: view.me.name });
   }, [token, view]);
@@ -136,7 +139,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                       {me.is_organizer && !drawn && (
                         <Link href={`${base}/details`} className="menu__item" onClick={close}><Icon name="info" /><span>Exchange details</span></Link>
                       )}
-                      <button type="button" className="menu__item menu__item--danger" onClick={() => { close(); if (confirm(`Remove ${exchange.name} from this device? You can get back in with your private link.`)) { forget(token); navigate("/exchanges"); } }}>
+                      <button type="button" className="menu__item menu__item--danger" onClick={async () => { close(); if (confirm(`Remove ${exchange.name} from this device? It will stay hidden here until you open your private link again. This does not delete the exchange.`)) { try { await forget(token); navigate("/exchanges", { replace: true }); toast("Exchange removed from this device"); } catch { toast("Could not remove the exchange. Please try again."); } } }}>
                         <Icon name="trash" /><span>Remove from this device</span>
                       </button>
                     </div>

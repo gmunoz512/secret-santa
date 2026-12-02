@@ -365,6 +365,26 @@ def run(browser, label, size):
     expect(page.locator(".avatar .menu").get_by_role("link", name="Email verification pending", exact=False)).to_have_count(0)
     assert page.evaluate("!!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:pending-email')")
     shot("verified-signin")
+    page.goto(BASE + "/exchanges")
+    expect(page.locator(".x-card")).to_be_visible()
+    page.goto(BASE + "/p/" + TOKEN)
+    page.get_by_role("button", name="More options").click()
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="Remove from this device").click()
+    expect(page).to_have_url(BASE + "/exchanges")
+    expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()
+    imports_before_refresh = state["account_imports"]
+    page.reload()
+    page.wait_for_function("() => document.querySelector('.empty-card h3')?.textContent === 'No exchanges yet'")
+    # Wait for the real account import and hashed-device filter, not merely the initial empty render.
+    expect(page.locator(".x-card")).to_have_count(0)
+    page.wait_for_timeout(700)
+    assert state["account_imports"] > imports_before_refresh
+    expect(page.locator(".x-card")).to_have_count(0)
+    page.goto(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("heading", name="Mock Christmas", exact=True)).to_be_visible()
+    page.goto(BASE + "/exchanges")
+    expect(page.locator(".x-card")).to_be_visible()
     assert not errors, errors
     context.close()
     print(f"{label}: mocked browser smoke passed")
