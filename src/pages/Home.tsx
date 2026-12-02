@@ -41,7 +41,7 @@ export function Home() {
         </section>}
 
         <section className="home__start" aria-labelledby="home-start-title">
-          <div className="festive-heading"><Flor /><h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2><span className="festive-heading__rule" aria-hidden="true" /></div>
+          <div className="festive-heading"><h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2><span className="festive-heading__rule" aria-hidden="true" /></div>
           <div className="home__cards">
             <Link href="/new/occasion" className="start-card start-card--red">
               <span className="start-card__icon"><Icon name="gift" size={26} /></span>
