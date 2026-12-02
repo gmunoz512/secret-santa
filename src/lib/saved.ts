@@ -1,4 +1,4 @@
-// Guest links persist on this device; account imports are tab-scoped.
+// Guest links exist only in the current running app; account imports are tab-scoped.
 import { signedInEmail } from "../auth/session";
 const KEY = "santaclaude:exchanges";
 const LEGACY_KEY = "twine:exchanges";
@@ -7,6 +7,9 @@ const SEEN_KEY = "santaclaude:seen";
 const CHANGE = "santaclaude:device-change";
 const ACCOUNT_KEY = "santaclo:account-exchanges";
 const OLD_ACCOUNT_KEY = "santaclo:account-tokens";
+let guests: Saved[] = [];
+const seen = new Map<string, number>();
+const revealed = new Set<string>();
 
 export type Saved = { token: string; name: string; me: string; savedAt: number };
 
@@ -20,19 +23,13 @@ export const onDeviceChange = (fn: () => void) => {
   };
 };
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+function guestSaved(): Saved[] { return guests; }
 
-function guestSaved(): Saved[] {
-  const list = read<Saved[]>(KEY, read<Saved[]>(LEGACY_KEY, []));
-  const old = read<string[]>(OLD_ACCOUNT_KEY, []);
-  return Array.isArray(list) ? list.filter((s) => !Array.isArray(old) || !old.includes(s.token)) : [];
+export function clearGuestLinks() {
+  guests = [];
+  seen.clear();
+  revealed.clear();
+  notify();
 }
 
 function accountSaved(): Saved[] {
@@ -49,15 +46,13 @@ function writeAccount(rows: Saved[]) {
   if (email) sessionStorage.setItem(ACCOUNT_KEY, JSON.stringify({ email, rows }));
 }
 
-/** Clean up older account imports that were stored with the guest list. */
+/** Legacy device caches contained bearer links. Never restore them automatically. */
 export function migrateAccountLinks() {
-  const old = read<string[]>(OLD_ACCOUNT_KEY, []);
-  if (Array.isArray(old) && old.length) {
-    localStorage.setItem(KEY, JSON.stringify(guestSaved()));
-    const legacy = read<Saved[]>(LEGACY_KEY, []);
-    if (Array.isArray(legacy)) localStorage.setItem(LEGACY_KEY, JSON.stringify(legacy.filter((s) => !old.includes(s.token))));
+  for (const key of [KEY, LEGACY_KEY, OLD_ACCOUNT_KEY, SEEN_KEY]) localStorage.removeItem(key);
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith("santaclaude:revealed:") || key.startsWith("twine:revealed:"))) localStorage.removeItem(key);
   }
-  localStorage.removeItem(OLD_ACCOUNT_KEY);
 }
 
 export function listSaved(): Saved[] {
@@ -68,9 +63,8 @@ export function listSaved(): Saved[] {
 
 export function syncSavedAccount(rows: Omit<Saved, "savedAt">[]) {
   if (!signedInEmail()) return;
-  const guests = new Set(guestSaved().map((s) => s.token));
   const prior = new Map(accountSaved().map((s) => [s.token, s]));
-  const unique = new Map(rows.filter((s) => s.token && !guests.has(s.token)).map((s) => [s.token, { ...s, savedAt: prior.get(s.token)?.savedAt ?? Date.now() }]));
+  const unique = new Map(rows.filter((s) => s.token).map((s) => [s.token, { ...s, savedAt: prior.get(s.token)?.savedAt ?? Date.now() }]));
   const next = [...unique.values()];
   if (JSON.stringify(next) === JSON.stringify(accountSaved())) return;
   writeAccount(next);
@@ -96,18 +90,21 @@ export function remember(entry: Omit<Saved, "savedAt">) {
     const next = existing
       ? list.map((s) => s.token === entry.token ? { ...s, ...entry } : s)
       : [{ ...entry, savedAt: Date.now() }, ...list];
-    localStorage.setItem(KEY, JSON.stringify(next));
+    guests = next;
   }
   notify();
 }
 
 export function forget(token: string) {
-  localStorage.setItem(KEY, JSON.stringify(guestSaved().filter((s) => s.token !== token)));
+  guests = guestSaved().filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
   notify();
 }
 
 export function forgetAll() {
+  guests = [];
+  seen.clear();
+  revealed.clear();
   localStorage.removeItem(KEY);
   localStorage.removeItem(LEGACY_KEY);
   localStorage.removeItem(SEEN_KEY);
@@ -132,30 +129,15 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-/** How many incoming anonymous messages you've seen, per exchange. */
-export function getSeen(token: string): number {
-  return read<Record<string, number>>(SEEN_KEY, {})[token] ?? 0;
-}
-
+/** Read/reveal state is also scoped to this running app; no raw tokens in storage. */
+export function getSeen(token: string): number { return seen.get(token) ?? 0; }
 export function setSeen(token: string, count: number) {
-  const all = read<Record<string, number>>(SEEN_KEY, {});
-  if (all[token] === count) return;
-  localStorage.setItem(SEEN_KEY, JSON.stringify({ ...all, [token]: count }));
+  if (seen.get(token) === count) return;
+  seen.set(token, count);
   notify();
 }
-
-const revealKey = (token: string) => `santaclaude:revealed:${token}`;
-const legacyRevealKey = (token: string) => `twine:revealed:${token}`;
-
-/** Whether you've turned over your gift tag for this exchange on this device. */
-export function isRevealed(token: string): boolean {
-  return localStorage.getItem(revealKey(token)) === "1" || localStorage.getItem(legacyRevealKey(token)) === "1";
-}
-
-export function markRevealed(token: string) {
-  localStorage.setItem(revealKey(token), "1");
-  notify();
-}
+export function isRevealed(token: string): boolean { return revealed.has(token); }
+export function markRevealed(token: string) { revealed.add(token); notify(); }
 
 const ONBOARDED_KEY = "santaclaude:onboarded";
 /** Whether this device has been through the splash/sign-up screens (or joined something). */

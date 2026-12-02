@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_KEY } from "../src/auth/session";
-import { clearAccountLinks, listSaved, migrateAccountLinks, remember, syncSavedAccount } from "../src/lib/saved";
+import { clearAccountLinks, clearGuestLinks, listSaved, migrateAccountLinks, remember, syncSavedAccount, getSeen, setSeen, markRevealed, isRevealed } from "../src/lib/saved";
 
 class Store {
   private data = new Map<string, string>();
+  get length() { return this.data.size; }
+  key(i: number) { return [...this.data.keys()][i] ?? null; }
   getItem(k: string) { return this.data.get(k) ?? null; }
   setItem(k: string, v: string) { this.data.set(k, v); }
   removeItem(k: string) { this.data.delete(k); }
@@ -18,6 +20,7 @@ beforeEach(() => {
   const local = new Store(); const session = new Store();
   vi.stubGlobal("localStorage",local); vi.stubGlobal("sessionStorage",session);
   vi.stubGlobal("window",{localStorage:local,sessionStorage:session,dispatchEvent:()=>true});
+  clearGuestLinks();
 });
 afterEach(() => vi.unstubAllGlobals());
 describe("account link isolation", () => {
@@ -26,18 +29,35 @@ describe("account link isolation", () => {
     expect(listSaved().map(x=>x.token).sort()).toEqual(["account","guest"]);
     remember({...member,name:"Renamed"});
     expect(listSaved().find(x=>x.token==="account")?.name).toBe("Renamed");
-    expect(localStorage.getItem("santaclaude:exchanges")).not.toContain("account");
+    expect(localStorage.getItem("santaclaude:exchanges")).toBeNull();
     sessionStorage.removeItem(SESSION_KEY); clearAccountLinks();
-    expect(listSaved().map(x=>x.token)).toEqual(["guest"]);
+    expect(listSaved().map(x=>x.token)).toEqual(["guest"]); // explicit guest access remains until the public entry/sign-out boundary
+    clearGuestLinks(); expect(listSaved()).toEqual([]);
   });
   it("hides imports from another signed-in email", () => {
     login("a@example.com",true); syncSavedAccount([member]);
     login("b@example.com"); expect(listSaved()).toEqual([]);
   });
-  it("migrates legacy imported links without removing guest links", () => {
+  it("removes all legacy cached bearer links rather than reopening them", () => {
     localStorage.setItem("santaclaude:exchanges",JSON.stringify([{...guest,savedAt:1},{...member,savedAt:2}]));
     localStorage.setItem("santaclo:account-tokens",JSON.stringify(["account"]));
-    migrateAccountLinks(); expect(listSaved().map(x=>x.token)).toEqual(["guest"]);
+    localStorage.setItem("santaclaude:seen",JSON.stringify({account:1}));
+    localStorage.setItem("santaclaude:revealed:guest","1");
+    expect(listSaved()).toEqual([]);
+    migrateAccountLinks(); expect(listSaved()).toEqual([]);
+    expect(localStorage.getItem("santaclaude:exchanges")).toBeNull();
+    expect(localStorage.getItem("santaclaude:seen")).toBeNull();
+    expect(localStorage.getItem("santaclaude:revealed:guest")).toBeNull();
     expect(localStorage.getItem("santaclo:account-tokens")).toBeNull();
   });
+});
+
+it("clears guest link, read and reveal state at the public entry boundary, while verified account links remain", () => {
+  remember(guest); setSeen(guest.token, 2); markRevealed(guest.token);
+  login("a@example.com"); syncSavedAccount([guest, member]);
+  clearGuestLinks();
+  expect(getSeen(guest.token)).toBe(0); expect(isRevealed(guest.token)).toBe(false);
+  expect(listSaved().map(x=>x.token).sort()).toEqual(["account","guest"]);
+  sessionStorage.removeItem(SESSION_KEY); clearAccountLinks();
+  expect(listSaved()).toEqual([]);
 });

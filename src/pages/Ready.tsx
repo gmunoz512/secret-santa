@@ -5,6 +5,7 @@ import { copyText } from "../components/Toast";
 import { api } from "../lib/api";
 import { dateTimeLabel, formatShortDate } from "../lib/format";
 import { Link } from "../lib/router";
+import { remember } from "../lib/saved";
 import type { MyView } from "../lib/types";
 
 /** Screen 12: the exchange exists. Invite people or open it. */
@@ -15,7 +16,7 @@ export function Ready({ token }: { token: string }) {
   useEffect(() => {
     let live = true;
     document.title = "Exchange confirmation | Santaclo";
-    api.view(token).then((v) => { if (live) { setView(v); setState(v ? "ready" : "gone"); } }, () => { if (live) setState("error"); });
+    api.view(token).then((v) => { if (live) { if (v) remember({ token, name: v.exchange.name, me: v.me.name }); setView(v); setState(v ? "ready" : "gone"); } }, () => { if (live) setState("error"); });
     return () => { live = false; };
   }, [token, attempt]);
 

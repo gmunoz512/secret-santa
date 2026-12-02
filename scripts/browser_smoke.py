@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False, "wishes": []}
+    state = {"creates": 0, "offline": False, "wishes": [], "views": 0}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -37,6 +37,7 @@ def run(browser, label, size):
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_my_view":
+                state["views"] += 1
                 return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
@@ -53,6 +54,8 @@ def run(browser, label, size):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    def spa(path):
+        page.evaluate("(path) => { history.pushState(null, '', path); window.dispatchEvent(new Event('santaclaude:navigate')); }", path)
     def shot(name):
         page.screenshot(path=str(OUT / f"{label}-{name}.png"), full_page=True, animations="disabled")
     def fit():
@@ -66,6 +69,8 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Welcome to Santaclo!")).to_be_visible()
     shot("02-welcome")
     page.goto(BASE + "/")
+    expect(page.get_by_role("link", name="Get Started")).to_be_visible()
+    page.get_by_role("link", name="Get Started").click()
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
     fit(); shot("03-home-empty")
@@ -111,12 +116,25 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="All Set!")).to_be_visible()
     assert state["creates"] == 1
     shot("06-ready")
-    page.goto(BASE + "/home")
+    # Public entry is never an implicit authorization, even on the same browser.
+    page.evaluate("(token) => localStorage.setItem('santaclaude:exchanges', JSON.stringify([{token, name: 'Mock Christmas', me: 'Test Guest', savedAt: 1}]))", TOKEN)
+    before = state["views"]
+    page.goto(BASE + "/")
+    expect(page.get_by_role("link", name="Sign in")).to_be_visible()
+    page.get_by_role("link", name="Get Started").click()
+    expect(page).to_have_url(BASE + "/home")
+    expect(page.locator(".home__hello--festive")).to_be_visible()
+    expect(page.locator(".hx-row")).to_have_count(0)
+    assert state["views"] == before, "Public visit fetched a private exchange"
+    assert page.evaluate("localStorage.getItem('santaclaude:exchanges')") is None
+    page.goto(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
+    spa("/home")
     expect(page.locator(".hx-row")).to_be_visible()
     assert page.locator(".home__list").evaluate("(el) => el.getBoundingClientRect().top") < page.locator(".home__start").evaluate("(el) => el.getBoundingClientRect().top")
     fit(); shot("07-home-returning")
     expect(page.locator(".hx-countdown")).to_have_text("Exchange today")
-    page.goto(BASE + "/wishes")
+    spa("/wishes")
     expect(page.get_by_role("button", name="Copy items to an exchange")).to_be_enabled()
     page.get_by_role("button", name="Copy items to an exchange").click()
     expect(page.get_by_role("dialog", name="Copy to an exchange")).to_be_visible()
@@ -127,18 +145,20 @@ def run(browser, label, size):
     assert len(state["wishes"]) == 1 and state["wishes"][0]["title"] == "Test wool scarf"
     page.get_by_role("radio", name="Mock Christmas").click()
     expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
-    page.goto(BASE + "/p/" + TOKEN)
+    spa("/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     shot("organizer-progress")
     for path, selector in [("/exchanges", ".x-card"), ("/people", ".people-page .panel"), ("/wishes", ".wishlist-page"), ("/settings", ".settings"), ("/privacy", ".privacy-page"), ("/signin", ".signin")]:
-        page.goto(BASE + path)
+        spa(path)
         expect(page.locator(selector).first).to_be_visible()
         fit(); shot(path[1:])
     state["offline"] = True
-    page.goto(BASE + "/ready/" + TOKEN)
+    spa("/ready/" + TOKEN)
     expect(page.get_by_role("heading", name="Couldn't load your exchange")).to_be_visible()
     expect(page.get_by_role("heading", name="All Set!")).to_have_count(0)
-    page.goto(BASE + "/people")
+    spa("/people")
+    # Force a refresh after switching the mock offline.
+    page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
     expect(page.get_by_text("Some exchanges could not be loaded.", exact=False)).to_be_visible()
     assert not errors, errors
     context.close()

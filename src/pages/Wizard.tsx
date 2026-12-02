@@ -8,7 +8,7 @@ import { api } from "../lib/api";
 import { checkContact, emptyContact } from "../lib/contact";
 import { BUDGETS, THEMES, themeImage } from "../lib/catalog";
 import { Link, navigate } from "../lib/router";
-import { getDisplayName, remember, setDisplayName } from "../lib/saved";
+import { getDisplayName, listSaved, remember, setDisplayName } from "../lib/saved";
 import { canOpen, finishPlan, initialState, NOTE_MAX, reducer, STEPS, stepIndex, validate, validateCreation, type Step, type WizardState } from "../lib/wizard";
 
 const STORE = "santaclaude:wizard";
@@ -20,6 +20,7 @@ function loadDraft(): Draft | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const state = { ...initialState(new Date(), getDisplayName()), ...(parsed.state ?? parsed) } as WizardState;
+    if (state.token && !listSaved().some(g => g.token === state.token)) { sessionStorage.removeItem(STORE); return null; }
     if (!state.token && state.occasion !== "christmas") return null;
     return { state, step: STEPS[stepIndex(parsed.step)] };
   } catch {
