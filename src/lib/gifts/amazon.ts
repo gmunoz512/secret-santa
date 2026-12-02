@@ -4,7 +4,7 @@ const ASIN = /^[A-Z0-9]{10}$/;
 const TAG = /^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/;
 
 /** rel for every outbound Amazon link: paid link, no SEO credit, no window.opener. */
-export const AFFILIATE_REL = "sponsored nofollow noopener";
+export const AFFILIATE_REL = "sponsored nofollow noopener noreferrer";
 
 /**
  * The one place Amazon links are built: https://www.amazon.com/dp/{ASIN}?tag={tag}.

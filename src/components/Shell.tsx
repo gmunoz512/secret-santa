@@ -100,6 +100,7 @@ function Avatar() {
             <Icon name="gift" />
             <span>My exchanges</span>
           </Link>
+          <Link href="/privacy" className="menu__item" onClick={close}><Icon name="link" /><span>Privacy &amp; data use</span></Link>
           <Link href="/settings" className="menu__item" onClick={close}>
             <Icon name="gear" />
             <span>{getDisplayName() ? "Settings" : "Set your name"}</span>
@@ -137,6 +138,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
 
   return (
     <div className={`app app--${chrome}`}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar__inner">
         <Link href="/home" className="sidebar__brand" aria-label="Santaclo home">
@@ -169,7 +171,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
             <Avatar />
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content" id="main-content" tabIndex={-1}>{children}</main>
       </div>
 
       <nav className="tabbar" aria-label="Main">

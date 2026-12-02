@@ -16,13 +16,14 @@ export function Popover({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && ref.current?.contains(document.activeElement)) { setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -33,7 +34,7 @@ export function Popover({
 
   return (
     <div className={`popover ${className}`} ref={ref}>
-      <button type="button" className="popover__trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button ref={trigger} type="button" className="popover__trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {button}
       </button>
       {open && <div className={`popover__panel popover__panel--${align}`}>{children(() => setOpen(false))}</div>}

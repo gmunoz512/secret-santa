@@ -20,6 +20,7 @@ import { PersonPage } from "./pages/PersonPage";
 import { NotFound } from "./pages/NotFound";
 import { AdminEntry } from "./pages/AdminEntry";
 import { SignIn } from "./pages/SignIn";
+import { Privacy } from "./pages/Privacy";
 
 const TITLES: Record<string, string> = {
   "/home": "Santaclo: Secret Santa, sorted",
@@ -28,6 +29,7 @@ const TITLES: Record<string, string> = {
   "/gifts": "Gift Guide | Santaclo",
   "/people": "People | Santaclo",
   "/settings": "Settings | Santaclo",
+  "/privacy": "Privacy & data use | Santaclo",
   "/signin": "Sign in | Santaclo",
   "/admin/gifts": "Gift admin | Santaclo",
 };
@@ -58,6 +60,7 @@ function Routes() {
   if (path === "/gifts") return <GiftGuide search={search} />;
   if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
+  if (path === "/privacy") return <Privacy />;
   if (path === "/quick") return <Quick />;
   if (path === "/admin/gifts") return <AdminEntry />;
   if (path === "/signin") return <SignIn />;

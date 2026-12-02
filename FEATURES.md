@@ -131,3 +131,9 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 | Link preview edge function + URL safety checks | `supabase/functions/link-preview/index.ts`, `supabase/functions/_shared/preview.ts` |
 | Browser API client | `src/lib/api.ts` |
 | Occasions, themes, budgets, images | `src/lib/catalog.ts`, `public/img/` (sources in `art/gen/`) |
+
+## Production readiness
+
+- `/privacy`: plain-language data-use notice, reachable from Settings, the account menu and sign-in. Formal terms and privacy operator details are pending review in `LEGAL-REVIEW.md`.
+- Dialogs trap keyboard focus, return focus on close, and support Escape. Shell pages include a skip-to-content link.
+- CI browser smoke uses a mocked backend and blocks external network requests; it does not create live exchanges or send messages.
