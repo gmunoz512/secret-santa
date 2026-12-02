@@ -78,6 +78,7 @@ export function Settings() {
 
         <section className="panel">
           <h2 className="subhead">How privacy works</h2>
+          <Link href="/privacy" className="see-all">Read about privacy and data use <Icon name="chevronRight" size={16} /></Link>
           <ul className="facts-list">
             <li><Icon name="link" /> Everyone gets a private link. Anyone holding it can see that person's page, so don't share yours.</li>
             <li><Icon name="shuffle" /> Names are drawn on the server. Nobody sees the full list, not even the organizer.</li>

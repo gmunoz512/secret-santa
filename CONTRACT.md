@@ -46,7 +46,7 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 1. Anyone may sign in; only admins (German) get `/admin/gifts` to add gifts to the Gift Guide (README "Sign in and gift admin"). The Customer/Admin switch is shown only after the server's `admin_check()` returns true.
 2. Admins are the emails in `app.admins` (RLS on, no policies, no grants; data lives only in the database, never in the repo or frontend). `app.is_admin()` = authenticated, not anonymous, JWT email in `app.admins`.
 3. `app.guide_gifts`: RLS read for everyone, insert/update/delete only when `app.is_admin()`. Public read goes through `public.guide_gifts()`; writes only through `admin_save_gift` / `admin_delete_gift` / `admin_list_gifts`, which raise `Not allowed.` for anyone else. `admin_check()` returns false for anon and non-admins.
-4. Checks in the table too: ASIN `^[A-Z0-9]{10}$`, positive price, known category, image `https://`, never `/images/I/`, and on Amazon hosts only the official `m.media-amazon.com/images/P/{ASIN}.…` form. Blank image = Amazon's official image for the ASIN; links are always rebuilt by `amazonUrl()` (tag enforced, `rel="sponsored nofollow noopener"`).
+4. Checks in the table too: ASIN `^[A-Z0-9]{10}$`, positive price, known category, image `https://`, never `/images/I/`, and on Amazon hosts only the official `m.media-amazon.com/images/P/{ASIN}.…` form. Blank image = Amazon's official image for the ASIN; links are always rebuilt by `amazonUrl()` (tag enforced, `rel="sponsored nofollow noopener noreferrer"`).
 5. Sign-in is email + password for everyone; admin rights still come only from `app.admins` via `admin_check()` / RLS. The older `admin-link` edge function (admins only) stays deployed but unused.
 6. `/admin/gifts` uses the same password session as `/signin`. It shows email and password sign-in to visitors and the ordinary 404 to signed-in non-admins. The gift manager loads only after `admin_check()` confirms access. Admin password sessions use persistent storage when Remember me is selected and tab-scoped storage otherwise.
 7. Added gifts join the guide after the built-in catalog (duplicates of built-in ASINs are skipped; the 47 built-in products are unchanged) and the usual $25–50-first ordering applies to the combined list.
@@ -97,3 +97,7 @@ DEFINER function" for the browser RPCs and "RLS enabled, no policy" for the 6
 `app` tables. Both are intentional: the RPCs are the public API and each checks
 the caller's token; the tables are meant to be unreachable directly. Any *other*
 advisor finding is a real issue.
+
+## HTTP privacy hardening
+
+Vercel sends no-referrer, no-sniff, frame-denial and restricted browser-permission headers. Private exchange, invite, auth and user dashboard routes request no-store and noindex. Client RPC requests use no-store and no-referrer. These controls supplement, not replace, the token-checked server authorization rules.

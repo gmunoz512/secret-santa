@@ -1,0 +1,121 @@
+"""Read-only-to-production browser regression. All external traffic is mocked/blocked."""
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+BASE = "http://127.0.0.1:4173"
+OUT = Path("browser-smoke-screens")
+OUT.mkdir(exist_ok=True)
+TOKEN = "browser-smoke-test-token-123456"
+INVITE = "abcd2345"
+TODAY = date.today().isoformat()
+VIEW = {
+    "exchange": {"name": "Mock Christmas", "budget": "$50", "exchange_date": TODAY,
+                 "message": "", "status": "open", "organizer_name": "Test Guest",
+                 "occasion": "christmas", "theme": "giftbox", "invite_code": INVITE},
+    "me": {"id": "test-member", "name": "Test Guest", "email": "guest@example.com",
+           "is_organizer": True, "takes_part": True},
+    "participants": [{"id": "test-member", "name": "Test Guest", "is_organizer": True,
+                      "takes_part": True, "wish_count": 0}],
+    "my_wishlist": [], "exclusions": [], "giftee": None, "santa": None,
+}
+
+def run(browser, label, size):
+    context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
+    state = {"creates": 0, "offline": False}
+    def intercept(route):
+        url = urlsplit(route.request.url)
+        if url.hostname == "127.0.0.1":
+            return route.continue_()
+        if url.path.startswith("/rest/v1/rpc/") or url.path.startswith("/functions/v1/"):
+            headers = {"access-control-allow-origin": BASE, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*"}
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=headers)
+            fn = url.path.rsplit("/", 1)[-1]
+            if fn == "create_exchange":
+                state["creates"] += 1
+                return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
+            if fn == "get_my_view":
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json=VIEW)
+            if fn in ("guide_gifts", "my_exchanges"):
+                return route.fulfill(headers=headers, json=[])
+            if fn in ("notify", "set_draw_schedule"):
+                return route.fulfill(headers=headers, json={})
+            return route.fulfill(headers=headers, status=400, json={"message": "Unexpected mock RPC"})
+        return route.abort()
+    context.route("**/*", intercept)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    def shot(name):
+        page.screenshot(path=str(OUT / f"{label}-{name}.png"), full_page=True, animations="disabled")
+    def fit():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Horizontal overflow"
+    page.goto(BASE + "/")
+    expect(page.get_by_role("link", name="Get Started")).to_be_visible()
+    shot("01-splash")
+    page.get_by_role("link", name="Get Started").click()
+    page.locator("#your-name").fill("Test Guest")
+    page.get_by_role("button", name="Continue as guest").click()
+    expect(page.get_by_role("heading", name="Welcome to Santaclo!")).to_be_visible()
+    shot("02-welcome")
+    page.goto(BASE + "/")
+    expect(page).to_have_url(BASE + "/home")
+    expect(page.locator(".home__hello--festive")).to_be_visible()
+    fit(); shot("03-home-empty")
+    trigger = page.get_by_role("button", name="Open an invite or private link")
+    trigger.scroll_into_view_if_needed(); trigger.focus(); trigger.click()
+    dialog = page.get_by_role("dialog", name="Open a link")
+    expect(dialog).to_be_visible()
+    for key in ["Tab", "Tab", "Tab", "Tab", "Shift+Tab"]:
+        page.keyboard.press(key)
+        assert dialog.evaluate("(el) => el.contains(document.activeElement)"), "Focus escaped dialog"
+    shot("04-link-dialog")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(trigger).to_be_focused()
+    page.get_by_role("link", name="Create New Exchange").click()
+    expect(page.get_by_label("Exchange Name")).to_be_visible()
+    page.get_by_label("Exchange Name").fill("Mock Christmas")
+    page.get_by_label("Your email").fill("guest@example.com")
+    page.locator(".wizard__foot .btn").click()
+    expect(page.get_by_role("heading", name="When to Draw Names?")).to_be_visible()
+    page.locator(".wizard__foot .btn").click()
+    expect(page.locator(".note-box")).to_be_visible()
+    assert state["creates"] == 0, "Created before final confirmation"
+    page.goto(BASE + "/home")
+    page.get_by_role("link", name="Create New Exchange").click()
+    expect(page.get_by_role("heading", name="Resume your draft?")).to_be_visible()
+    page.get_by_role("button", name="Resume setup").click()
+    expect(page.locator(".note-box")).to_be_visible()
+    page.locator(".wizard__foot .btn").click()
+    expect(page.locator(".tiles--3")).to_be_visible()
+    shot("05-theme")
+    page.get_by_role("button", name="Create Exchange").click()
+    expect(page.get_by_role("heading", name="All Set!")).to_be_visible()
+    assert state["creates"] == 1
+    shot("06-ready")
+    page.goto(BASE + "/home")
+    expect(page.locator(".hx-row")).to_be_visible()
+    assert page.locator(".home__list").evaluate("(el) => el.getBoundingClientRect().top") < page.locator(".home__start").evaluate("(el) => el.getBoundingClientRect().top")
+    fit(); shot("07-home-returning")
+    for path, selector in [("/exchanges", ".x-card"), ("/people", ".people-page .panel"), ("/wishes", ".wishlist-page"), ("/settings", ".settings"), ("/privacy", ".privacy-page"), ("/signin", ".signin")]:
+        page.goto(BASE + path)
+        expect(page.locator(selector).first).to_be_visible()
+        fit(); shot(path[1:])
+    state["offline"] = True
+    page.goto(BASE + "/ready/" + TOKEN)
+    expect(page.get_by_role("heading", name="Couldn't load your exchange")).to_be_visible()
+    expect(page.get_by_role("heading", name="All Set!")).to_have_count(0)
+    page.goto(BASE + "/people")
+    expect(page.get_by_text("Some exchanges could not be loaded.", exact=False)).to_be_visible()
+    assert not errors, errors
+    context.close()
+    print(f"{label}: mocked browser smoke passed")
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    run(browser, "phone", {"width": 390, "height": 844})
+    run(browser, "desktop", {"width": 1440, "height": 900})
+    browser.close()

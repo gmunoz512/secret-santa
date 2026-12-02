@@ -24,7 +24,7 @@ describe("amazonUrl", () => {
     expect(() => amazonUrl("B00FLY", "a-20")).toThrow();
   });
   it("marks links as sponsored", () => {
-    expect(AFFILIATE_REL).toBe("sponsored nofollow noopener");
+    expect(AFFILIATE_REL).toBe("sponsored nofollow noopener noreferrer");
     expect(isTaggedAmazonUrl("https://www.amazon.com/dp/B00FLYWNYQ?tag=x-20")).toBe(true);
     expect(isTaggedAmazonUrl("https://www.amazon.com/dp/B00FLYWNYQ")).toBe(false);
     expect(isTaggedAmazonUrl("https://amazon.com.evil.example/dp/X?tag=x-20")).toBe(false);

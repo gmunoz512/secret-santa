@@ -53,6 +53,7 @@ export function NameStep() {
             Have a link? Paste it
           </button>
           <p className="auth__switch">Got an invite? Just open it. Your private link brings you back on any device.</p>
+          <p className="auth__switch"><Link href="/privacy">Privacy &amp; data use</Link></p>
         </div>
       </div>
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">

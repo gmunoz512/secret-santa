@@ -1,5 +1,5 @@
 // Building blocks for the phone-first flow screens (see STYLEGUIDE.md "Flow").
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { NAME_MAX, cleanName, nameProblem } from "../lib/names";
 import { Link, navigate } from "../lib/router";
@@ -144,21 +144,59 @@ export function EditableName({ id, name, suffix, sub, people, canEdit, onRename,
 
 /** Bottom sheet on phones, centered dialog on desktop. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const sheetId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
+  useEffect(() => {
+    if (open) return;
+    const remember = () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.closest(".sheet")?.getAttribute("data-sheet-id") !== sheetId) opener.current = focused;
+    };
+    remember();
+    document.addEventListener("focusin", remember);
+    return () => document.removeEventListener("focusin", remember);
+  }, [open, sheetId]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const el = panel.current;
+    if (!el) return;
+    const previous = opener.current;
+    const focusable = () => Array.from(el.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]")).filter((node) => node.tabIndex >= 0 && !node.matches(":disabled") && node.getClientRects().length > 0);
+    const topmost = () => Array.from(document.querySelectorAll(".sheet__panel")).at(-1) === el;
+    if (!el.contains(document.activeElement)) (focusable()[0] ?? el).focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (!topmost()) return;
+      if (e.key === "Escape") { e.preventDefault(); close.current(); return; }
+      if (e.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0], last = items.at(-1);
+      if (!first || !last) { e.preventDefault(); el.focus(); return; }
+      if (!el.contains(document.activeElement) || document.activeElement === el || (e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (topmost() && !el.contains(e.target as Node)) (focusable()[0] ?? el).focus();
+    };
     document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
     document.body.classList.add("has-sheet");
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.classList.remove("has-sheet");
+      document.removeEventListener("focusin", onFocus);
+      if (!document.querySelector(".sheet__panel")) document.body.classList.remove("has-sheet");
+      if (previous?.isConnected) previous.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="sheet__scrim" aria-label="Close" onClick={onClose} />
-      <div className="sheet__panel">
+    <div className="sheet" data-sheet-id={sheetId} role="dialog" aria-modal="true" aria-label={title}>
+      <button type="button" className="sheet__scrim" tabIndex={-1} aria-label="Close dialog" onClick={onClose} />
+      <div className="sheet__panel" ref={panel} tabIndex={-1}>
         <div className="sheet__head">
           <h2 className="sheet__title">{title}</h2>
           <button type="button" className="round-btn" onClick={onClose} aria-label="Close">

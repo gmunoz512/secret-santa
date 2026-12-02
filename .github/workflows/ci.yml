@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,3 +17,20 @@ jobs:
       - run: npm ci
       # guards + typecheck + lint + unit tests (incl. draw algorithm), then build
       - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Mocked mobile and desktop browser smoke
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/santaclo-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          python scripts/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: santaclo-browser-screens
+          path: browser-smoke-screens/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,41 @@
+import { Shell } from "../components/Shell";
+import { Link } from "../lib/router";
+
+/** Factual product notice. Legal policy and operator details require separate review. */
+export function Privacy() {
+  return (
+    <Shell>
+      <article className="privacy-page">
+        <div className="page-head">
+          <h1 className="section-head__title">Privacy &amp; data use</h1>
+          <p className="muted">How Santaclo handles your information when you organize or join a Secret Santa.</p>
+        </div>
+        <section className="panel">
+          <h2 className="subhead">Information you provide</h2>
+          <p>Exchange details, participant names, email addresses or mobile numbers, wishlists and messages are used to run your exchange. Accounts are optional. When you register or sign in, Supabase handles email and password authentication.</p>
+        </section>
+        <section className="panel">
+          <h2 className="subhead">Who can see your information</h2>
+          <p>Members can see the names of people in their exchange. Contact details are available to the relevant participant and the organizer. The organizer can manage invitations and see delivery status. Your assigned Santa can see your wishlist; the draw and anonymous messaging are designed not to reveal the sender's identity to the recipient.</p>
+          <p>Anyone holding your private exchange link can open your page. Keep it private and only share invitation links intended for your group.</p>
+        </section>
+        <section className="panel">
+          <h2 className="subhead">Your browser and account</h2>
+          <p>Guest links, your display name and certain preferences are saved in browser storage. Unfinished setup and account-imported links use tab-scoped storage. Remember Me controls whether your sign-in session persists beyond the tab. A verified account email can be used to find exchanges associated with that address.</p>
+          <p>Signing out removes account-imported links from the current session, but guest links remain on the device. Use <Link href="/settings">Settings</Link> to forget saved exchanges. Forgetting a link does not delete your information from the server or cancel an exchange.</p>
+        </section>
+        <section className="panel">
+          <h2 className="subhead">Service providers and external links</h2>
+          <p>Santaclo uses Vercel for website hosting and Supabase for exchange data and authentication. The delivery system supports Resend for email and Twilio for SMS. When enabled, these services receive information needed to deliver your private link. Standard message and data rates may apply; reply STOP to opt out of SMS.</p>
+          <p>Google Fonts and externally hosted product photos may make requests to other providers. Product links can open third-party stores. A wishlist URL may be requested by the link-preview service to find a product image.</p>
+          <p>As an Amazon Associate I earn from qualifying purchases. Third-party shops have their own privacy and purchase terms.</p>
+        </section>
+        <section className="panel">
+          <h2 className="subhead">Your choices</h2>
+          <p>Use guest access, change your display name, update your contact details from your exchange, or forget saved exchange links in Settings. Avoid entering sensitive information in wishlists or anonymous messages. For a lost private link, use the recovery form in Settings.</p>
+          <Link href="/settings" className="btn btn--green btn--pill">Open Settings</Link>
+        </section>
+      </article>
+    </Shell>
+  );
+}

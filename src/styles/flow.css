@@ -831,3 +831,11 @@ button.wish-row__main { cursor: pointer; }
 
 /* A disabled fieldset keeps final creation inputs stable while saving. */
 .wizard__fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+
+/* Keyboard navigation and plain-language data-use notice. */
+.skip-link { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 110; transform: translateY(-200%); background: var(--cream); color: var(--green-deep); border: 2px solid var(--green); border-radius: 10px; padding: 12px 16px; }
+.skip-link:focus { transform: none; }
+.privacy-page { max-width: 760px; margin-inline: auto; display: grid; gap: 18px; }
+.privacy-page .panel { display: grid; gap: 10px; }
+.privacy-page p { line-height: 1.6; overflow-wrap: anywhere; }
+.privacy-page ul { padding-inline-start: 20px; display: grid; gap: 8px; }

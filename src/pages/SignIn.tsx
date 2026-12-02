@@ -102,6 +102,7 @@ export function SignIn() {
     <Shell>
       <div className="signin">
         <h1 className="signin__title">{TITLES[mode]}</h1>
+        <p className="muted signin__small"><Link href="/privacy">Privacy &amp; data use</Link></p>
         {(mode === "signin" || mode === "create") && <p className="muted">An account is optional. Create or join an exchange as a guest, or sign in to find exchanges linked to your verified email.</p>}
 
         {mode === "signin" && (

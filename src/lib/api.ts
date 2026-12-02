@@ -10,7 +10,7 @@ async function call<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   const headers: Record<string, string> = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
   try {
-    res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+    res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", referrerPolicy: "no-referrer" });
   } catch {
     throw new ApiError("Couldn't reach the server. Check your connection and try again.");
   }
