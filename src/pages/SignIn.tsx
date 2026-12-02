@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
-import { beginPendingEmail, EmailUnconfirmedError, finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
+import { beginPendingEmail, EmailUnconfirmedError, finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, pendingEmailSetup, resendVerification, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
 import { Link, navigate, useLocation } from "../lib/router";
 import { toast } from "../components/Toast";
 import { markOnboarded } from "../lib/saved";
 import { syncAccountExchanges } from "../auth/account";
 
-type Mode = "signin" | "create" | "forgot" | "sent" | "new-password";
+type Mode = "signin" | "create" | "forgot" | "sent" | "verify" | "new-password";
 
 /** After any sign-in: pull in the account's Secret Santas and open the home dashboard. */
 async function openAccount() {
@@ -21,6 +21,7 @@ const TITLES: Record<Mode, string> = {
   create: "Create your account",
   forgot: "Forgot your password?",
   sent: "Check your email",
+  verify: "Verify your email",
   "new-password": "Choose a new password",
 };
 
@@ -31,6 +32,7 @@ export function SignIn() {
   const [resetReturn] = useState(isPasswordResetReturn);
   const [busy, setBusy] = useState(isEmailSignInReturn);
   const [error, setError] = useState("");
+  const [verificationNote, setVerificationNote] = useState("");
   const [sentTo, setSentTo] = useState({ email: "", why: "confirm" as "confirm" | "reset" });
 
   // Coming back from a confirmation or reset email link.
@@ -43,7 +45,7 @@ export function SignIn() {
       .finally(() => setBusy(false));
   }, [resetReturn]);
 
-  const go = (next: Mode) => { setMode(next); setError(""); };
+  const go = (next: Mode) => { setMode(next); setError(""); setVerificationNote(""); };
   const run = (fn: (fields: FormData) => Promise<void>) => async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
@@ -69,7 +71,15 @@ export function SignIn() {
   };
   const signIn = run(async (f) => {
     try { await signInWithPassword(text(f, "email"), text(f, "password"), f.has("remember")); }
-    catch (err) { if (err instanceof EmailUnconfirmedError) { openPending(f); return; } throw err; }
+    catch (err) {
+      if (err instanceof EmailUnconfirmedError) {
+        beginPendingEmail(text(f, "email"), f.has("remember"));
+        setSentTo({ email: text(f, "email").trim(), why: "confirm" });
+        go("verify");
+        return;
+      }
+      throw err;
+    }
     await openAccount();
   });
   const create = run(async (f) => {
@@ -89,7 +99,7 @@ export function SignIn() {
     await openAccount();
   });
 
-  const email = <label><span>Email</span><input type="email" name="email" autoComplete="username" required /></label>;
+  const email = <label><span>Email</span><input type="email" name="email" autoComplete="username" defaultValue={pendingEmailSetup()?.email ?? ""} required /></label>;
   const remember = (
     <label className="signin__remember">
       <input type="checkbox" name="remember" defaultChecked />
@@ -104,14 +114,15 @@ export function SignIn() {
     </>
   );
 
-  if (busy && mode !== "forgot" && mode !== "sent") return <EntryLoading label="Signing in…" />;
+  if (busy && mode !== "forgot" && mode !== "sent" && mode !== "verify") return <EntryLoading label="Signing in…" />;
 
   return (
     <Shell>
       <div className="signin">
         <h1 className="signin__title">{TITLES[mode]}</h1>
         <p className="muted signin__small"><Link href="/privacy">Privacy &amp; data use</Link></p>
-        {(mode === "signin" || mode === "create") && <p className="muted">Get started right away. Verify your email later in Settings to unlock exchanges linked to your address.</p>}
+        {mode === "signin" && <p className="muted">Sign in with your verified email to access your exchanges.</p>}
+        {mode === "create" && <p className="muted">You can get started as a guest while you verify your email. Verification is required to sign in and recover linked exchanges.</p>}
 
         {mode === "signin" && (
           <form className="signin__form" onSubmit={signIn}>
@@ -145,6 +156,21 @@ export function SignIn() {
               ? <>To finish creating your account, open the confirmation link we sent to <strong>{sentTo.email}</strong> on this device. It can take a minute (check Junk).</>
               : <>If <strong>{sentTo.email}</strong> has an account, a reset link is on its way. Open it on this device to choose a new password.</>}
           </p>
+        )}
+
+        {mode === "verify" && (
+          <div className="signin__form">
+            <p>Your email <strong>{sentTo.email}</strong> is not verified yet. You are not signed in.</p>
+            <p className="muted">Open the confirmation email, then sign in with your password. Check Spam or Junk if you cannot find it. You can still use a private invitation as a guest.</p>
+            <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={async () => {
+              setBusy(true); setError(""); setVerificationNote("");
+              try { await resendVerification(sentTo.email, pendingEmailSetup()?.remember ?? true); setVerificationNote("If confirmation is pending, a new link has been sent. Open it in this browser."); }
+              catch (e) { setError((e as Error).message); }
+              finally { setBusy(false); }
+            }}>{busy ? "Sending…" : "Resend verification email"}</button>
+            {verificationNote && <p role="status" className="muted">{verificationNote}</p>}
+            <button type="button" className="signin__link" disabled={busy} onClick={() => { markOnboarded(); navigate("/home", { replace: true }); }}>Continue as guest</button>
+          </div>
         )}
 
         {mode === "new-password" && (
