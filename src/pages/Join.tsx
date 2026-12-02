@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
+import { Initial, InviteActions, Sheet } from "../components/flow";
+import { Icon } from "../components/Icon";
+import { LostLinkForm } from "../components/LostLink";
 import { InviteHead } from "../components/InviteHead";
 import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
@@ -16,6 +19,10 @@ export function Join({ code }: { code: string }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
+  const [selected, setSelected] = useState("");
+  const [recover, setRecover] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [contact, setContact] = useState(emptyContact);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -39,6 +46,10 @@ export function Join({ code }: { code: string }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (invite.people.some(p => p.trim().toLowerCase() === name.trim().toLowerCase())) {
+      setError("Your name is already on the list. Select it to recover your private link.");
+      return;
+    }
     const c = checkContact(contact, true);
     if (!c.ok) {
       setError(c.error);
@@ -65,31 +76,48 @@ export function Join({ code }: { code: string }) {
       <div className="join-page">
         <InviteHead e={invite} people={invite.people.length} />
         <div className="join-page__side">
-          {invite.people.length > 0 && (
-            <section className="panel">
-              <h2 className="subhead">Already in</h2>
-              <p className="muted">{invite.people.join(", ")}</p>
-            </section>
-          )}
-          {closed ? (
-            <section className="panel">
-              <h2 className="subhead">Names are already drawn</h2>
-              <p className="muted">This exchange is closed to new people. Ask {invite.organizer_name ?? "the organizer"} to reset the draw if you should be in it.</p>
-            </section>
-          ) : (
+          <section className="panel invite-roster">
+            <div className="invite-roster__head">
+              <h2 className="subhead">The guest list</h2>
+              <span className="invite-roster__count">{invite.people.length} invited</span>
+            </div>
+            <p className="muted">Find your name and confirm you're on the list.</p>
+            {invite.people.length > 0 ? <div className="invite-roster__names" role="radiogroup" aria-label="Select your name">
+              {invite.people.map(person => (
+                <label key={person} className={`invite-roster__person${selected === person ? " is-selected" : ""}`}>
+                  <input type="radio" name="invite-person" value={person} checked={selected === person} onChange={() => { setSelected(person); setAdding(false); setError(""); }} />
+                  <Initial name={person} />
+                  <span>{person}</span>
+                </label>
+              ))}
+            </div> : <p className="muted">No names yet. Be the first to join!</p>}
+            {invite.people.length > 0 && <button type="button" className="btn btn--green btn--pill btn--block festive-glass-green" disabled={!selected} onClick={() => setRecover(true)}><Icon name="check" size={18} /> {selected ? "Confirm my name" : "Select your name"}</button>}
+            {!closed && <button type="button" className="btn btn--outline btn--pill btn--block" onClick={() => { setSelected(""); setAdding(true); setError(""); }}>My name isn't listed</button>}
+            {closed && <p className="muted small">Names have been drawn. Contact the organizer if your name is missing.</p>}
+            {!closed && <button type="button" className="btn btn--red btn--pill btn--block" onClick={() => setSharing(true)}><Icon name="send" size={18} /> Invite others</button>}
+          </section>
+          {!closed && adding && (
             <form className="panel form-stack" onSubmit={submit}>
-              <h2 className="subhead">Join in</h2>
-              <p className="muted">No account or password. You'll get a private page that shows who you drew, and we'll send you the link so only you see it.</p>
+              <h2 className="subhead">Join the exchange</h2>
+              <p className="muted">No account needed. We'll send you your own private link.</p>
               <Field label="Your name" required maxLength={60} autoComplete="name" hint="Use the name everyone knows you by." value={name} onChange={(e) => setName(e.target.value)} />
               <ContactField value={contact} onChange={(d) => { setContact(d); setError(""); }} />
               <ErrorNote>{error}</ErrorNote>
-              <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>
-                {busy ? "Joining…" : "Join exchange"}
-              </button>
+              <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>{busy ? "Joining…" : "Join exchange"}</button>
+              <button type="button" className="link-button" onClick={() => setAdding(false)}>Back to guest list</button>
             </form>
           )}
         </div>
       </div>
+      <Sheet open={recover} onClose={() => setRecover(false)} title={selected ? `Hi ${selected}!` : "Confirm your name"}>
+        <div className="section-stack">
+          <p className="muted">Your name is on the list! To protect your Secret Santa, use your private link or request it at the contact already on file. If the organizer hasn’t saved a contact for you, ask for your personal invite.</p>
+          <LostLinkForm onDone={() => setRecover(false)} />
+        </div>
+      </Sheet>
+      <Sheet open={sharing} onClose={() => setSharing(false)} title="Invite others">
+        <InviteActions url={`${location.origin}/join/${code}`} exchangeName={invite.name} organizer={invite.organizer_name} />
+      </Sheet>
     </Shell>
   );
 }
