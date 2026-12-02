@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
 /* Santaclo flow screens: splash, sign-up, welcome, wizard, all set,
    exchange page, wishlist. Uses the tokens in app.css. Phone first; the
    desktop layout starts at 960px like the rest of the app. */
@@ -816,8 +817,8 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .home__divider { width: 100%; margin-block: 30px; justify-self: center; }
 
 /* Small italic aside below the existing lost-link artwork; no image edits. */
-.welcome-reference__lost-joke { position: absolute; top: 76.65%; left: 59%; width: 22%; text-align: center; color: #fff0d8; font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Brush Script MT", cursive; font-size: clamp(11px, 3cqw, 22px); line-height: 1.15; pointer-events: none; }
+.welcome-reference__lost-joke { position: absolute; top: 76.65%; left: 59%; width: 22%; text-align: center; color: #fff0d8; font-family: "Great Vibes", "Snell Roundhand", "Apple Chancery", cursive; font-size: clamp(12px, 3.5cqw, 25px); line-height: 1.15; pointer-events: none; }
 .welcome-reference { container-type: inline-size; }
 .entry-screen__links .entry-screen__lost { flex-direction: column; gap: 2px; text-decoration: none; }
 .entry-screen__lost span { text-decoration: underline; text-underline-offset: 3px; }
-.entry-screen__lost em { font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Brush Script MT", cursive; font-size: 1em; }
+.entry-screen__lost em { font-family: "Great Vibes", "Snell Roundhand", "Apple Chancery", cursive; font-size: 1em; }
