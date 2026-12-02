@@ -5,7 +5,8 @@ import { Link, useLocation } from "../lib/router";
 import { daysUntil } from "../lib/format";
 import { upcomingLabel } from "../lib/engagement";
 import { isRevealed, getDisplayName, initials } from "../lib/saved";
-import { Bow, GiftLineArt } from "./Art";
+import { GiftLineArt } from "./Art";
+import { Flor } from "./Flor";
 import { AccountMode } from "./AccountMode";
 import { Icon, type IconName } from "./Icon";
 import { Popover } from "./Popover";
@@ -29,10 +30,10 @@ function activeNav(path: string): NavKey {
   return "home";
 }
 
-function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
+function Wordmark() {
   return (
-    <span className={`wordmark wordmark--${bow}`}>
-      <Bow className="wordmark__bow" filled={bow === "red"} />
+    <span className="wordmark">
+      <Flor className="wordmark__flor" />
       <span className="wordmark__text">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
     </span>
   );
@@ -150,7 +151,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar__inner">
         <Link href="/home" className="sidebar__brand" aria-label="Santaclo home">
-          <Bow className="sidebar__bow" />
+          <Flor className="sidebar__flor" />
           <span className="sidebar__word">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
         </Link>
         <nav className="sidebar__nav">
@@ -172,7 +173,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
       <div className="app__main">
         <header className="topbar">
           <Link href="/home" className="topbar__brand" aria-label="Santaclo home">
-            <Wordmark bow="red" />
+            <Wordmark />
           </Link>
           <div className="topbar__actions">
             <Bell />

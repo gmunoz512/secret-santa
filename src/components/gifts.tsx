@@ -18,8 +18,9 @@ const mainCategory = (p: Product) => p.categories.find((c) => c !== "trending" &
 export function Disclosure({ onReadMore }: { onReadMore: () => void }) {
   return (
     <p className="gg-disclosure">
-      We may earn commissions from these links at no extra cost to you.{" "}
-      <button type="button" className="link-btn" onClick={onReadMore}>Read more</button>
+      <span className="gg-disclosure__art" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 19 23 4h10a3 3 0 0 1 3 3v10L20 34a3 3 0 0 1-4 0L7 25a4 4 0 0 1 0-6Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/><circle cx="29" cy="11" r="2" fill="currentColor"/><path d="M19 24c-6-1-8-7-4-9 2-1 4 0 5 2 2-2 5-2 6 0 2 4-3 6-7 7Z" fill="#9b1c1f"/></svg></span>
+      <span className="gg-disclosure__copy">We may earn commissions from these links at no extra cost to you.{" "}
+      <button type="button" className="link-btn" onClick={onReadMore}>Read more</button></span>
     </p>
   );
 }

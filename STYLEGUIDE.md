@@ -109,3 +109,7 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 Use the approved dark pine velvet, poinsettia, gold snowflake rule, ivory Santacló. wordmark, and decorative gift imagery. The shared glass red primary and green secondary buttons are live controls. Do not add feature tiles or bake buttons/progress into artwork. Mobile-first centered composition scales to desktop, with safe-area padding and reduced-motion support.
 
 The signed-out welcome screen uses the exact approved reference composition as optimized artwork, with native accessible links and buttons aligned to the painted controls. Keep its 2:3 central ratio intact. On portrait phones, fill the extra height with blended continuations of the actual top and bottom artwork, never stretch or crop the central art. Entry screens request dark-pine browser chrome via theme-color; normal pages restore cream. Signed-in visitors and an artwork load failure use the live alternate layout. Loading screens remain live text/progress UI.
+
+## Cream dashboard visual refinements
+
+Use the approved Flor de Pascua illustration for the shared wordmark and festive headings. Home invitation and empty-exchange cards use the ivory/gold raised finish and dark green glass invite action. Gift Guide uses the approved gift illustration beside its title and gold rule; shared affiliate notices retain their exact text and action in a tag-icon cream pill. Keep all links, headings, disclosure and actions live. Do not modify the full-bleed welcome or loading artwork.

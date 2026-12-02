@@ -184,3 +184,17 @@
   .gg-img img { transition: none; }
   .gg-card:hover .gg-img img { transform: none; }
 }
+
+/* Gift Guide, approved boutique illustration and shared disclosure treatment. */
+.gg-head--festive { align-items: center; gap: 12px; }
+.gg-head__art { width: clamp(76px, 25vw, 132px); height: auto; flex: none; }
+.gg-head__copy { min-width: 0; flex: 1; }
+.gg-head--festive .gg-title { font-size: clamp(1.45rem, 6vw, 2.2rem); white-space: nowrap; }
+.gg-head--festive .gg-sub { font-size: .9rem; line-height: 1.4; color: #50594b; margin-top: 5px; }
+.gg-head--festive .gg-head__wish { margin-top: 8px; min-height: 36px; font-size: .85rem; }
+.gg-disclosure { display: flex; align-items: center; gap: 11px; text-align: left; margin-top: 0; border-radius: 20px; padding: 11px 13px; background: linear-gradient(145deg,#fff9ee,#f6ead6); border: 1px solid #e6d7bc; box-shadow: inset 0 0 0 1px #fffdf7,0 5px 15px -10px #88714c60; color: #494e42; line-height: 1.45; font-size: .82rem; }
+.gg-disclosure__art { display: flex; align-items: center; flex: none; padding-right: 11px; border-right: 1px solid #b78a38; color: var(--green-deep); }
+.gg-disclosure__art svg { width: 32px; height: 32px; }
+.gg-disclosure__copy { flex: 1; min-width: 0; }
+.gg-disclosure .link-btn { color: var(--red); font-weight: 700; }
+@media (min-width: 960px) { .gg-head--festive { gap: 18px; } .gg-head--festive .gg-title { font-size: 2.5rem; } .gg-head__art { width: 148px; } .gg-head--festive .gg-sub { font-size: 1rem; } .gg-head--festive .gg-head__wish { min-height: 40px; } }
