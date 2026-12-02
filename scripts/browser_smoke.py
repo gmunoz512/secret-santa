@@ -241,6 +241,20 @@ def run(browser, label, size):
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     import base64
     png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#a22'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
+    # Simulate a browser where the data-URL encoder fails and JPEG metadata exceeds the server limit.
+    page.evaluate("""() => {
+      const proto = HTMLCanvasElement.prototype, blob = proto.toBlob;
+      proto.toDataURL = () => 'data:,';
+      proto.toBlob = function(callback, type, quality) {
+        blob.call(this, async value => {
+          if (!value) return callback(null);
+          const bytes = new Uint8Array(await value.arrayBuffer());
+          const extra = new Uint8Array(22002);
+          extra.set([255, 225, 85, 240]); // APP1 segment, length 22000
+          callback(new Blob([bytes.slice(0, 2), extra, bytes.slice(2)], {type: 'image/jpeg'}));
+        }, type, quality);
+      };
+    }""")
     page.locator("input[type=file]").set_input_files({"name": "portrait.png", "mimeType": "image/png", "buffer": base64.b64decode(png)})
     expect(page.locator(".profile-photo__button img")).to_be_visible()
     assert state["photo"]
@@ -248,6 +262,8 @@ def run(browser, label, size):
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_role("button", name="Add secret picture")).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
+    # The alternate encoder must work if toBlob is unavailable or fails.
+    page.evaluate("() => { HTMLCanvasElement.prototype.toBlob = callback => callback(null); }")
     page.get_by_label("Upload secret picture for Test Guest").set_input_files({"name": "secret.png", "mimeType": "image/png", "buffer": base64.b64decode(secret_png)})
     expect(page.get_by_role("button", name="Replace secret picture")).to_be_visible()
     assert state["secret"] and state["secret"] != state["photo"]
