@@ -33,7 +33,7 @@ export function SignIn() {
   const [busy, setBusy] = useState(isEmailSignInReturn);
   const [error, setError] = useState("");
   const [verificationNote, setVerificationNote] = useState("");
-  const [sentTo, setSentTo] = useState({ email: "", why: "confirm" as "confirm" | "reset" });
+  const [sentTo, setSentTo] = useState({ email: "", why: "confirm" as "confirm" | "reset" | "signup" });
 
   // Coming back from a confirmation or reset email link.
   useEffect(() => {
@@ -66,8 +66,8 @@ export function SignIn() {
 
   const openPending = (f: FormData) => {
     beginPendingEmail(text(f, "email"), f.has("remember"));
-    markOnboarded();
-    navigate("/home", { replace: true });
+    setSentTo({ email: text(f, "email").trim(), why: "signup" });
+    go("verify");
   };
   const signIn = run(async (f) => {
     try { await signInWithPassword(text(f, "email"), text(f, "password"), f.has("remember")); }
@@ -119,7 +119,7 @@ export function SignIn() {
   return (
     <Shell>
       <div className="signin">
-        <h1 className="signin__title">{TITLES[mode]}</h1>
+        <h1 className="signin__title">{mode === "verify" && sentTo.why === "signup" ? "Finish account setup" : TITLES[mode]}</h1>
         <p className="muted signin__small"><Link href="/privacy">Privacy &amp; data use</Link></p>
         {mode === "signin" && <p className="muted">Sign in with your verified email to access your exchanges.</p>}
         {mode === "create" && <p className="muted">You can get started as a guest while you verify your email. Verification is required to sign in and recover linked exchanges.</p>}
@@ -160,8 +160,15 @@ export function SignIn() {
 
         {mode === "verify" && (
           <div className="signin__form">
-            <p>Your email <strong>{sentTo.email}</strong> is not verified yet. You are not signed in.</p>
-            <p className="muted">Open the confirmation email, then sign in with your password. Check Spam or Junk if you cannot find it. You can still use a private invitation as a guest.</p>
+            {sentTo.why === "signup" ? <>
+              <p>You are not signed in yet. If you already have an account for <strong>{sentTo.email}</strong>, sign in using your existing password instead.</p>
+              <p className="muted">If you're new, check your inbox (including Spam or Junk) for a confirmation email, then sign in.</p>
+              <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={() => go("signin")}>Sign in to your account</button>
+              <button type="button" className="signin__link" disabled={busy} onClick={() => go("forgot")}>Forgot your password?</button>
+            </> : <>
+              <p>Your email <strong>{sentTo.email}</strong> is not verified yet. You are not signed in.</p>
+              <p className="muted">Open the confirmation email, then sign in with your password. Check Spam or Junk if you cannot find it. You can still use a private invitation as a guest.</p>
+            </>}
             <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={async () => {
               setBusy(true); setError(""); setVerificationNote("");
               try { await resendVerification(sentTo.email, pendingEmailSetup()?.remember ?? true); setVerificationNote("If confirmation is pending, a new link has been sent. Open it in this browser."); }
