@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { api } from "../lib/api";
-import { CATEGORIES, type Product } from "../lib/gifts/catalog";
-import { AFFILIATE_REL, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
+import { CATEGORIES, GUIDES, type Product, type TierId } from "../lib/gifts/catalog";
+import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
+import { RECOMMENDED_BUDGETS } from "../lib/gifts/recommended";
 import { useGroups, type Group } from "../lib/groups";
-import { savePersonal, usePersonalItems, wishSignature } from "../lib/personal";
+import { savePersonal, usePersonalItems, wishSignature, type WishDraft } from "../lib/personal";
 import { Sheet } from "./flow";
 import { Icon, type IconName } from "./Icon";
 import { toast } from "./Toast";
@@ -45,16 +46,20 @@ function useMyWishlists(): Group[] {
   return (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
 }
 
-function onList(g: Group, asin: string) {
-  return g.view!.my_wishlist.some((w) => w.url?.includes(`/dp/${asin}`));
+function onList(g: Group, item: WishDraft, asin?: string) {
+  return g.view!.my_wishlist.some((w) => asin ? w.url?.includes(`/dp/${asin}`) : wishSignature(w) === wishSignature(item));
 }
 
 /** One-tap "Add to my wishlist": straight in with one exchange, a picker with several. */
 export function AddToWishlist({ product, compact }: { product: Product; compact?: boolean }) {
+  const item = { title: product.name, url: amazonUrl(product.asin), price: approxPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
+  return <WishlistAction item={item} asin={product.asin} compact={compact} exchangeNotes={`${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`} />;
+}
+
+function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraft; asin?: string; compact?: boolean; exchangeNotes?: string }) {
   const { reload } = useGroups();
   const lists = useMyWishlists();
   const personal = usePersonalItems();
-  const item = { title: product.name, url: amazonUrl(product.asin), price: approxPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
   const alreadyPersonal = personal.some(w => wishSignature(w) === wishSignature(item));
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,19 +67,13 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
 
   const add = async (g: Group) => {
     setPicking(false);
-    if (onList(g, product.asin)) {
+    if (onList(g, item, asin)) {
       toast(`Already on your list for ${g.view!.exchange.name}`);
       return;
     }
     setBusy(true);
     try {
-      await api.saveWish(g.saved.token, {
-        title: product.name,
-        url: amazonUrl(product.asin),
-        price: approxPrice(product.price),
-        notes: `${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`,
-        image_url: productImages(product)[0],
-      });
+      await api.saveWish(g.saved.token, { ...item, notes: exchangeNotes ?? item.notes });
       setAdded(true);
       toast(`Added to your wishlist for ${g.view!.exchange.name}`);
       void reload();
@@ -91,12 +90,12 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
 
   return (
     <>
-      <button type="button" className={`btn btn--outline btn--small gg-wish${added ? " is-added" : ""}`} onClick={onClick} disabled={busy} aria-label={`Add ${product.name} to my wishlist`}>
+      <button type="button" className={`btn btn--outline btn--small gg-wish${added ? " is-added" : ""}`} onClick={onClick} disabled={busy} aria-label={`Add ${item.title} to my wishlist`}>
         <Icon name={added ? "check" : "heart"} size={16} />
         {label}
       </button>
       <Sheet open={picking} onClose={() => setPicking(false)} title="Add to which wishlist?">
-        <p className="muted gg-sheet-lead">{product.name}</p>
+        <p className="muted gg-sheet-lead">{item.title}</p>
         <div className="gg-pick">
           <button type="button" className="gg-pick__row" onClick={addPersonal}>
             <span className="group-card__icon"><Icon name="heart" size={20} /></span>
@@ -105,8 +104,8 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
           </button>
           {lists.map(g => <button key={g.saved.token} type="button" className="gg-pick__row" onClick={() => void add(g)}>
             <span className="group-card__icon"><Icon name="gift" size={20} /></span>
-            <span className="gg-pick__text"><strong>{g.view!.exchange.name}</strong><small>{onList(g, product.asin) ? "Already on this list" : `${g.view!.my_wishlist.length} items so far`}</small></span>
-            <Icon name={onList(g, product.asin) ? "check" : "plus"} size={18} />
+            <span className="gg-pick__text"><strong>{g.view!.exchange.name}</strong><small>{onList(g, item, asin) ? "Already on this list" : `${g.view!.my_wishlist.length} items so far`}</small></span>
+            <Icon name={onList(g, item, asin) ? "check" : "plus"} size={18} />
           </button>)}
         </div>
       </Sheet>
@@ -169,6 +168,46 @@ export function ProductCard({ product }: { product: Product }) {
           View on Amazon <Icon name="external" size={14} />
         </a>
         <AddToWishlist product={product} />
+      </div>
+    </li>
+  );
+}
+
+/** Generic search destinations use the same boutique card shell, but never
+ * represent a specific product, exact price or Amazon product photo. */
+function ideaCategory(name: string, query: string, group: string): { label: string; tone: string; icon: IconName } {
+  const text = (name + " " + query + " " + group).toLowerCase();
+  if (/makeup|cosmetic|skincare|body care|body wash|hand cream|lip balm|fragrance|perfume|shower steamer|loccitane|occitane|cyklar|beauty|personal care|body scrub/.test(text)) return { label: "Beauty & care", tone: "her", icon: "heart" };
+  if (/board game|card game|puzzle|lego|karaoke|gaming|games &|poker|monopoly|codenames/.test(text)) return { label: "Games & fun", tone: "treats", icon: "gift" };
+  if (/kitchen|coffee|espresso|kettle|blender|fryer|cookware|mixer|waffle|frother|thermometer|griddle|nespresso|ninja|ice maker|food processor/.test(text)) return { label: "Kitchen", tone: "home", icon: "home" };
+  if (/camping|outdoor|travel|luggage|hammock|tent|packing cube|cooler|headlamp/.test(text)) return { label: "Outdoor & travel", tone: "home", icon: "bag" };
+  if (/technology|tech|speaker|headphone|earbud|wireless|charging|charger|projector|camera|airtag|digital|smartwatch|keyboard|power bank|monitor/.test(text)) return { label: "Tech", tone: "tech", icon: "bolt" };
+  if (/gourmet|chocolate|hot sauce|snack|olive oil|popcorn|hot honey|tea sampler/.test(text)) return { label: "Gourmet", tone: "treats", icon: "gift" };
+  if (/wellness|massage|massager|heated|toothbrush|flosser|grooming|shaver|sleep|pillow/.test(text)) return { label: "Wellness", tone: "her", icon: "heart" };
+  return { label: "Home & lifestyle", tone: "home", icon: "home" };
+}
+
+export function RecommendationCard({ item, tier, group }: { item: { name: string; query: string }; tier: TierId; group: string }) {
+  const category = ideaCategory(item.name, item.query, group);
+  const budget = GUIDES.find(g => g.id === tier)?.label ?? "";
+  const url = amazonSearchUrl(item.query, undefined, RECOMMENDED_BUDGETS[tier]);
+  const wish: WishDraft = { title: item.name, url, price: "", notes: `Gift idea · suggested budget: ${budget}. Choose the exact item on Amazon.` };
+  return (
+    <li className={`gg-card gg-card--${category.tone} gg-card--idea`}>
+      <a className="gg-card__media" href={url} target="_blank" rel={AFFILIATE_REL} tabIndex={-1} aria-hidden="true">
+        <span className="gg-img gg-img--idea">
+          <span className="gg-idea-art"><Icon name={category.icon} size={44} /><span>Gift idea</span></span>
+        </span>
+      </a>
+      <div className="gg-card__top">
+        <span className="gg-card__cat"><Icon name={category.icon} size={14} />{category.label}</span>
+        <span className="gg-card__brand">Recommended</span>
+      </div>
+      <h3 className="gg-card__name">{item.name}</h3>
+      <p className="gg-card__price"><strong>{budget}</strong><span>suggested budget</span></p>
+      <div className="gg-card__actions">
+        <a className="btn btn--green btn--small gg-card__buy" href={url} target="_blank" rel={AFFILIATE_REL} aria-label={`Browse ${item.name} on Amazon`}>View on Amazon <Icon name="external" size={14} /></a>
+        <WishlistAction item={wish} />
       </div>
     </li>
   );
