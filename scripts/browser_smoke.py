@@ -316,7 +316,7 @@ def run(browser, label, size):
     assert state["account_imports"] == 0
     assert page.evaluate("!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:session')")
     page.get_by_role("button", name="Resend verification email").click()
-    expect(page.get_by_role("status")).to_contain_text("a new link has been sent")
+    expect(page.locator(".signin").get_by_role("status")).to_contain_text("a new link has been sent")
     shot("signin-verification")
     state["confirmed"] = True
     page.get_by_role("button", name="Back to sign in").click()
