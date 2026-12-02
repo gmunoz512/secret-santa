@@ -260,13 +260,24 @@ def run(browser, label, size):
     assert state["photo"]
     page.goto(BASE + "/p/" + TOKEN + "/manage")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
-    expect(page.get_by_role("button", name="Add secret picture")).to_be_visible()
+    expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
     # The alternate encoder must work if toBlob is unavailable or fails.
     page.evaluate("() => { HTMLCanvasElement.prototype.toBlob = callback => callback(null); }")
     page.get_by_label("Upload secret picture for Test Guest").set_input_files({"name": "secret.png", "mimeType": "image/png", "buffer": base64.b64decode(secret_png)})
-    expect(page.get_by_role("button", name="Replace secret picture")).to_be_visible()
+    expect(page.get_by_text("Replace secret picture", exact=True)).to_be_visible()
     assert state["secret"] and state["secret"] != state["photo"]
+    previous_secret = state["secret"]
+    # Both native JPEG encoders fail. Tap the real input and replace the existing image.
+    page.evaluate("() => { HTMLCanvasElement.prototype.toDataURL = () => 'data:,'; }")
+    picker = page.get_by_label("Upload secret picture for Test Guest")
+    with page.expect_file_chooser() as chooser:
+        picker.click()
+    chooser.value.set_files({"name": "replacement.png", "mimeType": "image/png", "buffer": base64.b64decode(png)})
+    expect(page.get_by_text("Replace secret picture", exact=True)).to_be_visible()
+    expect(page.locator(".secret-photo img")).not_to_have_attribute("src", previous_secret)
+    assert state["secret"] and state["secret"] != previous_secret
+    assert state["secret"].startswith("data:image/jpeg;base64,/9j/") and len(state["secret"]) <= 24576
     page.keyboard.press("Escape")
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
