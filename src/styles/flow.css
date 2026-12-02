@@ -830,3 +830,8 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .profile-photo__editor { text-align: center; justify-items: center; }
 .profile-photo__editor .initial { width: 86px; height: 86px; font-size: 2rem; margin-inline: auto; }
 .profile-photo__editor .btn { width: 100%; }
+
+/* Invitation flower sits on the card border, separate from the divider. */
+.home__join.festive-invite { position: relative; overflow: visible; padding-top: 62px; }
+.home__join .festive-invite__art { position: absolute; left: 50%; top: 0; transform: translate(-50%, -28%); justify-content: center; gap: 10px; margin: 0; pointer-events: none; }
+@media (min-width:960px) { .home__join.festive-invite { padding-top: 72px; } .home__join .festive-invite__art .flor { width: 100px; } }

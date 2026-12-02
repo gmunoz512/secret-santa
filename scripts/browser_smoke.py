@@ -115,7 +115,8 @@ def run(browser, label, size):
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
     expect(page.locator(".home__join h2")).to_have_text("No exchanges yet")
-    expect(page.locator(".home__join .flor")).to_have_count(0)
+    expect(page.locator(".home__join .flor")).to_have_js_property("naturalWidth", 155)
+    expect(page.locator(".home__join .festive-invite__art svg")).to_have_count(2)
     expect(page.locator(".home__divider")).to_be_visible()
     assert page.locator(".home__divider").evaluate("(el) => { const line=el.getBoundingClientRect(); const cards=document.querySelector('.home__cards').getBoundingClientRect(); const invite=document.querySelector('.home__join').getBoundingClientRect(); return Math.abs((line.top-cards.bottom)-(invite.top-line.bottom)) < 2; }"), "Gold divider must be centered between cards"
     expect(page.locator(".home__start .flor")).to_have_count(0)
