@@ -3,6 +3,7 @@ import { OpenLink } from "../components/OpenLink";
 import { Sheet } from "../components/flow";
 import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
+import { Flor } from "../components/Flor";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Link } from "../lib/router";
@@ -68,6 +69,7 @@ export function Home() {
         </section>
         <div className="home__divider festive-heading__rule" aria-hidden="true" />
         <section className="home__join festive-invite" aria-label="Open an invitation">
+          <div className="festive-invite__art" aria-hidden="true"><Icon name="sparkle" size={23} /><Flor /><Icon name="sparkle" size={23} /></div>
           <h2>{groups !== null && rows.length === 0 ? "No exchanges yet" : "Already invited?"}</h2>
           <p>If someone invited you, open their link.</p>
           <button type="button" className="btn btn--green btn--pill festive-glass-green" onClick={() => setPasting(true)}><Icon name="link" size={22} /><span>Open an invite or private link</span><Icon name="arrowRight" size={20} /></button>
