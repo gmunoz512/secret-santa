@@ -43,11 +43,11 @@ export function Settings() {
             </div>
           </> : pendingEmail ? <>
             <p className="muted"><strong>Email verification pending</strong> · {pendingEmail.email}</p>
-            <p className="muted">You can use Santaclo now. Confirm the link in your inbox to finish signing in and retrieve exchanges associated with your email.</p>
+            <p className="muted">Your dashboard is ready to explore. Confirm the link in your inbox to finish signing in and retrieve exchanges associated with your email.</p>
             <div className="row">
               <button type="button" className="btn btn--green btn--pill" disabled={sending} onClick={async () => { setSending(true); setVerificationNote(""); try { await resendVerification(pendingEmail.email, pendingEmail.remember); setVerificationNote("If confirmation is pending, a new link has been sent. Open it in this browser."); } catch (e) { setVerificationNote((e as Error).message); } finally { setSending(false); } }}>{sending ? "Sending…" : "Resend verification email"}</button>
               <Link href="/signin" className="btn btn--outline btn--pill">Sign in after verifying</Link>
-              <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Clear pending setup</button>
+              <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Exit account setup</button>
             </div>
             {verificationNote && <p className="muted" role="status">{verificationNote}</p>}
           </> : <>

@@ -295,15 +295,20 @@ def run(browser, label, size):
     assert state["account_imports"] == 0, "Unverified email triggered a private membership lookup"
     assert page.evaluate("!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:session')")
     page.get_by_role("button", name="Your menu").click()
-    expect(page.get_by_text("Email verification pending", exact=True)).to_be_visible()
+    menu = page.locator(".avatar .menu")
+    expect(menu.locator(".menu__title")).to_have_text("pending@example.com")
+    expect(menu.get_by_role("link", name="Email verification pending", exact=False)).to_be_visible()
+    expect(menu.get_by_role("link", name="Sign in", exact=True)).to_have_count(0)
+    expect(menu.get_by_role("link", name="Create account", exact=False)).to_have_count(0)
+    expect(menu.get_by_role("button", name="Exit account setup", exact=False)).to_be_visible()
     shot("pending-email-menu")
-    page.get_by_role("link", name="Verify email").click()
+    menu.get_by_role("link", name="Email verification pending", exact=False).click()
     expect(page.get_by_role("button", name="Resend verification email")).to_be_visible()
     page.get_by_role("button", name="Resend verification email").click()
     expect(page.get_by_text("If confirmation is pending, a new link has been sent.", exact=False)).to_be_visible()
     assert state["resends"] == 1
     fit(); shot("pending-email-settings")
-    page.get_by_role("button", name="Clear pending setup").click()
+    page.get_by_role("button", name="Exit account setup").click()
     expect(page).to_have_url(BASE + "/home")
     assert page.evaluate("sessionStorage.getItem('santaclo:pending-email')") is None
     page.goto(BASE + "/signin")
@@ -330,7 +335,7 @@ def run(browser, label, size):
     expect(page.locator(".hx-row")).to_be_visible()
     page.get_by_role("button", name="Your menu").click()
     expect(page.get_by_role("button", name="Sign out", exact=False)).to_be_visible()
-    expect(page.get_by_text("Email verification pending", exact=True)).to_have_count(0)
+    expect(page.locator(".avatar .menu").get_by_role("link", name="Email verification pending", exact=False)).to_have_count(0)
     assert page.evaluate("!!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:pending-email')")
     shot("verified-signin")
     assert not errors, errors

@@ -13,7 +13,7 @@ import { useAccount } from "../auth/account";
 /** Screen 4: festive artwork for everyone, existing exchanges first. */
 export function Home() {
   const { groups, reload } = useGroups();
-  const { email } = useAccount();
+  const { email, pendingEmail } = useAccount();
   const [pasting, setPasting] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const rows = prioritizeHomeExchanges(groups ?? []);
@@ -25,6 +25,10 @@ export function Home() {
       <section className="home">
         <div className="home__intro">
           {email && <p className="home__hi">Welcome back{name ? `, ${name}` : ""}!</p>}
+          {pendingEmail && <>
+            <p className="home__hi">Welcome to Santacló!</p>
+            <div className="home__notice" role="status"><span>Your account setup is pending email verification. You can start exploring now.</span> <Link href="/settings" className="btn btn--outline btn--small">Verify email</Link></div>
+          </>}
           <div className="home__hello home__hello--festive">
             <h1 className="visually-hidden">Ho ho ho!</h1>
             <p className="muted">Invite your group, draw names, and share wishlists.</p>
