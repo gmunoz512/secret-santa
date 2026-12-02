@@ -12,6 +12,7 @@ export type Message = { id: string; mine: boolean; body: string; created_at: str
 export type Person = {
   id: string;
   name: string;
+  photo?: string | null;
   is_organizer: boolean;
   takes_part: boolean;
   wish_count: number;
@@ -59,6 +60,7 @@ export type MyView = {
   me: {
     id: string;
     name: string;
+    photo?: string | null;
     email: string | null;
     is_organizer: boolean;
     takes_part: boolean;
@@ -68,7 +70,7 @@ export type MyView = {
   participants: Person[];
   my_wishlist: WishItem[];
   exclusions: { id: string; a_id: string; b_id: string }[] | null;
-  giftee: { name: string; wishlist: WishItem[]; thread: Message[] } | null;
+  giftee: { name: string; photo?: string | null; wishlist: WishItem[]; thread: Message[] } | null;
   santa: { thread: Message[] } | null;
 };
 

@@ -1414,3 +1414,7 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .wordmark__flor { width: 35px; height: auto; flex: none; }
 .sidebar__flor { width: 45px; height: auto; flex: none; }
 @media (max-width: 359px) { .wordmark__flor { width: 27px; } .wordmark { gap: 6px; } }
+
+.tag__body--portrait { gap: 1.3cqw; }
+.tag__portrait .initial { width: min(14cqw, 82px); height: min(14cqw, 82px); font-size: min(6cqw, 2rem); border: 1.5px solid var(--gold); }
+.tag__body--portrait .tag__name { font-size: min(6.8cqw, 2.5rem); }

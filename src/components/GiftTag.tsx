@@ -4,6 +4,7 @@ type Props = {
   /** Big name on the tag ("To: …"). */
   to: ReactNode;
   from?: ReactNode;
+  portrait?: ReactNode;
   /** When set, the tag starts face down and turns over on tap. */
   sealed?: boolean;
   onOpen?: () => void;
@@ -17,7 +18,7 @@ type Props = {
  * While sealed, the name is not in the page at all, so it can't be read by
  * peeking at the page source or through a rendering glitch.
  */
-export function GiftTag({ to, from, sealed = false, onOpen, sealLabel = "Tap to turn over", size = "lg" }: Props) {
+export function GiftTag({ to, from, portrait, sealed = false, onOpen, sealLabel = "Tap to turn over", size = "lg" }: Props) {
   return (
     <div className={`tag tag--${size}`}>
       <div className="tag__inner">
@@ -36,7 +37,8 @@ export function GiftTag({ to, from, sealed = false, onOpen, sealLabel = "Tap to 
           <span className="tag__face tag__face--front" aria-hidden={sealed}>
             <span className="tag__hole" />
             {!sealed && (
-              <span className="tag__body">
+              <span className={`tag__body${portrait ? " tag__body--portrait" : ""}`}>
+                {portrait && <span className="tag__portrait">{portrait}</span>}
                 <span className="tag__to">
                   <span className="tag__prefix">To</span>
                   <span className="tag__name">{to}</span>

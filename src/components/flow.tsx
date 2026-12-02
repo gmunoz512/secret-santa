@@ -71,8 +71,10 @@ export function Chip({ icon, children }: { icon: IconName; children: ReactNode }
   );
 }
 
-export function Initial({ name, tone = "green" }: { name: string; tone?: "green" | "red" | "gold" }) {
-  return <span className={`initial initial--${tone}`} aria-hidden="true">{initials(name).slice(0, 1) || "?"}</span>;
+export function Initial({ name, tone = "green", photo }: { name: string; tone?: "green" | "red" | "gold"; photo?: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const valid = photo?.startsWith("data:image/jpeg;base64,") && failed !== photo;
+  return <span className={`initial initial--${tone}${valid ? " initial--photo" : ""}`} aria-hidden="true">{valid ? <img src={photo!} alt="" onError={() => setFailed(photo!)} /> : initials(name).slice(0, 1) || "?"}</span>;
 }
 
 /**

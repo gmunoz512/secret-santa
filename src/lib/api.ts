@@ -156,6 +156,8 @@ export const api = {
   /** Everyone can rename themselves. Renaming someone else requires an admin session. */
   renamePerson: (token: string, id: string, name: string, asAdmin = false) =>
     (asAdmin ? adminRpc : rpc)<{ id: string; name: string }>("rename_person", { p_token: token, p_id: id, p_name: name }),
+  setParticipantPhoto: (token: string, id: string, photo: string | null) =>
+    rpc("set_participant_photo", { p_token: token, p_id: id, p_photo: photo }),
   removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
   setTakesPart: (token: string, takesPart: boolean) =>
     rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),
