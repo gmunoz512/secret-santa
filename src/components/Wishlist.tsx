@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { hostOf, safeHref } from "../lib/format";
 import { AFFILIATE_REL, isTaggedAmazonUrl } from "../lib/gifts/amazon";
@@ -60,13 +60,16 @@ type Draft = { id?: string; title: string; url: string; price: string; notes: st
 const empty: Draft = { title: "", url: "", price: "", notes: "" };
 
 /** Your own wishlist: tap an item to edit it; the + button (or `adding`) opens the add sheet. */
-export function WishlistEditor({ token, items, onChange, adding, setAdding }: {
-  token: string;
+export function WishlistEditor({ token, items, onChange, adding, setAdding, personalSave, personalDelete }: {
+  token?: string;
+  personalSave?: (draft: Draft) => void;
+  personalDelete?: (id: string) => void;
   items: WishItem[];
   onChange: () => Promise<void>;
   adding: boolean;
   setAdding: (v: boolean) => void;
 }) {
+  const lock = useRef(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<"" | "photo" | "save" | "delete">("");
   const [error, setError] = useState("");
@@ -79,37 +82,44 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding }: {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (!open) return;
+    if (!open || lock.current) return;
+    lock.current = true;
     setError("");
     try {
       let image = open.image_url ?? null;
       const prev = items.find((i) => i.id === open.id);
-      if (open.url.trim() && (!prev || prev.url !== open.url.trim() || !image)) {
+      if (personalSave && prev?.url !== open.url.trim()) image = null;
+      if (token && open.url.trim() && (!prev || prev.url !== open.url.trim() || !image)) {
         setBusy("photo");
         image = await api.linkImage(open.url.trim());
       }
       if (!open.url.trim()) image = null;
       setBusy("save");
-      await api.saveWish(token, { ...open, image_url: image });
+      if (personalSave) personalSave({ ...open, image_url: image });
+      else if (token) await api.saveWish(token, { ...open, image_url: image });
       await onChange();
       close();
     } catch (err) {
       setError((err as Error).message);
     } finally {
+      lock.current = false;
       setBusy("");
     }
   };
 
   const remove = async () => {
-    if (!open?.id) return;
+    if (!open?.id || lock.current) return;
+    lock.current = true;
     setBusy("delete");
     try {
-      await api.deleteWish(token, open.id);
+      if (personalDelete) personalDelete(open.id);
+      else if (token) await api.deleteWish(token, open.id);
       await onChange();
       close();
     } catch (err) {
       setError((err as Error).message);
     } finally {
+      lock.current = false;
       setBusy("");
     }
   };
@@ -119,7 +129,7 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding }: {
       {items.length === 0 ? (
         <div className="empty-wish">
           <span className="empty-wish__icon"><Icon name="heart" size={26} /></span>
-          <p><strong>Your list is empty.</strong> Add a few ideas so whoever draws you isn't guessing. Paste a link and we'll grab the product photo.</p>
+          <p><strong>Your list is empty.</strong> {personalSave ? "Save gift ideas here, even before you join an exchange." : "Add a few ideas so whoever draws you isn't guessing. Paste a link and we'll grab the product photo."}</p>
           <button type="button" className="btn btn--red btn--pill" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Add an item</button>
         </div>
       ) : (
@@ -134,7 +144,7 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding }: {
         {open && (
           <form className="form-stack" onSubmit={save}>
             <Field label="What would you like?" required maxLength={120} autoFocus value={open.title} onChange={(e) => setDraft({ ...open, title: e.target.value })} placeholder="Canvas tote bag" />
-            <Field label="Link" optional inputMode="url" maxLength={500} value={open.url} onChange={(e) => setDraft({ ...open, url: e.target.value })} placeholder="https://" hint="We'll fetch the product photo from the page." />
+            <Field label="Link" optional inputMode="url" maxLength={500} value={open.url} onChange={(e) => setDraft({ ...open, url: e.target.value })} placeholder="https://" hint={personalSave ? "Optional product link." : "We’ll fetch the product photo from the page."} />
             <div className="field-row">
               <Field label="Price" optional maxLength={30} value={open.price} onChange={(e) => setDraft({ ...open, price: e.target.value })} placeholder="$38.00" />
               <Field label="Notes" optional maxLength={300} value={open.notes} onChange={(e) => setDraft({ ...open, notes: e.target.value })} placeholder="Size M, any colour" />

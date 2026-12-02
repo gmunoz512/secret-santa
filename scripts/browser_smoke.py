@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False}
+    state = {"creates": 0, "offline": False, "wishes": []}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -37,7 +37,12 @@ def run(browser, label, size):
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_my_view":
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json=VIEW)
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
+            if fn == "save_wish_item":
+                data = route.request.post_data_json
+                wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
+                state["wishes"].append(wish)
+                return route.fulfill(headers=headers, json={"id": wish["id"]})
             if fn in ("guide_gifts", "my_exchanges"):
                 return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
@@ -64,6 +69,16 @@ def run(browser, label, size):
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
     fit(); shot("03-home-empty")
+    page.goto(BASE + "/wishes")
+    expect(page.get_by_role("radio", name="Personal")).to_be_visible()
+    page.locator(".empty-wish button").click()
+    page.get_by_label("What would you like?").fill("Test wool scarf")
+    page.get_by_role("button", name="Add to wishlist").click()
+    expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
+    page.reload()
+    expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
+    shot("personal-wishlist")
+    page.goto(BASE + "/home")
     trigger = page.get_by_role("button", name="Open an invite or private link")
     trigger.scroll_into_view_if_needed(); trigger.focus(); trigger.click()
     dialog = page.get_by_role("dialog", name="Open a link")
@@ -100,6 +115,21 @@ def run(browser, label, size):
     expect(page.locator(".hx-row")).to_be_visible()
     assert page.locator(".home__list").evaluate("(el) => el.getBoundingClientRect().top") < page.locator(".home__start").evaluate("(el) => el.getBoundingClientRect().top")
     fit(); shot("07-home-returning")
+    expect(page.locator(".hx-countdown")).to_have_text("Exchange today")
+    page.goto(BASE + "/wishes")
+    expect(page.get_by_role("button", name="Copy items to an exchange")).to_be_enabled()
+    page.get_by_role("button", name="Copy items to an exchange").click()
+    expect(page.get_by_role("dialog", name="Copy to an exchange")).to_be_visible()
+    page.get_by_role("checkbox", name="Test wool scarf").check()
+    expect(page.get_by_role("button", name="Copy selected items")).to_be_enabled()
+    page.get_by_role("button", name="Copy selected items").click()
+    expect(page.get_by_role("dialog", name="Copy to an exchange")).to_have_count(0)
+    assert len(state["wishes"]) == 1 and state["wishes"][0]["title"] == "Test wool scarf"
+    page.get_by_role("radio", name="Mock Christmas").click()
+    expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
+    page.goto(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
+    shot("organizer-progress")
     for path, selector in [("/exchanges", ".x-card"), ("/people", ".people-page .panel"), ("/wishes", ".wishlist-page"), ("/settings", ".settings"), ("/privacy", ".privacy-page"), ("/signin", ".signin")]:
         page.goto(BASE + path)
         expect(page.locator(selector).first).to_be_visible()

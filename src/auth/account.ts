@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { clearAccountLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
 import { adminRpc, isAdmin, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
+import { clearTemporaryPersonal } from "../lib/personal";
 
 type Membership = { token: string; name: string; me: string };
 let generation = 0;
@@ -43,6 +44,7 @@ export function watchAccount() {
     generation++;
     pending = null;
     clearAccountLinks();
+    clearTemporaryPersonal();
     if (email) void syncAccountExchanges();
   });
 }
@@ -54,6 +56,7 @@ export function signOut() {
   navigate("/home", { replace: true });
   endSession();
   clearAccountLinks();
+  clearTemporaryPersonal();
 }
 
 /** Signed-in state; admin is asked of the server, never decided here. */

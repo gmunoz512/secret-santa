@@ -1,3 +1,4 @@
+import { upcomingLabel } from "../lib/engagement";
 import { formatMonthDay } from "../lib/format";
 import type { Group } from "../lib/groups";
 import { homeExchangeStatus } from "../lib/home";
@@ -12,6 +13,7 @@ export function HomeExchanges({ groups, limit = 3 }: { groups: Group[]; limit?: 
       {rows.map((g) => {
         const name = g.view?.exchange.name ?? g.saved.name ?? "An exchange";
         const date = formatMonthDay(g.view?.exchange.exchange_date);
+        const countdown = upcomingLabel(g.view?.exchange.exchange_date);
         const status = g.view ? homeExchangeStatus(g.view.exchange) : null;
         return (
           <li key={g.saved.token}>
@@ -24,6 +26,7 @@ export function HomeExchanges({ groups, limit = 3 }: { groups: Group[]; limit?: 
                     date ? <><Icon name="calendar" size={15} />{date}</> : "Date not set"
                   ) : g.state === "gone" ? "This link no longer works" : "Couldn't load. Check your connection"}
                 </span>
+                {countdown && <span className="hx-countdown">{countdown}</span>}
               </span>
               {g.unread > 0 && <span className="x-card__unread" aria-label={`${g.unread} new messages`}>{g.unread}</span>}
               {status && <span className={`hx-pill hx-pill--${status.tone}`}>{status.label}</span>}

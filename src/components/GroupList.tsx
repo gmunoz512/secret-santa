@@ -1,4 +1,8 @@
 import { useGroups } from "../lib/groups";
+import { daysUntil } from "../lib/format";
+import { reuseExchangeDraft } from "../lib/wizard";
+import { navigate } from "../lib/router";
+import { toast } from "./Toast";
 import { Link } from "../lib/router";
 import { GroupCard } from "./GroupCard";
 import { Icon } from "./Icon";
@@ -35,11 +39,12 @@ export function GroupList({ limit }: { limit?: number }) {
     );
   }
   const shown = limit ? groups.slice(0, limit) : groups;
+  const past = shown.filter(g => g.view?.exchange.status === "drawn" && (daysUntil(g.view.exchange.exchange_date) ?? 0) < 0);
+  const current = shown.filter(g => !past.includes(g));
   return (
-    <div className="x-list">
-      {shown.map((g) => (
-        <GroupCard key={g.saved.token} group={g} />
-      ))}
+    <div className="section-stack">
+      <div className="x-list">{current.map(g => <GroupCard key={g.saved.token} group={g} />)}</div>
+      {past.length > 0 && <details className="panel progress-panel"><summary className="subhead">Past exchanges ({past.length})</summary><p className="muted small">Previous drawn exchanges remain available. Reuse creates a new draft, not a new draw.</p><div className="x-list">{past.map(g => <div key={g.saved.token} className="section-stack"><GroupCard group={g} />{g.view?.me.is_organizer && <button type="button" className="btn btn--green btn--pill" onClick={() => { try { if (sessionStorage.getItem("santaclaude:wizard")) { toast("Finish or discard your current draft before reusing an exchange."); return; } sessionStorage.setItem("santaclaude:wizard", JSON.stringify({state: reuseExchangeDraft(g.view!,new Date()),step:"details"})); navigate("/new/details"); } catch { toast("Could not prepare a new draft"); } }}>Reuse exchange settings</button>}</div>)}</div></details>}
       {limit && groups.length > limit && (
         <Link href="/exchanges" className="see-all">
           See all {groups.length} exchanges <Icon name="chevronRight" size={16} />

@@ -3,7 +3,7 @@ import { api } from "../lib/api";
 import { CATEGORIES, type Product } from "../lib/gifts/catalog";
 import { AFFILIATE_REL, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
 import { useGroups, type Group } from "../lib/groups";
-import { Link } from "../lib/router";
+import { savePersonal, usePersonalItems, wishSignature } from "../lib/personal";
 import { Sheet } from "./flow";
 import { Icon, type IconName } from "./Icon";
 import { toast } from "./Toast";
@@ -52,6 +52,9 @@ function onList(g: Group, asin: string) {
 export function AddToWishlist({ product, compact }: { product: Product; compact?: boolean }) {
   const { reload } = useGroups();
   const lists = useMyWishlists();
+  const personal = usePersonalItems();
+  const item = { title: product.name, url: amazonUrl(product.asin), price: approxPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
+  const alreadyPersonal = personal.some(w => wishSignature(w) === wishSignature(item));
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
@@ -81,7 +84,8 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
     }
   };
 
-  const onClick = () => (lists.length === 1 ? void add(lists[0]) : setPicking(true));
+  const onClick = () => setPicking(true);
+  const addPersonal = () => { try { if (!alreadyPersonal) savePersonal(item); setAdded(true); setPicking(false); toast(alreadyPersonal ? "Already on your personal list" : "Added to your personal wishlist"); } catch (e) { toast((e as Error).message); } };
   const label = added ? "On your wishlist" : busy ? "Adding…" : compact ? "Wishlist" : "Add to my wishlist";
 
   return (
@@ -90,29 +94,20 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
         <Icon name={added ? "check" : "heart"} size={16} />
         {label}
       </button>
-      <Sheet open={picking} onClose={() => setPicking(false)} title={lists.length ? "Add to which wishlist?" : "Start a wishlist"}>
-        {lists.length ? (
-          <>
-            <p className="muted gg-sheet-lead">{product.name}</p>
-            <div className="gg-pick">
-              {lists.map((g) => (
-                <button key={g.saved.token} type="button" className="gg-pick__row" onClick={() => void add(g)}>
-                  <span className="group-card__icon"><Icon name="gift" size={20} /></span>
-                  <span className="gg-pick__text">
-                    <strong>{g.view!.exchange.name}</strong>
-                    <small>{onList(g, product.asin) ? "Already on this list" : `${g.view!.my_wishlist.length} item${g.view!.my_wishlist.length === 1 ? "" : "s"} so far`}</small>
-                  </span>
-                  <Icon name={onList(g, product.asin) ? "check" : "plus"} size={18} />
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="gg-sheet-copy">
-            <p>You get a wishlist for each exchange you're in. Create an exchange, or open the invite link someone sent you, then come back and add this in one tap.</p>
-            <Link href="/new/occasion" className="btn btn--red btn--pill btn--block"><Icon name="plus" /> Create an exchange</Link>
-          </div>
-        )}
+      <Sheet open={picking} onClose={() => setPicking(false)} title="Add to which wishlist?">
+        <p className="muted gg-sheet-lead">{product.name}</p>
+        <div className="gg-pick">
+          <button type="button" className="gg-pick__row" onClick={addPersonal}>
+            <span className="group-card__icon"><Icon name="heart" size={20} /></span>
+            <span className="gg-pick__text"><strong>Personal wishlist</strong><small>{alreadyPersonal ? "Already on this list" : "Private · saved in this browser"}</small></span>
+            <Icon name={alreadyPersonal ? "check" : "plus"} size={18} />
+          </button>
+          {lists.map(g => <button key={g.saved.token} type="button" className="gg-pick__row" onClick={() => void add(g)}>
+            <span className="group-card__icon"><Icon name="gift" size={20} /></span>
+            <span className="gg-pick__text"><strong>{g.view!.exchange.name}</strong><small>{onList(g, product.asin) ? "Already on this list" : `${g.view!.my_wishlist.length} items so far`}</small></span>
+            <Icon name={onList(g, product.asin) ? "check" : "plus"} size={18} />
+          </button>)}
+        </div>
       </Sheet>
     </>
   );

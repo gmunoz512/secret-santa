@@ -4,6 +4,7 @@ import { useAccount } from "../../auth/account";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
+import { GiftPreparation } from "../../components/ExchangeProgress";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
 import { WishList, WishlistEditor } from "../../components/Wishlist";
@@ -348,6 +349,7 @@ export function MatchSection({ token, view }: Props) {
       <div className="match__tag">
         <GiftTag to={giftee.name} from="From you, secretly" sealed={!revealed} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
       </div>
+      {revealed && <GiftPreparation view={view} />}
       {revealed && (
         <section className="section-stack">
           <h3 className="subhead">{first}'s wishlist</h3>

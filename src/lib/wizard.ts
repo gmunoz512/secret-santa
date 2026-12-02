@@ -2,7 +2,7 @@ import { checkContact, emptyContact, type ContactDraft } from "./contact";
 // The create-exchange wizard's state and rules, kept pure so they're tested
 // (tests/wizard.test.ts). The page component only renders and calls the API.
 import { defaultDate, defaultExchangeName } from "./catalog";
-import type { Occasion, Theme } from "./types";
+import type { MyView, Occasion, Theme } from "./types";
 
 export const STEPS = ["details", "draw", "note", "theme"] as const;
 export type Step = (typeof STEPS)[number];
@@ -115,4 +115,11 @@ export function finishPlan(s: WizardState): "manual" | "schedule" {
 
 function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Copy settings only: never copy contacts, participants, restrictions or old tokens. */
+export function reuseExchangeDraft(view: MyView, today: Date): WizardState {
+  const s = initialState(today, view.me.name);
+  const old = view.exchange;
+  return { ...s, name: old.name.replace(/\b20\d{2}\b/g, s.date.slice(0,4)).slice(0,80), nameTouched: true, budget: old.budget ?? "", note: (old.message ?? "").slice(0,NOTE_MAX), theme: old.theme ?? "giftbox" };
 }

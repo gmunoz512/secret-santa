@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { OrganizerProgress } from "../components/ExchangeProgress";
+import { upcomingLabel } from "../lib/engagement";
 import { CornerRibbon } from "../components/Art";
 import { BackBar, Chip, MenuRow } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
@@ -144,10 +146,12 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 <Chip icon="calendar">{formatShortDate(exchange.exchange_date) ?? "Date TBD"}</Chip>
                 <Chip icon="wallet">{exchange.budget ?? "No budget"}</Chip>
                 <Chip icon="users">{inDraw}</Chip>
+                {upcomingLabel(exchange.exchange_date) && <Chip icon="calendar">{upcomingLabel(exchange.exchange_date)}</Chip>}
               </div>
             </div>
           </article>
 
+          {me.is_organizer && <OrganizerProgress view={view} />}
           {welcome && (
             <div className="welcome" role="status">
               <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're in."}</h2>

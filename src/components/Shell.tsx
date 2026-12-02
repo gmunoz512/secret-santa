@@ -2,7 +2,9 @@ import { type ReactNode } from "react";
 import { signOut, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
-import { getDisplayName, initials } from "../lib/saved";
+import { daysUntil } from "../lib/format";
+import { upcomingLabel } from "../lib/engagement";
+import { isRevealed, getDisplayName, initials } from "../lib/saved";
 import { Bow, GiftLineArt } from "./Art";
 import { AccountMode } from "./AccountMode";
 import { Icon, type IconName } from "./Icon";
@@ -39,22 +41,27 @@ function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
 function Bell() {
   const { groups } = useGroups();
   const unread = (groups ?? []).filter((g) => g.unread > 0);
+  const matches = (groups ?? []).filter(g => g.view?.giftee && !isRevealed(g.saved.token));
+  const upcoming = (groups ?? []).filter(g => { const days = daysUntil(g.view?.exchange.exchange_date); return days !== null && days >= 0 && days <= 7; });
+  const hasUpdates = unread.length + matches.length + upcoming.length > 0;
   return (
     <Popover
-      label={unread.length ? `${unread.length} exchange${unread.length > 1 ? "s" : ""} with new messages` : "Notifications"}
+      label="Notifications"
       className="bell"
       button={
         <span className="round-btn">
           <Icon name="bell" />
-          {unread.length > 0 && <span className="bell__dot" />}
+          {hasUpdates && <span className="bell__dot" />}
         </span>
       }
     >
       {(close) => (
         <div className="menu">
-          <p className="menu__title">Messages</p>
-          {unread.length === 0 ? (
-            <p className="menu__empty">You're all caught up. New anonymous messages show up here.</p>
+          <p className="menu__title">Notifications</p>
+          {matches.map(g => <Link key={`match-${g.saved.token}`} href={`/p/${g.saved.token}/match`} className="menu__item" onClick={close}><Icon name="gift" /><span><strong>{g.view?.exchange.name}</strong><small>Your match is ready</small></span></Link>)}
+          {upcoming.map(g => <Link key={`date-${g.saved.token}`} href={`/p/${g.saved.token}`} className="menu__item" onClick={close}><Icon name="calendar" /><span><strong>{g.view?.exchange.name}</strong><small>{upcomingLabel(g.view?.exchange.exchange_date)}</small></span></Link>)}
+          {!hasUpdates ? (
+            <p className="menu__empty">You’re all caught up. Matches, upcoming exchanges and messages appear here.</p>
           ) : (
             unread.map((g) => (
               <Link key={g.saved.token} href={`/p/${g.saved.token}/chat`} className="menu__item" onClick={close}>
