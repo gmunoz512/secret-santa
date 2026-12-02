@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
+import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
 import { ErrorNote } from "../components/ui";
 import { api } from "../lib/api";
@@ -34,7 +35,7 @@ export function Claim({ code }: { code: string }) {
   }, [code]);
 
   if (loadError) return <NotFound message={loadError} />;
-  if (!info) return <Shell><p className="loading muted">Opening your invite…</p></Shell>;
+  if (!info) return <EntryLoading label="Opening your invite…" />;
 
   const saved = !!info.contact_hint && !changing;
   const claim = async () => {

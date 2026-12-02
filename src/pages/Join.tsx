@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
+import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";
 import { api } from "../lib/api";
@@ -34,7 +35,7 @@ export function Join({ code }: { code: string }) {
   }, [code]);
 
   if (loadError) return <NotFound message={loadError} />;
-  if (!invite) return <Shell><p className="loading muted">Opening invite…</p></Shell>;
+  if (!invite) return <EntryLoading label="Opening invite…" />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bow } from "../components/Art";
+import { EntryArtwork } from "../components/EntryArtwork";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
@@ -19,47 +19,25 @@ export function Splash() {
     if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
   return (
-    <main className="splash">
-      <div className="splash__frame">
-        <div className="splash__brand wordmark">
-          <Bow className="wordmark__bow" filled />
-          <span>Secret Santa, <em>sorted.</em></span>
-        </div>
-        <div className="splash__intro">
-          <h1><img src="/img/splash-wordmark.webp" alt="Santacló." width={1120} height={263} /></h1>
-          <div className="splash__ornament" aria-hidden="true">
-            <Bow className="splash__ornament-bow" />
-          </div>
-        </div>
-        <div className="splash__art">
-          <img
-            src="/img/splash.webp"
-            srcSet="/img/splash-sm.webp 680w, /img/splash.webp 1200w"
-            sizes="(min-width: 1200px) 530px, (min-width: 960px) 46vw, (min-width: 560px) 520px, calc(100vw - 36px)"
-            alt=""
-            width={1200}
-            height={1200}
-            fetchPriority="high"
-          />
-        </div>
-        <div className="splash__details">
-          <p>Plan an exchange, draw names, and share wishlists with your group.</p>
-          <div className="splash__actions">
+    <main className="entry-screen entry-screen--welcome">
+      <div className="entry-screen__frame">
+        <EntryArtwork variant="welcome" />
+        <div className="entry-screen__body">
+          <p className="entry-screen__tagline">Plan an exchange, draw names,<br className="entry-screen__break" /> and share wishlists with your group.</p>
+          <div className="splash__actions entry-screen__actions">
             {/* Public entry always requires an explicit choice. */}
-            <Link href={returning ? "/home" : "/name"} className="btn btn--green btn--large btn--pill">
-              {signedIn ? "Open Home" : "Get Started"}
-              <Icon name="arrowRight" size={20} />
+            <Link href={returning ? "/home" : "/name"} className="btn btn--red btn--large btn--pill entry-screen__primary">
+              {signedIn ? "Open Home" : "Get Started"} <Icon name="arrowRight" size={22} />
             </Link>
-            {!signedIn && <Link href="/signin" className="btn btn--red btn--large btn--pill">Sign in</Link>}
-            <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>
-              Have a link? Paste it
-              <Icon name="link" size={19} />
-            </button>
-            <button type="button" className="splash__lost" onClick={() => setLost(true)}>
-              Lost your link?
-            </button>
+            {!signedIn && <Link href="/signin" className="btn btn--green btn--large btn--pill entry-screen__secondary">Sign in</Link>}
+            <div className="entry-screen__links">
+              <button type="button" onClick={() => setPasting(true)}><Icon name="link" size={19} /> Have a link? Paste it</button>
+              <span aria-hidden="true" className="entry-screen__divider" />
+              <button type="button" onClick={() => setLost(true)}>Lost your link?</button>
+            </div>
           </div>
         </div>
+        <img className="entry-screen__gifts" src="/img/welcome-gifts.webp" alt="" width={780} height={270} />
       </div>
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
         <OpenLink label="Paste an invite, personal invite or your private link" id="splash-open-link" autoFocus />

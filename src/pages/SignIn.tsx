@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
 import { finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
 import { Link, navigate, useLocation } from "../lib/router";
@@ -97,6 +98,8 @@ export function SignIn() {
       <p className="muted signin__small">At least 8 characters.</p>
     </>
   );
+
+  if (busy && mode !== "forgot" && mode !== "sent") return <EntryLoading label="Signing in…" />;
 
   return (
     <Shell>

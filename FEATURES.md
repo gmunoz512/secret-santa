@@ -143,3 +143,7 @@ Guest exchange tokens, read state and turned-over tags are in memory only. Displ
 - Wishlist has a private browser-only Personal list and exchange-specific lists. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Guest lists stay on the device; remembered account lists are separated by email; temporary account lists are tab-scoped. No cross-device personal-list synchronization.
 - Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
 - After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
+
+## Festive entry screens
+
+The public welcome page and request-driven loading screens use the approved Flor de Pascua artwork, ivory wordmark and Secret Santa subtitle, with no feature tiles. Get Started, Sign in, paste-link and recovery remain live controls. The loading bar is indeterminate and only shown while sign-in or initial invite/private exchange lookup is pending; errors return to the existing error UI. Public access rules are unchanged.

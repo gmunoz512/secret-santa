@@ -23,7 +23,7 @@ import { SignIn } from "./pages/SignIn";
 import { Privacy } from "./pages/Privacy";
 
 const TITLES: Record<string, string> = {
-  "/home": "Santaclo: Secret Santa, sorted",
+  "/home": "Santaclo: Secret Santa",
   "/exchanges": "My exchanges | Santaclo",
   "/wishes": "My Wishlist | Santaclo",
   "/gifts": "Gift Guide | Santaclo",
