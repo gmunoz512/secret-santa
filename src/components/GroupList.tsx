@@ -4,6 +4,7 @@ import { reuseExchangeDraft } from "../lib/wizard";
 import { navigate } from "../lib/router";
 import { toast } from "./Toast";
 import { Link } from "../lib/router";
+import { Flor } from "./Flor";
 import { GroupCard } from "./GroupCard";
 import { Icon } from "./Icon";
 
@@ -26,10 +27,10 @@ export function GroupList({ limit }: { limit?: number }) {
   if (groups === null) return <p className="muted loading">Loading your exchanges…</p>;
   if (groups.length === 0) {
     return (
-      <div className="empty-card">
-        <span className="group-card__icon"><Icon name="gift" size={24} /></span>
+      <div className="empty-card festive-empty">
+        <div className="festive-invite__art" aria-hidden="true"><Icon name="sparkle" size={23} /><Flor /><Icon name="sparkle" size={23} /></div>
         <div>
-          <h3>No exchanges here yet</h3>
+          <h3>No exchanges yet</h3>
           <p className="muted">Create one for your family, friends or team. Got an invite? Open the link they sent you and it'll show up here.</p>
         </div>
         <Link href="/new/occasion" className="btn btn--red btn--pill">

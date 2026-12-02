@@ -3,6 +3,7 @@ import { OpenLink } from "../components/OpenLink";
 import { Sheet } from "../components/flow";
 import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
+import { Flor } from "../components/Flor";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Link } from "../lib/router";
@@ -40,7 +41,7 @@ export function Home() {
         </section>}
 
         <section className="home__start" aria-labelledby="home-start-title">
-          <h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2>
+          <div className="festive-heading"><Flor /><h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2><span className="festive-heading__rule" aria-hidden="true" /></div>
           <div className="home__cards">
             <Link href="/new/occasion" className="start-card start-card--red">
               <span className="start-card__icon"><Icon name="gift" size={26} /></span>
@@ -66,10 +67,12 @@ export function Home() {
             </Link>
           </div>
         </section>
-        <div className="home__join">
-          <span>{groups !== null && rows.length === 0 ? "No exchanges yet? If someone invited you, open their link." : "Already invited?"}</span>
-          <button type="button" className="btn btn--outline btn--pill" onClick={() => setPasting(true)}><Icon name="link" size={18} /> Open an invite or private link</button>
-        </div>
+        <section className="home__join festive-invite" aria-label="Open an invitation">
+          <div className="festive-invite__art" aria-hidden="true"><Icon name="sparkle" size={23} /><Flor /><Icon name="sparkle" size={23} /></div>
+          <h2>{groups !== null && rows.length === 0 ? "No exchanges yet" : "Already invited?"}</h2>
+          <p>If someone invited you, open their link.</p>
+          <button type="button" className="btn btn--green btn--pill festive-glass-green" onClick={() => setPasting(true)}><Icon name="link" size={22} /><span>Open an invite or private link</span><Icon name="arrowRight" size={20} /></button>
+        </section>
       </section>
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
         <OpenLink id="home-open-link" autoFocus />

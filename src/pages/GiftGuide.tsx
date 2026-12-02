@@ -97,12 +97,13 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   return (
     <Shell>
       <div className="gg">
-        <header className="gg-head">
-          <div>
-            <h1 className="gg-title">Gift Guide</h1>
+        <header className="gg-head gg-head--festive">
+          <img className="gg-head__art" src="/img/brand-gifts.webp" width={302} height={247} alt="" />
+          <div className="gg-head__copy">
+            <div className="festive-heading"><h1 className="gg-title">Gift Guide</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
             <p className="muted gg-sub">Hand-picked gifts on Amazon, for every budget.</p>
+            <Link href="/wishes?add=1" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> Wish</Link>
           </div>
-          <Link href="/wishes?add=1" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> Wish</Link>
         </header>
 
         <form className="gg-search" role="search" onSubmit={submit}>

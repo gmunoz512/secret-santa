@@ -1409,3 +1409,8 @@ select {
 .signin__error { color: var(--red-deep); font-size: 0.9rem; }
 button.menu__item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .menu__item small { display: block; font-size: 0.78rem; }
+
+/* Flor de Pascua replaces the bow in the shared mobile and desktop brand. */
+.wordmark__flor { width: 35px; height: auto; flex: none; }
+.sidebar__flor { width: 45px; height: auto; flex: none; }
+@media (max-width: 359px) { .wordmark__flor { width: 27px; } .wordmark { gap: 6px; } }
