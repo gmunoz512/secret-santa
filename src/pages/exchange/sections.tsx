@@ -341,8 +341,7 @@ export function MatchSection({ token, view }: Props) {
   useEffect(() => {
     if (!revealed || !revealKey) return;
     let current = true;
-    setRevealError("");
-    api.revealPhoto(token).then(photo => { if (current) setSecret({ key: revealKey, photo }); }).catch(() => {
+    api.revealPhoto(token).then(photo => { if (current) { setSecret({ key: revealKey, photo }); setRevealError(""); } }).catch(() => {
       if (current) { setSecret({ key: revealKey, photo: null }); setRevealError("Couldn't load the secret picture."); }
     });
     return () => { current = false; };
@@ -365,7 +364,7 @@ export function MatchSection({ token, view }: Props) {
         <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
       </div>
       {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
-      {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => setAttempt(a => a + 1)}>Try again</button></p>}
+      {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && (
         <section className="section-stack">
