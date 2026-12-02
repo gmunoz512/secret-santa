@@ -734,3 +734,21 @@ button.wish-row__main { cursor: pointer; }
 .gift-stage-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .gift-stage-list .btn { white-space: normal; min-width: 0; }
 .hx-countdown { color: var(--green); font-weight: 600; font-size: .78rem; }
+
+/* Approved welcome composition: preserve the original 2:3 geometry, with real
+   native hit targets aligned to the artwork. Never stretch or crop the design. */
+.entry-screen--exact { display: grid; place-items: center; background: #04170d; }
+.welcome-reference { position: relative; width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 2 / 3)); aspect-ratio: 2 / 3; margin-inline: auto; }
+.welcome-reference__art { margin: 0; width: 100%; height: 100%; }
+.welcome-reference__art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.welcome-reference__actions { position: absolute; inset: 0; pointer-events: none; }
+.welcome-reference__target { position: absolute; display: block; pointer-events: auto; border: 0; padding: 0; background: transparent; color: transparent; font-size: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; transform: translateY(-50%); }
+.welcome-reference__start { left: 13.65%; width: 72.7%; top: 58.1%; height: 8.8%; border-radius: 999px; }
+.welcome-reference__signin { left: 16.7%; width: 66.6%; top: 67.7%; height: 6.7%; border-radius: 999px; }
+.welcome-reference__paste { left: 19.8%; width: 34.9%; top: 74.9%; height: 5%; border-radius: 8px; }
+.welcome-reference__lost { left: 59%; width: 22%; top: 74.9%; height: 5%; border-radius: 8px; }
+.welcome-reference__target:focus-visible { outline: 3px solid #fff0c2; outline-offset: 3px; }
+.welcome-reference__target:active { background: rgb(255 255 255 / .09); }
+@media (max-width: 350px), (max-height: 560px) { .welcome-reference { width: min(100%, 400px); } }
+/* Native text and controls remain usable with forced-color accessibility modes. */
+@media (forced-colors: active) { .welcome-reference__target { font-size: .8rem; color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; } }
