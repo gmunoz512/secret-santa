@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PersonalWishlist } from "../components/PersonalWishlist";
 import { BackBar } from "../components/flow";
 import { Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
 import { GUIDES, PRODUCTS, tierForBudget, tierOf } from "../lib/gifts/catalog";
@@ -19,6 +20,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
   const [tab, setTab] = useState<"list" | "ideas">(initialTab === "ideas" ? "ideas" : "list");
   const [picked, setPicked] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
   const [adding, setAdding] = useState(startAdding);
+  const [personal, setPersonal] = useState(() => !location.hash && initialTab !== "ideas");
   const current = mine.find((g) => g.saved.token === picked) ?? mine[0];
 
   return (
@@ -27,7 +29,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
           <h1 className="flow-title">My Wishlist</h1>
-          {tab === "list" && current && (
+          {tab === "list" && (personal || current) && (
             <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>
               <Icon name="plus" size={24} />
             </button>
@@ -40,23 +42,17 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         </div>
 
         {groups === null && <p className="muted loading">Loading your wishlists…</p>}
-        {groups !== null && mine.length === 0 && !offline && !missing && (
-          <div className="empty-card">
-            <span className="group-card__icon"><Icon name="heart" size={24} /></span>
-            <div>
-              <h3>No wishlists yet</h3>
-              <p className="muted">You get a wishlist for each exchange you're in. Create one, or open an invite someone sent you.</p>
-            </div>
-            <Link href="/new/occasion" className="btn btn--red btn--pill"><Icon name="plus" /> Create an exchange</Link>
-          </div>
-        )}
-
       {(offline || missing) && <div className="empty-card" role="status">
         <p className="muted">{offline ? "Some exchanges could not be loaded. Check your connection and try again." : "Some saved links no longer work."}</p>
         {offline && <button type="button" className="btn btn--outline btn--pill" onClick={() => void reload()}>Try again</button>}
         <Link href="/exchanges" className="see-all">Manage saved exchanges</Link>
       </div>}
-        {mine.length > 1 && (
+        {tab === "list" && <div className="pick-row" role="radiogroup" aria-label="Wishlist type">
+          <button type="button" role="radio" aria-checked={personal} className="pick" onClick={() => { setPersonal(true); setAdding(false); }}>Personal</button>
+          {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!personal && current === g} className="pick" onClick={() => { setPersonal(false); setPicked(g.saved.token); setAdding(false); }}>{g.view!.exchange.name}</button>)}
+        </div>}
+        {tab === "list" && personal && <PersonalWishlist adding={adding} setAdding={setAdding} />}
+        {tab === "ideas" && mine.length > 1 && (
           <div className="pick-row" role="radiogroup" aria-label="Exchange">
             {mine.map((g) => (
               <button key={g.saved.token} type="button" role="radio" aria-checked={current === g} className="pick" onClick={() => setPicked(g.saved.token)}>
@@ -66,7 +62,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
           </div>
         )}
 
-        {current && tab === "list" && (
+        {current && tab === "list" && !personal && (
           <div className="wishlist-page__body">
             <p className="muted wishlist-page__note">Only your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
             <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />

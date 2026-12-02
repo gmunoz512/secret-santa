@@ -839,3 +839,11 @@ button.wish-row__main { cursor: pointer; }
 .privacy-page .panel { display: grid; gap: 10px; }
 .privacy-page p { line-height: 1.6; overflow-wrap: anywhere; }
 .privacy-page ul { padding-inline-start: 20px; display: grid; gap: 8px; }
+
+/* Private gift preparation and organizer overview. */
+.progress-panel { display: grid; gap: 10px; }
+.progress-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; }
+.progress-panel progress { width: 100%; height: 8px; accent-color: var(--green); }
+.gift-stage-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.gift-stage-list .btn { white-space: normal; min-width: 0; }
+.hx-countdown { color: var(--green); font-weight: 600; font-size: .78rem; }

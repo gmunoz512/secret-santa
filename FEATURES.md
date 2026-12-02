@@ -137,3 +137,9 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 - `/privacy`: plain-language data-use notice, reachable from Settings, the account menu and sign-in. Formal terms and privacy operator details are pending review in `LEGAL-REVIEW.md`.
 - Dialogs trap keyboard focus, return focus on close, and support Escape. Shell pages include a skip-to-content link.
 - CI browser smoke uses a mocked backend and blocks external network requests; it does not create live exchanges or send messages.
+
+## Phase 6 engagement
+
+- Wishlist has a private browser-only Personal list and exchange-specific lists. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Guest lists stay on the device; remembered account lists are separated by email; temporary account lists are tab-scoped. No cross-device personal-list synchronization.
+- Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
+- After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
