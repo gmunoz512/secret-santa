@@ -32,7 +32,7 @@ export function OpenLink({ label = "Have a link? Paste it", id = "open-link", au
         <button className="btn btn--outline" disabled={!value.trim()}>Open</button>
       </div>
       <ErrorNote>{error}</ErrorNote>
-      <button type="button" className="link-button open-link__lost" onClick={() => setLost(true)}>Lost your link?</button>
+      <button type="button" className="link-button open-link__lost" onClick={() => setLost(true)}>Lost your link? <span lang="es">Po te jodite.</span></button>
     </form>
   );
 }
