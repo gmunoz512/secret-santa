@@ -20,7 +20,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | 1 | `/` | Splash: Santaclo wordmark and gift photo with Get Started, "Have a link? Paste it", and "Lost your link?". First-time visitors use Get Started; returning visitors automatically advance to `/home` after a brief splash | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
 | 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
-| 4 | `/home` | Home (mockup v3; the Home tab, brand logo and post-sign-in destination): greeting, glass Create New Exchange and Quick Start cards side by side, your exchanges as compact rows (gift tile, date, Active/Drawn/Done) | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
+| 4 | `/home` | Home (mockup v3; the Home tab, brand logo and post-sign-in destination): festive banner for all users, verified membership-name greeting for signed-in users, prioritized exchange rows (active/upcoming before past), then glass Create New Exchange and Quick Start cards; invite/private-link access and load/retry states | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
 | 5–11 | `/new/:step` | Wizard: `occasion`, `details`, `draw`, `restrictions`, `note`, `invite`, `theme` (see below) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
 | 12 | `/ready/:token` | All Set: summary card, Invite Participants (share sheet / copy), View Exchange | `src/pages/Ready.tsx` |
 | 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |
@@ -98,7 +98,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 
 ## Optional accounts
 
-Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, combined with guest links for display, imported links stored in the current tab and cleared on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home keeps the festive banner, greets you by name when available from the matching membership, and lists the Secret Santas your email is part of (`my_exchanges()`, combined with guest links for display, imported links stored in the current tab and cleared on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 
