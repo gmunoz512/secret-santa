@@ -1,3 +1,4 @@
+import { matchesGiftSearch } from "./search";
 import { tierOf, wishOfTheWeek, type CategoryId, type Product, type TierId } from "./catalog";
 
 export type GiftQuery = {
@@ -7,14 +8,9 @@ export type GiftQuery = {
   brand?: string | null;
 };
 
-const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-/** Every word typed must appear somewhere in the name, brand or keywords. */
+/** Search by name, brand, keywords and common category terms. */
 export function matchesText(p: Product, text: string): boolean {
-  const words = fold(text).split(/[^a-z0-9$]+/).filter(Boolean);
-  if (!words.length) return true;
-  const hay = fold(`${p.name} ${p.brand} ${p.keywords}`).replace(/['’]/g, "");
-  return words.every((w) => hay.includes(w.replace(/['’]/g, "")));
+  return matchesGiftSearch(text, `${p.name} ${p.brand} ${p.keywords}`);
 }
 
 /** The tier shown first (German's call: the office-exchange sweet spot). */

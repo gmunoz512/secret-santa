@@ -1,4 +1,5 @@
 // Curated Amazon search destinations, not verified individual product listings.
+import { matchesGiftSearch } from "./search";
 import type { TierId } from "./catalog";
 
 export type RecommendedGroup = { title: string; items: { name: string; query: string }[] };
@@ -347,6 +348,19 @@ export const RECOMMENDED: RecommendedGroup[] = [
         "query": "international snack gift box"
       }
     ]
+  },
+  {
+    "title": "Makeup & cosmetics",
+    "items": [
+      {
+        "name": "Makeup gift set",
+        "query": "makeup cosmetics gift set"
+      },
+      {
+        "name": "Eyeshadow palette",
+        "query": "eyeshadow palette makeup"
+      }
+    ]
   }
 ];
 
@@ -587,6 +601,19 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
           "query": "silicone facial cleansing brush"
         }
       ]
+    },
+    {
+      "title": "Makeup & cosmetics",
+      "items": [
+        {
+          "name": "Everyday makeup kit",
+          "query": "drugstore makeup starter kit"
+        },
+        {
+          "name": "Makeup brushes",
+          "query": "real techniques makeup brush set"
+        }
+      ]
     }
   ],
   "50to100": [
@@ -822,6 +849,19 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
         {
           "name": "Electric lunch box",
           "query": "portable heated electric lunch box"
+        }
+      ]
+    },
+    {
+      "title": "Makeup & cosmetics",
+      "items": [
+        {
+          "name": "Premium makeup palette",
+          "query": "premium eyeshadow makeup palette"
+        },
+        {
+          "name": "Makeup brush collection",
+          "query": "professional makeup brush set"
         }
       ]
     }
@@ -1061,6 +1101,19 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
           "query": "computerized sewing machine"
         }
       ]
+    },
+    {
+      "title": "Makeup & cosmetics",
+      "items": [
+        {
+          "name": "Luxury makeup gift set",
+          "query": "luxury cosmetics makeup gift set"
+        },
+        {
+          "name": "Professional makeup kit",
+          "query": "professional makeup artist cosmetics kit"
+        }
+      ]
     }
   ],
 };
@@ -1073,7 +1126,10 @@ export const RECOMMENDED_BUDGETS: Record<TierId, { min?: number; max?: number }>
 };
 
 export function recommendedGroups(text = "", tier: TierId = "25to50"): RecommendedGroup[] {
-  const normalize = (s: string) => s.normalize("NFKD").replace(/[^a-zA-Z0-9 ]/g, "").toLowerCase();
-  const words = normalize(text).split(/\s+/).filter(Boolean);
-  return RECOMMENDED_BY_TIER[tier].map(group => ({ ...group, items: group.items.filter(item => words.every(word => normalize(group.title + " " + item.name + " " + item.query).includes(word))) })).filter(group => group.items.length > 0);
+  return RECOMMENDED_BY_TIER[tier].map(group => ({ ...group, items: group.items.filter(item => matchesGiftSearch(text, item.name + " " + item.query)) })).filter(group => group.items.length > 0);
+}
+
+export function searchRecommendationGroups(text: string, tier?: TierId | null) {
+  const tiers: TierId[] = tier ? [tier] : text.trim() ? ["25to50", "under25", "50to100", "over100"] : [];
+  return tiers.flatMap(budget => recommendedGroups(text, budget).map(group => ({ ...group, tier: budget })));
 }

@@ -7,7 +7,7 @@ import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice } from "../lib/g
 import { isFiltered, type GiftQuery } from "../lib/gifts/filter";
 import { getProductSource, loadProductSource } from "../lib/gifts/productSource";
 import { Link } from "../lib/router";
-import { RECOMMENDED_BUDGETS, recommendedGroups } from "../lib/gifts/recommended";
+import { RECOMMENDED_BUDGETS, searchRecommendationGroups } from "../lib/gifts/recommended";
 
 const isCategory = (v: string | null): v is CategoryId => CATEGORIES.some((c) => c.id === v);
 const isTier = (v: string | null): v is TierId => GUIDES.some((g) => g.id === v);
@@ -55,7 +55,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
-  const recommendations = useMemo(() => !q.tier || q.category || q.brand ? [] : recommendedGroups(q.text, q.tier), [q]);
+  const recommendations = useMemo(() => q.category || q.brand ? [] : searchRecommendationGroups(q.text ?? "", q.tier), [q]);
 
   useEffect(() => {
     let live = true;
@@ -199,15 +199,15 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
           {recommendations.length > 0 && (
             <section className="gg-section gg-recommended" aria-labelledby="gg-recommended">
               <h2 className="gg-h2" id="gg-recommended">Recommended</h2>
-              <p className="muted">Explore more gift ideas with this budget’s price filter requested on Amazon. Prices and availability vary; some searches may not have matching products.</p>
+              <p className="muted">Explore more gift ideas on Amazon with the matching budget filter. Prices and availability vary; some searches may not have matching products.</p>
               <div className="gg-recommended__groups">
                 {recommendations.map((group, i) => (
-                  <details className="gg-recommended__group" key={group.title} open={i === 0 || !!q.text?.trim()}>
-                    <summary><span>{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
+                  <details className="gg-recommended__group" key={`${group.tier}-${group.title}`} open={i === 0 || !!q.text?.trim()}>
+                    <summary><span>{!q.tier && `${GUIDES.find(g => g.id === group.tier)?.label} · `}{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
                     <ul className="gg-recommended__links">
                       {group.items.map(item => (
                         <li key={item.query}>
-                          <a href={amazonSearchUrl(item.query, undefined, q.tier ? RECOMMENDED_BUDGETS[q.tier] : undefined)} target="_blank" rel={AFFILIATE_REL}>
+                          <a href={amazonSearchUrl(item.query, undefined, RECOMMENDED_BUDGETS[group.tier])} target="_blank" rel={AFFILIATE_REL}>
                             <span>{item.name}</span><Icon name="external" size={16} />
                           </a>
                         </li>
