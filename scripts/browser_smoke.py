@@ -158,7 +158,7 @@ def run(browser, label, size):
     expect(cyklar).to_be_visible()
     expect(cyklar).to_have_attribute("href", "https://www.amazon.com/s?k=CYKLAR+body+care&rh=p_36%3A2500-5000&tag=emeraldglass-20")
     expect(cyklar).to_have_attribute("rel", "sponsored nofollow noopener noreferrer")
-    for label, count, refinement in [("$25 & Under", 28, "p_36%3A-2500"), ("$50 to $100", 30, "p_36%3A5000-10000"), ("$100 & Over", 32, "p_36%3A10000-")]:
+    for label, count, refinement in [("$25 & Under", 50, "p_36%3A-2500"), ("$50 to $100", 50, "p_36%3A5000-10000"), ("$100 & Over", 50, "p_36%3A10000-")]:
         page.locator(".gg-guide").filter(has_text=label).click()
         expect(page.locator(".gg-results").get_by_role("heading", name="Recommended", exact=True)).to_be_visible()
         expect(page.locator(".gg-recommended__links a")).to_have_count(count)

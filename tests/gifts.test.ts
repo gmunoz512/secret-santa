@@ -191,9 +191,9 @@ describe("recommended Amazon searches", () => {
 });
 
 describe("recommendations for every budget", () => {
-  it("keeps the original 75 ideas and adds 90 new tier-specific search destinations", () => {
+  it("keeps the original 75 ideas and adds 150 new tier-specific search destinations", () => {
     expect(RECOMMENDED_BY_TIER["25to50"]).toBe(RECOMMENDED);
-    const expected = { under25: [28, "p_36:-2500"], "25to50": [75, "p_36:2500-5000"], "50to100": [30, "p_36:5000-10000"], over100: [32, "p_36:10000-"] } as const;
+    const expected = { under25: [50, "p_36:-2500"], "25to50": [75, "p_36:2500-5000"], "50to100": [50, "p_36:5000-10000"], over100: [50, "p_36:10000-"] } as const;
     for (const tier of ["under25", "25to50", "50to100", "over100"] as const) {
       const items = recommendedGroups("", tier).flatMap(group => group.items);
       expect(items).toHaveLength(expected[tier][0]);

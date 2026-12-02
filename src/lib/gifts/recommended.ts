@@ -484,6 +484,109 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
           "query": "rechargeable camping headlamp"
         }
       ]
+    },
+    {
+      "title": "Desk & daily upgrades",
+      "items": [
+        {
+          "name": "Desk mat",
+          "query": "felt leather desk mat"
+        },
+        {
+          "name": "Mini desktop vacuum",
+          "query": "rechargeable desktop vacuum"
+        },
+        {
+          "name": "Reusable notebook",
+          "query": "reusable smart notebook"
+        },
+        {
+          "name": "Insulated coffee mug",
+          "query": "stainless steel insulated travel coffee mug"
+        },
+        {
+          "name": "Screen cleaning kit",
+          "query": "electronics screen cleaning kit"
+        },
+        {
+          "name": "Magnetic cable clips",
+          "query": "magnetic cable organizer clips"
+        },
+        {
+          "name": "Compact power bank",
+          "query": "portable charger power bank 10000mah"
+        },
+        {
+          "name": "Sunset lamp",
+          "query": "sunset projection lamp"
+        }
+      ]
+    },
+    {
+      "title": "Food & fun",
+      "items": [
+        {
+          "name": "Hot honey duo",
+          "query": "hot honey gift set"
+        },
+        {
+          "name": "Chocolate sampler",
+          "query": "premium chocolate sampler gift"
+        },
+        {
+          "name": "Matcha starter kit",
+          "query": "matcha whisk bowl starter kit"
+        },
+        {
+          "name": "Loose leaf tea sampler",
+          "query": "loose leaf tea gift sampler"
+        },
+        {
+          "name": "Popcorn seasoning set",
+          "query": "popcorn seasoning gift set"
+        },
+        {
+          "name": "Conversation cards",
+          "query": "conversation starter cards adults"
+        },
+        {
+          "name": "Mini LEGO set",
+          "query": "lego small botanical set"
+        },
+        {
+          "name": "Cocktail ice tray set",
+          "query": "whiskey ice tray set"
+        }
+      ]
+    },
+    {
+      "title": "Care & comfort",
+      "items": [
+        {
+          "name": "Cuticle care kit",
+          "query": "cuticle nail care gift kit"
+        },
+        {
+          "name": "Fuzzy socks",
+          "query": "cozy fuzzy socks gift set"
+        },
+        {
+          "name": "Scalp massager",
+          "query": "silicone scalp massager shampoo brush"
+        },
+        {
+          "name": "Handheld garment steamer",
+          "query": "mini portable garment steamer"
+        },
+        {
+          "name": "Reusable hot and cold pack",
+          "query": "reusable hot cold gel pack"
+        },
+        {
+          "name": "Silicone face cleansing brush",
+          "query": "silicone facial cleansing brush"
+        }
+      ]
     }
   ],
   "50to100": [
@@ -624,6 +727,101 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
         {
           "name": "Insulated cooler backpack",
           "query": "premium insulated cooler backpack"
+        }
+      ]
+    },
+    {
+      "title": "Practical upgrades",
+      "items": [
+        {
+          "name": "Countertop water filter",
+          "query": "countertop water filter dispenser"
+        },
+        {
+          "name": "Portable carpet cleaner",
+          "query": "portable upholstery spot cleaner"
+        },
+        {
+          "name": "Digital air quality monitor",
+          "query": "indoor air quality monitor"
+        },
+        {
+          "name": "Automatic pet feeder",
+          "query": "automatic timed pet feeder"
+        },
+        {
+          "name": "Electric screwdriver kit",
+          "query": "precision electric screwdriver kit"
+        },
+        {
+          "name": "Premium backpack",
+          "query": "water resistant laptop backpack"
+        },
+        {
+          "name": "Compact garment steamer",
+          "query": "standing portable garment steamer"
+        }
+      ]
+    },
+    {
+      "title": "Entertainment & creativity",
+      "items": [
+        {
+          "name": "Record player",
+          "query": "portable vinyl record player"
+        },
+        {
+          "name": "Instant print camera",
+          "query": "instant camera fujifilm instax"
+        },
+        {
+          "name": "Mechanical keyboard",
+          "query": "wireless mechanical keyboard"
+        },
+        {
+          "name": "Mini projector",
+          "query": "portable mini projector"
+        },
+        {
+          "name": "Art marker set",
+          "query": "alcohol marker art set"
+        },
+        {
+          "name": "Home pottery kit",
+          "query": "air dry clay pottery kit deluxe"
+        },
+        {
+          "name": "Binoculars",
+          "query": "compact birdwatching binoculars"
+        }
+      ]
+    },
+    {
+      "title": "Everyday luxuries",
+      "items": [
+        {
+          "name": "Perfume discovery set",
+          "query": "designer fragrance discovery gift set"
+        },
+        {
+          "name": "Premium robe",
+          "query": "luxury cotton bathrobe"
+        },
+        {
+          "name": "Electric heating pad",
+          "query": "large electric heating pad"
+        },
+        {
+          "name": "Insulated travel bottle set",
+          "query": "premium insulated water bottle set"
+        },
+        {
+          "name": "Premium tea kettle",
+          "query": "stovetop whistling kettle premium"
+        },
+        {
+          "name": "Electric lunch box",
+          "query": "portable heated electric lunch box"
         }
       ]
     }
@@ -774,6 +972,93 @@ export const RECOMMENDED_BY_TIER: Record<TierId, RecommendedGroup[]> = {
         {
           "name": "Electric tool kit",
           "query": "cordless drill driver tool kit"
+        }
+      ]
+    },
+    {
+      "title": "Smart home & productivity",
+      "items": [
+        {
+          "name": "Smart display",
+          "query": "smart home display"
+        },
+        {
+          "name": "Mesh Wi-Fi kit",
+          "query": "mesh wifi router system"
+        },
+        {
+          "name": "Standing desk converter",
+          "query": "height adjustable standing desk converter"
+        },
+        {
+          "name": "Portable monitor",
+          "query": "portable usb c monitor"
+        },
+        {
+          "name": "Ergonomic desk chair",
+          "query": "ergonomic office chair lumbar support"
+        },
+        {
+          "name": "Smart lighting kit",
+          "query": "philips hue starter kit"
+        },
+        {
+          "name": "Digital drawing tablet",
+          "query": "drawing tablet with screen"
+        }
+      ]
+    },
+    {
+      "title": "Premium lifestyle",
+      "items": [
+        {
+          "name": "Luxury fragrance",
+          "query": "designer eau de parfum"
+        },
+        {
+          "name": "Premium hair dryer",
+          "query": "high speed ionic hair dryer"
+        },
+        {
+          "name": "High-end travel suitcase",
+          "query": "carry on spinner luggage premium"
+        },
+        {
+          "name": "Luxury weighted blanket",
+          "query": "premium weighted blanket"
+        },
+        {
+          "name": "Percale duvet set",
+          "query": "premium cotton duvet cover set"
+        },
+        {
+          "name": "Electric heated blanket",
+          "query": "premium king size heated blanket"
+        }
+      ]
+    },
+    {
+      "title": "Kitchen & creative splurges",
+      "items": [
+        {
+          "name": "Automatic bread maker",
+          "query": "programmable bread maker machine"
+        },
+        {
+          "name": "Sous vide cooking kit",
+          "query": "sous vide precision cooker kit"
+        },
+        {
+          "name": "Food processor",
+          "query": "cuisinart food processor"
+        },
+        {
+          "name": "Outdoor griddle",
+          "query": "portable outdoor flat top griddle"
+        },
+        {
+          "name": "Compact sewing machine",
+          "query": "computerized sewing machine"
         }
       ]
     }
