@@ -17,7 +17,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 
 | # | Route | Screen | File |
 | --- | --- | --- | --- |
-| 1 | `/` | Splash: Santaclo wordmark and gift photo with Get Started, "Have a link? Paste it", and "Lost your link?". Opening the app always starts here, even on onboarded devices with saved exchanges. Get Started goes to `/name` on a new device and to `/home` on a returning one | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
+| 1 | `/` | Splash: Santaclo wordmark and gift photo with Get Started, "Have a link? Paste it", and "Lost your link?". First-time visitors use Get Started; returning visitors automatically advance to `/home` after a brief splash | `src/pages/Splash.tsx`, `src/components/OpenLink.tsx` |
 | 2 | `/name` | "What's Your Name?": saves your name on this device, plus "Have a link? Paste it". Replaces sign-up/log-in (no accounts) | `src/pages/NameStep.tsx` |
 | 3 | `/welcome` | Welcome card with the 4 steps and Create an Exchange / Maybe later | `src/pages/Welcome.tsx` |
 | 4 | `/home` | Home (mockup v3; the Home tab, brand logo and post-sign-in destination): greeting, glass Create New Exchange and Quick Start cards side by side, your exchanges as compact rows (gift tile, date, Active/Drawn/Done) | `src/pages/Home.tsx`, `src/components/HomeExchanges.tsx` |
@@ -96,9 +96,9 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 - **Your own contact**: under "Your private link" (View Link / QR and Exchange Details), with Change.
 - **Lost your link?**: on the splash and under every "Have a link? Paste it" box. Same answer whether or not the contact matches.
 
-## No accounts
+## Optional accounts
 
-Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, merged with this device's saved ones and removed on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
+Signing in is optional (avatar menu → Sign in; email + password, and new people create their password on the same page). Signed out, home says "Ho ho ho!" and the avatar shows a generic icon with "Not signed in". Signed in, home greets you by name and lists the Secret Santas your email is part of (`my_exchanges()`, combined with guest links for display, imported links stored in the current tab and cleared on sign-out); admins also get the Customer/Admin switch. You get in through invite links, one-time personal links and your private link; your name is saved on the device. On a new device, open or paste your private link ("Have a link? Paste it" on the splash, name step, My exchanges and Settings; `src/lib/links.ts`).
 
 ## Moving to santaclo.app (`src/lib/carry.ts`)
 
@@ -110,7 +110,7 @@ Saved exchanges (token, name, your name), display name, onboarded flag, seen mes
 
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
-1. Fresh device: splash → What's Your Name? → Welcome (no account UI anywhere).
+1. Fresh device: splash → What's Your Name? → Continue as guest → Welcome, or optional account creation/sign-in.
 2. Wizard: occasion → details → draw → add someone by name, rename them, + restriction → note → invite (copy link, QR, personal link) → theme → All Set → exchange page.
 3. Friends open the invite (theme banner, note), join with a name; duplicates are rejected.
 4. The person added by name opens their one-time `/claim/` link; it can't be used twice.

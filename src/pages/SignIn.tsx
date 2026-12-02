@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Shell } from "../components/Shell";
 import { finishEmailSignIn, isEmailSignInReturn, isPasswordResetReturn, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "../auth/session";
-import { navigate, useLocation } from "../lib/router";
+import { Link, navigate, useLocation } from "../lib/router";
+import { toast } from "../components/Toast";
 import { markOnboarded } from "../lib/saved";
 import { syncAccountExchanges } from "../auth/account";
 
@@ -10,7 +11,7 @@ type Mode = "signin" | "create" | "forgot" | "sent" | "new-password";
 /** After any sign-in: pull in the account's Secret Santas and open the home dashboard. */
 async function openAccount() {
   markOnboarded();
-  await syncAccountExchanges();
+  if (!(await syncAccountExchanges())) toast("Signed in. Could not refresh exchanges; try again in Settings.");
   navigate("/home", { replace: true });
 }
 
@@ -101,6 +102,7 @@ export function SignIn() {
     <Shell>
       <div className="signin">
         <h1 className="signin__title">{TITLES[mode]}</h1>
+        {(mode === "signin" || mode === "create") && <p className="muted">An account is optional. Create or join an exchange as a guest, or sign in to find exchanges linked to your verified email.</p>}
 
         {mode === "signin" && (
           <form className="signin__form" onSubmit={signIn}>
@@ -146,6 +148,7 @@ export function SignIn() {
         {error && <p className="signin__error" role="alert">{error}</p>}
 
         <div className="signin__links">
+          {(mode === "signin" || mode === "create") && <Link href="/name" className="signin__link">Continue as guest</Link>}
           {mode === "signin" && <>
             <button type="button" className="signin__link" onClick={() => go("create")}>New here? Create an account</button>
             <button type="button" className="signin__link" onClick={() => go("forgot")}>Forgot password?</button>

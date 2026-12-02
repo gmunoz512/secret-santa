@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from "react";
-import { signOut, syncAccountExchanges, useAccount } from "../auth/account";
+import { type ReactNode } from "react";
+import { signOut, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { getDisplayName, initials } from "../lib/saved";
@@ -77,9 +77,6 @@ function Bell() {
 function Avatar() {
   useGroups(); // re-render when device data (like your name) changes
   const { email, admin } = useAccount();
-  useEffect(() => {
-    if (email) void syncAccountExchanges();
-  }, [email]);
   // Signed out, the device's saved name is not an identity: generic icon, no name.
   const name = email ? getDisplayName() : "";
   const ini = email ? initials(name) || email.slice(0, 2).toUpperCase() : "";
@@ -97,7 +94,7 @@ function Avatar() {
       {(close) => (
         <div className="menu">
           <p className="menu__title">
-            {email ? name || email : "Not signed in"}
+            {email ? name || email : "Guest · Not signed in"}
           </p>
           <Link href="/exchanges" className="menu__item" onClick={close}>
             <Icon name="gift" />
@@ -114,10 +111,14 @@ function Avatar() {
               <span>Sign out <small>{email}</small></span>
             </button>
           ) : (
-            <Link href="/signin" className="menu__item" onClick={close}>
-              <Icon name="user" />
-              <span>Sign in</span>
-            </Link>
+            <>
+              <Link href="/signin" className="menu__item" onClick={close}>
+                <Icon name="user" /><span>Sign in</span>
+              </Link>
+              <Link href="/signin?mode=create" className="menu__item" onClick={close}>
+                <Icon name="plus" /><span>Create account <small>Optional</small></span>
+              </Link>
+            </>
           )}
         </div>
       )}

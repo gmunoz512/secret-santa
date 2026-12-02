@@ -13,7 +13,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 
 | Screen | Phone | Desktop |
 | --- | --- | --- |
-| Splash (`/`, every app open) | Compact tagline, large green Santaclo wordmark and bow above the gift photo, then stacked actions | Ribbon-framed cream panel with the wordmark and actions left of the gift photo |
+| Splash (`/`, brief automatic advance for returning visitors) | Compact tagline, large green Santaclo wordmark and bow above the gift photo, then stacked actions | Ribbon-framed cream panel with the wordmark and actions left of the gift photo |
 | What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
 | Home | Greeting; the two start cards side by side (glossy red glass Create card, frosted photo Quick Start card, each with a frosted icon tile); compact exchange rows | Sidebar; the same two glass cards, larger; exchange rows in a 2-up grid |
