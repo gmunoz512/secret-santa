@@ -122,7 +122,7 @@ export function SignIn() {
         <h1 className="signin__title">{TITLES[mode]}</h1>
         <p className="muted signin__small"><Link href="/privacy">Privacy &amp; data use</Link></p>
         {mode === "signin" && <p className="muted">Sign in with your verified email to access your exchanges.</p>}
-        {mode === "create" && <p className="muted">You can get started as a guest while you verify your email. Verification is required to sign in and recover linked exchanges.</p>}
+        {mode === "create" && <p className="muted">Your dashboard opens as soon as you register. Verify your email to finish signing in and recover linked exchanges.</p>}
 
         {mode === "signin" && (
           <form className="signin__form" onSubmit={signIn}>
