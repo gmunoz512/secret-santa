@@ -103,3 +103,7 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
   warm gray labels, active tab deep red `#8e1519`.
 - Exchange rows (`HomeExchanges`): warm-white rounded row with a soft shadow, light-green 46px gift tile (52px desktop), serif name, calendar + short date ("Dec 15"),
   status pill (Active, Scheduled, Drawn, Past date or Past exchange; a past date alone never proves completion), chevron. The full cards stay on /exchanges.
+
+## Welcome and entry loading
+
+Use the approved dark pine velvet, poinsettia, gold snowflake rule, ivory Santacló. wordmark, and decorative gift imagery. The shared glass red primary and green secondary buttons are live controls. Do not add feature tiles or bake buttons/progress into artwork. Mobile-first centered composition scales to desktop, with safe-area padding and reduced-motion support.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { EntryLoading } from "../components/EntryArtwork";
 import { OrganizerProgress } from "../components/ExchangeProgress";
 import { upcomingLabel } from "../lib/engagement";
 import { CornerRibbon } from "../components/Art";
@@ -65,7 +66,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
       setView(v);
       document.title = `${v.exchange.name} | Santaclo`;
     } catch (e) {
-      if (e instanceof ApiError) setError(e.message);
+      setError(e instanceof ApiError ? e.message : "Could not open your exchange. Check your connection and try again.");
     }
   }, [token]);
 
@@ -88,7 +89,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   }, [token, view]);
 
   if (error && !view) return <NotFound message={error} />;
-  if (!view) return <Shell chrome="back"><p className="loading muted">Opening your exchange…</p></Shell>;
+  if (!view) return <EntryLoading label="Opening your exchange…" />;
 
   const { exchange, me } = view;
   const drawn = exchange.status === "drawn";

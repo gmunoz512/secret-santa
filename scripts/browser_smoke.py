@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False, "wishes": [], "views": 0}
+    state = {"creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": []}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -38,6 +38,9 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_my_view":
                 state["views"] += 1
+                if state["hold_view"]:
+                    state["pending"].append((route, headers))
+                    return
                 return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
@@ -62,7 +65,9 @@ def run(browser, label, size):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Horizontal overflow"
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Get Started")).to_be_visible()
-    shot("01-splash")
+    expect(page.get_by_role("heading", name="Santacló. Secret Santa")).to_be_visible()
+    expect(page.get_by_role("button", name="Have a link? Paste it")).to_be_visible()
+    fit(); shot("01-splash")
     page.get_by_role("link", name="Get Started").click()
     page.locator("#your-name").fill("Test Guest")
     page.get_by_role("button", name="Continue as guest").click()
@@ -127,7 +132,15 @@ def run(browser, label, size):
     expect(page.locator(".hx-row")).to_have_count(0)
     assert state["views"] == before, "Public visit fetched a private exchange"
     assert page.evaluate("localStorage.getItem('santaclaude:exchanges')") is None
-    page.goto(BASE + "/p/" + TOKEN)
+    state["hold_view"] = True
+    page.goto(BASE + "/p/" + TOKEN, wait_until="domcontentloaded")
+    expect(page.get_by_role("progressbar", name="Opening your exchange…")).to_be_visible()
+    expect(page.get_by_role("heading", name="Exchange progress")).to_have_count(0)
+    fit(); shot("entry-loading")
+    state["hold_view"] = False
+    for pending, headers in state["pending"]:
+        pending.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
+    state["pending"].clear()
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     spa("/home")
     expect(page.locator(".hx-row")).to_be_visible()
