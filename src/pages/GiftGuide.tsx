@@ -55,7 +55,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
-  const recommendations = useMemo(() => q.category || q.tier || q.brand ? [] : recommendedGroups(q.text), [q]);
+  const recommendations = useMemo(() => q.tier !== "25to50" || q.category || q.brand ? [] : recommendedGroups(q.text), [q]);
 
   useEffect(() => {
     let live = true;
@@ -175,36 +175,13 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
           </section>
         )}
 
-        {recommendations.length > 0 && (
-          <section className="gg-section gg-recommended" aria-labelledby="gg-recommended">
-            <h2 className="gg-h2" id="gg-recommended">Recommended</h2>
-            <p className="muted">More gift ideas to explore. These links open Amazon search results, so you can choose the exact product, style and budget.</p>
-            <div className="gg-recommended__groups">
-              {recommendations.map((group, i) => (
-                <details className="gg-recommended__group" key={group.title} open={i === 0 || !!q.text?.trim()}>
-                  <summary><span>{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
-                  <ul className="gg-recommended__links">
-                    {group.items.map(item => (
-                      <li key={item.query}>
-                        <a href={amazonSearchUrl(item.query)} target="_blank" rel={AFFILIATE_REL}>
-                          <span>{item.name}</span><Icon name="external" size={16} />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
-
         <section className="gg-section gg-results" ref={resultsRef} aria-labelledby="gg-results">
           <div className="gg-results__head">
             <h2 className="gg-h2" id="gg-results">{heading(q)}</h2>
             <span className="muted gg-count" aria-live="polite">{results ? `${results.length} gift${results.length === 1 ? "" : "s"}` : ""}</span>
             {filtered && <button type="button" className="link-btn gg-clear" onClick={clear}>Clear filters</button>}
           </div>
-          {results && results.length === 0 && (
+          {results && results.length === 0 && recommendations.length === 0 && (
             <div className="empty-card gg-empty">
               <span className="group-card__icon"><Icon name="search" size={22} /></span>
               <div>
@@ -218,6 +195,28 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             <ul className="gg-grid">
               {results.map((p) => <ProductCard key={p.asin} product={p} />)}
             </ul>
+          )}
+          {recommendations.length > 0 && (
+            <section className="gg-section gg-recommended" aria-labelledby="gg-recommended">
+              <h2 className="gg-h2" id="gg-recommended">Recommended</h2>
+              <p className="muted">Explore more gift ideas with the $25–$50 price filter requested on Amazon. Prices and availability vary; some searches may not have matching products.</p>
+              <div className="gg-recommended__groups">
+                {recommendations.map((group, i) => (
+                  <details className="gg-recommended__group" key={group.title} open={i === 0 || !!q.text?.trim()}>
+                    <summary><span>{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
+                    <ul className="gg-recommended__links">
+                      {group.items.map(item => (
+                        <li key={item.query}>
+                          <a href={amazonSearchUrl(item.query, undefined, { min: 25, max: 50 })} target="_blank" rel={AFFILIATE_REL}>
+                            <span>{item.name}</span><Icon name="external" size={16} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            </section>
           )}
         </section>
 

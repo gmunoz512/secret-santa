@@ -174,10 +174,11 @@ describe("recommended Amazon searches", () => {
     expect(items).toHaveLength(75);
     expect(new Set(items.map(item => item.query)).size).toBe(75);
     for (const item of items) {
-      const url = new URL(amazonSearchUrl(item.query));
+      const url = new URL(amazonSearchUrl(item.query, undefined, { min: 25, max: 50 }));
       expect(url.origin).toBe("https://www.amazon.com");
       expect(url.pathname).toBe("/s");
       expect(url.searchParams.get("k")).toBe(item.query);
+      expect(url.searchParams.get("rh")).toBe("p_36:2500-5000");
       expect(url.searchParams.get("tag")).toBe("emeraldglass-20");
     }
   });
