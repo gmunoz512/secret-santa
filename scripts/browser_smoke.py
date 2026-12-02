@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"secret": None, "reveal_reads": 0, "photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
+    state = {"confirmed": False, "secret": None, "reveal_reads": 0, "photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -40,6 +40,9 @@ def run(browser, label, size):
                 state["resends"] += 1
                 return route.fulfill(headers=headers, json={})
             if fn == "token":
+                if state["confirmed"]:
+                    jwt = "mock.eyJlbWFpbCI6InBlbmRpbmdAZXhhbXBsZS5jb20ifQ.mock"
+                    return route.fulfill(headers=headers, json={"access_token": jwt, "refresh_token": "mock-refresh", "expires_in": 3600})
                 return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
             if fn == "create_exchange":
                 state["creates"] += 1
@@ -75,9 +78,12 @@ def run(browser, label, size):
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
                 state["wishes"].append(wish)
                 return route.fulfill(headers=headers, json={"id": wish["id"]})
+            if fn == "admin_check":
+                return route.fulfill(headers=headers, json=False)
             if fn == "my_exchanges":
+                assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
                 state["account_imports"] += 1
-                return route.fulfill(headers=headers, json=[])
+                return route.fulfill(headers=headers, json=[{"token": TOKEN, "name": "Mock Christmas", "me": "Test Guest"}])
             if fn == "guide_gifts":
                 return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
@@ -304,8 +310,29 @@ def run(browser, label, size):
     page.get_by_label("Email", exact=True).fill("pending@example.com")
     page.get_by_label("Password", exact=True).fill("test-password-123")
     page.locator("form").get_by_role("button", name="Sign in", exact=True).click()
-    expect(page).to_have_url(BASE + "/home")
+    expect(page.get_by_role("heading", name="Verify your email")).to_be_visible()
+    expect(page).to_have_url(BASE + "/signin")
+    expect(page.get_by_text("You are not signed in.", exact=False)).to_be_visible()
     assert state["account_imports"] == 0
+    assert page.evaluate("!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:session')")
+    page.get_by_role("button", name="Resend verification email").click()
+    expect(page.get_by_role("status")).to_contain_text("a new link has been sent")
+    shot("signin-verification")
+    state["confirmed"] = True
+    page.get_by_role("button", name="Back to sign in").click()
+    page.get_by_label("Email", exact=True).fill("pending@example.com")
+    page.get_by_label("Password", exact=True).fill("test-password-123")
+    page.locator("form").get_by_role("button", name="Sign in", exact=True).click()
+    expect(page).to_have_url(BASE + "/home")
+    expect(page.locator(".hx-row")).to_be_visible()
+    assert state["account_imports"] > 0
+    page.reload()
+    expect(page.locator(".hx-row")).to_be_visible()
+    page.get_by_role("button", name="Your menu").click()
+    expect(page.get_by_role("button", name="Sign out", exact=False)).to_be_visible()
+    expect(page.get_by_text("Email verification pending", exact=True)).to_have_count(0)
+    assert page.evaluate("!!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:pending-email')")
+    shot("verified-signin")
     assert not errors, errors
     context.close()
     print(f"{label}: mocked browser smoke passed")
