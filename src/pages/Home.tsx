@@ -4,7 +4,6 @@ import { Sheet } from "../components/flow";
 import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
 import { Icon } from "../components/Icon";
-import { SantaFlight } from "../components/SantaFlight";
 import { Shell } from "../components/Shell";
 import { Link } from "../lib/router";
 import { useGroups } from "../lib/groups";
@@ -67,7 +66,7 @@ export function Home() {
             </Link>
           </div>
         </section>
-        <SantaFlight />
+        <div className="home__divider festive-heading__rule" aria-hidden="true" />
         <section className="home__join festive-invite" aria-label="Open an invitation">
           <h2>{groups !== null && rows.length === 0 ? "No exchanges yet" : "Already invited?"}</h2>
           <p>If someone invited you, open their link.</p>
