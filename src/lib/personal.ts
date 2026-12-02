@@ -42,6 +42,7 @@ export function savePersonal(draft: WishDraft) {
   const rows = personalItems();
   const item: WishItem = { id: draft.id ?? crypto.randomUUID(), title, url, price: draft.price.trim().slice(0,30) || null, notes: draft.notes.trim().slice(0,300) || null, image_url: draft.image_url?.startsWith("https://") ? draft.image_url : null };
   if (rows.some((w) => w.id !== item.id && wishSignature(w) === wishSignature(item))) throw new Error("That item is already on your personal wishlist.");
+  if (draft.id && !rows.some(w => w.id === draft.id)) throw new Error("This item no longer exists in your current list.");
   write(draft.id ? rows.map((w) => w.id === draft.id ? item : w) : [...rows, item]);
 }
 export function deletePersonal(id: string) { write(personalItems().filter((w) => w.id !== id)); }

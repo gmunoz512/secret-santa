@@ -23,7 +23,7 @@ VIEW = {
 
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
-    state = {"creates": 0, "offline": False}
+    state = {"creates": 0, "offline": False, "wishes": []}
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -37,7 +37,12 @@ def run(browser, label, size):
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_my_view":
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json=VIEW)
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
+            if fn == "save_wish_item":
+                data = route.request.post_data_json
+                wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
+                state["wishes"].append(wish)
+                return route.fulfill(headers=headers, json={"id": wish["id"]})
             if fn in ("guide_gifts", "my_exchanges"):
                 return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
@@ -117,7 +122,11 @@ def run(browser, label, size):
     expect(page.get_by_role("dialog", name="Copy to an exchange")).to_be_visible()
     page.get_by_role("checkbox", name="Test wool scarf").check()
     expect(page.get_by_role("button", name="Copy selected items")).to_be_enabled()
-    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Copy selected items").click()
+    expect(page.get_by_role("dialog", name="Copy to an exchange")).to_have_count(0)
+    assert len(state["wishes"]) == 1 and state["wishes"][0]["title"] == "Test wool scarf"
+    page.get_by_role("radio", name="Mock Christmas").click()
+    expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
     page.goto(BASE + "/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     shot("organizer-progress")
