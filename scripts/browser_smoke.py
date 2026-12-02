@@ -289,6 +289,11 @@ def run(browser, label, size):
     page.get_by_label("Password", exact=True).fill("test-password-123")
     page.get_by_label("Confirm password", exact=True).fill("test-password-123")
     page.get_by_role("button", name="Create account", exact=True).click()
+    expect(page.get_by_role("heading", name="Finish account setup")).to_be_visible()
+    expect(page.get_by_text("You are not signed in yet.", exact=False)).to_be_visible()
+    expect(page.get_by_role("button", name="Sign in to your account")).to_be_visible()
+    assert state["account_imports"] == 0
+    page.get_by_role("button", name="Continue as guest", exact=True).click()
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
     expect(page.locator(".hx-row")).to_have_count(0)
