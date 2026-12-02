@@ -31,7 +31,7 @@ function Wordmark({ bow = "line" }: { bow?: "line" | "red" }) {
   return (
     <span className={`wordmark wordmark--${bow}`}>
       <Bow className="wordmark__bow" filled={bow === "red"} />
-      <span className="wordmark__text">Santaclo</span>
+      <span className="wordmark__text">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
     </span>
   );
 }
@@ -140,7 +140,7 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
         <div className="sidebar__inner">
         <Link href="/home" className="sidebar__brand" aria-label="Santaclo home">
           <Bow className="sidebar__bow" />
-          <span className="sidebar__word">Santaclo</span>
+          <span className="sidebar__word">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
         </Link>
         <nav className="sidebar__nav">
           {NAV.map((n) => (

@@ -7,7 +7,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 ## App frame (`src/components/Shell.tsx`)
 
 - Desktop (≥ 960px): green sidebar with Home, Exchanges, Gift Guide, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
-- Phone: header with bow + wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist, People.
+- Phone: safe-area-aware header with bow + Santacló. wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist, People. Shared red/green glass action styles apply throughout the app; the cream secondary controls remain understated.
 - `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
 - **Bell**: red dot when a saved exchange has anonymous messages you haven't read; links to that exchange's chat.
 - **Avatar**: initials from the name saved on this device; menu links to Exchanges and Settings.
