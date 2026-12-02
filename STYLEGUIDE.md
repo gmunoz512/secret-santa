@@ -17,7 +17,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
 | Home | Festive banner for everyone, signed-in greeting above; prioritized compact exchange rows, then two start cards side by side (glossy red glass Create card, frosted photo Quick Start card) | Sidebar; banner and greeting, exchange rows first in a responsive grid, then larger creation cards |
-| Wizard | Back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
+| Wizard | Four Christmas setup steps; resume/start-new draft choice; back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
 | All Set | Deep green, gold gift with sparkles, cream summary card | Same, centred |
 | Exchange page | Theme banner card with ribbon, chips (date, budget, people), menu rows; each row opens a full screen | Card + rows on the left, the open section on the right (master-detail) |
 | Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet | Same column (max 760px) with a red round `+`; sheet becomes a centred dialog |

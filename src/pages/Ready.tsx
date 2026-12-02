@@ -10,12 +10,25 @@ import type { MyView } from "../lib/types";
 /** Screen 12: the exchange exists. Invite people or open it. */
 export function Ready({ token }: { token: string }) {
   const [view, setView] = useState<MyView | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "gone" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    document.title = "All set! | Santaclo";
-    api.view(token).then(setView, () => {});
-  }, [token]);
+    let live = true;
+    document.title = "Exchange confirmation | Santaclo";
+    api.view(token).then((v) => { if (live) { setView(v); setState(v ? "ready" : "gone"); } }, () => { if (live) setState("error"); });
+    return () => { live = false; };
+  }, [token, attempt]);
 
-  const e = view?.exchange;
+  if (state !== "ready" || !view) return (
+    <div className="ready"><div className="ready__inner">
+      <h1 className="ready__title">{state === "loading" ? "Opening your exchange…" : state === "gone" ? "Exchange not found" : "Couldn't load your exchange"}</h1>
+      <p className="ready__sub" role="status">{state === "loading" ? "Checking that everything is ready." : "Your exchange may already exist. Don't create it again. Check your connection or recover your private link."}</p>
+      {state !== "loading" && <button type="button" className="btn btn--red btn--pill btn--block" onClick={() => { setState("loading"); setAttempt((n) => n + 1); }}>Try again</button>}
+      <Link href="/exchanges" className="btn btn--ghost-light btn--pill btn--block">My exchanges</Link>
+    </div></div>
+  );
+
+  const e = view.exchange;
   const others = view ? view.participants.filter((p) => !p.is_organizer).length : 0;
   const people = view ? view.participants.filter((p) => p.takes_part).length : 0;
   const url = e?.invite_code ? `${location.origin}/join/${e.invite_code}` : "";
@@ -68,6 +81,7 @@ export function Ready({ token }: { token: string }) {
               Invite Participants <Icon name="share" size={18} />
             </button>
           )}
+          {!drawn && view.me.is_organizer && <Link href={`/p/${token}/manage`} className="btn btn--ghost-light btn--large btn--pill btn--block">Manage People &amp; Restrictions</Link>}
           <Link href={`/p/${token}`} className="btn btn--ghost-light btn--large btn--pill btn--block">
             View Exchange
           </Link>

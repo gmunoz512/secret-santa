@@ -6,7 +6,9 @@ import { Link } from "../lib/router";
 
 /** Everyone you're doing an exchange with, grouped by exchange. */
 export function People() {
-  const { groups } = useGroups();
+  const { groups, reload } = useGroups();
+  const offline = (groups ?? []).some((g) => g.state === "offline");
+  const missing = (groups ?? []).some((g) => g.state === "gone");
   const loaded = (groups ?? []).filter((g) => g.view);
   return (
     <Shell>
@@ -15,7 +17,7 @@ export function People() {
         <p className="muted page-head__note">Who's in each of your exchanges, and who still needs to make a wishlist.</p>
       </div>
       {groups === null && <p className="muted loading">Loading…</p>}
-      {groups !== null && loaded.length === 0 && (
+      {groups !== null && loaded.length === 0 && !offline && !missing && (
         <div className="empty-card">
           <span className="group-card__icon"><Icon name="users" size={24} /></span>
           <div>
@@ -25,6 +27,11 @@ export function People() {
           <Link href="/new/occasion" className="btn btn--red btn--pill"><Icon name="plus" /> Create an exchange</Link>
         </div>
       )}
+      {(offline || missing) && <div className="empty-card" role="status">
+        <p className="muted">{offline ? "Some exchanges could not be loaded. Check your connection and try again." : "Some saved links no longer work."}</p>
+        {offline && <button type="button" className="btn btn--outline btn--pill" onClick={() => void reload()}>Try again</button>}
+        <Link href="/exchanges" className="see-all">Manage saved exchanges</Link>
+      </div>}
       <div className="people-page">
         {loaded.map(({ saved, view }) => {
           const v = view!;

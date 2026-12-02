@@ -4,7 +4,7 @@ import { checkContact, emptyContact, type ContactDraft } from "./contact";
 import { defaultDate, defaultExchangeName } from "./catalog";
 import type { Occasion, Theme } from "./types";
 
-export const STEPS = ["occasion", "details", "draw", "restrictions", "note", "invite", "theme"] as const;
+export const STEPS = ["details", "draw", "note", "theme"] as const;
 export type Step = (typeof STEPS)[number];
 
 export const NOTE_MAX = 250;
@@ -24,7 +24,7 @@ export type WizardState = {
   drawAt: string;
   note: string;
   theme: Theme;
-  /** Set once the exchange exists (created when leaving the details step). */
+  /** Set after final creation succeeds; retained if scheduling needs a retry. */
   token: string | null;
   inviteCode: string | null;
 };
@@ -32,7 +32,7 @@ export type WizardState = {
 export function initialState(today: Date, organizerName = ""): WizardState {
   return {
     occasion: "christmas",
-    name: defaultExchangeName("christmas", today.getFullYear()),
+    name: defaultExchangeName("christmas", Number(defaultDate("christmas", today).slice(0, 4))),
     nameTouched: false,
     date: defaultDate("christmas", today),
     budget: "$50",
@@ -48,22 +48,13 @@ export function initialState(today: Date, organizerName = ""): WizardState {
 }
 
 export type Action =
-  | { type: "occasion"; occasion: Occasion; today: Date }
+  | { type: "reset"; state: WizardState }
   | { type: "set"; patch: Partial<WizardState> }
   | { type: "created"; token: string; inviteCode: string };
 
 export function reducer(s: WizardState, a: Action): WizardState {
   switch (a.type) {
-    case "occasion": {
-      if (s.occasion === a.occasion) return s;
-      const year = Number((defaultDate(a.occasion, a.today) || s.date || String(a.today.getFullYear())).slice(0, 4));
-      return {
-        ...s,
-        occasion: a.occasion,
-        name: s.nameTouched ? s.name : defaultExchangeName(a.occasion, year || a.today.getFullYear()),
-        date: s.token ? s.date : defaultDate(a.occasion, a.today) || s.date,
-      };
-    }
+    case "reset": return a.state;
     case "set": {
       const next = { ...s, ...a.patch };
       if ("name" in a.patch) next.nameTouched = true;
@@ -81,6 +72,7 @@ export function validate(step: Step, s: WizardState, now: Date): string {
     if (!s.name.trim()) return "Give your exchange a name.";
     if (s.name.trim().length > 80) return "Keep the name under 80 characters.";
     if (!s.organizerName.trim()) return "Add your name so people know who's organizing.";
+    if (s.organizerName.trim().length > 60) return "Keep your name under 60 characters.";
     if (s.date && s.date < isoDay(now)) return "Pick an exchange date that hasn't passed yet.";
     if (!s.token) {
       const c = checkContact(s.contact ?? emptyContact(), true);
@@ -103,9 +95,13 @@ export function stepIndex(step: string | undefined): number {
   return i < 0 ? 0 : i;
 }
 
-/** The furthest step someone may open: everything after details needs the exchange to exist. */
-export function canOpen(step: Step, s: WizardState): boolean {
-  return stepIndex(step) <= 1 || s.token !== null;
+/** Later steps require valid details and draw plan, not an existing exchange. */
+export function canOpen(step: Step, s: WizardState, now = new Date()): boolean {
+  const index = stepIndex(step);
+  return (index === 0 || !validate("details", s, now)) && (index < 2 || !validate("draw", s, now));
+}
+export function validateCreation(s: WizardState, now: Date): string {
+  return validate("details", s, now) || validate("draw", s, now) || validate("note", s, now);
 }
 
 /**

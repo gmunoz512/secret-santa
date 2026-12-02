@@ -6,8 +6,8 @@ import { Link } from "../lib/router";
 import { markOnboarded } from "../lib/saved";
 
 const STEPS: { icon: IconName; label: string }[] = [
-  { icon: "gift", label: "Choose your occasion" },
-  { icon: "edit", label: "Add the details" },
+  { icon: "gift", label: "Plan your Christmas exchange" },
+  { icon: "edit", label: "Add the details and choose a theme" },
   { icon: "users", label: "Invite your crew" },
   { icon: "sparkle", label: "We'll handle the draw" },
 ];

@@ -12,7 +12,7 @@ import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
 import { api } from "../../lib/api";
-import { BUDGETS, OCCASIONS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
+import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
@@ -238,15 +238,7 @@ export function EditSection({ token, view, reload }: Props) {
           </span>
         </label>
       </div>
-      <label className="ffield">
-        <span className="ffield__label">Occasion</span>
-        <span className="ffield__wrap">
-          <select className="ffield__input" value={form.occasion} onChange={(ev) => setForm({ ...form, occasion: ev.target.value as typeof form.occasion })}>
-            {OCCASIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-          </select>
-          <Icon name="chevronDown" size={18} className="ffield__caret" />
-        </span>
-      </label>
+      <p className="muted">Occasion: {occasionLabel(form.occasion)}</p>
       <label className="ffield">
         <span className="ffield__label">Note to everyone</span>
         <textarea className="ffield__input" rows={4} maxLength={250} value={form.message} onChange={(ev) => setForm({ ...form, message: ev.target.value })} />
