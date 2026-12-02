@@ -835,3 +835,5 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .home__join.festive-invite { position: relative; overflow: visible; padding-top: 62px; }
 .home__join .festive-invite__art { position: absolute; left: 50%; top: 0; transform: translate(-50%, -28%); justify-content: center; gap: 10px; margin: 0; pointer-events: none; }
 @media (min-width:960px) { .home__join.festive-invite { padding-top: 72px; } .home__join .festive-invite__art .flor { width: 100px; } }
+
+.secret-photo { width: 100%; padding-top: 20px; border-top: 1px solid var(--gold); }
