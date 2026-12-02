@@ -16,7 +16,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | Splash (`/`, brief automatic advance for returning visitors) | Compact tagline, large green Santaclo wordmark and bow above the gift photo, then stacked actions | Ribbon-framed cream panel with the wordmark and actions left of the gift photo |
 | What's Your Name? | Gift tag hero, one centred pill input, red Continue, "or" divider, "Have a link? Paste it" | One card split in two: art left, form right |
 | Welcome | Cream card with a satin corner ribbon, numbered steps | Same card centred, wider |
-| Home | Greeting; the two start cards side by side (glossy red glass Create card, frosted photo Quick Start card, each with a frosted icon tile); compact exchange rows | Sidebar; the same two glass cards, larger; exchange rows in a 2-up grid |
+| Home | Festive banner for everyone, signed-in greeting above; prioritized compact exchange rows, then two start cards side by side (glossy red glass Create card, frosted photo Quick Start card) | Sidebar; banner and greeting, exchange rows first in a responsive grid, then larger creation cards |
 | Wizard | Back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
 | All Set | Deep green, gold gift with sparkles, cream summary card | Same, centred |
 | Exchange page | Theme banner card with ribbon, chips (date, budget, people), menu rows; each row opens a full screen | Card + rows on the left, the open section on the right (master-detail) |
@@ -102,4 +102,4 @@ Rename people in place: a pencil `round-btn` sits before the row's other actions
 - Header: bell is a soft lifted circle (light border + shadow). Tab bar: near-white, faint top line, 1.8-stroke icons,
   warm gray labels, active tab deep red `#8e1519`.
 - Exchange rows (`HomeExchanges`): warm-white rounded row with a soft shadow, light-green 46px gift tile (52px desktop), serif name, calendar + short date ("Dec 15"),
-  status pill (Active green until names are drawn, then Drawn; Done after the date), chevron. The full cards stay on /exchanges.
+  status pill (Active, Scheduled, Drawn, Past date or Past exchange; a past date alone never proves completion), chevron. The full cards stay on /exchanges.

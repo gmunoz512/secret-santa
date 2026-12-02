@@ -1,28 +1,49 @@
+import { useState } from "react";
+import { OpenLink } from "../components/OpenLink";
+import { Sheet } from "../components/flow";
+import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Link } from "../lib/router";
-import { getDisplayName } from "../lib/saved";
 import { useGroups } from "../lib/groups";
 import { useAccount } from "../auth/account";
 
-/** Screen 4: greeting, the two ways to start, then your exchanges. */
+/** Screen 4: festive artwork for everyone, existing exchanges first. */
 export function Home() {
-  const { groups } = useGroups();
-  const { signedIn } = useAccount();
-  const name = signedIn ? getDisplayName().split(" ")[0] : "";
+  const { groups, reload } = useGroups();
+  const { email } = useAccount();
+  const [pasting, setPasting] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const rows = prioritizeHomeExchanges(groups ?? []);
+  const name = accountGreetingName(rows, email);
+  const offline = rows.some((g) => g.state === "offline");
 
   return (
     <Shell>
       <section className="home">
-        <div className={signedIn ? "home__hello" : "home__hello home__hello--festive"}>
-          <h1 className={signedIn ? "home__hi" : "visually-hidden"}>
-            {signedIn ? <>Hi{name ? `, ${name}` : " there"}! <span aria-hidden="true">👋</span></> : "Ho ho ho!"}
-          </h1>
-          <p className="muted">Invite your group, draw names, and share wishlists.</p>
+        <div className="home__intro">
+          {email && <p className="home__hi">Welcome back{name ? `, ${name}` : ""}!</p>}
+          <div className="home__hello home__hello--festive">
+            <h1 className="visually-hidden">Ho ho ho!</h1>
+            <p className="muted">Invite your group, draw names, and share wishlists.</p>
+          </div>
         </div>
 
-        <div className="home__cards">
+        <section className="home__list" aria-labelledby="home-exchanges-title" aria-busy={groups === null}>
+          <div className="section-head">
+            <h2 id="home-exchanges-title" className="section-head__title section-head__title--sm">Your exchanges</h2>
+            {rows.length > 0 && <Link href="/exchanges" className="see-all">See all <Icon name="chevronRight" size={16} /></Link>}
+          </div>
+          {groups === null ? <div className="home__notice" role="status">Loading your exchanges…</div> : rows.length === 0 ? (
+            <div className="home__notice"><Icon name="gift" size={22} /><span>No exchanges yet. Create one below or <button type="button" className="link-btn" onClick={() => setPasting(true)}>open an invite</button>.</span></div>
+          ) : <HomeExchanges groups={rows} limit={3} />}
+          {offline && <div className="home__notice" role="status"><span>Some exchanges couldn't load.</span><button type="button" className="btn btn--outline btn--small" disabled={retrying} onClick={async () => { setRetrying(true); try { await reload(); } finally { setRetrying(false); } }}>{retrying ? "Retrying…" : "Try again"}</button></div>}
+        </section>
+
+        <section className="home__start" aria-labelledby="home-start-title">
+          <h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2>
+          <div className="home__cards">
           <Link href="/new/occasion" className="start-card start-card--red">
             <span className="start-card__icon"><Icon name="gift" size={26} /></span>
             <span className="start-card__text">
@@ -30,7 +51,7 @@ export function Home() {
                 <span className="start-card__title">Create New Exchange</span>
                 <Icon name="chevronRight" size={20} className="start-card__chev" />
               </span>
-              <span className="start-card__sub">Occasion, budget, invites and the draw, step by step.</span>
+              <span className="start-card__sub">Customize the date, budget, rules and theme.</span>
             </span>
           </Link>
           <Link href="/quick" className="start-card start-card--photo">
@@ -42,21 +63,19 @@ export function Home() {
                 <span className="start-card__title">Quick Start Secret Santa</span>
                 <Icon name="chevronRight" size={20} className="start-card__chev" />
               </span>
-              <span className="start-card__sub">Set it up in under 2&nbsp;minutes.</span>
+              <span className="start-card__sub">Christmas defaults. Just a few fields to get started.</span>
             </span>
           </Link>
-        </div>
-
-        {groups && groups.length > 0 && (
-          <div className="home__list">
-            <div className="section-head">
-              <h2 className="section-head__title section-head__title--sm">Your exchanges</h2>
-              <Link href="/exchanges" className="see-all">See all <Icon name="chevronRight" size={16} /></Link>
-            </div>
-            <HomeExchanges limit={3} />
           </div>
-        )}
+        </section>
+        <div className="home__join">
+          <span>Already invited?</span>
+          <button type="button" className="btn btn--outline btn--pill" onClick={() => setPasting(true)}><Icon name="link" size={18} /> Open an invite or private link</button>
+        </div>
       </section>
+      <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
+        <OpenLink id="home-open-link" autoFocus />
+      </Sheet>
     </Shell>
   );
 }
