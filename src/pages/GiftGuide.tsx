@@ -3,10 +3,11 @@ import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage }
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
-import { AFFILIATE_REL, amazonUrl, approxPrice } from "../lib/gifts/amazon";
+import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice } from "../lib/gifts/amazon";
 import { isFiltered, type GiftQuery } from "../lib/gifts/filter";
 import { getProductSource, loadProductSource } from "../lib/gifts/productSource";
 import { Link } from "../lib/router";
+import { RECOMMENDED_BUDGETS, searchRecommendationGroups } from "../lib/gifts/recommended";
 
 const isCategory = (v: string | null): v is CategoryId => CATEGORIES.some((c) => c.id === v);
 const isTier = (v: string | null): v is TierId => GUIDES.some((g) => g.id === v);
@@ -54,6 +55,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
+  const recommendations = useMemo(() => q.category || q.brand ? [] : searchRecommendationGroups(q.text ?? "", q.tier), [q]);
 
   useEffect(() => {
     let live = true;
@@ -179,7 +181,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             <span className="muted gg-count" aria-live="polite">{results ? `${results.length} gift${results.length === 1 ? "" : "s"}` : ""}</span>
             {filtered && <button type="button" className="link-btn gg-clear" onClick={clear}>Clear filters</button>}
           </div>
-          {results && results.length === 0 && (
+          {results && results.length === 0 && recommendations.length === 0 && (
             <div className="empty-card gg-empty">
               <span className="group-card__icon"><Icon name="search" size={22} /></span>
               <div>
@@ -193,6 +195,28 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             <ul className="gg-grid">
               {results.map((p) => <ProductCard key={p.asin} product={p} />)}
             </ul>
+          )}
+          {recommendations.length > 0 && (
+            <section className="gg-section gg-recommended" aria-labelledby="gg-recommended">
+              <h2 className="gg-h2" id="gg-recommended">Recommended</h2>
+              <p className="muted">Explore more gift ideas on Amazon with the matching budget filter. Prices and availability vary; some searches may not have matching products.</p>
+              <div className="gg-recommended__groups">
+                {recommendations.map((group, i) => (
+                  <details className="gg-recommended__group" key={`${group.tier}-${group.title}`} open={i === 0 || !!q.text?.trim()}>
+                    <summary><span>{!q.tier && `${GUIDES.find(g => g.id === group.tier)?.label} · `}{group.title}</span><span className="muted gg-recommended__count">{group.items.length} ideas</span><Icon name="chevronRight" size={16} /></summary>
+                    <ul className="gg-recommended__links">
+                      {group.items.map(item => (
+                        <li key={item.query}>
+                          <a href={amazonSearchUrl(item.query, undefined, RECOMMENDED_BUDGETS[group.tier])} target="_blank" rel={AFFILIATE_REL}>
+                            <span>{item.name}</span><Icon name="external" size={16} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            </section>
           )}
         </section>
 

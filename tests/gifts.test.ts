@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
-import { AFFILIATE_REL, amazonCdnImage, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
+import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
+import { RECOMMENDED, RECOMMENDED_BY_TIER, RECOMMENDED_BUDGETS, recommendedGroups, searchRecommendationGroups } from "../src/lib/gifts/recommended";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
@@ -164,5 +165,67 @@ describe("front-loading $25–50", () => {
     const cheap = PRODUCTS.filter((p) => tierOf(p.price) === "under25");
     expect(frontLoad(cheap)).toEqual(cheap);
     expect(filterProducts(PRODUCTS, { tier: "under25" })).toEqual(cheap);
+  });
+});
+
+describe("recommended Amazon searches", () => {
+  it("includes all 77 curated shopping searches once, using tagged Amazon links", () => {
+    const items = RECOMMENDED.flatMap(group => group.items);
+    expect(items).toHaveLength(77);
+    expect(new Set(items.map(item => item.query)).size).toBe(77);
+    for (const item of items) {
+      const url = new URL(amazonSearchUrl(item.query, undefined, { min: 25, max: 50 }));
+      expect(url.origin).toBe("https://www.amazon.com");
+      expect(url.pathname).toBe("/s");
+      expect(url.searchParams.get("k")).toBe(item.query);
+      expect(url.searchParams.get("rh")).toBe("p_36:2500-5000");
+      expect(url.searchParams.get("tag")).toBe("emeraldglass-20");
+    }
+  });
+  it("searches recommendations and refuses empty searches", () => {
+    expect(recommendedGroups("Cyklar")[0].items[0].name).toBe("CYKLAR products");
+    expect(recommendedGroups("nonexistentthing")).toEqual([]);
+    expect(amazonSearchUrl("Salt & Stone", "")).toBe("https://www.amazon.com/s?k=Salt+%26+Stone");
+    expect(() => amazonSearchUrl(" ")).toThrow();
+  });
+});
+
+describe("recommendations for every budget", () => {
+  it("keeps the original ideas and includes 233 budget-specific search destinations", () => {
+    expect(RECOMMENDED_BY_TIER["25to50"]).toBe(RECOMMENDED);
+    const expected = { under25: [52, "p_36:-2500"], "25to50": [77, "p_36:2500-5000"], "50to100": [52, "p_36:5000-10000"], over100: [52, "p_36:10000-"] } as const;
+    for (const tier of ["under25", "25to50", "50to100", "over100"] as const) {
+      const items = recommendedGroups("", tier).flatMap(group => group.items);
+      expect(items).toHaveLength(expected[tier][0]);
+      expect(new Set(items.map(item => item.query)).size).toBe(items.length);
+      for (const item of items) {
+        const url = new URL(amazonSearchUrl(item.query, undefined, RECOMMENDED_BUDGETS[tier]));
+        expect(url.searchParams.get("rh")).toBe(expected[tier][1]);
+        expect(url.searchParams.get("tag")).toBe("emeraldglass-20");
+      }
+    }
+    expect(recommendedGroups("Nespresso", "over100").flatMap(group => group.items).some(item => item.name === "Nespresso Vertuo machine")).toBe(true);
+  });
+});
+
+describe("generic gift search", () => {
+  it("finds games and kitchenware in the existing product catalog", () => {
+    expect(filterProducts(PRODUCTS, { text: "games" }).some(p => p.name.includes("Codenames"))).toBe(true);
+    expect(filterProducts(PRODUCTS, { text: "kitchenware" }).some(p => p.brand === "Ninja")).toBe(true);
+    expect(filterProducts(PRODUCTS, { text: "kitchenware" }).some(p => p.brand === "Bose")).toBe(false);
+  });
+  it("finds real makeup ideas across all budgets, including spaced and accented queries", () => {
+    const a = searchRecommendationGroups("make up");
+    expect(a).toEqual(searchRecommendationGroups("MAKEUP"));
+    expect(new Set(a.map(g => g.tier)).size).toBe(4);
+    expect(a.flatMap(g => g.items).some(item => item.name === "Makeup brushes")).toBe(true);
+    expect(searchRecommendationGroups("cosmetics", "over100").flatMap(g => g.items).every(item => /makeup|cosmetics/i.test(item.query))).toBe(true);
+  });
+  it("honors budget and returns related games and kitchen ideas without exact category wording", () => {
+    expect(searchRecommendationGroups("games", "25to50").flatMap(g => g.items).some(item => item.name === "Codenames")).toBe(true);
+    expect(searchRecommendationGroups("kitchenware", "50to100").flatMap(g => g.items).some(item => item.name === "Compact air fryer")).toBe(true);
+    expect(searchRecommendationGroups("camping", "over100").flatMap(g => g.items).some(item => item.name === "Premium camping tent")).toBe(true);
+    expect(searchRecommendationGroups("zzzxxyy")).toEqual([]);
+    expect(searchRecommendationGroups("")).toEqual([]);
   });
 });
