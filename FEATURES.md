@@ -151,3 +151,5 @@ The public welcome page and request-driven loading screens use the approved Flor
 - Email confirmation no longer blocks browsing Home after signup or an unconfirmed-email sign-in response. The profile menu shows Email verification pending and links to Settings, where users may resend verification or sign in after verifying. Pending users can use normal guest features and explicit private links, but account-linked exchange recovery requires real authentication.
 
 - Signed-out welcome uses the exact approved reference image rather than approximated gradients and independently positioned art. Get Started, Sign in, paste-link and recovery are native interactive hit targets. The original 2:3 composition scales without distortion; authenticated entry and asset-failure fallback retain live typography and buttons.
+
+- Tall portrait entry screens extend the approved velvet artwork into the remaining viewport height. Dark pine page backgrounds and a temporary theme-color eliminate app-owned cream gutters; native browser chrome tint is browser-controlled.

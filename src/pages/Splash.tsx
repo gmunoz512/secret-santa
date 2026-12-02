@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EntryArtwork } from "../components/EntryArtwork";
+import { EntryArtwork, useEntryTheme } from "../components/EntryArtwork";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
@@ -9,6 +9,7 @@ import { signedInEmail } from "../auth/session";
 import { clearGuestLinks, isOnboarded } from "../lib/saved";
 
 export function Splash() {
+  useEntryTheme();
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
   const [artFailed, setArtFailed] = useState(false);

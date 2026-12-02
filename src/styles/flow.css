@@ -752,3 +752,28 @@ button.wish-row__main { cursor: pointer; }
 @media (max-width: 350px), (max-height: 560px) { .welcome-reference { width: min(100%, 400px); } }
 /* Native text and controls remain usable with forced-color accessibility modes. */
 @media (forced-colors: active) { .welcome-reference__target { font-size: .8rem; color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; } }
+
+/* Full-bleed portrait entry: extend the actual velvet artwork beyond the
+   original 2:3 composition. Reflected edge continuations meet the exact
+   source pixels at the seam and fade naturally toward dark pine. Keep every
+   control and the central artwork at its original aspect ratio. */
+html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
+@media (max-width: 959.98px) and (orientation: portrait) {
+  .entry-screen--exact { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: 0; }
+  .entry-screen--exact .welcome-reference { flex: 0 0 auto; width: 100%; }
+  .entry-screen--exact::before, .entry-screen--exact::after {
+    content: ""; display: block; flex: 1 0 0; width: 100%; min-height: 0;
+    background-repeat: no-repeat; background-size: 100% 100%, 100% auto;
+    transform: scaleY(-1); pointer-events: none;
+  }
+  .entry-screen--exact::before {
+    background-image: linear-gradient(to bottom, transparent 0%, transparent 28%, #04170d 100%), url("/img/welcome-exact.webp");
+    background-position: center, center top;
+  }
+  .entry-screen--exact::after {
+    background-image: linear-gradient(to top, transparent 0%, transparent 28%, #04170d 100%), url("/img/welcome-exact.webp");
+    background-position: center, center bottom;
+  }
+  /* Extremely tall viewports never expose a repeat of the central controls. */
+  .entry-screen--exact::before, .entry-screen--exact::after { max-height: 45vw; }
+}

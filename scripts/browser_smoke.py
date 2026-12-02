@@ -80,6 +80,13 @@ def run(browser, label, size):
     expect(page.get_by_role("button", name="Have a link? Paste it")).to_be_visible()
     expect(page.locator(".welcome-reference__art img")).to_have_js_property("naturalWidth", 780)
     assert page.locator(".welcome-reference").evaluate("(el) => Math.abs(el.clientWidth / el.clientHeight - 2/3) < 0.01"), "Approved artwork must keep its aspect ratio"
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", "#04170d")
+    if size["width"] < 960:
+        assert page.locator(".entry-screen--exact").evaluate("""el => {
+            const before = getComputedStyle(el, "::before");
+            const after = getComputedStyle(el, "::after");
+            return parseFloat(before.height) > 0 && parseFloat(after.height) > 0 && before.backgroundImage.includes("welcome-exact.webp") && after.backgroundImage.includes("welcome-exact.webp");
+        }"""), "Tall mobile artwork must extend above and below the approved composition"
     fit(); shot("01-splash")
     page.get_by_role("button", name="Have a link? Paste it").click()
     expect(page.get_by_role("dialog", name="Open a link")).to_be_visible()
@@ -87,6 +94,7 @@ def run(browser, label, size):
     expect(page.get_by_role("dialog", name="Open a link")).to_have_count(0)
     page.get_by_role("link", name="Sign in", exact=True).click()
     expect(page).to_have_url(BASE + "/signin")
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", "#F5EFE4")
     page.goto(BASE + "/")
     page.get_by_role("link", name="Get Started").click()
     page.locator("#your-name").fill("Test Guest")
