@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { Initial, Sheet } from "./flow";
 import { ErrorNote } from "./ui";
@@ -81,14 +81,42 @@ async function portrait(file: File): Promise<string> {
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, size, size);
         ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-        for (const quality of [.85, .7, .55, .4, .25]) {
+        for (const quality of [.85, .6]) {
           const result = await encodePortrait(canvas, quality);
           if (result) return result;
         }
+        // An independent JPEG encoder handles WebKit returning unusable canvas JPEGs.
+        // Only the already-cropped pixels are read; nothing leaves the browser here.
+        try {
+          const { encode } = await import("jpeg-js");
+          const pixels = ctx.getImageData(0, 0, size, size);
+          const frame = { width: size, height: size, data: Uint8Array.from(pixels.data) };
+          for (const quality of [80, 60, 40, 25]) {
+            const result = compactJpeg(encode(frame, quality).data);
+            if (result) return result;
+          }
+        } catch { /* Try a smaller canvas before reporting a failure. */ }
       } finally { canvas.width = canvas.height = 0; }
     }
     throw new Error("This browser couldn't prepare a small JPEG. Try a screenshot or JPG.");
   } finally { URL.revokeObjectURL(url); }
+}
+
+/** Keep the actual native file input over the visible control: no synthetic click on
+ * a clipped input, and resetting before selection lets the same file be picked again. */
+function PhotoPicker({ label, action, busy, onSelect }: {
+  label: string; action: string; busy: boolean; onSelect: (file: File) => void;
+}) {
+  return <label className="btn btn--green btn--pill photo-picker" aria-disabled={busy}>
+    <span aria-hidden="true">{busy ? "Saving…" : action}</span>
+    <input type="file" accept="image/*" aria-label={label} disabled={busy}
+      onClick={e => { e.currentTarget.value = ""; }}
+      onChange={e => {
+        const file = e.currentTarget.files?.[0];
+        e.currentTarget.value = "";
+        if (file) onSelect(file);
+      }} />
+  </label>;
 }
 
 export function ProfilePhoto({ token, person, reload, editable, allowSecret = false }: {
@@ -98,14 +126,13 @@ export function ProfilePhoto({ token, person, reload, editable, allowSecret = fa
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const input = useRef<HTMLInputElement>(null);
   const save = async (file: File | null) => {
     setBusy(true); setError("");
     try {
       await api.setParticipantPhoto(token, person.id, file ? await portrait(file) : null);
       await reload(); setOpen(false); toast(file ? "Photo saved" : "Photo removed");
     } catch (e) { setError((e as Error).message || "Couldn't save the photo."); }
-    finally { setBusy(false); if (input.current) input.current.value = ""; }
+    finally { setBusy(false); }
   };
   const avatar = <Initial name={person.name} photo={person.photo} tone={person.is_organizer ? "red" : "green"} />;
   if (!editable) return avatar;
@@ -115,8 +142,7 @@ export function ProfilePhoto({ token, person, reload, editable, allowSecret = fa
       <div className="profile-photo__editor section-stack">
         {avatar}
         <p className="muted">Visible to members of this exchange. Photos are optional and can be changed at any time.</p>
-        <input ref={input} type="file" accept="image/*" className="visually-hidden" tabIndex={-1} aria-label={`Upload photo for ${person.name}`} disabled={busy} onChange={e => { const file = e.target.files?.[0]; if (file) void save(file); }} />
-        <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Saving…" : person.photo ? "Replace photo" : "Choose photo"}</button>
+        <PhotoPicker label={`Upload photo for ${person.name}`} action={person.photo ? "Replace photo" : "Choose photo"} busy={busy} onSelect={file => void save(file)} />
         {person.photo && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={() => void save(null)}>Remove photo</button>}
         <ErrorNote>{error}</ErrorNote>
         {allowSecret && open && <SecretPhotoEditor token={token} person={person} />}
@@ -131,7 +157,6 @@ function SecretPhotoEditor({ token, person }: { token: string; person: { id: str
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let current = true;
     api.revealPhoto(token, person.id).then(value => { if (current) setPhoto(value); }).catch(e => { if (current) setError((e as Error).message); });
@@ -144,15 +169,14 @@ function SecretPhotoEditor({ token, person }: { token: string; person: { id: str
       await api.setRevealPhoto(token, person.id, next);
       setPhoto(next); toast(file ? "Secret picture saved" : "Secret picture removed");
     } catch (e) { setError((e as Error).message || "Couldn't save the secret picture."); }
-    finally { setBusy(false); if (input.current) input.current.value = ""; }
+    finally { setBusy(false); }
   };
   return <section className="secret-photo section-stack">
     <h3 className="subhead">Secret reveal picture</h3>
     <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag.</p>
     {photo && <Initial name={person.name} photo={photo} tone="gold" />}
     {photo === undefined ? <>{error ? <button type="button" className="btn btn--outline btn--pill" onClick={() => { setError(""); setAttempt(a => a + 1); }}>Try again</button> : <p className="muted">Loading secret picture…</p>}</> : <>
-      <input ref={input} type="file" accept="image/*" className="visually-hidden" tabIndex={-1} aria-label={`Upload secret picture for ${person.name}`} disabled={busy} onChange={e => { const file = e.target.files?.[0]; if (file) void save(file); }} />
-      <button type="button" className="btn btn--green btn--pill" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Saving…" : photo ? "Replace secret picture" : "Add secret picture"}</button>
+      <PhotoPicker label={`Upload secret picture for ${person.name}`} action={photo ? "Replace secret picture" : "Add secret picture"} busy={busy} onSelect={file => void save(file)} />
       {photo && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={() => void save(null)}>Remove secret picture</button>}
     </>}
     <ErrorNote>{error}</ErrorNote>
