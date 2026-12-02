@@ -1,5 +1,5 @@
 // Building blocks for the phone-first flow screens (see STYLEGUIDE.md "Flow").
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { NAME_MAX, cleanName, nameProblem } from "../lib/names";
 import { Link, navigate } from "../lib/router";
@@ -144,6 +144,7 @@ export function EditableName({ id, name, suffix, sub, people, canEdit, onRename,
 
 /** Bottom sheet on phones, centered dialog on desktop. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const sheetId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const close = useRef(onClose);
@@ -151,12 +152,13 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => {
     if (open) return;
     const remember = () => {
-      if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.closest(".sheet")?.getAttribute("data-sheet-id") !== sheetId) opener.current = focused;
     };
     remember();
     document.addEventListener("focusin", remember);
     return () => document.removeEventListener("focusin", remember);
-  }, [open]);
+  }, [open, sheetId]);
   useEffect(() => {
     if (!open) return;
     const el = panel.current;
@@ -192,7 +194,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open]);
   if (!open) return null;
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="sheet" data-sheet-id={sheetId} role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" className="sheet__scrim" tabIndex={-1} aria-label="Close dialog" onClick={onClose} />
       <div className="sheet__panel" ref={panel} tabIndex={-1}>
         <div className="sheet__head">

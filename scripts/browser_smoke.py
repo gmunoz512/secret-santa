@@ -29,17 +29,20 @@ def run(browser, label, size):
         if url.hostname == "127.0.0.1":
             return route.continue_()
         if url.path.startswith("/rest/v1/rpc/") or url.path.startswith("/functions/v1/"):
+            headers = {"access-control-allow-origin": BASE, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*"}
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=headers)
             fn = url.path.rsplit("/", 1)[-1]
             if fn == "create_exchange":
                 state["creates"] += 1
-                return route.fulfill(json={"token": TOKEN, "invite_code": INVITE})
+                return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_my_view":
-                return route.fulfill(status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(json=VIEW)
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json=VIEW)
             if fn in ("guide_gifts", "my_exchanges"):
-                return route.fulfill(json=[])
+                return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
-                return route.fulfill(json={})
-            return route.fulfill(status=400, json={"message": "Unexpected mock RPC"})
+                return route.fulfill(headers=headers, json={})
+            return route.fulfill(headers=headers, status=400, json={"message": "Unexpected mock RPC"})
         return route.abort()
     context.route("**/*", intercept)
     page = context.new_page()
