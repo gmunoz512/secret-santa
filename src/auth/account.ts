@@ -1,49 +1,59 @@
-// The signed-in account on this device: who it is, whether the server says it's an admin,
-// and the Secret Santas it belongs to (pulled from public.my_exchanges and merged into the
-// device's saved exchanges, so every page works exactly as with a personal link).
+// Account membership links are kept in sessionStorage, not guest storage.
 import { useEffect, useState } from "react";
-import { forget, listSaved, markOnboarded, remember } from "../lib/saved";
-import { adminRpc, isAdmin, isRememberedSession, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
+import { clearAccountLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
+import { adminRpc, isAdmin, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
+import { navigate } from "../lib/router";
 
-const ADDED_KEY = "santaclo:account-tokens";
 type Membership = { token: string; name: string; me: string };
+let generation = 0;
+let pending: { email: string; result: Promise<boolean> } | null = null;
 
-function added(): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(ADDED_KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Adds the account's own exchanges to this device (de-duplicated by token). */
-export async function syncAccountExchanges(): Promise<void> {
+/** Both remembered and temporary sessions import only their verified memberships. */
+export function syncAccountExchanges(): Promise<boolean> {
   const email = signedInEmail();
-  if (!email || !isRememberedSession()) return;
-  let rows: Membership[];
-  try {
-    rows = await adminRpc<Membership[]>("my_exchanges");
-  } catch {
-    return;
-  }
-  if (!Array.isArray(rows) || signedInEmail() !== email || !isRememberedSession()) return;
-  const have = new Set(listSaved().map((s) => s.token));
-  const mine = new Set(added());
-  for (const r of rows) {
-    if (!r?.token || have.has(r.token)) continue;
-    remember({ token: r.token, name: r.name, me: r.me });
-    mine.add(r.token);
-  }
-  localStorage.setItem(ADDED_KEY, JSON.stringify([...mine]));
-  markOnboarded();
+  if (!email) return Promise.resolve(false);
+  if (pending?.email === email) return pending.result;
+  const attempt = ++generation;
+  const result = (async () => {
+    try {
+      const rows = await adminRpc<Membership[]>("my_exchanges");
+      if (!Array.isArray(rows) || signedInEmail() !== email || generation !== attempt) return false;
+      syncSavedAccount(rows);
+      markOnboarded();
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    if (pending?.result === result) pending = null;
+  });
+  pending = { email, result };
+  return result;
 }
 
-/** Signs out and removes the exchanges that came from the account (device-saved ones stay). */
+/** Install one account lifecycle listener for the entire app, not each page. */
+export function watchAccount() {
+  migrateAccountLinks();
+  let email = signedInEmail();
+  if (email) void syncAccountExchanges();
+  return subscribeToSession(() => {
+    const next = signedInEmail();
+    if (next === email) return;
+    email = next;
+    generation++;
+    pending = null;
+    clearAccountLinks();
+    if (email) void syncAccountExchanges();
+  });
+}
+
+/** Leave account-only pages before removing their imported links. Guest links stay. */
 export function signOut() {
-  for (const t of added()) forget(t);
-  localStorage.removeItem(ADDED_KEY);
+  generation++;
+  pending = null;
+  navigate("/home", { replace: true });
   endSession();
+  clearAccountLinks();
 }
 
 /** Signed-in state; admin is asked of the server, never decided here. */

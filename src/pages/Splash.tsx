@@ -4,15 +4,22 @@ import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
 import { OpenLink } from "../components/OpenLink";
-import { Link } from "../lib/router";
+import { Link, navigate } from "../lib/router";
+import { signedInEmail } from "../auth/session";
 import { isOnboarded } from "../lib/saved";
 
 export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
+  const [returning] = useState(() => isOnboarded() || !!signedInEmail());
   useEffect(() => {
     document.title = "Santaclo: plan your Secret Santa";
   }, []);
+  useEffect(() => {
+    if (!returning || pasting || lost) return;
+    const timer = window.setTimeout(() => navigate("/home", { replace: true }), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+    return () => window.clearTimeout(timer);
+  }, [returning, pasting, lost]);
   return (
     <main className="splash">
       <div className="splash__frame">
@@ -41,8 +48,8 @@ export function Splash() {
           <p>Plan an exchange, draw names, and share wishlists with your group.</p>
           <div className="splash__actions">
             {/* Returning devices skip the name step and go straight to their home dashboard. */}
-            <Link href={isOnboarded() ? "/home" : "/name"} className="btn btn--green btn--large btn--pill">
-              Get Started
+            <Link href={returning ? "/home" : "/name"} className="btn btn--green btn--large btn--pill">
+              {returning ? "Open Home" : "Get Started"}
               <Icon name="arrowRight" size={20} />
             </Link>
             <button type="button" className="btn btn--outline btn--large btn--pill" onClick={() => setPasting(true)}>

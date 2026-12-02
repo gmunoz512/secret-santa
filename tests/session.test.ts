@@ -74,6 +74,13 @@ describe("creating an account", () => {
     expect(s.isPasswordResetReturn()).toBe(false);
   });
 
+  it("preserves a temporary session preference through email confirmation", async () => {
+    vi.stubGlobal("fetch", () => reply(200, { id: "u1", email: "new@example.com" }));
+    const s = await load();
+    await s.signUpWithPassword("new@example.com", "longenough", false);
+    expect(localStorage.getItem("santaclo:email-remember")).toBe("false");
+  });
+
   it("marks a reset request so the return shows the new-password form", async () => {
     vi.stubGlobal("fetch", (url: string) => { calls.push({ url, body: {} }); return reply(200, {}); });
     const s = await load();

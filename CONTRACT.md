@@ -55,7 +55,7 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 
 1. Signed out, the app never treats the device's saved name as an identity: home says "Ho ho ho!", the avatar is a generic icon, and its menu says "Not signed in" (device-saved exchanges and personal links still work).
 2. `public.my_exchanges()` (authenticated only, verified non-anonymous JWT email) returns only the caller's own participant rows whose email (`participants.email`, or an email `contact`) equals the signed-in email: exchange name, the caller's name, and the caller's own personal-link token (from `token_enc`). Nothing about other participants, assignments, or other emails; non-matches return `[]`. A still-unclaimed spot added for that email is claimed for the caller (new token, nothing sent).
-3. The app merges those tokens into the device's saved exchanges (de-duplicated) and removes them again on sign-out.
+3. Account-imported tokens are stored separately in tab-scoped sessionStorage, visible only while the matching email is signed in. Both remembered and temporary sessions synchronize; independently saved guest links remain on sign-out. Legacy tracked imports are removed from persistent storage and recovered through the verified membership RPC. The root shows the existing splash briefly before returning visitors advance to Home.
 
 ## Code rules
 

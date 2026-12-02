@@ -8,7 +8,7 @@ export function Exchanges() {
       <div className="page-head">
         <GroupsHeader title="My exchanges" as="h1" />
         <p className="muted page-head__note">
-          Exchanges you've opened on this device. On a new phone or computer, paste your private link below to bring one back.
+          Exchanges saved on this device and any linked to your signed-in email. On another device, sign in or paste your private link below.
         </p>
       </div>
       <GroupList />

@@ -7,6 +7,7 @@ export const SESSION_KEY = "santaclo:session";
 const KEY = SESSION_KEY;
 const VERIFIER_KEY = "santaclo:email-verifier";
 const PURPOSE_KEY = "santaclo:email-purpose";
+const REMEMBER_KEY = "santaclo:email-remember";
 const changed = () => window.dispatchEvent(new Event("santaclo:auth"));
 type Session = { access_token: string; refresh_token: string; expires_at: number };
 
@@ -86,7 +87,7 @@ type TokenReply = { access_token: string; refresh_token: string; expires_in: num
 const toSession = (t: TokenReply): Session => ({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 });
 
 /** Email links (signup confirmation, password reset) can only finish in the browser holding this verifier. */
-async function pkce(purpose: "confirm" | "reset-password"): Promise<{ challenge: string; commit: () => void }> {
+async function pkce(purpose: "confirm" | "reset-password", remember = true): Promise<{ challenge: string; commit: () => void }> {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -96,6 +97,7 @@ async function pkce(purpose: "confirm" | "reset-password"): Promise<{ challenge:
     commit: () => {
       localStorage.setItem(VERIFIER_KEY, verifier);
       localStorage.setItem(PURPOSE_KEY, purpose);
+      localStorage.setItem(REMEMBER_KEY, String(remember));
     },
   };
 }
@@ -112,7 +114,7 @@ export async function signInWithPassword(email: string, password: string, rememb
  * Auth, no session comes back and Supabase emails a confirmation link (returns "confirm").
  */
 export async function signUpWithPassword(email: string, password: string, remember: boolean): Promise<"signed-in" | "confirm"> {
-  const { challenge, commit } = await pkce("confirm");
+  const { challenge, commit } = await pkce("confirm", remember);
   const reply = await auth<Partial<TokenReply>>(`signup?${returnTo()}`, {
     email: email.trim().toLowerCase(),
     password,
@@ -143,10 +145,11 @@ async function exchangeEmailCode(code: string): Promise<void> {
   const verifier = localStorage.getItem(VERIFIER_KEY);
   if (!verifier) throw new AdminError("Open the email link in the browser where you created your account or asked for the reset, or sign in with your password.");
   const reply = await auth<TokenReply>("token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
-  save(toSession(reply));
+  save(toSession(reply), localStorage.getItem(REMEMBER_KEY) !== "false");
   if (localStorage.getItem(VERIFIER_KEY) === verifier) {
     localStorage.removeItem(VERIFIER_KEY);
     localStorage.removeItem(PURPOSE_KEY);
+    localStorage.removeItem(REMEMBER_KEY);
   }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { watchAccount } from "./auth/account";
 import { GroupsProvider } from "./lib/groups";
 import { navigate, useLocation } from "./lib/router";
 import { Home } from "./pages/Home";
@@ -47,7 +48,7 @@ function Routes() {
     if (MOVED[path]) navigate(MOVED[path], { replace: true });
   }, [path]);
 
-  // Opening the app always starts on the welcome; the dashboard lives at /home (the Home tab).
+  // Root always shows the branded splash; returning visitors advance automatically.
   if (path === "/") return <Splash />;
   if (path === "/home") return <Home />;
   if (path === "/name") return <NameStep />;
@@ -74,6 +75,7 @@ function Routes() {
 }
 
 export function App() {
+  useEffect(watchAccount, []);
   return (
     <GroupsProvider>
       <Routes />

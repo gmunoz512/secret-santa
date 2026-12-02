@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { signOut, syncAccountExchanges, useAccount } from "../auth/account";
+import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { toast } from "../components/Toast";
@@ -9,6 +11,8 @@ import { forgetAll, getDisplayName, setDisplayName } from "../lib/saved";
 
 export function Settings() {
   const { groups } = useGroups();
+  const { email } = useAccount();
+  const [syncing, setSyncing] = useState(false);
   const [name, setName] = useState(getDisplayName);
   const count = groups?.length ?? 0;
 
@@ -22,9 +26,22 @@ export function Settings() {
     <Shell>
       <div className="page-head">
         <h1 className="section-head__title">Settings</h1>
-        <p className="muted page-head__note">Your name and saved exchanges live on this device. No accounts, no passwords.</p>
+        <p className="muted page-head__note">Use Santaclo as a guest or sign in to find exchanges associated with your verified email.</p>
       </div>
       <div className="settings">
+        <section className="panel">
+          <h2 className="subhead">Your account</h2>
+          {email ? <>
+            <p className="muted">Signed in as {email}. Guest links saved on this device remain available after sign-out.</p>
+            <div className="row">
+              <button type="button" className="btn btn--green btn--pill" disabled={syncing} onClick={async () => { setSyncing(true); try { toast(await syncAccountExchanges() ? "Exchanges refreshed" : "Could not refresh exchanges. Try again."); } finally { setSyncing(false); } }}>{syncing ? "Refreshing…" : "Refresh account exchanges"}</button>
+              <button type="button" className="btn btn--outline btn--pill" onClick={signOut}>Sign out</button>
+            </div>
+          </> : <>
+            <p className="muted">You can create, join and draw names without an account. An optional account helps you find exchanges associated with your verified email.</p>
+            <div className="row"><Link href="/signin" className="btn btn--green btn--pill">Sign in</Link><Link href="/signin?mode=create" className="btn btn--outline btn--pill">Create account</Link></div>
+          </>}
+        </section>
         <section className="panel">
           <h2 className="subhead">Your name</h2>
           <form className="settings__row" onSubmit={save}>
@@ -35,14 +52,14 @@ export function Settings() {
 
         <section className="panel">
           <h2 className="subhead">On another phone or computer</h2>
-          <p className="muted">There are no accounts. Each exchange gives you a private link; open it on any device to pick up where you left off. You'll find it under the <strong>…</strong> menu on each exchange.</p>
+          <p className="muted">Each exchange gives you a private link; open it on any device to pick up where you left off. You can also sign in to find exchanges linked to your verified email. You'll find it under the <strong>…</strong> menu on each exchange.</p>
           <OpenLink id="settings-open-link" />
         </section>
 
         <section className="panel">
           <h2 className="subhead">Exchanges on this device</h2>
           <p className="muted">
-            {count === 0 ? "No exchanges saved here." : `${count} exchange${count === 1 ? "" : "s"} saved here.`} Forgetting them only removes them from this device; your private links keep working.
+            {count === 0 ? "No exchanges saved here." : `${count} exchange${count === 1 ? "" : "s"} saved here.`} Forgetting them removes saved links from this browser session or device, not the exchange itself. Account exchanges may return when you refresh or sign in again.
           </p>
           <button
             type="button"

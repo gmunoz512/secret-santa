@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
+import { subscribeToSession } from "../auth/session";
 import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
 import type { MyView } from "./types";
 
@@ -29,8 +30,12 @@ const GroupsContext = createContext<Ctx>({ groups: null, reload: async () => {} 
 export function GroupsProvider({ children }: { children: ReactNode }) {
   const [groups, setGroups] = useState<Group[] | null>(null);
 
+  const version = useRef(0);
   const reload = useCallback(async () => {
+    const request = ++version.current;
     const saved = listSaved();
+    const allowed = new Set(saved.map((s) => s.token));
+    setGroups((previous) => previous?.filter((g) => allowed.has(g.saved.token)) ?? null);
     const results = await Promise.all(
       saved.map((s) =>
         api.view(s.token).then(
@@ -42,6 +47,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
         ),
       ),
     );
+    if (request !== version.current) return;
     setGroups(results);
     // Keep saved names in step with renames (exchange or your own name).
     for (const g of results) {
@@ -54,11 +60,14 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const first = setTimeout(reload, 0);
     const off = onDeviceChange(() => void reload());
+    const offAuth = subscribeToSession(() => void reload());
     const id = setInterval(() => document.visibilityState === "visible" && reload(), 30_000);
     return () => {
       clearTimeout(first);
       clearInterval(id);
       off();
+      offAuth();
+      version.current++;
     };
   }, [reload]);
 
