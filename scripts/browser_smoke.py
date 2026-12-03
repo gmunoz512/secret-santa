@@ -44,6 +44,16 @@ def run(browser, label, size):
                     jwt = "mock.eyJlbWFpbCI6InBlbmRpbmdAZXhhbXBsZS5jb20ifQ.mock"
                     return route.fulfill(headers=headers, json={"access_token": jwt, "refresh_token": "mock-refresh", "expires_in": 3600})
                 return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
+            if fn == "get_invite":
+                if route.request.post_data_json["p_code"] != INVITE:
+                    return route.fulfill(headers=headers, body="null", content_type="application/json")
+                return route.fulfill(headers=headers, json={**VIEW["exchange"], "name": "Mock invited exchange", "people": ["Test Guest", "Nickname"], "roster": [{"name": "Test Guest", "confirmed": True}, {"name": "Nickname", "confirmed": state.get("invite_confirmed", False)}]})
+            if fn == "confirm_invited_name":
+                data = route.request.post_data_json
+                assert data == {"p_code": INVITE, "p_name": "Nickname", "p_email": "guest@example.invalid"}
+                assert not state.get("invite_confirmed", False)
+                state["invite_confirmed"] = True
+                return route.fulfill(headers=headers, json={"confirmed": True})
             if fn == "create_exchange":
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
@@ -163,6 +173,40 @@ def run(browser, label, size):
     spa("/exchanges")
     expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()
     fit(); shot("exchanges-empty")
+    # Opening or rejecting a shared invitation must not confirm a reserved nickname.
+    before_invite_views = state["views"]
+    spa("/join/" + INVITE)
+    expect(page.get_by_role("heading", name="Mock invited exchange", exact=True)).to_be_visible()
+    expect(page.locator("#santa-list-title")).to_be_visible()
+    expect(page.locator("#naughty-list-title")).to_be_visible()
+    expect(page.get_by_role("button", name="Confirm as Nickname")).to_be_visible()
+    page.get_by_role("button", name="Confirm as Nickname").click()
+    page.get_by_role("dialog", name="Confirm participation?").get_by_role("button", name="No", exact=True).click()
+    assert not state.get("invite_confirmed", False)
+    spa("/home")
+    spa("/exchanges")
+    expect(page.locator(".pending-invite-card")).to_contain_text("Unconfirmed")
+    expect(page.get_by_role("heading", name="No exchanges yet")).to_have_count(0)
+    page.reload()
+    expect(page.locator(".pending-invite-card")).to_have_count(1)
+    fresh = context.new_page()
+    fresh.goto(BASE + "/exchanges")
+    expect(fresh.locator(".pending-invite-card")).to_have_count(0)
+    fresh.close()
+    page.locator(".pending-invite-card").click()
+    page.get_by_role("button", name="Confirm as Nickname").click()
+    page.get_by_role("button", name="Yes, that's me").click()
+    page.get_by_label("Your email", exact=True).fill("guest@example.invalid")
+    page.get_by_role("button", name="Confirm participation", exact=True).click()
+    expect(page.get_by_text("You're confirmed!", exact=True)).to_be_visible()
+    expect(page.locator(".santa-roster").first).to_contain_text("Nickname")
+    expect(page.get_by_role("button", name="Confirm as Nickname")).to_have_count(0)
+    assert state.get("invite_confirmed", False)
+    assert state["views"] == before_invite_views, "Shared invite exposed private membership"
+    spa("/exchanges")
+    expect(page.locator(".pending-invite-card")).to_contain_text("Confirmed")
+    page.get_by_role("button", name="Dismiss invitation to Mock invited exchange").click()
+    expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()
     page.goto(BASE + "/wishes")
     expect(page.get_by_role("radio", name="Personal")).to_be_visible()
     page.locator(".empty-wish button").click()

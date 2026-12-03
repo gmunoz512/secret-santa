@@ -4,6 +4,7 @@ import { clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks,
 import { adminRpc, isAdmin, pendingEmailSetup, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
 import { clearTemporaryPersonal } from "../lib/personal";
+import { clearPendingInvites } from "../lib/pendingInvites";
 
 type Membership = { token: string; name: string; me: string };
 let generation = 0;
@@ -41,6 +42,7 @@ export function watchAccount() {
   return subscribeToSession(() => {
     const next = signedInEmail();
     if (next === email) return;
+    if (email) clearPendingInvites();
     email = next;
     generation++;
     pending = null;
@@ -54,6 +56,7 @@ export function watchAccount() {
 
 /** Leave private pages and drop both account and guest access on sign-out. */
 export function signOut() {
+  clearPendingInvites();
   generation++;
   pending = null;
   navigate("/home", { replace: true });

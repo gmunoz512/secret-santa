@@ -21,7 +21,7 @@ export function Exchanges() {
         <div className="x-list">{invites.map(invite => <div key={invite.code} className="section-stack">
           <Link href={`/join/${invite.code}`} className="x-card pending-invite-card">
             <span className="x-card__thumb x-card__thumb--empty"><Icon name="gift" size={22}/></span>
-            <div className="x-card__body"><h3 className="x-card__title">{invite.name}</h3><p className="x-card__meta">Open your invitation to join</p><span className="pill pill--waiting">Unconfirmed</span></div>
+            <div className="x-card__body"><h3 className="x-card__title">{invite.name}</h3><p className="x-card__meta">{invite.confirmed ? "Check your email for your private link" : "Open your invitation to join"}</p><span className={`pill pill--${invite.confirmed ? "ready" : "waiting"}`}>{invite.confirmed ? "Confirmed" : "Unconfirmed"}</span></div>
             <Icon name="chevronRight" size={20} className="x-card__chev"/>
           </Link>
           <button type="button" className="btn btn--small btn--outline" aria-label={`Dismiss invitation to ${invite.name}`} onClick={() => { forgetPendingInvite(invite.code); setInvites(listPendingInvites()); }}>Dismiss invitation</button>

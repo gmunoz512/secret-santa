@@ -88,6 +88,8 @@ export const api = {
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, contact: Contact | null) =>
     thenKick(rpc<{ token: string }>("join_exchange", { p_code: code, p_name: name, ...contactArgs(contact) })),
+  confirmInvitedName: (code: string, name: string, email: string) =>
+    thenKick(rpc<{ confirmed: boolean }>("confirm_invited_name", { p_code: code, p_name: name, p_email: email })),
   /** null when the personal invite was already used or never existed. */
   getClaim: (code: string) => rpc<Claim | null>("get_claim", { p_code: code }),
   claim: (code: string, contact?: Contact | null) =>
