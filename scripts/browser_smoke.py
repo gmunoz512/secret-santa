@@ -371,6 +371,13 @@ def run(browser, label, size):
     expect(page.locator(".profile-photo__button img")).to_be_visible()
     assert state["photo"]
     page.goto(BASE + "/p/" + TOKEN + "/manage")
+    expect(page.locator("#manage-santa-list-title")).to_be_visible()
+    expect(page.locator("#manage-naughty-list-title")).to_be_visible()
+    expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("Test Guest")
+    expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("1 confirmed")
+    expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("0 unconfirmed")
+    expect(page.locator("#manage-santa-list-title img")).to_have_js_property("naturalWidth", 76)
+    expect(page.locator("#manage-naughty-list-title img")).to_have_js_property("naturalWidth", 76)
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
