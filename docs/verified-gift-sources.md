@@ -228,3 +228,29 @@ Second runner: 179/201 decoded, 22 failed. All four previous candidates loaded; 
 | B0HFQ6H3PW | https://www.lancome-usa.com/gifts-and-sets/monsieur-big-mascara-duo-holiday-2026/01391-LAC.html?geo=false | https://www.lancome-usa.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-lancome-us-master-catalog/default/dw0a6544bf/pdp/01391-LAC/01_Packshot.webp?q=70&sfrm=jpg&sh=175&sm=cut&sw=175 |
 
 Third audit: 182/201 decoded, 19 failed. All three most recent candidates loaded. Added a read-only review helper for exact Anker A110M product page, BAGSMART large hanging bag (pink variant to be matched) and Bedsure heated blanket (model and variant must be matched); it reports official metadata and variants, not approved image URLs. No automatically assigned fallback.
+
+## Image-failure replacements — December 2, 2026
+
+Replaced 19 draft-only listings whose ASIN images returned blank pixels. New listings use the original ASIN image method; no photo is represented as checked until the next audit. Some alternatives are different gift types to keep the same price tier and maintain variety. Original listings remain recorded above. Prices are dated observations rather than live offers.
+
+| Removed ASIN | Replacement ASIN | Price observation | Source | Date |
+|---|---|---:|---|---|
+| B0D5CLSMFB | B0CB1FW5FC | $21.59 | https://www.basketprice.com/sale/power-bank | Dec 2 |
+| B083X648R2 | B0CKYYDHLS | $24.00 | https://people.com/gift-ideas-under-25-amazon-december-2026-12266209 | Dec 2 |
+| B07PY7GLKV | B0CC8DS2S5 | $22.00 | https://people.com/gift-ideas-under-25-amazon-december-2026-12266209 | Dec 2 |
+| B09N1B6LL3 | B0B9HPYZJH | $18.00 | https://people.com/gift-ideas-under-25-amazon-december-2026-12266209 | Dec 2 |
+| B0B51Y485S | B07DGYX438 | $17.00 | https://people.com/gift-ideas-under-25-amazon-december-2026-12266209 | Dec 2 |
+| B09P8CFQRS | B000PRI3TS | $15.47 | https://dealagram.co/product?asin=B000PRI3TS | Dec 1 |
+| B0BDZG7YVD | B0G4V9M3MZ | $17.49 | https://www.basketprice.com/sale/makeup-brush-set | Nov 30 |
+| B0DSZKKJTK | B0CZ9LH53B | $42.99 | https://www.basketprice.com/sale/power-bank | Dec 2 |
+| B0DHL5WS49 | B01N4B6VY4 | $37.99 | https://www.basketprice.com/p/renpho-cordless-handheld-back-massager-5-adjustable-speeds | Nov 27 |
+| B092LZLLGF | B0D2DQTHLD | $47.90 | https://canadanewsmedia.ca/best-heated-blankets-amazon-com-us | Nov 26 |
+| B0BZR6YBHK | B0BZSCS613 | $37.97 | https://canadanewsmedia.ca/best-heated-blankets-amazon-com-us | Nov 26 |
+| B0FL8YY8H6 | B07VP3XY58 | $26.99 | https://www.basketprice.com/sale/makeup-brush-set | Nov 30 |
+| B0DMPN1F99 | B0CTP56C5R | $49.95 | https://www.basketprice.com/sale/bluetooth-speaker | Dec 2 |
+| B0H5TKV4BQ | B01MTB55WH | $29.99 | https://www.basketprice.com/sale/bluetooth-speaker | Dec 2 |
+| B0H4WZ7GY5 | B0HJ98PDWM | $89.99 | https://canadanewsmedia.ca/best-gifts-for-grandparents-amazon-com-us/ | Nov 30 |
+| B0H4WTV645 | B0C4GYJ4XK | $77.50 | https://canadanewsmedia.ca/best-heated-blankets-amazon-com-us | Nov 26 |
+| B0DJV4N98X | B0D6WD2QSQ | $99.00 | https://www.basketprice.com/sale/bluetooth-speaker | Nov 30 |
+| B0HGG2KC9J | B0G366F33N | $872.67 | https://dealagram.co/?active=1&category=172282 | Dec 2 |
+| B0HRFBRZW8 | B0DN6YJH4S | $219.99 | https://dealagram.co/?category=172282&page=3 | Nov 29 |

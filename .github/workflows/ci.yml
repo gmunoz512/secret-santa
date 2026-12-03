@@ -44,8 +44,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow==11.3.0
-      - name: Discover official image candidates for manual review
-        run: python scripts/discover_gift_image_candidates.py
       - name: Verify real external gift image responses
         run: python scripts/audit_gift_images.py
       - uses: actions/upload-artifact@v4

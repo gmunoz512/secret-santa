@@ -26,15 +26,15 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "beauty skincare body scrub bath"
   },
   {
-    "asin": "B0D5CLSMFB",
-    "name": "PowerIQ 10,000 mAh power bank",
-    "brand": "Anker",
-    "price": 20.89,
+    "asin": "B0CB1FW5FC",
+    "name": "INIU 10000mAh 45W portable charger",
+    "brand": "INIU",
+    "price": 21.59,
     "categories": [
       "tech",
       "stocking"
     ],
-    "keywords": "charger portable travel electronics"
+    "keywords": "power bank charger travel electronics"
   },
   {
     "asin": "B00IUAAK2A",
@@ -48,10 +48,10 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "puzzle board games STEM"
   },
   {
-    "asin": "B083X648R2",
-    "name": "Large hanging toiletry bag",
+    "asin": "B0CKYYDHLS",
+    "name": "Hanging travel toiletry bag",
     "brand": "BAGSMART",
-    "price": 19.99,
+    "price": 24,
     "categories": [
       "her",
       "stocking"
@@ -59,26 +59,25 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "travel organizer makeup cosmetics toiletries"
   },
   {
-    "asin": "B07PY7GLKV",
-    "name": "Moon lamp with wooden base, 5.9 in",
-    "brand": "BRIGHTWORLD",
-    "price": 23.99,
+    "asin": "B0CC8DS2S5",
+    "name": "Coffee mug warmer",
+    "brand": "KitchekShop",
+    "price": 22,
     "categories": [
-      "home",
-      "kids"
+      "home"
     ],
-    "keywords": "decor light desk nightlight"
+    "keywords": "desk home kitchenware coffee warmer"
   },
   {
-    "asin": "B09N1B6LL3",
-    "name": "26-piece manicure and pedicure set",
-    "brand": "MINKINH",
-    "price": 8.98,
+    "asin": "B0B9HPYZJH",
+    "name": "Lip Sleeping Mask overnight care kit",
+    "brand": "Laneige",
+    "price": 18,
     "categories": [
       "her",
       "stocking"
     ],
-    "keywords": "grooming beauty nail care"
+    "keywords": "beauty skincare lip care gift set"
   },
   {
     "asin": "B00SRGPELO",
@@ -92,15 +91,15 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "kitchenware cooking utensil"
   },
   {
-    "asin": "B0B51Y485S",
-    "name": "Harry Potter Golden Snitch metal bookmark",
-    "brand": "Harry Potter",
-    "price": 16.19,
+    "asin": "B07DGYX438",
+    "name": "The Floor is Lava! game",
+    "brand": "Goliath",
+    "price": 17,
     "categories": [
-      "stocking",
-      "kids"
+      "kids",
+      "treats"
     ],
-    "keywords": "book reading bookmark"
+    "keywords": "family party games"
   },
   {
     "asin": "B0B4HKNDLQ",
@@ -169,14 +168,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "electronics music waterproof camping"
   },
   {
-    "asin": "B0DSZKKJTK",
-    "name": "Zolo 20,000 mAh 45W power bank",
+    "asin": "B0CZ9LH53B",
+    "name": "Zolo 20000mAh 30W USB-C power bank",
     "brand": "Anker",
-    "price": 37.99,
+    "price": 42.99,
     "categories": [
       "tech"
     ],
-    "keywords": "portable charger USB-C travel electronics"
+    "keywords": "charger portable power bank travel"
   },
   {
     "asin": "B083L8RNJR",
@@ -190,25 +189,25 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "wellness recovery fitness massage"
   },
   {
-    "asin": "B0DHL5WS49",
-    "name": "Shiatsu heated neck massager, gray",
-    "brand": "Nekteck",
-    "price": 36.99,
+    "asin": "B01N4B6VY4",
+    "name": "Cordless handheld back massager EM-2016C",
+    "brand": "RENPHO",
+    "price": 37.99,
     "categories": [
       "her",
       "him"
     ],
-    "keywords": "wellness heat massage personal care"
+    "keywords": "massage neck back wellness recovery"
   },
   {
-    "asin": "B092LZLLGF",
-    "name": "Weighted blanket, gray, 20 lb, 60 x 80 in",
-    "brand": "Yescool",
-    "price": 35.99,
+    "asin": "B0D2DQTHLD",
+    "name": "Restful Quilted heated mattress pad, queen",
+    "brand": "Sunbeam",
+    "price": 47.9,
     "categories": [
       "home"
     ],
-    "keywords": "sleep blanket cozy comfort"
+    "keywords": "heated bedding blanket sleep comfort"
   },
   {
     "asin": "B09YDFND48",
@@ -231,14 +230,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "beauty body moisturizer fragrance skincare"
   },
   {
-    "asin": "B0BZR6YBHK",
-    "name": "Heated flannel throw, gray, 50 x 60 in",
+    "asin": "B0BZSCS613",
+    "name": "GentleSoft ribbed heated throw",
     "brand": "Bedsure",
-    "price": 36.97,
+    "price": 37.97,
     "categories": [
       "home"
     ],
-    "keywords": "electric heated blanket cozy comfort"
+    "keywords": "electric heated blanket throw cozy comfort"
   },
   {
     "asin": "B00EINBSEW",
@@ -367,14 +366,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "earbuds headphones music electronics"
   },
   {
-    "asin": "B09P8CFQRS",
-    "name": "3-in-1 immersion blender, black",
-    "brand": "MEGAWISE",
-    "price": 18.2,
+    "asin": "B000PRI3TS",
+    "name": "Natural 21 x 14-inch pizza peel",
+    "brand": "Epicurean",
+    "price": 15.47,
     "categories": [
       "home"
     ],
-    "keywords": "kitchenware blender cooking appliances"
+    "keywords": "kitchenware pizza cooking baking"
   },
   {
     "asin": "B0CZPFGVD6",
@@ -633,24 +632,25 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "vacuum cleaning home"
   },
   {
-    "asin": "B0H4WZ7GY5",
-    "name": "Own Your Age makeup gift set",
-    "brand": "Laura Geller",
-    "price": 95,
+    "asin": "B0HJ98PDWM",
+    "name": "Ember Mug 3 temperature-control mug, 10 oz",
+    "brand": "Ember",
+    "price": 89.99,
     "categories": [
-      "her"
+      "tech",
+      "home"
     ],
-    "keywords": "makeup cosmetics palette lip balm brush"
+    "keywords": "coffee tea heated smart mug kitchenware"
   },
   {
-    "asin": "B0H4WTV645",
-    "name": "Timeless Touch palette and brush kit",
-    "brand": "Laura Geller",
-    "price": 80,
+    "asin": "B0C4GYJ4XK",
+    "name": "Queen heated blanket with dual controls",
+    "brand": "Bedsure",
+    "price": 77.5,
     "categories": [
-      "her"
+      "home"
     ],
-    "keywords": "makeup cosmetics face eyes palette brush"
+    "keywords": "electric heated blanket bed comfort"
   },
   {
     "asin": "B0HFSXPSFV",
@@ -705,25 +705,25 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "makeup cosmetics lipstick mascara moisturizer skincare"
   },
   {
-    "asin": "B0FL8YY8H6",
-    "name": "Idôle mascara and lip balm gift set",
-    "brand": "Lancôme",
-    "price": 29,
+    "asin": "B07VP3XY58",
+    "name": "14-piece face and eye makeup brush set T329",
+    "brand": "Jessup",
+    "price": 26.99,
     "categories": [
       "her"
     ],
-    "keywords": "makeup cosmetics mascara lip balm gift set"
+    "keywords": "makeup cosmetics brushes beauty gift"
   },
   {
-    "asin": "B0BDZG7YVD",
-    "name": "86-color makeup palette with 15 brushes",
-    "brand": "UCANBE",
-    "price": 18.99,
+    "asin": "B0G4V9M3MZ",
+    "name": "Full Beat four-piece makeup brush set",
+    "brand": "Real Techniques",
+    "price": 17.49,
     "categories": [
       "her",
       "stocking"
     ],
-    "keywords": "makeup cosmetics eyeshadow contour blush brushes"
+    "keywords": "makeup cosmetics brush blush highlight"
   },
   {
     "asin": "B01MQJO2CT",
@@ -963,14 +963,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "headphones wireless music electronics"
   },
   {
-    "asin": "B0DMPN1F99",
-    "name": "BoomJacket magnetic Bluetooth speaker",
-    "brand": "Altec Lansing",
-    "price": 44.42,
+    "asin": "B0CTP56C5R",
+    "name": "Clip 5 portable Bluetooth speaker",
+    "brand": "JBL",
+    "price": 49.95,
     "categories": [
       "tech"
     ],
-    "keywords": "speaker music outdoor electronics bluetooth"
+    "keywords": "speaker bluetooth music outdoor travel camping"
   },
   {
     "asin": "B0GVGRC22K",
@@ -1340,15 +1340,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "brandImage": "https://zoomcorp.com/media/original_images/Hero_3_4fPl8SY.png.768x0_q60.png"
   },
   {
-    "asin": "B0H5TKV4BQ",
-    "name": "Decorative outdoor Bluetooth speaker, rock style",
-    "brand": "Gardenised",
-    "price": 27.99,
+    "asin": "B01MTB55WH",
+    "name": "Soundcore 2 waterproof Bluetooth speaker",
+    "brand": "Anker",
+    "price": 29.99,
     "categories": [
-      "tech",
-      "home"
+      "tech"
     ],
-    "keywords": "speaker garden outdoor patio"
+    "keywords": "speaker bluetooth music outdoor travel camping"
   },
   {
     "asin": "B0HFBMXJQ9",
@@ -1381,15 +1380,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "earbuds music bluetooth"
   },
   {
-    "asin": "B0DJV4N98X",
-    "name": "Barbie instant smartphone photo printer",
-    "brand": "Kodak",
-    "price": 59.99,
+    "asin": "B0D6WD2QSQ",
+    "name": "SoundLink Flex portable speaker, second generation",
+    "brand": "Bose",
+    "price": 99,
     "categories": [
-      "tech",
-      "kids"
+      "tech"
     ],
-    "keywords": "photo printer camera crafts"
+    "keywords": "speaker waterproof bluetooth music travel"
   },
   {
     "asin": "B0DD7T8H2Q",
@@ -1585,23 +1583,23 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "television smart tv gaming"
   },
   {
-    "asin": "B0HGG2KC9J",
-    "name": "15.6-inch laptop, 8 GB RAM, 128 GB storage",
-    "brand": "Lenovo",
-    "price": 429.99,
+    "asin": "B0G366F33N",
+    "name": "Pro 16 PC16250 laptop, 8GB RAM, 256GB SSD",
+    "brand": "Dell",
+    "price": 872.67,
     "categories": [
       "tech"
     ],
-    "keywords": "laptop computer school office"
+    "keywords": "laptop computer office school"
   },
   {
-    "asin": "B0HRFBRZW8",
-    "name": "27-inch touchscreen all-in-one PC",
-    "brand": "HP",
-    "price": 1699.99,
+    "asin": "B0DN6YJH4S",
+    "name": "Alexa Tablet 11, 128GB, Amethyst",
+    "brand": "Amazon",
+    "price": 219.99,
     "categories": [
       "tech"
     ],
-    "keywords": "desktop computer office home"
+    "keywords": "tablet computer streaming reading"
   }
 ];
