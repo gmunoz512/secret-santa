@@ -233,11 +233,17 @@ describe("generic gift search", () => {
 // Batch 1 is intentionally a draft; the final catalog must have at least 50 products per tier.
 import { VERIFIED_RECOMMENDATIONS } from "../src/lib/gifts/verifiedRecommendations";
 it("uses individual ASINs, observed prices and actual-product image sources for the new listings", () => {
-  expect(VERIFIED_RECOMMENDATIONS.length).toBe(108);
+  expect(VERIFIED_RECOMMENDATIONS.length).toBe(154);
   for (const p of VERIFIED_RECOMMENDATIONS) {
     expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(1);
     expect(p.price).toBeGreaterThan(0);
     expect(productImages(p)).toContain(amazonCdnImage(p.asin));
     expect(amazonUrl(p.asin)).toContain(p.asin);
+  }
+});
+
+it("has at least 50 individually listed products in every budget tier", () => {
+  for (const tier of ["under25", "25to50", "50to100", "over100"] as const) {
+    expect(PRODUCTS.filter(p => tierOf(p.price) === tier).length, tier).toBeGreaterThanOrEqual(50);
   }
 });

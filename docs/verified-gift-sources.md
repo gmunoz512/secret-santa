@@ -145,3 +145,65 @@ Third-party listing observations with ASIN from the corresponding listing or out
 | B0GFBN9FTP | 119.99 | H | Nov 30 |
 | B0H42CNF8K | 149.99 | H | Nov 30 |
 | B01MDR7J3B | 131.00 | H | Nov 30 |
+
+## Batch 4 — Dec 2, 2026
+
+Individual ASINs from the linked Amazon destination or dated third-party price record. Prices are observations, not live offers. Photo endpoints have not been visually verified. Sources:
+
+- G: https://www.picksbygame.com/games-under-25/
+- E: https://dealagram.co/?category=172282&page=6
+- F: https://dealagram.co/?category=172282&page=4
+- C: https://dealagram.co/?active=1&category=172282
+- D: https://dealagram.co/?category=172282&page=2
+- T: https://dealagram.co/tech-finds?page=3
+- H: https://dealagram.co/?category=1055398&page=4
+- M: https://dealagram.co/product?asin=B0BTHL673V
+
+| ASIN | Observed USD | Source | Observation date (2026) |
+|---|---:|---|---|
+| B0D51F42SW | 5.50 | G | Dec 1 |
+| B00J57138C | 9.18 | G | Dec 1 |
+| B07PHHBWM9 | 14.82 | G | Dec 1 |
+| B00000IVAK | 14.97 | G | Dec 1 |
+| B00GDI4HX4 | 16.97 | G | Dec 1 |
+| B01CETNKE2 | 18.69 | G | Dec 1 |
+| B00000IZJB | 18.99 | G | Dec 1 |
+| 1933054395 | 19.99 | G | Dec 1 |
+| B00IZEUFIA | 22.39 | G | Dec 1 |
+| B0F8PKN4B7 | 24.99 | G | Dec 1 |
+| B07TS96J7Q | 9.99 | G | Dec 1 |
+| B003D7F4YY | 17.84 | G | Dec 1 |
+| B01N3A4070 | 19.95 | G | Dec 1 |
+| B06XZ9K244 | 19.95 | G | Dec 1 |
+| B0HF9XC6RG | 38.00 | E | Nov 29 |
+| B0GVLBLFGM | 29.99 | E | Nov 29 |
+| B0FJ3VXF3Q | 49.99 | E | Nov 29 |
+| B085VQVPJK | 49.99 | C | Dec 2 |
+| B0HHP37Y2W | 49.99 | F | Nov 29 |
+| B09CHFS4XQ | 49.99 | T | Nov 28 |
+| B0H5TKV4BQ | 27.99 | C | Dec 2 |
+| B0HFBMXJQ9 | 98.00 | E | Nov 29 |
+| B0GJG8NZRZ | 79.99 | E | Nov 29 |
+| B0GQJLR58S | 59.99 | E | Nov 29 |
+| B0DJV4N98X | 59.99 | C | Dec 2 |
+| B0DD7T8H2Q | 79.99 | F | Nov 29 |
+| B0GXH3N61Z | 89.99 | F | Nov 29 |
+| B000MDHH06 | 59.95 | H | Nov 29 |
+| B0H85G74MP | 59.99 | H | Nov 29 |
+| B0B23SG32Q | 89.99 | F | Nov 29 |
+| B0CT2PT244 | 237.45 | H | Nov 29 |
+| B0B38KRTV6 | 549.95 | H | Nov 29 |
+| B0BWSJVTCJ | 359.95 | H | Nov 29 |
+| B09TPZYFMX | 329.00 | H | Nov 29 |
+| B0GKC1DJCK | 154.96 | H | Nov 29 |
+| B0GLRDC22F | 148.96 | H | Nov 29 |
+| B0DX1DQKMD | 799.99 | H | Nov 29 |
+| B0B89NC4SK | 179.99 | H | Nov 29 |
+| B0D3633DVB | 169.95 | D | Dec 1 |
+| B0GHC723B8 | 129.99 | E | Nov 29 |
+| B0CGVSKR1G | 169.99 | F | Nov 29 |
+| B0C4ZMTSTQ | 177.27 | C | Dec 2 |
+| B0BTHL673V | 149.99 | M | Nov 29 snapshot |
+| B0GNTCJNTT | 399.99 | E | Nov 29 |
+| B0HGG2KC9J | 429.99 | C | Dec 2 |
+| B0HRFBRZW8 | 1699.99 | C | Dec 2 |

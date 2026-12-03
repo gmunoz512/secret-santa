@@ -1115,5 +1115,486 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home"
     ],
     "keywords": "coffee espresso capsule machine kitchenware"
+  },
+  {
+    "asin": "B0D51F42SW",
+    "name": "Spot It! matching card game",
+    "brand": "Zygomatic",
+    "price": 5.5,
+    "categories": [
+      "treats",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "card games family matching"
+  },
+  {
+    "asin": "B00J57138C",
+    "name": "Qwixx dice game",
+    "brand": "Gamewright",
+    "price": 9.18,
+    "categories": [
+      "treats",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "dice games family"
+  },
+  {
+    "asin": "B07PHHBWM9",
+    "name": "Love Letter card game",
+    "brand": "Z-Man Games",
+    "price": 14.82,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "card games deduction"
+  },
+  {
+    "asin": "B00000IVAK",
+    "name": "Sequence board game",
+    "brand": "Jax",
+    "price": 14.97,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board games family strategy"
+  },
+  {
+    "asin": "B00GDI4HX4",
+    "name": "Coup card game",
+    "brand": "Indie Boards & Cards",
+    "price": 16.97,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "card games bluffing strategy"
+  },
+  {
+    "asin": "B01CETNKE2",
+    "name": "Sushi Go Party!",
+    "brand": "Gamewright",
+    "price": 18.69,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "card games family strategy"
+  },
+  {
+    "asin": "B00000IZJB",
+    "name": "Rummikub tile game",
+    "brand": "Pressman",
+    "price": 18.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board games family tiles"
+  },
+  {
+    "asin": "1933054395",
+    "name": "Qwirkle tile game",
+    "brand": "MindWare",
+    "price": 19.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board games family matching tiles"
+  },
+  {
+    "asin": "B00IZEUFIA",
+    "name": "Splendor board game",
+    "brand": "Space Cowboys",
+    "price": 22.39,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy"
+  },
+  {
+    "asin": "B0F8PKN4B7",
+    "name": "Ticket to Ride board game",
+    "brand": "Days of Wonder",
+    "price": 24.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board games railway strategy"
+  },
+  {
+    "asin": "B07TS96J7Q",
+    "name": "Throw Throw Burrito",
+    "brand": "Exploding Kittens",
+    "price": 9.99,
+    "categories": [
+      "treats",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "party card games family"
+  },
+  {
+    "asin": "B003D7F4YY",
+    "name": "Forbidden Island",
+    "brand": "Gamewright",
+    "price": 17.84,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "cooperative board games adventure"
+  },
+  {
+    "asin": "B01N3A4070",
+    "name": "Kingdomino",
+    "brand": "Blue Orange",
+    "price": 19.95,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board games family tiles"
+  },
+  {
+    "asin": "B06XZ9K244",
+    "name": "Skyjo card game",
+    "brand": "Magilano",
+    "price": 19.95,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "card games family"
+  },
+  {
+    "asin": "B0HF9XC6RG",
+    "name": "WH-CH530 wireless headphones, white",
+    "brand": "Sony",
+    "price": 38,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones bluetooth music"
+  },
+  {
+    "asin": "B0GVLBLFGM",
+    "name": "Session 360 portable Bluetooth speaker",
+    "brand": "Skullcandy",
+    "price": 29.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "wireless speaker music travel"
+  },
+  {
+    "asin": "B0FJ3VXF3Q",
+    "name": "Hesh 360 wireless headphones",
+    "brand": "Skullcandy",
+    "price": 49.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones bluetooth music"
+  },
+  {
+    "asin": "B085VQVPJK",
+    "name": "eero 6 mesh Wi-Fi extender (requires eero system)",
+    "brand": "Amazon eero",
+    "price": 49.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "wifi router network smart home"
+  },
+  {
+    "asin": "B0HHP37Y2W",
+    "name": "SABRE v2 PRO wireless gaming mouse, lilac",
+    "brand": "Corsair",
+    "price": 49.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "gaming computer mouse wireless"
+  },
+  {
+    "asin": "B09CHFS4XQ",
+    "name": "ZHA-4 four-channel headphone amplifier",
+    "brand": "Zoom",
+    "price": 49.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "music podcast studio headphone amplifier"
+  },
+  {
+    "asin": "B0H5TKV4BQ",
+    "name": "Decorative outdoor Bluetooth speaker, rock style",
+    "brand": "Gardenised",
+    "price": 27.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "speaker garden outdoor patio"
+  },
+  {
+    "asin": "B0HFBMXJQ9",
+    "name": "WH-CH730N noise cancelling headphones, oat",
+    "brand": "Sony",
+    "price": 98,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "wireless headphones noise cancelling"
+  },
+  {
+    "asin": "B0GJG8NZRZ",
+    "name": "Push 720 open-ear wireless earbuds",
+    "brand": "Skullcandy",
+    "price": 79.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "earbuds music bluetooth"
+  },
+  {
+    "asin": "B0GQJLR58S",
+    "name": "Push 540 open-ear wireless earbuds",
+    "brand": "Skullcandy",
+    "price": 59.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "earbuds music bluetooth"
+  },
+  {
+    "asin": "B0DJV4N98X",
+    "name": "Barbie instant smartphone photo printer",
+    "brand": "Kodak",
+    "price": 59.99,
+    "categories": [
+      "tech",
+      "kids"
+    ],
+    "keywords": "photo printer camera crafts"
+  },
+  {
+    "asin": "B0DD7T8H2Q",
+    "name": "Willen II portable speaker",
+    "brand": "Marshall",
+    "price": 79.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "bluetooth waterproof speaker music"
+  },
+  {
+    "asin": "B0GXH3N61Z",
+    "name": "Emberton III portable speaker, black and silver",
+    "brand": "Marshall",
+    "price": 89.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "bluetooth waterproof speaker music"
+  },
+  {
+    "asin": "B000MDHH06",
+    "name": "Juice Fountain Compact BJE200XL",
+    "brand": "Breville",
+    "price": 59.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware juicer juice cooking"
+  },
+  {
+    "asin": "B0H85G74MP",
+    "name": "Turbo Tumbler personal blender, sage",
+    "brand": "nutribullet",
+    "price": 59.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender smoothie travel"
+  },
+  {
+    "asin": "B0B23SG32Q",
+    "name": "IronKey Vault Privacy 50 encrypted USB drive, 128 GB",
+    "brand": "Kingston",
+    "price": 89.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "computer storage usb drive"
+  },
+  {
+    "asin": "B0CT2PT244",
+    "name": "Dedica Maestro Plus espresso machine",
+    "brand": "De’Longhi",
+    "price": 237.45,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso kitchenware"
+  },
+  {
+    "asin": "B0B38KRTV6",
+    "name": "Magnifica Evo automatic espresso machine",
+    "brand": "De’Longhi",
+    "price": 549.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso grinder milk frother"
+  },
+  {
+    "asin": "B0BWSJVTCJ",
+    "name": "Propel 750 professional blender",
+    "brand": "Vitamix",
+    "price": 359.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender smoothie"
+  },
+  {
+    "asin": "B09TPZYFMX",
+    "name": "Affetto automatic espresso machine and frother",
+    "brand": "Café",
+    "price": 329,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso kitchenware"
+  },
+  {
+    "asin": "B0GKC1DJCK",
+    "name": "Vertuo Next and Aeroccino3 bundle, creamy white",
+    "brand": "Nespresso",
+    "price": 154.96,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso milk frother"
+  },
+  {
+    "asin": "B0GLRDC22F",
+    "name": "Vertuo Up coffee and espresso maker, black",
+    "brand": "Nespresso",
+    "price": 148.96,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso kitchenware"
+  },
+  {
+    "asin": "B0DX1DQKMD",
+    "name": "Qrevo CurvX robot vacuum and mop",
+    "brand": "Roborock",
+    "price": 799.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "robot vacuum smart home cleaning"
+  },
+  {
+    "asin": "B0B89NC4SK",
+    "name": "Matrix RV2410WD robot vacuum and mop",
+    "brand": "Shark",
+    "price": 179.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "robot vacuum mop cleaning"
+  },
+  {
+    "asin": "B0D3633DVB",
+    "name": "Tour Pro 3 noise cancelling wireless earbuds",
+    "brand": "JBL",
+    "price": 169.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "earbuds headphones music"
+  },
+  {
+    "asin": "B0GHC723B8",
+    "name": "Crusher ANC 2 headphones, Realtree Espresso",
+    "brand": "Skullcandy",
+    "price": 129.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "noise cancelling headphones music"
+  },
+  {
+    "asin": "B0CGVSKR1G",
+    "name": "Kindle Colorsoft 16 GB, black",
+    "brand": "Amazon Kindle",
+    "price": 169.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "ereader reading books color screen"
+  },
+  {
+    "asin": "B0C4ZMTSTQ",
+    "name": "Impact 1061T ANC wireless office headset",
+    "brand": "EPOS",
+    "price": 177.27,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headset headphones office calls"
+  },
+  {
+    "asin": "B0BTHL673V",
+    "name": "Middleton portable Bluetooth speaker",
+    "brand": "Marshall",
+    "price": 149.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "speaker music bluetooth waterproof"
+  },
+  {
+    "asin": "B0GNTCJNTT",
+    "name": "55-inch Z670R Mini-LED 4K Fire TV",
+    "brand": "Toshiba",
+    "price": 399.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "television smart tv gaming"
+  },
+  {
+    "asin": "B0HGG2KC9J",
+    "name": "15.6-inch laptop, 8 GB RAM, 128 GB storage",
+    "brand": "Lenovo",
+    "price": 429.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "laptop computer school office"
+  },
+  {
+    "asin": "B0HRFBRZW8",
+    "name": "27-inch touchscreen all-in-one PC",
+    "brand": "HP",
+    "price": 1699.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "desktop computer office home"
   }
 ];
