@@ -656,7 +656,9 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "home"
     ],
-    "keywords": "electric heated blanket bed comfort"
+    "keywords": "electric heated blanket bed comfort",
+    "brandImage": "https://bedsurehome.com/cdn/shop/files/8img3_a3b53179-f108-4742-934f-3839c595e5b1.jpg?v=1767953241&width=1946",
+    "pitch": "Manufacturer photo shows the blanket style; size and controller appearance may vary."
   },
   {
     "asin": "B0HFSXPSFV",
