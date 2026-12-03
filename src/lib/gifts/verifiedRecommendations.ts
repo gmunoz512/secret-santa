@@ -1623,17 +1623,6 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "travel headphones airplane bluetooth adapter"
   },
   {
-    "asin": "B0H4X1SBC7",
-    "brand": "HydroJug",
-    "name": "Traveler 40 oz insulated tumbler, Berry Pop",
-    "price": 26.99,
-    "categories": [
-      "her",
-      "home"
-    ],
-    "keywords": "water bottle drinkware straw"
-  },
-  {
     "asin": "B0BQPNMXQV",
     "brand": "JBL",
     "name": "Vibe Beam wireless earbuds, black",
@@ -1642,28 +1631,6 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "headphones bluetooth music"
-  },
-  {
-    "asin": "B0FKBDT8FR",
-    "brand": "Kodak",
-    "name": "Charmera keychain digital camera blind box",
-    "price": 34.99,
-    "categories": [
-      "tech",
-      "kids"
-    ],
-    "keywords": "mini camera photography retro"
-  },
-  {
-    "asin": "B0C6DXY5KC",
-    "brand": "Dylanto",
-    "name": "Kids instant-print digital camera, pink",
-    "price": 39.99,
-    "categories": [
-      "kids",
-      "tech"
-    ],
-    "keywords": "camera photos instant print toy"
   },
   {
     "asin": "B0DJGDC3BD",
@@ -1684,5 +1651,36 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "wireless headphones music noise cancelling"
+  },
+  {
+    "asin": "B09DT48V16",
+    "brand": "TAGRY",
+    "name": "True wireless Bluetooth earbuds with display charging case",
+    "price": 35.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones music wireless"
+  },
+  {
+    "asin": "B0FNWCYLZN",
+    "brand": "Anker",
+    "name": "Soundcore P31i wireless translation earbuds",
+    "price": 36.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "noise cancelling earbuds travel headphones"
+  },
+  {
+    "asin": "B0GHYJ7BS9",
+    "brand": "JBL",
+    "name": "Go 5 portable waterproof Bluetooth speaker, black",
+    "price": 39.95,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "speaker travel music outdoor"
   }
 ];
