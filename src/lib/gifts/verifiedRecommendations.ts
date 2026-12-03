@@ -860,7 +860,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CVDZ7WYW",
     "name": "Fire HD 8 tablet, 64 GB, black",
     "brand": "Amazon",
-    "price": 79.99,
+    "price": 74.99,
     "categories": [
       "tech"
     ],
@@ -1651,26 +1651,6 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "wireless headphones music noise cancelling"
-  },
-  {
-    "asin": "B09DT48V16",
-    "brand": "TAGRY",
-    "name": "True wireless Bluetooth earbuds with display charging case",
-    "price": 35.99,
-    "categories": [
-      "tech"
-    ],
-    "keywords": "headphones music wireless"
-  },
-  {
-    "asin": "B0FNWCYLZN",
-    "brand": "Anker",
-    "name": "Soundcore P31i wireless translation earbuds",
-    "price": 36.99,
-    "categories": [
-      "tech"
-    ],
-    "keywords": "noise cancelling earbuds travel headphones"
   },
   {
     "asin": "B0GHYJ7BS9",
