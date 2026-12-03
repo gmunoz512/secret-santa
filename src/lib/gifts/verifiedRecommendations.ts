@@ -922,7 +922,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FXN2JWST",
     "name": "Echo Dot smart speaker, graphite",
     "brand": "Amazon Echo",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "tech",
       "home"
@@ -1310,7 +1310,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FJ3VXF3Q",
     "name": "Hesh 360 wireless headphones",
     "brand": "Skullcandy",
-    "price": 49.99,
+    "price": 69.99,
     "categories": [
       "tech"
     ],
