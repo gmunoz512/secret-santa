@@ -20,6 +20,7 @@ beforeEach(() => {
   const local = new Store(); const session = new Store();
   vi.stubGlobal("localStorage",local); vi.stubGlobal("sessionStorage",session);
   vi.stubGlobal("window",{localStorage:local,sessionStorage:session,dispatchEvent:()=>true});
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("false", { status: 200 })));
   clearGuestLinks();
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -84,4 +85,29 @@ it("keeps a removed account exchange hidden across account refreshes, without sa
   await restoreRemoved(member.token);
   await syncSavedAccount([member, guest]);
   expect(listSaved().map(x => x.token).sort()).toEqual([member.token, guest.token].sort());
+});
+
+it("uses authenticated account removal and restoration for linked exchanges", async () => {
+  login("a@example.com", true);
+  await syncSavedAccount([member, guest]);
+  const rpc = vi.fn(async (_url: string, _init: RequestInit) => new Response("true", { status: 200 }));
+  vi.stubGlobal("fetch", rpc);
+  expect(await forget(member.token)).toBe(true);
+  expect(listSaved().map(x => x.token)).toEqual([guest.token]);
+  expect(JSON.parse(rpc.mock.calls[0][1].body as string)).toEqual({p_token:member.token,p_hidden:true});
+  expect(Array.from({length: localStorage.length}, (_, i) => localStorage.key(i)).some(k => k?.startsWith("santaclo:hidden-device-exchange:"))).toBe(false);
+  clearAccountLinks();
+  await syncSavedAccount([guest]);
+  expect(listSaved().map(x => x.token)).toEqual([guest.token]);
+  await restoreRemoved(member.token);
+  expect(JSON.parse(rpc.mock.calls[1][1].body as string)).toEqual({p_token:member.token,p_hidden:false});
+  await syncSavedAccount([member,guest]);
+  expect(listSaved().map(x => x.token).sort()).toEqual([member.token,guest.token].sort());
+});
+it("does not pretend an account removal succeeded when its server call fails", async () => {
+  login("a@example.com");
+  await syncSavedAccount([member]);
+  vi.stubGlobal("fetch", vi.fn(async () => new Response('{"message":"offline"}', { status: 503 })));
+  await expect(forget(member.token)).rejects.toThrow("offline");
+  expect(listSaved().map(x=>x.token)).toEqual([member.token]);
 });

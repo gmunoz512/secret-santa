@@ -1,6 +1,6 @@
 // Account membership links are kept in sessionStorage, not guest storage.
 import { useEffect, useState } from "react";
-import { clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
+import { accountVisibilityRevision, clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
 import { adminRpc, isAdmin, pendingEmailSetup, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
 import { clearTemporaryPersonal } from "../lib/personal";
@@ -16,12 +16,14 @@ export function syncAccountExchanges(): Promise<boolean> {
   if (!email) return Promise.resolve(false);
   if (pending?.email === email) return pending.result;
   const attempt = ++generation;
+  const revision = accountVisibilityRevision();
+  const current = () => generation === attempt && accountVisibilityRevision() === revision;
   const result = (async () => {
     try {
       const rows = await adminRpc<Membership[]>("my_exchanges");
-      if (!Array.isArray(rows) || signedInEmail() !== email || generation !== attempt) return false;
-      await syncSavedAccount(rows, () => generation === attempt);
-      if (signedInEmail() !== email || generation !== attempt) return false;
+      if (!Array.isArray(rows) || signedInEmail() !== email || !current()) return false;
+      await syncSavedAccount(rows, current);
+      if (signedInEmail() !== email || !current()) return false;
       markOnboarded();
       return true;
     } catch {

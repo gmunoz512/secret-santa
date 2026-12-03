@@ -1,6 +1,6 @@
 import { clearPendingInvites } from "./pendingInvites";
 // Guest links exist only in the current running app; account imports are tab-scoped.
-import { signedInEmail } from "../auth/session";
+import { adminRpc, signedInEmail } from "../auth/session";
 const KEY = "santaclaude:exchanges";
 const LEGACY_KEY = "twine:exchanges";
 const NAME_KEY = "santaclaude:name";
@@ -10,6 +10,8 @@ const ACCOUNT_KEY = "santaclo:account-exchanges";
 const HIDDEN_PREFIX = "santaclo:hidden-device-exchange:";
 const OLD_ACCOUNT_KEY = "santaclo:account-tokens";
 let guests: Saved[] = [];
+let visibilityRevision = 0;
+export const accountVisibilityRevision = () => visibilityRevision;
 const seen = new Map<string, number>();
 const revealed = new Set<string>();
 
@@ -73,6 +75,8 @@ export async function restoreRemoved(token: string) {
   const email = signedInEmail();
   if (!email) return;
   const key = await hiddenKey(email, token);
+  if (signedInEmail() !== email) return;
+  await adminRpc<boolean>("set_account_exchange_hidden", { p_token: token, p_hidden: false });
   if (signedInEmail() === email) localStorage.removeItem(key);
 }
 
@@ -114,18 +118,25 @@ export function remember(entry: Omit<Saved, "savedAt">) {
   notify();
 }
 
-export async function forget(token: string) {
+export async function forget(token: string): Promise<boolean> {
   const email = signedInEmail();
+  let synced = false;
   if (email) {
     const key = await hiddenKey(email, token);
-    if (signedInEmail() !== email) return;
-    localStorage.setItem(key, "1");
+    if (signedInEmail() !== email) throw new Error("Account changed.");
+    // The server verifies both the private link and the signed-in membership.
+    synced = await adminRpc<boolean>("set_account_exchange_hidden", { p_token: token, p_hidden: true });
+    if (signedInEmail() !== email) throw new Error("Account changed.");
+    visibilityRevision++;
+    if (synced) localStorage.removeItem(key);
+    else localStorage.setItem(key, "1");
   }
   seen.delete(token);
   revealed.delete(token);
   guests = guestSaved().filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
   notify();
+  return synced;
 }
 
 export function forgetAll() {
