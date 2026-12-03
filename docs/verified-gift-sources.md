@@ -74,3 +74,74 @@ Dated third-party Amazon price observations, not live offers. ASINs and variants
 | B0CT9552BL | 299.99 | Home & kitchen |
 | B0DCPX2M8N | 379.99 | Home & kitchen |
 | B0GFXNFHNP | 99.99 | Home & kitchen |
+
+## Batch 3 — Dec 2, 2026
+
+Third-party listing observations with ASIN from the corresponding listing or outbound direct link. Some prices are older snapshots, not current offers. Product photo rendering remains unverified. URLs for sources:
+
+- M: https://canadanewsmedia.ca/best-makeup-gift-sets-amazon-com-us/
+- B: https://www.picksbygame.com/games-over-50/
+- H: https://dealagram.co/?category=1055398&page=3
+- E: https://dealagram.co/?active=1&category=172282&page=3
+- T: https://dealagram.co/tech-finds?page=2
+- U: https://www.basketprice.com/p/ucanbe-eyeshadow-palette-with-15pcs-brushes-makeup-set
+- S: https://www.embroidhub.com/deals/shany-cosmetics-shany-gift-surprise-amazon-exclusive-all-in-one-b01mqjo2ct
+- D: https://dealagram.co/?active=1&category=172282
+- G: https://dealagram.co/?deal=1269
+- X: https://dealagram.co/?deal=1426
+- A: https://dealagram.co/product?asin=B0B9ZTPCNZ
+- F: https://dealagram.co/?deal=1398
+- J: https://dealagram.co/?deal=1032
+- K: https://dealagram.co/?deal=1031
+- L: https://dealagram.co/?deal=1030
+
+| ASIN | Observed USD | Source | Observation date (2026) |
+|---|---:|---|---|
+| B0H4WZ7GY5 | 95.00 | M | Dec 1 |
+| B0H4WTV645 | 80.00 | M | Dec 1 |
+| B0HFSXPSFV | 59.00 | M | Dec 1 |
+| B0HD2MP7WY | 40.00 | M | Dec 1 |
+| B0FGYBCXYD | 40.00 | M | Dec 1 |
+| B0HFQ6H3PW | 39.00 | M | Dec 1 |
+| B0DH649NSP | 30.00 | M | Dec 1 |
+| B0FL8YY8H6 | 29.00 | M | Dec 1 |
+| B0BDZG7YVD | 18.99 | U | Dec 2 |
+| B01MQJO2CT | 39.99 | S | Nov 29–Dec 1 indexed offer |
+| B018GRSLK4 | 52.00 | B | Nov 30 |
+| B07YQ641NQ | 55.00 | B | Nov 30 |
+| B0CJXNW71N | 55.00 | B | Nov 30 |
+| B0BGXPZG4B | 55.49 | B | Nov 30 |
+| B09ZWQTTNR | 55.58 | B | Nov 30 |
+| B08F65MX4L | 59.99 | B | Nov 30 |
+| B0CF3MVMKH | 60.00 | B | Nov 30 |
+| B08GFBZQTZ | 80.49 | B | Nov 30 |
+| B017MLIGP0 | 113.17 | B | Nov 30 |
+| B074YPSTRP | 151.99 | B | Nov 30 |
+| B0DY8TS92J | 88.00 | T | Oct 31 |
+| B0CVDZ7WYW | 79.99 | T | Oct 31 |
+| B0F956KHT9 | 69.99 | G | Nov 25 indexed offer |
+| B0FTBR3MR5 | 79.99 | X | Nov 27 indexed offer |
+| B0FJ2XTB3Q | 78.00 | E | Nov 30 |
+| B0FZWL8VK9 | 75.99 | E | Nov 30 |
+| B089655HQV | 19.99 | E | Nov 30 |
+| B0FXN2JWST | 49.99 | E | Nov 30 |
+| B0G7LPJC7G | 114.99 | E | Nov 30 |
+| B0GFY8SZTK | 99.99 | E | Nov 30 |
+| B0GXWFVKT5 | 199.00 | E | Nov 30 |
+| B0D5RLR2Y6 | 199.95 | E | Nov 30 |
+| B0DMPN1F99 | 44.42 | D | Dec 2 |
+| B0GVGRC22K | 79.99 | H | Nov 30 |
+| B08QKTXT1N | 89.99 | H | Nov 30 |
+| B0GVPBSXXF | 83.99 | H | Nov 30 |
+| B01FYIAQA6 | 46.54 | H | Nov 30 |
+| B008F18LGQ | 47.99 | H | Nov 30 |
+| B07BKLQR7R | 35.99 | H | Nov 30 |
+| B0B9ZTPCNZ | 49.99 | A | Nov 25 indexed offer |
+| B0HHG5XSZ6 | 29.99 | F | Nov 26 indexed offer |
+| B0H2GBYBCZ | 47.99 | J | Nov 18 |
+| B0H2FZYRL4 | 47.99 | K | Nov 18 |
+| B0H2G2LCCV | 47.99 | L | Nov 18 indexed offer |
+| B0FKMWW5Z5 | 239.99 | H | Nov 30 |
+| B0GFBN9FTP | 119.99 | H | Nov 30 |
+| B0H42CNF8K | 149.99 | H | Nov 30 |
+| B01MDR7J3B | 131.00 | H | Nov 30 |

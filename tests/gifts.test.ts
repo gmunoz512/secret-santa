@@ -233,7 +233,7 @@ describe("generic gift search", () => {
 // Batch 1 is intentionally a draft; the final catalog must have at least 50 products per tier.
 import { VERIFIED_RECOMMENDATIONS } from "../src/lib/gifts/verifiedRecommendations";
 it("uses individual ASINs, observed prices and actual-product image sources for the new listings", () => {
-  expect(VERIFIED_RECOMMENDATIONS.length).toBe(60);
+  expect(VERIFIED_RECOMMENDATIONS.length).toBe(108);
   for (const p of VERIFIED_RECOMMENDATIONS) {
     expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(1);
     expect(p.price).toBeGreaterThan(0);

@@ -629,5 +629,491 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home"
     ],
     "keywords": "vacuum cleaning home"
+  },
+  {
+    "asin": "B0H4WZ7GY5",
+    "name": "Own Your Age makeup gift set",
+    "brand": "Laura Geller",
+    "price": 95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics palette lip balm brush"
+  },
+  {
+    "asin": "B0H4WTV645",
+    "name": "Timeless Touch palette and brush kit",
+    "brand": "Laura Geller",
+    "price": 80,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics face eyes palette brush"
+  },
+  {
+    "asin": "B0HFSXPSFV",
+    "name": "Antonela’s Favorites makeup kit",
+    "brand": "Anastasia Beverly Hills",
+    "price": 59,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics brows lips eyes"
+  },
+  {
+    "asin": "B0HD2MP7WY",
+    "name": "5-Star lip gloss gift collection",
+    "brand": "Estée Lauder",
+    "price": 40,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics lips lip gloss holiday gift"
+  },
+  {
+    "asin": "B0FGYBCXYD",
+    "name": "Dream a Little Dream blush and gloss set",
+    "brand": "Too Faced",
+    "price": 40,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics lip gloss blush holiday gift"
+  },
+  {
+    "asin": "B0HFQ6H3PW",
+    "name": "Monsieur Big mascara duo",
+    "brand": "Lancôme",
+    "price": 39,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics mascara lashes gift set"
+  },
+  {
+    "asin": "B0DH649NSP",
+    "name": "Icons three-piece gift set",
+    "brand": "Clinique",
+    "price": 30,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics lipstick mascara moisturizer skincare"
+  },
+  {
+    "asin": "B0FL8YY8H6",
+    "name": "Idôle mascara and lip balm gift set",
+    "brand": "Lancôme",
+    "price": 29,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics mascara lip balm gift set"
+  },
+  {
+    "asin": "B0BDZG7YVD",
+    "name": "86-color makeup palette with 15 brushes",
+    "brand": "UCANBE",
+    "price": 18.99,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "makeup cosmetics eyeshadow contour blush brushes"
+  },
+  {
+    "asin": "B01MQJO2CT",
+    "name": "Gift Surprise makeup set",
+    "brand": "SHANY",
+    "price": 39.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup cosmetics palette brushes beauty gift"
+  },
+  {
+    "asin": "B018GRSLK4",
+    "name": "Viticulture Essential Edition",
+    "brand": "Stonemaier Games",
+    "price": 52,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy family vineyard"
+  },
+  {
+    "asin": "B07YQ641NQ",
+    "name": "Wingspan board game",
+    "brand": "Stonemaier Games",
+    "price": 55,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy birds family"
+  },
+  {
+    "asin": "B0CJXNW71N",
+    "name": "Wyrmspan board game",
+    "brand": "Stonemaier Games",
+    "price": 55,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy dragons"
+  },
+  {
+    "asin": "B0BGXPZG4B",
+    "name": "Heat: Pedal to the Metal",
+    "brand": "Days of Wonder",
+    "price": 55.49,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games racing family strategy"
+  },
+  {
+    "asin": "B09ZWQTTNR",
+    "name": "Everdell board game",
+    "brand": "Starling Games",
+    "price": 55.58,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy woodland"
+  },
+  {
+    "asin": "B08F65MX4L",
+    "name": "7 Wonders board game",
+    "brand": "Repos Production",
+    "price": 59.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games card drafting strategy"
+  },
+  {
+    "asin": "B0CF3MVMKH",
+    "name": "Dune: Imperium – Uprising",
+    "brand": "Dire Wolf",
+    "price": 60,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games deck building strategy"
+  },
+  {
+    "asin": "B08GFBZQTZ",
+    "name": "KLASK magnetic tabletop game",
+    "brand": "KLASK",
+    "price": 80.49,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games family tabletop two players"
+  },
+  {
+    "asin": "B017MLIGP0",
+    "name": "Star Wars: Rebellion board game",
+    "brand": "Fantasy Flight Games",
+    "price": 113.17,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy star wars"
+  },
+  {
+    "asin": "B074YPSTRP",
+    "name": "Twilight Imperium Fourth Edition",
+    "brand": "Fantasy Flight Games",
+    "price": 151.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board games strategy science fiction"
+  },
+  {
+    "asin": "B0DY8TS92J",
+    "name": "WH-CH720N noise cancelling headphones, pink",
+    "brand": "Sony",
+    "price": 88,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones wireless bluetooth music electronics"
+  },
+  {
+    "asin": "B0CVDZ7WYW",
+    "name": "Fire HD 8 tablet, 64 GB, black",
+    "brand": "Amazon",
+    "price": 79.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "tablet reading streaming electronics travel"
+  },
+  {
+    "asin": "B0F956KHT9",
+    "name": "Arctis Nova 3X wireless gaming headset",
+    "brand": "SteelSeries",
+    "price": 69.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones gaming xbox switch wireless electronics"
+  },
+  {
+    "asin": "B0FTBR3MR5",
+    "name": "Echo Dot Max stereo pair, white",
+    "brand": "Amazon Echo",
+    "price": 79.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "speaker smart home music stereo"
+  },
+  {
+    "asin": "B0FJ2XTB3Q",
+    "name": "INZONE Mouse-A wireless gaming mouse",
+    "brand": "Sony",
+    "price": 78,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "gaming computer mouse wireless electronics"
+  },
+  {
+    "asin": "B0FZWL8VK9",
+    "name": "Sense Lite open-ear wireless headphones, white",
+    "brand": "JBL",
+    "price": 75.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones music wireless bluetooth electronics"
+  },
+  {
+    "asin": "B089655HQV",
+    "name": "Stream 4K streaming device",
+    "brand": "TiVo",
+    "price": 19.99,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "streaming television electronics"
+  },
+  {
+    "asin": "B0FXN2JWST",
+    "name": "Echo Dot smart speaker, graphite",
+    "brand": "Amazon Echo",
+    "price": 49.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "smart home speaker music alexa"
+  },
+  {
+    "asin": "B0G7LPJC7G",
+    "name": "Alexa Photo Frame, 10.1-inch, black",
+    "brand": "Amazon",
+    "price": 114.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "digital photo frame pictures smart home"
+  },
+  {
+    "asin": "B0GFY8SZTK",
+    "name": "Echo Time smart alarm clock, white",
+    "brand": "Amazon Echo",
+    "price": 99.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "alarm clock bedroom smart home wellness"
+  },
+  {
+    "asin": "B0GXWFVKT5",
+    "name": "QuietComfort 2nd-gen headphones, eucalyptus green",
+    "brand": "Bose",
+    "price": 199,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "wireless noise cancelling headphones bluetooth music"
+  },
+  {
+    "asin": "B0D5RLR2Y6",
+    "name": "ALCHEM-E Perfect Tune headphones, sandstorm",
+    "brand": "Zildjian",
+    "price": 199.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones wireless music electronics"
+  },
+  {
+    "asin": "B0DMPN1F99",
+    "name": "BoomJacket magnetic Bluetooth speaker",
+    "brand": "Altec Lansing",
+    "price": 44.42,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "speaker music outdoor electronics bluetooth"
+  },
+  {
+    "asin": "B0GVGRC22K",
+    "name": "Tabli coffee-tab espresso machine, brown",
+    "brand": "Lavazza",
+    "price": 79.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware coffee espresso appliances"
+  },
+  {
+    "asin": "B08QKTXT1N",
+    "name": "Air Fryer XL 5.5-quart AF150AMZ",
+    "brand": "Ninja",
+    "price": 89.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware cooking air fryer"
+  },
+  {
+    "asin": "B0GVPBSXXF",
+    "name": "ClearView glass-basket air fryer, 4-quart",
+    "brand": "Cuisinart",
+    "price": 83.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware cooking air fryer glass"
+  },
+  {
+    "asin": "B01FYIAQA6",
+    "name": "Four-slice Belgian waffle maker",
+    "brand": "KRUPS",
+    "price": 46.54,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware waffle maker breakfast"
+  },
+  {
+    "asin": "B008F18LGQ",
+    "name": "Two-slice toaster KMT2115, red",
+    "brand": "KitchenAid",
+    "price": 47.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware toaster breakfast"
+  },
+  {
+    "asin": "B07BKLQR7R",
+    "name": "Smart Stick two-speed immersion blender",
+    "brand": "Cuisinart",
+    "price": 35.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender cooking"
+  },
+  {
+    "asin": "B0B9ZTPCNZ",
+    "name": "Anolon X hybrid skillet set, 10 and 12-inch",
+    "brand": "Anolon",
+    "price": 49.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware cookware frying pan skillet"
+  },
+  {
+    "asin": "B0HHG5XSZ6",
+    "name": "Six-quart ceramic electric skillet",
+    "brand": "Dash",
+    "price": 29.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware cookware skillet cooking"
+  },
+  {
+    "asin": "B0H2GBYBCZ",
+    "name": "Cordless immersion blender, gray",
+    "brand": "Dash",
+    "price": 47.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender cooking"
+  },
+  {
+    "asin": "B0H2FZYRL4",
+    "name": "Cordless hand mixer, gray",
+    "brand": "Dash",
+    "price": 47.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware mixer baking"
+  },
+  {
+    "asin": "B0H2G2LCCV",
+    "name": "Cordless personal blender, 17-ounce",
+    "brand": "Dash",
+    "price": 47.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender smoothie travel"
+  },
+  {
+    "asin": "B0FKMWW5Z5",
+    "name": "Eight-cup grain and rice cooker, white",
+    "brand": "KitchenAid",
+    "price": 239.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware rice cooker cooking"
+  },
+  {
+    "asin": "B0GFBN9FTP",
+    "name": "Pure Power blender with two jars",
+    "brand": "KitchenAid",
+    "price": 119.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender smoothie"
+  },
+  {
+    "asin": "B0H42CNF8K",
+    "name": "One-quart automatic ice cream maker",
+    "brand": "Cuisinart",
+    "price": 149.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware frozen dessert ice cream"
+  },
+  {
+    "asin": "B01MDR7J3B",
+    "name": "Vertuo coffee and espresso machine, graphite",
+    "brand": "Nespresso",
+    "price": 131,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso capsule machine kitchenware"
   }
 ];
