@@ -1,5 +1,5 @@
 // The panels behind each row on the exchange page (screens 13 and 14).
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
@@ -17,7 +17,7 @@ import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
-import type { MyView } from "../../lib/types";
+import type { MyView, Person } from "../../lib/types";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
@@ -44,6 +44,23 @@ function useRun(reload: () => Promise<void>) {
 
 const when = (iso: string) => dateTimeLabel(iso, { weekday: true });
 
+/** Same confirmation categories as the shared invite, scoped to the current exchange.
+ * People sitting out are kept separate, as they are excluded from the public roster. */
+function ConfirmationRosters({ people, renderPerson, prefix }: { people: Person[]; renderPerson: (person: Person) => ReactNode; prefix: string }) {
+  const groups = [
+    { id: "santa", title: "Santa’s List", art: "roster-santa.webp", tone: "ready", count: "confirmed", empty: "No one has confirmed yet.", people: people.filter(p => p.takes_part && !p.pending) },
+    { id: "naughty", title: "Naughty’s List", art: "roster-coal.webp", tone: "waiting", count: "unconfirmed", empty: "Everyone on the list has confirmed!", people: people.filter(p => p.takes_part && p.pending) },
+  ];
+  const sittingOut = people.filter(p => !p.takes_part);
+  return <>
+    {groups.map(group => <section key={group.id} className="panel santa-roster" aria-labelledby={`${prefix}-${group.id}-list-title`}>
+      <div className="santa-roster__head"><h3 className="subhead" id={`${prefix}-${group.id}-list-title`}><img className="santa-roster__art" src={`/img/${group.art}`} alt="" width={44} height={44} />{group.title}</h3><span className={`pill pill--${group.tone}`}>{group.people.length} {group.count}</span></div>
+      {group.people.length ? <ul className="people-list">{group.people.map(renderPerson)}</ul> : <p className="muted">{group.empty}</p>}
+    </section>)}
+    {sittingOut.length > 0 && <section className="panel"><h3 className="subhead">Not participating in the draw</h3><ul className="people-list">{sittingOut.map(renderPerson)}</ul></section>}
+  </>;
+}
+
 export function InviteSection({ view }: Props) {
   const { exchange, participants } = view;
   const url = `${location.origin}/join/${exchange.invite_code}`;
@@ -52,6 +69,7 @@ export function InviteSection({ view }: Props) {
     <div className="section-stack">
       <p className="muted">Anyone with the link can join with just their name. Each person gets their own private page.</p>
       <InviteActions url={url} exchangeName={exchange.name} organizer={exchange.organizer_name} />
+      <ConfirmationRosters people={participants} prefix="invite" renderPerson={p => <li key={p.id} className="people-list__row"><Initial name={p.name} photo={p.photo} tone={p.pending ? "red" : "green"} /><span className="people-list__name">{p.name}{p.is_organizer && " (Organizer)"}</span><Icon name={p.pending ? "clock" : "check"} size={18} /></li>} />
       {pending.length > 0 && (
         <div>
           <h3 className="subhead">Personal invites</h3>
@@ -125,8 +143,7 @@ export function ManageSection({ token, view, reload }: Props) {
         {inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}
         {drawn && " · names are drawn. Name edits keep the matches in place."}
       </p>
-      <ul className="people-list">
-        {participants.map((p) => {
+      <ConfirmationRosters people={participants} prefix="manage" renderPerson={p => {
           const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
           return (
             <li key={p.id} className="people-list__row">
@@ -155,8 +172,7 @@ export function ManageSection({ token, view, reload }: Props) {
               />
             </li>
           );
-        })}
-      </ul>
+        }} />
       {(exclusions ?? []).length > 0 && (
         <ul className="pair-chips">
           {(exclusions ?? []).map((x) => (
@@ -426,8 +442,7 @@ export function PeopleSection({ token, view, reload }: Props) {
   const { participants, me } = view;
   return (
     <div className="section-stack">
-      <ul className="people-list">
-        {participants.map((p) => (
+      <ConfirmationRosters people={participants} prefix="people" renderPerson={p => (
           <li key={p.id} className="people-list__row">
             <ProfilePhoto token={token} person={p} reload={reload} editable={me.is_organizer || p.id === me.id} />
             <EditableName
@@ -437,8 +452,7 @@ export function PeopleSection({ token, view, reload }: Props) {
               onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
             />
           </li>
-        ))}
-      </ul>
+        )} />
       <p className="muted small">{me.is_organizer ? "Tap the pencil to edit a name in this exchange." : "Tap the pencil beside your name to change how it appears."}</p>
     </div>
   );
