@@ -254,3 +254,16 @@ Replaced 19 draft-only listings whose ASIN images returned blank pixels. New lis
 | B0DJV4N98X | B0D6WD2QSQ | $99.00 | https://www.basketprice.com/sale/bluetooth-speaker | Nov 30 |
 | B0HGG2KC9J | B0G366F33N | $872.67 | https://dealagram.co/?active=1&category=172282 | Dec 2 |
 | B0HRFBRZW8 | B0DN6YJH4S | $219.99 | https://dealagram.co/?category=172282&page=3 | Nov 29 |
+
+## Remaining image fixes after release
+
+Main audit: 191/201 image responses decoded, 10 failed. Six new manufacturer photo candidates for exact product/model matches, still pending network validation and image-use permission confirmation; Jessup and Soundcore directly visually inspected. Other links sourced from official product/manual pages. Replaced Anker A1689 listing B0CZ9LH53B with UGREEN PB536 B0DSPVDYQ9 ($34.99 observed Nov 2026) due to the CPSC recall: https://www.cpsc.gov/Recalls/2025/Anker-Power-Banks-Recalled-Due-to-Fire-and-Burn-Hazards-Manufactured-by-Anker-Innovations-1 ; replacement source https://www.basketprice.com/p/ugreen-nexode-20000mah-45w-power-bank-built-in-cable-for . Same budget tier. Corrected BAGSMART name based on model BM0108075, manufacturer page https://www.bagsmart.com/products/crush-toiletry-bag?variant=40608259801170 ; black photo still pending. No photos stored in repository.
+
+| ASIN | Official source | Candidate image URL |
+|---|---|---|
+| B0CB1FW5FC | https://iniushop.com/products/iniu-p41-power-bank-fast-charge-45w-10000mah | https://iniushop.com/cdn/shop/files/p41.avif?v=1790210450&width=1600 |
+| B01N4B6VY4 | https://renpho.com/pages/user-manuals | https://renpho.com/cdn/shop/files/Handheld-Massager-_White_720x_59732b4b-2fd8-4bc8-bda5-8455864e403b.jpg?v=1691740581&width=300 |
+| B0BZSCS613 | https://bedsurehome.com/collections/heated-blankets/products/ribbed-flannel-heated-blanket?variant=40873183248486 | https://cdn.shopify.com/s/files/1/0022/5345/5462/files/bfbfb9e0f0274a880f5f726d5d30a855.webp?v=1791772507 |
+| B0HJ98PDWM | https://ember.com/products/ember-mug-3?view=mug3-10oz | https://ember.com/cdn/shop/files/Ember_Ortho-10oz-F-Black_030326_4e5440f5-8c3d-4457-a831-57342f4373e4.png?v=1788112329&width=600 |
+| B07VP3XY58 | https://www.jessupbeauty.com/collections/top-must-have-makeup-brushes/products/luxury-light-gray-comprehensive-eye-and-face-brush-set-14pcs-t329 | https://www.jessupbeauty.com/cdn/shop/products/T329-4-1_2000x2000_04aa058f-e463-41c6-8ee1-37dbca2e8933.jpg?v=1776816382&width=1080 |
+| B01MTB55WH | https://www.soundcore.com/products/soundcore-2 | https://cdn.shopify.com/s/files/1/0516/3761/6830/files/A3105011-Soundcore-2000x2000-01_55ab9c3c-5498-424b-8bec-6a04c0cd03d8_3840x.png?v=1752033682 |

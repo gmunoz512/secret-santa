@@ -34,7 +34,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech",
       "stocking"
     ],
-    "keywords": "power bank charger travel electronics"
+    "keywords": "power bank charger travel electronics",
+    "brandImage": "https://iniushop.com/cdn/shop/files/p41.avif?v=1790210450&width=1600"
   },
   {
     "asin": "B00IUAAK2A",
@@ -49,14 +50,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
   },
   {
     "asin": "B0CKYYDHLS",
-    "name": "Hanging travel toiletry bag",
+    "name": "Crush wide-opening travel toiletry bag",
     "brand": "BAGSMART",
     "price": 24,
     "categories": [
       "her",
       "stocking"
     ],
-    "keywords": "travel organizer makeup cosmetics toiletries"
+    "keywords": "travel organizer makeup cosmetics toiletries puffy"
   },
   {
     "asin": "B0CC8DS2S5",
@@ -168,14 +169,14 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "electronics music waterproof camping"
   },
   {
-    "asin": "B0CZ9LH53B",
-    "name": "Zolo 20000mAh 30W USB-C power bank",
-    "brand": "Anker",
-    "price": 42.99,
+    "asin": "B0DSPVDYQ9",
+    "name": "Nexode 20,000mAh 45W power bank with built-in cable",
+    "brand": "UGREEN",
+    "price": 34.99,
     "categories": [
       "tech"
     ],
-    "keywords": "charger portable power bank travel"
+    "keywords": "charger portable power bank travel electronics"
   },
   {
     "asin": "B083L8RNJR",
@@ -197,7 +198,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her",
       "him"
     ],
-    "keywords": "massage neck back wellness recovery"
+    "keywords": "massage neck back wellness recovery",
+    "brandImage": "https://renpho.com/cdn/shop/files/Handheld-Massager-_White_720x_59732b4b-2fd8-4bc8-bda5-8455864e403b.jpg?v=1691740581&width=300"
   },
   {
     "asin": "B0D2DQTHLD",
@@ -237,7 +239,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "home"
     ],
-    "keywords": "electric heated blanket throw cozy comfort"
+    "keywords": "electric heated blanket throw cozy comfort",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0022/5345/5462/files/bfbfb9e0f0274a880f5f726d5d30a855.webp?v=1791772507"
   },
   {
     "asin": "B00EINBSEW",
@@ -640,7 +643,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech",
       "home"
     ],
-    "keywords": "coffee tea heated smart mug kitchenware"
+    "keywords": "coffee tea heated smart mug kitchenware",
+    "brandImage": "https://ember.com/cdn/shop/files/Ember_Ortho-10oz-F-Black_030326_4e5440f5-8c3d-4457-a831-57342f4373e4.png?v=1788112329&width=600"
   },
   {
     "asin": "B0C4GYJ4XK",
@@ -712,7 +716,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "her"
     ],
-    "keywords": "makeup cosmetics brushes beauty gift"
+    "keywords": "makeup cosmetics brushes beauty gift",
+    "brandImage": "https://www.jessupbeauty.com/cdn/shop/products/T329-4-1_2000x2000_04aa058f-e463-41c6-8ee1-37dbca2e8933.jpg?v=1776816382&width=1080"
   },
   {
     "asin": "B0G4V9M3MZ",
@@ -1347,7 +1352,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "tech"
     ],
-    "keywords": "speaker bluetooth music outdoor travel camping"
+    "keywords": "speaker bluetooth music outdoor travel camping",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0516/3761/6830/files/A3105011-Soundcore-2000x2000-01_55ab9c3c-5498-424b-8bec-6a04c0cd03d8_3840x.png?v=1752033682"
   },
   {
     "asin": "B0HFBMXJQ9",
