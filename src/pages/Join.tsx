@@ -95,7 +95,7 @@ export function Join({ code }: { code: string }) {
         <div className="join-page__side">
           {invite.roster ? <>
             <section className="panel santa-roster" aria-labelledby="santa-list-title">
-              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src="/img/roster-santa-portrait.svg" alt="" width={44} height={44}/>Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
+              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src="/img/roster-santa-latino.svg" alt="" width={44} height={44}/>Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
               {santa.length ? <ul className="santa-roster__rows">{santa.map(person => <li key={person.name} className="santa-roster__row"><Initial name={person.name}/><span>{person.name}</span><Icon name="check" size={18}/></li>)}</ul> : <p className="muted">No one has confirmed yet.</p>}
             </section>
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
