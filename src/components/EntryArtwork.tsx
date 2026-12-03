@@ -1,6 +1,18 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 type Variant = "welcome" | "loading";
+
+// Keep this breakpoint in sync with the landscape entry CSS.
+const WIDE_ENTRY = "(min-width: 960px), (min-width: 700px) and (orientation: landscape)";
+function subscribeWideEntry(notify: () => void) {
+  const media = window.matchMedia(WIDE_ENTRY);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+const isWideEntry = () => window.matchMedia(WIDE_ENTRY).matches;
+export function useWideEntry() {
+  return useSyncExternalStore(subscribeWideEntry, isWideEntry, () => false);
+}
 
 /** Ask the mobile browser to tint its own chrome while branded art is shown. */
 export function useEntryTheme() {

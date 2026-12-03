@@ -114,17 +114,39 @@ def run(browser, label, size):
     expect(page.get_by_role("link", name="Get Started")).to_be_visible()
     expect(page.get_by_role("heading", name="Santacló. Secret Santa")).to_be_visible()
     expect(page.get_by_role("button", name="Have a link? Paste it")).to_be_visible()
-    expect(page.locator(".welcome-reference__art img")).to_have_js_property("naturalWidth", 780)
-    expect(page.locator(".welcome-reference__lost-joke")).to_have_text("Po te jodite")
-    expect(page.locator(".welcome-reference__lost-joke")).to_have_css("font-style", "italic")
-    assert page.locator(".welcome-reference").evaluate("(el) => Math.abs(el.clientWidth / el.clientHeight - 2/3) < 0.01"), "Approved artwork must keep its aspect ratio"
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", "#04170d")
+    def entry_fits():
+        page.wait_for_function("""() => {
+            const frame = document.querySelector('.entry-screen__frame');
+            if (!frame) return false;
+            const elements = [frame, ...frame.querySelectorAll('.entry-screen__brand img, .entry-screen__gifts, .entry-screen__body, .entry-screen__loading-body, .entry-screen__actions a, .entry-screen__links button, .entry-screen__progress')];
+            return document.documentElement.scrollHeight <= innerHeight + 2 && elements.every(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && r.top >= -2 && r.bottom <= innerHeight + 2 && r.left >= -2 && r.right <= innerWidth + 2;
+            });
+        }""", timeout=5000)
     if size["width"] < 960:
+        expect(page.locator(".welcome-reference__art img")).to_have_js_property("naturalWidth", 780)
+        expect(page.locator(".welcome-reference__lost-joke")).to_have_text("Po te jodite")
+        expect(page.locator(".welcome-reference__lost-joke")).to_have_css("font-style", "italic")
+        assert page.locator(".welcome-reference").evaluate("(el) => Math.abs(el.clientWidth / el.clientHeight - 2/3) < 0.01"), "Approved artwork must keep its aspect ratio"
         assert page.locator(".entry-screen--exact").evaluate("""el => {
             const before = getComputedStyle(el, "::before");
             const after = getComputedStyle(el, "::after");
             return parseFloat(before.height) > 0 && parseFloat(after.height) > 0 && before.backgroundImage.includes("welcome-exact.webp") && after.backgroundImage.includes("welcome-exact.webp");
         }"""), "Tall mobile artwork must extend above and below the approved composition"
+    else:
+        page.wait_for_function("() => [...document.querySelectorAll('.entry-screen__frame img')].every(img => img.naturalWidth > 0)")
+        expect(page.locator(".welcome-reference")).to_have_count(0)
+        for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
+            page.set_viewport_size({"width": width, "height": height})
+            entry_fits()
+            shot(f"splash-{width}x{height}")
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(page.locator(".welcome-reference")).to_be_visible()
+        page.set_viewport_size(size)
+        expect(page.locator(".entry-screen__frame")).to_be_visible()
+        entry_fits()
     fit(); shot("01-splash")
     page.get_by_role("button", name="Have a link? Paste it").click()
     expect(page.get_by_role("dialog", name="Open a link")).to_be_visible()
@@ -284,6 +306,12 @@ def run(browser, label, size):
     page.goto(BASE + "/p/" + TOKEN, wait_until="domcontentloaded")
     expect(page.get_by_role("progressbar", name="Opening your exchange…")).to_be_visible()
     expect(page.get_by_role("heading", name="Exchange progress")).to_have_count(0)
+    if size["width"] >= 960:
+        for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
+            page.set_viewport_size({"width": width, "height": height})
+            entry_fits()
+            shot(f"loading-{width}x{height}")
+        page.set_viewport_size(size)
     fit(); shot("entry-loading")
     state["hold_view"] = False
     for pending, headers in state["pending"]:
@@ -457,6 +485,15 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Mock Christmas", exact=True)).to_be_visible()
     page.goto(BASE + "/exchanges")
     expect(page.locator(".x-card")).to_be_visible()
+    # Signed-in landing (the screenshot-reported variant).
+    page.goto(BASE + "/")
+    expect(page.get_by_role("link", name="Open Home")).to_be_visible()
+    if size["width"] >= 960:
+        for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
+            page.set_viewport_size({"width": width, "height": height})
+            entry_fits()
+            shot(f"signed-in-splash-{width}x{height}")
+        page.set_viewport_size(size)
     assert not errors, errors
     context.close()
     print(f"{label}: mocked browser smoke passed")
