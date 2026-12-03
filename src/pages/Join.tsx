@@ -1,3 +1,4 @@
+import { forgetPendingInvite, rememberPendingInvite } from "../lib/pendingInvites";
 import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
@@ -21,17 +22,22 @@ export function Join({ code }: { code: string }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     api.getInvite(code).then(
       (i) => {
+        if (!active) return;
         if (!i) {
+          forgetPendingInvite(code);
           setLoadError("This invite link isn't valid. Check you copied all of it, or ask the organizer to send it again.");
           return;
         }
+        rememberPendingInvite(code, i.name);
         setInvite(i);
         document.title = `Join ${i.name} | Santaclo`;
       },
-      (e) => setLoadError((e as Error).message),
+      (e) => { if (active) setLoadError((e as Error).message); },
     );
+    return () => { active = false; };
   }, [code]);
 
   if (loadError) return <NotFound message={loadError} />;
@@ -49,6 +55,7 @@ export function Join({ code }: { code: string }) {
     try {
       const { token } = await api.join(code, name, c.contact);
       remember({ token, name: invite.name, me: name.trim() });
+      forgetPendingInvite(code);
       markOnboarded();
       if (!localStorage.getItem("santaclaude:name")) setDisplayName(name);
       navigate(`/p/${token}?welcome=joined`, { replace: true });

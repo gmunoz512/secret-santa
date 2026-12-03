@@ -1,3 +1,4 @@
+import { clearPendingInvites } from "./pendingInvites";
 // Guest links exist only in the current running app; account imports are tab-scoped.
 import { signedInEmail } from "../auth/session";
 const KEY = "santaclaude:exchanges";
@@ -128,6 +129,7 @@ export async function forget(token: string) {
 }
 
 export function forgetAll() {
+  clearPendingInvites();
   guests = [];
   seen.clear();
   revealed.clear();
