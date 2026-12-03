@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { themeImage } from "../lib/catalog";
+import type { Theme } from "../lib/types";
 import { upcomingLabel } from "../lib/engagement";
 import { formatMonthDay } from "../lib/format";
 import type { Group } from "../lib/groups";
@@ -5,7 +8,15 @@ import { homeExchangeStatus } from "../lib/home";
 import { Link } from "../lib/router";
 import { Icon } from "./Icon";
 
-/** The home screen's compact exchange rows: gift tile, name, date, status. Falls back to "See all" for the rest. */
+function HomeExchangeCover({ theme }: { theme?: Theme }) {
+  const src = theme ? themeImage(theme, "sm") : undefined;
+  const [failed, setFailed] = useState<string>();
+  return src && src !== failed
+    ? <img className="hx-row__tile hx-row__tile--photo" src={src} alt="" width={64} height={64} loading="lazy" onError={() => setFailed(src)} />
+    : <span className="hx-row__tile"><Icon name="gift" size={25} /></span>;
+}
+
+/** The home screen's compact exchange rows use the organizer's saved theme cover. */
 export function HomeExchanges({ groups, limit = 3 }: { groups: Group[]; limit?: number }) {
   const rows = groups.slice(0, limit);
   return (
@@ -18,7 +29,7 @@ export function HomeExchanges({ groups, limit = 3 }: { groups: Group[]; limit?: 
         return (
           <li key={g.saved.token}>
             <Link href={`/p/${g.saved.token}`} className="hx-row">
-              <span className="hx-row__tile"><Icon name="gift" size={25} /></span>
+              <HomeExchangeCover theme={g.view?.exchange.theme} />
               <span className="hx-row__body">
                 <span className="hx-row__name">{name}</span>
                 <span className="hx-row__meta">

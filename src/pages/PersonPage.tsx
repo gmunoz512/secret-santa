@@ -85,7 +85,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, load]);
 
-  // An explicit private-link visit restores a locally hidden exchange, once per route.
+  // An explicit private-link visit restores a hidden exchange, once per route.
   useEffect(() => { void restoreRemoved(token).catch(() => {}); }, [token]);
 
   useEffect(() => {
@@ -139,8 +139,8 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                       {me.is_organizer && !drawn && (
                         <Link href={`${base}/details`} className="menu__item" onClick={close}><Icon name="info" /><span>Exchange details</span></Link>
                       )}
-                      <button type="button" className="menu__item menu__item--danger" onClick={async () => { close(); if (confirm(`Remove ${exchange.name} from this device? It will stay hidden here until you open your private link again. This does not delete the exchange.`)) { try { await forget(token); navigate("/exchanges", { replace: true }); toast("Exchange removed from this device"); } catch { toast("Could not remove the exchange. Please try again."); } } }}>
-                        <Icon name="trash" /><span>Remove from this device</span>
+                      <button type="button" className="menu__item menu__item--danger" onClick={async () => { close(); if (confirm(`Remove ${exchange.name} from your exchanges? If linked to your signed-in account, it stays hidden across devices. Otherwise, only this device. Reopen your private link to restore it. This does not delete the exchange.`)) { try { const synced = await forget(token); navigate("/exchanges", { replace: true }); toast(synced ? "Exchange removed from your account" : "Exchange removed from this device"); } catch { toast("Could not remove the exchange. Please try again."); } } }}>
+                        <Icon name="trash" /><span>Remove exchange</span>
                       </button>
                     </div>
                   )}

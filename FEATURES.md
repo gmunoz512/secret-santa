@@ -65,7 +65,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 - **Participants**: everyone's name and wishlist status; you can rename yourself (a site admin with access to the exchange can rename others).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
-- `…` menu: copy private link, edit, reset the draw (organizer), remove from this device.
+- `…` menu: copy private link, edit, reset the draw (organizer), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
 
 ## Gift Guide (`src/lib/gifts/`)
 

@@ -93,7 +93,13 @@ def run(browser, label, size):
             if fn == "my_exchanges":
                 assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
                 state["account_imports"] += 1
-                return route.fulfill(headers=headers, json=[{"token": TOKEN, "name": "Mock Christmas", "me": "Test Guest"}])
+                return route.fulfill(headers=headers, json=[] if state.get("account_hidden") else [{"token": TOKEN, "name": "Mock Christmas", "me": "Test Guest"}])
+            if fn == "set_account_exchange_hidden":
+                assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
+                data = route.request.post_data_json
+                assert data["p_token"] == TOKEN
+                state["account_hidden"] = data["p_hidden"]
+                return route.fulfill(headers=headers, json=True)
             if fn == "guide_gifts":
                 return route.fulfill(headers=headers, json=[])
             if fn in ("notify", "set_draw_schedule"):
@@ -321,6 +327,8 @@ def run(browser, label, size):
     spa("/home")
     expect(page.locator(".hx-row")).to_be_visible()
     assert page.locator(".home__list").evaluate("(el) => el.getBoundingClientRect().top") < page.locator(".home__start").evaluate("(el) => el.getBoundingClientRect().top")
+    expect(page.locator(".hx-row img.hx-row__tile")).to_have_attribute("src", "/img/theme-giftbox-sm.webp")
+    page.wait_for_function("() => document.querySelector('.hx-row img')?.naturalWidth > 0")
     fit(); shot("07-home-returning")
     expect(page.locator(".hx-countdown")).to_have_text("Exchange today")
     spa("/wishes")
@@ -470,19 +478,23 @@ def run(browser, label, size):
     page.goto(BASE + "/p/" + TOKEN)
     page.get_by_role("button", name="More options").click()
     page.once("dialog", lambda dialog: dialog.accept())
-    page.get_by_role("button", name="Remove from this device").click()
+    page.get_by_role("button", name="Remove exchange", exact=True).click()
     expect(page).to_have_url(BASE + "/exchanges")
     expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()
+    assert state["account_hidden"]
     imports_before_refresh = state["account_imports"]
+    page.evaluate("() => { for (const k of Object.keys(localStorage)) if (k.startsWith('santaclo:hidden-device-exchange:')) localStorage.removeItem(k); }")
     page.reload()
     page.wait_for_function("() => document.querySelector('.empty-card h3')?.textContent === 'No exchanges yet'")
-    # Wait for the real account import and hashed-device filter, not merely the initial empty render.
+    # Wait for the server account import, without relying on device fingerprints.
     expect(page.locator(".x-card")).to_have_count(0)
     page.wait_for_timeout(700)
     assert state["account_imports"] > imports_before_refresh
     expect(page.locator(".x-card")).to_have_count(0)
     page.goto(BASE + "/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Mock Christmas", exact=True)).to_be_visible()
+    page.wait_for_timeout(100)
+    assert not state["account_hidden"]
     page.goto(BASE + "/exchanges")
     expect(page.locator(".x-card")).to_be_visible()
     # Signed-in landing (the screenshot-reported variant).
