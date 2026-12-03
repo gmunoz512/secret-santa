@@ -226,3 +226,5 @@ Second runner: 179/201 decoded, 22 failed. All four previous candidates loaded; 
 | B09CHFS4XQ | https://zoomcorp.com/en/gb/accessories/adaptors-cables-and-extensions/zha-4/ | https://zoomcorp.com/media/original_images/Hero_3_4fPl8SY.png.768x0_q60.png |
 | B0HFSXPSFV | https://www.anastasiabeverlyhills.com/products/antonelas-favorites-kit | https://www.anastasiabeverlyhills.com/cdn/shop/files/Antonela_sFavorites-HeroImage-ECOM-2.jpg?v=1788877013&width=800 |
 | B0HFQ6H3PW | https://www.lancome-usa.com/gifts-and-sets/monsieur-big-mascara-duo-holiday-2026/01391-LAC.html?geo=false | https://www.lancome-usa.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-lancome-us-master-catalog/default/dw0a6544bf/pdp/01391-LAC/01_Packshot.webp?q=70&sfrm=jpg&sh=175&sm=cut&sw=175 |
+
+Third audit: 182/201 decoded, 19 failed. All three most recent candidates loaded. Added a read-only review helper for exact Anker A110M product page, BAGSMART large hanging bag (pink variant to be matched) and Bedsure heated blanket (model and variant must be matched); it reports official metadata and variants, not approved image URLs. No automatically assigned fallback.
