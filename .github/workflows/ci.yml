@@ -34,3 +34,22 @@ jobs:
           path: browser-smoke-screens/
           if-no-files-found: ignore
           retention-days: 7
+
+  live-gift-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Verify real external gift image responses
+        run: python scripts/audit_gift_images.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gift-image-audit
+          path: gift-image-audit.json
+          if-no-files-found: ignore
+          retention-days: 7
