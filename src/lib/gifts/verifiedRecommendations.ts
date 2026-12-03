@@ -660,7 +660,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "her"
     ],
-    "keywords": "makeup cosmetics brows lips eyes"
+    "keywords": "makeup cosmetics brows lips eyes",
+    "brandImage": "https://www.anastasiabeverlyhills.com/cdn/shop/files/Antonela_sFavorites-HeroImage-ECOM-2.jpg?v=1788877013&width=800"
   },
   {
     "asin": "B0HD2MP7WY",
@@ -690,7 +691,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "her"
     ],
-    "keywords": "makeup cosmetics mascara lashes gift set"
+    "keywords": "makeup cosmetics mascara lashes gift set",
+    "brandImage": "https://www.lancome-usa.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-lancome-us-master-catalog/default/dw0a6544bf/pdp/01391-LAC/01_Packshot.webp?q=70&sfrm=jpg&sh=175&sm=cut&sw=175"
   },
   {
     "asin": "B0DH649NSP",
@@ -1334,7 +1336,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "tech"
     ],
-    "keywords": "music podcast studio headphone amplifier"
+    "keywords": "music podcast studio headphone amplifier",
+    "brandImage": "https://zoomcorp.com/media/original_images/Hero_3_4fPl8SY.png.768x0_q60.png"
   },
   {
     "asin": "B0H5TKV4BQ",

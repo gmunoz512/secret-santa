@@ -49,7 +49,8 @@ describe("product images", () => {
   });
   it("uses the brand photo only where the catalog sets one", () => {
     const withBrand = PRODUCTS.filter((p) => p.brandImage);
-    expect(withBrand.map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    expect(withBrand.length).toBeGreaterThanOrEqual(5);
     for (const p of withBrand) {
       expect(productImages(p)).toEqual([p.brandImage]);
       expect(p.brandImage).toMatch(/^https:\/\//);

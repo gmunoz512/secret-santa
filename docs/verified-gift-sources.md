@@ -218,3 +218,11 @@ Initial runner: 175/201 decodable images, 26 failed (Amazon returned 1x1 placeho
 | B00EINBSEW | https://coopsleepgoods.com/collections/sleep-week/products/the-original-pillow | https://coopsleepgoods.com/cdn/shop/files/PDP_OriginalPillow_01_7fb7d076-7fee-4283-9c93-76c7928dfb32.png?v=1757639144&width=1920 |
 | B08GFBZQTZ | https://store.asmodee.com/products/klask | https://store.asmodee.com/cdn/shop/products/KL8350-image0_2000_535x.jpg?v=1691187641 |
 | B0CJXNW71N | https://store.stonemaiergames.com/products/wyrmspan | https://store.stonemaiergames.com/cdn/shop/files/3d-wyrmspan_200x200.png?v=1702571927 |
+
+Second runner: 179/201 decoded, 22 failed. All four previous candidates loaded; permission and exact product checks remain necessary. Three additional official image candidates below. Zoom image inspected; ABH and Lancôme direct image fetches unavailable in the browsing environment but URL taken from their exact official product page. Pending runner validation and image-use permissions.
+
+| ASIN | Official source page | Candidate image URL |
+|---|---|---|
+| B09CHFS4XQ | https://zoomcorp.com/en/gb/accessories/adaptors-cables-and-extensions/zha-4/ | https://zoomcorp.com/media/original_images/Hero_3_4fPl8SY.png.768x0_q60.png |
+| B0HFSXPSFV | https://www.anastasiabeverlyhills.com/products/antonelas-favorites-kit | https://www.anastasiabeverlyhills.com/cdn/shop/files/Antonela_sFavorites-HeroImage-ECOM-2.jpg?v=1788877013&width=800 |
+| B0HFQ6H3PW | https://www.lancome-usa.com/gifts-and-sets/monsieur-big-mascara-duo-holiday-2026/01391-LAC.html?geo=false | https://www.lancome-usa.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-lancome-us-master-catalog/default/dw0a6544bf/pdp/01391-LAC/01_Packshot.webp?q=70&sfrm=jpg&sh=175&sm=cut&sw=175 |
