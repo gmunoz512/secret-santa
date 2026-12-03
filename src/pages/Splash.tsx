@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EntryArtwork, useEntryTheme } from "../components/EntryArtwork";
+import { EntryArtwork, useEntryTheme, useWideEntry } from "../components/EntryArtwork";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
@@ -13,6 +13,7 @@ export function Splash() {
   const [pasting, setPasting] = useState(false);
   const [lost, setLost] = useState(false);
   const [artFailed, setArtFailed] = useState(false);
+  const wide = useWideEntry();
   const [returning] = useState(() => isOnboarded() || !!signedInEmail());
   const [signedIn] = useState(() => !!signedInEmail());
   useEffect(() => {
@@ -20,9 +21,10 @@ export function Splash() {
     clearGuestLinks();
     if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
+  const exact = !wide && !signedIn && !artFailed;
   return (
-    <main className={`entry-screen entry-screen--welcome${!signedIn && !artFailed ? " entry-screen--exact" : ""}`}>
-      {!signedIn && !artFailed ? (
+    <main className={`entry-screen entry-screen--welcome${exact ? " entry-screen--exact" : ""}`}>
+      {exact ? (
         <div className="welcome-reference">
           <h1 className="welcome-reference__art"><img src="/img/welcome-exact.webp" width={780} height={1170} alt="Santacló. Secret Santa" fetchPriority="high" onError={() => setArtFailed(true)} /></h1>
           <p className="visually-hidden">Plan an exchange, draw names, and share wish lists with your group.</p>
