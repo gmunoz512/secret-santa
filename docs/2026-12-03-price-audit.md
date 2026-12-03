@@ -8,7 +8,7 @@ Scope: individual Amazon ASINs, not search suggestions. Existing prices are stat
 | B0FJ3VXF3Q | Skullcandy Hesh 360 | 49.99 | 69.99 | Dec 1 | https://www.basketprice.com/p/skullcandy-hesh-360-wireless-over-ear-bluetooth-headphones-b0fj3vxf3q |
 | B0FXN2JWST | Echo Dot graphite (newest model) | 49.99 | 99.99 | Dec 2 | https://app.parseshelf.com/best-sellers/electronics/667846011-home-audio-and-theater/ |
 
-Five products moved from $25–50 to $50–100; three additional existing estimates were refreshed within their existing tiers. Seven new candidates replace the five slots with a two-product buffer. Expected static catalog counts: 50 / 52 / 55 / 50, plus one gift card without a fixed price. Six replacement candidates were rejected after their image checks failed. The final seven candidates remain subject to browser and image checks. Newly added photos must pass real image tests; a successful URL download alone is not a browser-rendering check.
+Five products moved from $25–50 to $50–100; three additional existing estimates were refreshed within their existing tiers. Five replacement candidates remain. Expected static catalog counts: 50 / 50 / 55 / 50, plus one gift card without a fixed price. Eight replacement candidates were rejected after their image checks failed. The final five candidates remain subject to browser and image checks. Newly added photos must pass real image tests; a successful URL download alone is not a browser-rendering check.
 
 ## Additional December 3 observations
 
@@ -24,8 +24,6 @@ Five products moved from $25–50 to $50–100; three additional existing estima
 | B0DJGDC3BD | New | 39.99 | https://app.parseshelf.com/best-sellers/electronics/weekly/ |
 | B0C1QNRGHC | New | 39.95 | https://parseshelf.com/best-sellers/electronics/ |
 
-| B09DT48V16 | New | 35.99 | https://parseshelf.com/best-sellers/electronics/ |
-| B0FNWCYLZN | New | 36.99 | https://parseshelf.com/best-sellers/electronics/ |
 | B0GHYJ7BS9 | New | 39.95 | https://parseshelf.com/best-sellers/electronics/ |
 
 JBL Clip 5 and Soundcore 2 also matched their existing $49.95 and $29.99 estimates in the December 3 electronics snapshot.
@@ -34,3 +32,24 @@ JBL Clip 5 and Soundcore 2 also matched their existing $49.95 and $29.99 estimat
 The remainder of the catalog has not been reverified as of Dec 3. Count compliance is not price compliance. Do not describe this partial update as a complete audit. A full refresh requires a source of current US Amazon offer data for every ASIN (prefer Amazon Creators API with server-side credentials), using the selected listing/variant, new-condition available offer, and unconditional price rather than coupons or list prices. Record observation timestamp and source; separate unavailable/unknown prices rather than making up values. Recalculate each tier from unrounded prices, replace shortfalls with distinct verified products, and run the actual browser image audit before declaring the complete catalog verified.
 
 Image check run 160 failed three newly proposed ASINs (1×1 placeholder) and the existing Lancôme mascara duo (manufacturer image HTTP 403). All three failed new ASINs have been removed; the Lancôme issue remains open. Production Chromium run 157 rendered 201/201 in its desktop and mobile contexts, but this does not disprove the customer's two observed missing photos.
+
+## Further review, Dec 3
+
+| ASIN | Observation | Evidence |
+|---|---|---|
+| B0CVDZ7WYW | $74.99, Dec 3; update from $79.99, unchanged tier | https://trackpin.co/cyber-monday/amazon-devices |
+| B085VQVPJK | $49.99, Dec 3, promotional; normal $79.99 | https://trackpin.co/holiday-deals/wifi-routers ; https://trackpin.co/holiday-deals/mesh-wifi-systems |
+| B0CTP56C5R | $49.95, Dec 1, promotional | https://www.getfindsy.com/deals/jbl-clip-5-ultra-portable-waterproof-and-dustproof-bluetooth-speaker-b0ctp56c5r |
+| B00HFQQ0VU | $99.99, Dec 3, independently reconfirmed | https://trackpin.co/black-friday/water-flossers |
+| B0FJ3VXF3Q | $69.99, Dec 1, independently reconfirmed | https://www.basketprice.com/p/skullcandy-hesh-360-wireless-over-ear-bluetooth-headphones-b0fj3vxf3q |
+| B0BZSCS613 | $39.99, Dec 1, Prime-only; unrestricted price not verified | https://www.basketprice.com/p/bedsure-gentlesoft-heated-blanket-throw-soft-ribbed-flannel-b0bzscs613 |
+| B01N4B6VY4 | $37.99, Nov 27, deal expired Dec 1; current price unknown | https://www.basketprice.com/p/renpho-cordless-handheld-back-massager-5-adjustable-speeds |
+| B07VP3XY58 | $34.78, Nov 18, Prime-only; current unrestricted price unknown | https://www.basketprice.com/p/jessup-makeup-brushes-14pcs-makeup-brush-set-for-face-eye |
+| B0B9ZTPCNZ | $49.99, Nov 19, Black Friday; high risk of exceeding tier | https://dealagram.co/product?asin=B0B9ZTPCNZ |
+| B0H2FZYRL4 | $47.99, Nov 18; current price unknown | https://dealagram.co/product?asin=B0H2FZYRL4 |
+| B0H2GBYBCZ | $47.99, older deal; current price unknown | https://dealagram.co/?deal=1032 |
+| B0H2G2LCCV | $47.99, older deal; current price unknown | https://dealagram.co/product?asin=B0H2G2LCCV |
+| B07BKLQR7R | $35 deal reported Dec 1, $59.99 also observed Nov 19; current unrestricted price unknown | https://slickdeals.net/f/20453403-35-cuisinart-smart-stick-2-speed-hand-immersion-blender-at-amazon ; https://dealagram.co/product?asin=B07BKLQR7R |
+| B0D2DQTHLD | $47.90, Nov 20, Black Friday; current price unknown | https://www.basketprice.com/p/sunbeam-restful-quilted-heated-mattress-pad-queen-80-x-60 |
+
+CI run 163 rejected two additional candidates B09DT48V16 and B0FNWCYLZN (both Amazon image endpoints returned placeholders or failed). Removed both. Catalog counts now 50/50/55/50 plus one variable-value gift card. Remaining unchecked or stale observations are not counted as freshly verified. Do not deploy based on count or a passing image test alone.
