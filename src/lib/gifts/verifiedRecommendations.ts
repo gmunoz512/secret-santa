@@ -11,7 +11,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her",
       "home"
     ],
-    "keywords": "beauty hair sleep pillowcase"
+    "keywords": "beauty hair sleep pillowcase",
+    "brandImage": "https://www.mykitsch.com/cdn/shop/files/4945-StandardSatinPillowcase-Sleep-Ivory-Hero-1280x1280px.jpg?v=1776278489&width=1400"
   },
   {
     "asin": "B007DGRT3K",
@@ -247,7 +248,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "home"
     ],
-    "keywords": "sleep bedding adjustable pillow"
+    "keywords": "sleep bedding adjustable pillow",
+    "brandImage": "https://coopsleepgoods.com/cdn/shop/files/PDP_OriginalPillow_01_7fb7d076-7fee-4283-9c93-76c7928dfb32.png?v=1757639144&width=1920"
   },
   {
     "asin": "B07VVK39F7",
@@ -759,7 +761,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "treats"
     ],
-    "keywords": "board games strategy dragons"
+    "keywords": "board games strategy dragons",
+    "brandImage": "https://store.stonemaiergames.com/cdn/shop/files/3d-wyrmspan_200x200.png?v=1702571927"
   },
   {
     "asin": "B0BGXPZG4B",
@@ -809,7 +812,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "treats"
     ],
-    "keywords": "board games family tabletop two players"
+    "keywords": "board games family tabletop two players",
+    "brandImage": "https://store.asmodee.com/cdn/shop/products/KL8350-image0_2000_535x.jpg?v=1691187641"
   },
   {
     "asin": "B017MLIGP0",

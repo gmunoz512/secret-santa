@@ -207,3 +207,14 @@ Individual ASINs from the linked Amazon destination or dated third-party price r
 | B0GNTCJNTT | 399.99 | E | Nov 29 |
 | B0HGG2KC9J | 429.99 | C | Dec 2 |
 | B0HRFBRZW8 | 1699.99 | C | Dec 2 |
+
+## Live image audit — December 2, 2026 (ET)
+
+Initial runner: 175/201 decodable images, 26 failed (Amazon returned 1x1 placeholders and the widget host failed DNS). Four draft publisher/manufacturer image candidates are linked below. Kitsch, Coop and KLASK images visually inspected; Wyrmspan URL identified from publisher page but not independently decoded. These links are candidates pending runner validation and confirmation of applicable image usage permission before release; no photos copied into repo.
+
+| ASIN | Official source page | Candidate image URL |
+|---|---|---|
+| B07XFQVN57 | https://www.mykitsch.com/products/satin-pillowcase-ivory | https://www.mykitsch.com/cdn/shop/files/4945-StandardSatinPillowcase-Sleep-Ivory-Hero-1280x1280px.jpg?v=1776278489&width=1400 |
+| B00EINBSEW | https://coopsleepgoods.com/collections/sleep-week/products/the-original-pillow | https://coopsleepgoods.com/cdn/shop/files/PDP_OriginalPillow_01_7fb7d076-7fee-4283-9c93-76c7928dfb32.png?v=1757639144&width=1920 |
+| B08GFBZQTZ | https://store.asmodee.com/products/klask | https://store.asmodee.com/cdn/shop/products/KL8350-image0_2000_535x.jpg?v=1691187641 |
+| B0CJXNW71N | https://store.stonemaiergames.com/products/wyrmspan | https://store.stonemaiergames.com/cdn/shop/files/3d-wyrmspan_200x200.png?v=1702571927 |

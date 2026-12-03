@@ -237,7 +237,7 @@ it("uses individual ASINs, observed prices and actual-product image sources for 
   for (const p of VERIFIED_RECOMMENDATIONS) {
     expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(1);
     expect(p.price).toBeGreaterThan(0);
-    expect(productImages(p)).toContain(amazonCdnImage(p.asin));
+    expect(productImages(p)).toContain(p.brandImage ?? amazonCdnImage(p.asin));
     expect(amazonUrl(p.asin)).toContain(p.asin);
   }
 });
