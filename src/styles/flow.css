@@ -976,3 +976,11 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .exchange-roster__panel--naughty .exchange-roster__status { color: var(--muted); background: transparent; }
 .exchange-roster__empty { padding: 12px; margin: 0; font-size: .85rem; }
 @media (max-width: 520px) { .exchange-roster__open { display: none; } .exchange-roster__head img { width: 43px; height: 43px; } .exchange-roster__head { gap: 6px; padding: 8px; } .exchange-roster__count { padding: 5px 6px; font-size: .68rem; } .exchange-roster__titles h4 { font-size: 1.05rem; } }
+
+/* Match the approved illustrated roster artwork, not the old square thumbnails. */
+.exchange-roster__head { gap: 10px; padding: 9px 10px; min-height: 88px; }
+.exchange-roster__head img { width: 82px; height: 76px; background: transparent; object-fit: contain; }
+.exchange-roster__titles p { font-family: var(--font-display); font-style: italic; font-size: .88rem; }
+.santa-roster__head .santa-roster__art { width: 68px; height: 62px; object-fit: contain; background: transparent; border-radius: 0; }
+@media (max-width: 520px) { .exchange-roster__head { gap: 7px; padding: 8px; } .exchange-roster__head img { width: clamp(58px, 18vw, 76px); height: auto; aspect-ratio: 144 / 126; } .exchange-roster__titles p { font-size: .8rem; } .exchange-roster__count { font-size: .68rem; padding: 5px 6px; } }
+@media (max-width: 350px) { .exchange-roster__head { display: grid; grid-template-columns: 58px minmax(0,1fr); } .exchange-roster__head img { grid-row: span 2; } .exchange-roster__count { justify-self: start; } }

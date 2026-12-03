@@ -68,8 +68,8 @@ export function GroupCard({ group, showRoster = false }: { group: Group; showRos
 
 function ExchangeRoster({ participants }: { participants: Person[] }) {
   const groups = [
-    { id: "santa", title: "Santa’s List", description: "Confirmed participants", art: "roster-santa.webp", label: "confirmed", empty: "No one has confirmed yet.", members: participants.filter(p => p.takes_part && !p.pending) },
-    { id: "naughty", title: "Naughty’s List", description: "Participants awaiting confirmation", art: "roster-coal.webp", label: "unconfirmed", empty: "Everyone on the list has confirmed!", members: participants.filter(p => p.takes_part && p.pending) },
+    { id: "santa", title: "Santa’s List", description: "Confirmed participants", art: "roster-santa-portrait.svg", label: "confirmed", empty: "No one has confirmed yet.", members: participants.filter(p => p.takes_part && !p.pending) },
+    { id: "naughty", title: "Naughty’s List", description: "Participants awaiting confirmation", art: "roster-coal-sack.svg", label: "unconfirmed", empty: "Everyone on the list has confirmed!", members: participants.filter(p => p.takes_part && p.pending) },
   ];
   return <div className="exchange-roster">
     {groups.map(g => <section key={g.id} className={`exchange-roster__panel exchange-roster__panel--${g.id}`} aria-label={g.title}>

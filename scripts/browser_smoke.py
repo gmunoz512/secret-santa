@@ -209,10 +209,10 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Mock invited exchange", exact=True)).to_be_visible()
     expect(page.locator("#santa-list-title")).to_be_visible()
     expect(page.locator("#naughty-list-title")).to_be_visible()
-    for title, asset in [("santa-list-title", "roster-santa.webp"), ("naughty-list-title", "roster-coal.webp")]:
+    for title, asset in [("santa-list-title", "roster-santa-portrait.svg"), ("naughty-list-title", "roster-coal-sack.svg")]:
         emblem = page.locator("#" + title + " img.santa-roster__art")
         expect(emblem).to_have_attribute("src", "/img/" + asset)
-        expect(emblem).to_have_js_property("naturalWidth", 76)
+        expect(emblem).to_have_js_property("naturalWidth", 144)
     fit(); shot("invitation-illustrated-rosters")
     expect(page.get_by_role("button", name="Confirm as Nickname")).to_be_visible()
     page.get_by_role("button", name="Confirm as Nickname").click()
@@ -383,6 +383,8 @@ def run(browser, label, size):
     expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("1 unconfirmed")
     expect(page.get_by_role("region", name="Santa’s List")).not_to_contain_text("Pending Guest")
     expect(page.get_by_role("region", name="Naughty’s List").get_by_role("button")).to_have_count(0)
+    for artwork in page.locator(".exchange-roster__head img").all():
+        expect(artwork).to_have_js_property("naturalWidth", 144)
     fit(); shot("exchange-confirmation-rosters")
     state["roster_confirmed"] = True
     page.goto(BASE + "/p/" + TOKEN)
