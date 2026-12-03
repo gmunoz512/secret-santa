@@ -22,7 +22,7 @@ export function GroupsHeader({ title, as: Tag = "h2" }: { title: string; as?: "h
   );
 }
 
-export function GroupList({ limit, hideEmpty = false }: { limit?: number; hideEmpty?: boolean }) {
+export function GroupList({ limit, hideEmpty = false, showRosters = false }: { limit?: number; hideEmpty?: boolean; showRosters?: boolean }) {
   const { groups } = useGroups();
   if (groups === null) return <p className="muted loading">Loading your exchanges…</p>;
   if (groups.length === 0) {
@@ -45,8 +45,8 @@ export function GroupList({ limit, hideEmpty = false }: { limit?: number; hideEm
   const current = shown.filter(g => !past.includes(g));
   return (
     <div className="section-stack">
-      <div className="x-list">{current.map(g => <GroupCard key={g.saved.token} group={g} />)}</div>
-      {past.length > 0 && <details className="panel progress-panel"><summary className="subhead">Past exchanges ({past.length})</summary><p className="muted small">Previous drawn exchanges remain available. Reuse creates a new draft, not a new draw.</p><div className="x-list">{past.map(g => <div key={g.saved.token} className="section-stack"><GroupCard group={g} />{g.view?.me.is_organizer && <button type="button" className="btn btn--green btn--pill" onClick={() => { try { if (sessionStorage.getItem("santaclaude:wizard")) { toast("Finish or discard your current draft before reusing an exchange."); return; } sessionStorage.setItem("santaclaude:wizard", JSON.stringify({state: reuseExchangeDraft(g.view!,new Date()),step:"details"})); navigate("/new/details"); } catch { toast("Could not prepare a new draft"); } }}>Reuse exchange settings</button>}</div>)}</div></details>}
+      <div className={`x-list${showRosters ? " x-list--rosters" : ""}`}>{current.map(g => <GroupCard key={g.saved.token} group={g} showRoster={showRosters} />)}</div>
+      {past.length > 0 && <details className="panel progress-panel"><summary className="subhead">Past exchanges ({past.length})</summary><p className="muted small">Previous drawn exchanges remain available. Reuse creates a new draft, not a new draw.</p><div className="x-list">{past.map(g => <div key={g.saved.token} className="section-stack"><GroupCard group={g} showRoster={showRosters} />{g.view?.me.is_organizer && <button type="button" className="btn btn--green btn--pill" onClick={() => { try { if (sessionStorage.getItem("santaclaude:wizard")) { toast("Finish or discard your current draft before reusing an exchange."); return; } sessionStorage.setItem("santaclaude:wizard", JSON.stringify({state: reuseExchangeDraft(g.view!,new Date()),step:"details"})); navigate("/new/details"); } catch { toast("Could not prepare a new draft"); } }}>Reuse exchange settings</button>}</div>)}</div></details>}
       {limit && groups.length > limit && (
         <Link href="/exchanges" className="see-all">
           See all {groups.length} exchanges <Icon name="chevronRight" size={16} />

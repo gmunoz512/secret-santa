@@ -51,7 +51,7 @@ export function Exchanges() {
           <button type="button" className="btn btn--small btn--outline" aria-label={`Dismiss invitation to ${invite.name}`} onClick={() => { forgetPendingInvite(invite.code); setInvites(listPendingInvites()); }}>Dismiss invitation</button>
         </div>)}</div>
       </section>}
-      <GroupList hideEmpty={invites.length > 0} />
+      <GroupList hideEmpty={invites.length > 0} showRosters />
       <OpenLink label="Have a link? Paste it" />
     </Shell>
   );
