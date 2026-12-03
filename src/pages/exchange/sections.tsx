@@ -48,7 +48,7 @@ const when = (iso: string) => dateTimeLabel(iso, { weekday: true });
  * People sitting out are kept separate, as they are excluded from the public roster. */
 function ConfirmationRosters({ people, renderPerson, prefix }: { people: Person[]; renderPerson: (person: Person) => ReactNode; prefix: string }) {
   const groups = [
-    { id: "santa", title: "Santa’s List", art: "roster-santa-portrait.svg", tone: "ready", count: "confirmed", empty: "No one has confirmed yet.", people: people.filter(p => p.takes_part && !p.pending) },
+    { id: "santa", title: "Santa’s List", art: "roster-santa-latino.svg", tone: "ready", count: "confirmed", empty: "No one has confirmed yet.", people: people.filter(p => p.takes_part && !p.pending) },
     { id: "naughty", title: "Naughty’s List", art: "roster-coal-sack.svg", tone: "waiting", count: "unconfirmed", empty: "Everyone on the list has confirmed!", people: people.filter(p => p.takes_part && p.pending) },
   ];
   const sittingOut = people.filter(p => !p.takes_part);
