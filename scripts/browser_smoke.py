@@ -209,7 +209,7 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Mock invited exchange", exact=True)).to_be_visible()
     expect(page.locator("#santa-list-title")).to_be_visible()
     expect(page.locator("#naughty-list-title")).to_be_visible()
-    for title, asset in [("santa-list-title", "roster-santa-portrait.svg"), ("naughty-list-title", "roster-coal-sack.svg")]:
+    for title, asset in [("santa-list-title", "roster-santa-latino.svg"), ("naughty-list-title", "roster-coal-sack.svg")]:
         emblem = page.locator("#" + title + " img.santa-roster__art")
         expect(emblem).to_have_attribute("src", "/img/" + asset)
         expect(emblem).to_have_js_property("naturalWidth", 144)
