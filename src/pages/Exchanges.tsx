@@ -1,17 +1,33 @@
+import { useState } from "react";
+import { Link } from "../lib/router";
+import { Icon } from "../components/Icon";
+import { listPendingInvites, forgetPendingInvite } from "../lib/pendingInvites";
 import { GroupList, GroupsHeader } from "../components/GroupList";
 import { Shell } from "../components/Shell";
 import { OpenLink } from "../components/OpenLink";
 
 export function Exchanges() {
+  const [invites, setInvites] = useState(listPendingInvites);
   return (
     <Shell>
       <div className="page-head">
         <GroupsHeader title="My exchanges" as="h1" />
         <p className="muted page-head__note">
-          Exchanges opened in this visit and any linked to your signed-in email. To return as a guest, open or paste your private link below.
+          Invitations you open stay here during this browser session. Joined exchanges and exchanges linked to your signed-in email appear here too.
         </p>
       </div>
-      <GroupList />
+      {invites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">
+        <h2 className="subhead" id="pending-invites-title">Pending invitations</h2>
+        <div className="x-list">{invites.map(invite => <div key={invite.code} className="section-stack">
+          <Link href={`/join/${invite.code}`} className="x-card pending-invite-card">
+            <span className="x-card__thumb x-card__thumb--empty"><Icon name="gift" size={22}/></span>
+            <div className="x-card__body"><h3 className="x-card__title">{invite.name}</h3><p className="x-card__meta">{invite.confirmed ? "Check your email for your private link" : "Open your invitation to join"}</p><span className={`pill pill--${invite.confirmed ? "ready" : "waiting"}`}>{invite.confirmed ? "Confirmed" : "Unconfirmed"}</span></div>
+            <Icon name="chevronRight" size={20} className="x-card__chev"/>
+          </Link>
+          <button type="button" className="btn btn--small btn--outline" aria-label={`Dismiss invitation to ${invite.name}`} onClick={() => { forgetPendingInvite(invite.code); setInvites(listPendingInvites()); }}>Dismiss invitation</button>
+        </div>)}</div>
+      </section>}
+      <GroupList hideEmpty={invites.length > 0} />
       <OpenLink label="Have a link? Paste it" />
     </Shell>
   );

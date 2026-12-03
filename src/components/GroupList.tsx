@@ -22,10 +22,11 @@ export function GroupsHeader({ title, as: Tag = "h2" }: { title: string; as?: "h
   );
 }
 
-export function GroupList({ limit }: { limit?: number }) {
+export function GroupList({ limit, hideEmpty = false }: { limit?: number; hideEmpty?: boolean }) {
   const { groups } = useGroups();
   if (groups === null) return <p className="muted loading">Loading your exchanges…</p>;
   if (groups.length === 0) {
+    if (hideEmpty) return null;
     return (
       <div className="empty-card festive-empty">
         <div className="festive-invite__art" aria-hidden="true"><Icon name="sparkle" size={23} /><Flor /><Icon name="sparkle" size={23} /></div>

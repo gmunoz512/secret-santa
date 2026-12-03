@@ -1,95 +1,144 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ContactField } from "../components/ContactField";
+import { forgetPendingInvite, listPendingInvites, rememberPendingInvite } from "../lib/pendingInvites";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
 import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";
+import { Initial, Sheet } from "../components/flow";
+import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
-import { navigate } from "../lib/router";
+import { Link, navigate } from "../lib/router";
 import { getDisplayName, markOnboarded, remember, setDisplayName } from "../lib/saved";
 import type { Invite } from "../lib/types";
 import { NotFound } from "./NotFound";
 
-/** Invite link: no account needed, just a name. */
+/** Merely reading a general invitation never claims a participant. */
 export function Join({ code }: { code: string }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
-  const [contact, setContact] = useState(emptyContact);
+  const [email, setEmail] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [yes, setYes] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [confirmed, setConfirmed] = useState(() => listPendingInvites().some(row => row.code === code && row.confirmed));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     api.getInvite(code).then(
       (i) => {
+        if (!active) return;
         if (!i) {
+          forgetPendingInvite(code);
           setLoadError("This invite link isn't valid. Check you copied all of it, or ask the organizer to send it again.");
           return;
         }
+        rememberPendingInvite(code, i.name);
         setInvite(i);
         document.title = `Join ${i.name} | Santaclo`;
       },
-      (e) => setLoadError((e as Error).message),
+      (e) => { if (active) setLoadError((e as Error).message); },
     );
+    return () => { active = false; };
   }, [code]);
 
   if (loadError) return <NotFound message={loadError} />;
   if (!invite) return <EntryLoading label="Opening invite…" />;
 
+  const closed = invite.status !== "open";
+  const roster = invite.roster ?? [];
+  const santa = roster.filter(person => person.confirmed);
+  const naughty = roster.filter(person => !person.confirmed);
+  const resetDialog = () => { if (!busy) { setSelected(null); setYes(false); setEmail(""); setError(""); } };
+  const choose = (nickname: string) => { setSelected(nickname); setYes(false); setEmail(""); setError(""); setAdding(false); };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const c = checkContact(contact, true);
-    if (!c.ok) {
-      setError(c.error);
-      return;
-    }
+    if (busy || closed || confirmed) return;
+    const c = checkContact({ ...emptyContact("email"), text: email }, true);
+    if (!c.ok || !c.contact) { setError(c.ok ? "Enter your email." : c.error); return; }
+    const joiningName = selected ?? name.trim();
+    if (!joiningName) { setError("Enter your name."); return; }
     setBusy(true);
     setError("");
     try {
-      const { token } = await api.join(code, name, c.contact);
-      remember({ token, name: invite.name, me: name.trim() });
-      markOnboarded();
-      if (!localStorage.getItem("santaclaude:name")) setDisplayName(name);
-      navigate(`/p/${token}?welcome=joined`, { replace: true });
+      if (selected) {
+        const result = await api.confirmInvitedName(code, selected, c.contact.value);
+        if (!result.confirmed) throw new Error("Could not confirm your spot. Try again.");
+        rememberPendingInvite(code, invite.name, true);
+        setConfirmed(true);
+        setInvite(current => current ? { ...current, roster: (current.roster ?? []).map(person => person.name === selected ? { ...person, confirmed: true } : person) } : current);
+        setSelected(null);
+        setYes(false);
+        setEmail("");
+        void api.getInvite(code).then(latest => { if (latest) setInvite(latest); }).catch(() => {});
+      } else {
+        const { token } = await api.join(code, joiningName, c.contact);
+        remember({ token, name: invite.name, me: joiningName });
+        forgetPendingInvite(code);
+        markOnboarded();
+        if (!localStorage.getItem("santaclaude:name")) setDisplayName(joiningName);
+        navigate(`/p/${token}?welcome=joined`, { replace: true });
+      }
     } catch (err) {
       setError((err as Error).message);
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   };
-
-  const closed = invite.status !== "open";
 
   return (
     <Shell>
       <div className="join-page">
         <InviteHead e={invite} people={invite.people.length} />
         <div className="join-page__side">
-          {invite.people.length > 0 && (
-            <section className="panel">
-              <h2 className="subhead">Already in</h2>
-              <p className="muted">{invite.people.join(", ")}</p>
+          {invite.roster ? <>
+            <section className="panel santa-roster" aria-labelledby="santa-list-title">
+              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title">🎅 Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
+              {santa.length ? <ul className="santa-roster__rows">{santa.map(person => <li key={person.name} className="santa-roster__row"><Initial name={person.name}/><span>{person.name}</span><Icon name="check" size={18}/></li>)}</ul> : <p className="muted">No one has confirmed yet.</p>}
             </section>
-          )}
-          {closed ? (
-            <section className="panel">
-              <h2 className="subhead">Names are already drawn</h2>
-              <p className="muted">This exchange is closed to new people. Ask {invite.organizer_name ?? "the organizer"} to reset the draw if you should be in it.</p>
+            <section className="panel santa-roster" aria-labelledby="naughty-list-title">
+              <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title">😈 Naughty’s List</h2><span className="pill pill--waiting">{naughty.length} unconfirmed</span></div>
+              {naughty.length ? <>
+                {!closed && !confirmed && <p className="muted small">Tap your name to confirm you're joining.</p>}
+                <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
+              </> : <p className="muted">Everyone on the list has confirmed!</p>}
             </section>
+          </> : <section className="panel"><h2 className="subhead">Guest list</h2><p className="muted">Confirmation status is temporarily unavailable. Refresh to try again.</p></section>}
+          {confirmed ? <section className="panel form-stack" role="status">
+            <h2 className="subhead">You're confirmed!</h2>
+            <p className="muted">Your spot is confirmed. Check your email for your private exchange link, including your spam folder. Only your private link opens your personal exchange page.</p>
+            <Link href="/exchanges" className="btn btn--green btn--pill btn--block">My exchanges</Link>
+          </section> : closed ? (
+            <section className="panel"><h2 className="subhead">Names are already drawn</h2><p className="muted">This exchange is closed to new people. Ask {invite.organizer_name ?? "the organizer"} if you should be in it.</p></section>
           ) : (
-            <form className="panel form-stack" onSubmit={submit}>
-              <h2 className="subhead">Join in</h2>
-              <p className="muted">No account or password. You'll get a private page that shows who you drew, and we'll send you the link so only you see it.</p>
-              <Field label="Your name" required maxLength={60} autoComplete="name" hint="Use the name everyone knows you by." value={name} onChange={(e) => setName(e.target.value)} />
-              <ContactField value={contact} onChange={(d) => { setContact(d); setError(""); }} />
-              <ErrorNote>{error}</ErrorNote>
-              <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>
-                {busy ? "Joining…" : "Join exchange"}
-              </button>
-            </form>
+            <section className="panel form-stack">
+              <h2 className="subhead">Not on the list?</h2>
+              {!adding ? <button type="button" className="btn btn--outline btn--pill btn--block" onClick={() => { setAdding(true); setEmail(""); setError(""); }}>Join as a new guest</button> : <form className="form-stack" onSubmit={submit}>
+                <Field label="Your name" required maxLength={60} autoComplete="name" value={name} onChange={e => setName(e.target.value)}/>
+                <Field label="Your email" type="email" required maxLength={200} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/>
+                <ErrorNote>{error}</ErrorNote>
+                <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>{busy ? "Joining…" : "Join exchange"}</button>
+              </form>}
+            </section>
           )}
         </div>
       </div>
+      <Sheet open={selected !== null} onClose={resetDialog} title="Confirm participation?">
+        <div className="form-stack">
+          <p className="muted">Are you <strong>{selected}</strong>?</p>
+          {!yes ? <div className="santa-confirm-actions">
+            <button type="button" className="btn btn--outline btn--pill" onClick={resetDialog}>No</button>
+            <button type="button" className="btn btn--green btn--pill" onClick={() => setYes(true)}>Yes, that's me</button>
+          </div> : <form className="form-stack" onSubmit={submit}>
+            <Field label="Your email" type="email" required maxLength={200} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }}/>
+            <p className="muted small">We'll email your private link to this address. If the organizer saved an email for you, use that email. <Link href="/privacy">Privacy &amp; data use</Link>.</p>
+            <ErrorNote>{error}</ErrorNote>
+            <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>{busy ? "Confirming…" : "Confirm participation"}</button>
+          </form>}
+        </div>
+      </Sheet>
     </Shell>
   );
 }

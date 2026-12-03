@@ -66,7 +66,7 @@ function Routes() {
   if (path === "/signin") return <SignIn />;
   if (wizard) return <Wizard step={wizard[1]} />;
   if (ready) return <Ready key={ready[1]} token={ready[1]} />;
-  if (join) return <Join code={join[1]} />;
+  if (join) return <Join key={join[1]} code={join[1]} />;
   if (claim) return <Claim code={claim[1]} />;
   if (person) {
     // ?tab= links from the first version map onto the new sections.

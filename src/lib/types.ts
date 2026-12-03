@@ -74,7 +74,7 @@ export type MyView = {
   santa: { thread: Message[] } | null;
 };
 
-export type Invite = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { people: string[] };
+export type Invite = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & { people: string[]; roster?: { name: string; confirmed: boolean }[] };
 
 export type Claim = Omit<ExchangeInfo, "invite_code" | "drawn_at" | "draw_at" | "draw_error"> & {
   person_name: string;
