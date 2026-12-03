@@ -154,7 +154,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CCY6VG8Z",
     "name": "HM311 humidifier",
     "brand": "Dreo",
-    "price": 33.99,
+    "price": 41.99,
     "categories": [
       "home"
     ],
