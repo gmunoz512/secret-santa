@@ -95,11 +95,11 @@ export function Join({ code }: { code: string }) {
         <div className="join-page__side">
           {invite.roster ? <>
             <section className="panel santa-roster" aria-labelledby="santa-list-title">
-              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title">🎅 Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
+              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src="/img/roster-santa.webp" alt="" width={44} height={44}/>Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
               {santa.length ? <ul className="santa-roster__rows">{santa.map(person => <li key={person.name} className="santa-roster__row"><Initial name={person.name}/><span>{person.name}</span><Icon name="check" size={18}/></li>)}</ul> : <p className="muted">No one has confirmed yet.</p>}
             </section>
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
-              <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title">😈 Naughty’s List</h2><span className="pill pill--waiting">{naughty.length} unconfirmed</span></div>
+              <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src="/img/roster-coal.webp" alt="" width={44} height={44}/>Naughty’s List</h2><span className="pill pill--waiting">{naughty.length} unconfirmed</span></div>
               {naughty.length ? <>
                 {!closed && !confirmed && <p className="muted small">Tap your name to confirm you're joining.</p>}
                 <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
