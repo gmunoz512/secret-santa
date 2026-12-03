@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage, RecommendationCard } from "../components/gifts";
+import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage } from "../components/gifts";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
@@ -7,7 +7,6 @@ import { AFFILIATE_REL, amazonUrl, approxPrice } from "../lib/gifts/amazon";
 import { isFiltered, type GiftQuery } from "../lib/gifts/filter";
 import { getProductSource, loadProductSource } from "../lib/gifts/productSource";
 import { Link } from "../lib/router";
-import { searchRecommendationGroups } from "../lib/gifts/recommended";
 
 const isCategory = (v: string | null): v is CategoryId => CATEGORIES.some((c) => c.id === v);
 const isTier = (v: string | null): v is TierId => GUIDES.some((g) => g.id === v);
@@ -55,9 +54,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   const resultsRef = useRef<HTMLElement>(null);
   const featured = useMemo(() => wishOfTheWeek(), []);
   const filtered = isFiltered(q);
-  const recommendations = useMemo(() => q.category || q.brand ? [] : searchRecommendationGroups(q.text ?? "", q.tier), [q]);
-  const ideas = recommendations.flatMap(group => group.items.map(item => ({ item, tier: group.tier, group: group.title })));
-  const count = (results?.length ?? 0) + ideas.length;
+  const count = results?.length ?? 0;
 
   useEffect(() => {
     let live = true;
@@ -183,7 +180,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             <span className="muted gg-count" aria-live="polite">{results ? `${count} gift${count === 1 ? "" : "s"}` : ""}</span>
             {filtered && <button type="button" className="link-btn gg-clear" onClick={clear}>Clear filters</button>}
           </div>
-          {results && results.length === 0 && recommendations.length === 0 && (
+          {results && results.length === 0 && (
             <div className="empty-card gg-empty">
               <span className="group-card__icon"><Icon name="search" size={22} /></span>
               <div>
@@ -193,11 +190,9 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
               <button type="button" className="btn btn--outline btn--pill" onClick={clear}>Show all gifts</button>
             </div>
           )}
-          {ideas.length > 0 && <p className="muted gg-results__note">Recommended gift ideas are included below. Their budget is a shopping range, not a verified product price.</p>}
           {results && count > 0 && (
             <ul className="gg-grid">
               {results.map((p) => <ProductCard key={p.asin} product={p} />)}
-              {ideas.map(({ item, tier, group }) => <RecommendationCard key={`${tier}-${item.query}`} item={item} tier={tier} group={group} />)}
             </ul>
           )}
         </section>

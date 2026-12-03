@@ -1,3 +1,5 @@
+import { VERIFIED_RECOMMENDATIONS } from "./verifiedRecommendations";
+
 // The hand-picked Amazon gift catalog behind the Gift Guide (/gifts).
 //
 // Every product is a real Amazon.com listing, checked by ASIN on 30 Nov 2026.
@@ -129,6 +131,7 @@ export const PRODUCTS: Product[] = [
   { asin: "B015OBXFMO", name: "LINDOR assorted chocolate truffles (21.2 oz)", brand: "Lindt", price: 22, categories: ["treats", "stocking"], keywords: "chocolate candy sweets" },
   { asin: "B06WVJG2SR", name: "Premium assorted chocolate squares (4.85 oz)", brand: "Ghirardelli", price: 8, categories: ["treats", "stocking"], keywords: "chocolate candy sweets" },
   { asin: "B0091JKW4A", name: "Amazon.com gift card in a holiday gift box", brand: "Amazon", price: null, categories: ["treats"], keywords: "gift card voucher any amount" },
+  ...VERIFIED_RECOMMENDATIONS,
 ];
 
 /** Products that take turns as Wish of the Week (one per ISO week). */

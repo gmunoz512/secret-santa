@@ -49,7 +49,8 @@ describe("product images", () => {
   });
   it("uses the brand photo only where the catalog sets one", () => {
     const withBrand = PRODUCTS.filter((p) => p.brandImage);
-    expect(withBrand.map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    expect(withBrand.length).toBeGreaterThanOrEqual(5);
     for (const p of withBrand) {
       expect(productImages(p)).toEqual([p.brandImage]);
       expect(p.brandImage).toMatch(/^https:\/\//);
@@ -62,9 +63,9 @@ describe("product images", () => {
 });
 
 describe("catalog", () => {
-  it("has 40-60 real-looking, unique products", () => {
+  it("has unique ASIN-based products", () => {
     expect(PRODUCTS.length).toBeGreaterThanOrEqual(40);
-    expect(PRODUCTS.length).toBeLessThanOrEqual(60);
+    
     const asins = PRODUCTS.map((p) => p.asin);
     expect(new Set(asins).size).toBe(asins.length);
     for (const p of PRODUCTS) {
@@ -228,4 +229,22 @@ describe("generic gift search", () => {
     expect(searchRecommendationGroups("zzzxxyy")).toEqual([]);
     expect(searchRecommendationGroups("")).toEqual([]);
   });
+});
+
+// Batch 1 is intentionally a draft; the final catalog must have at least 50 products per tier.
+import { VERIFIED_RECOMMENDATIONS } from "../src/lib/gifts/verifiedRecommendations";
+it("uses individual ASINs, observed prices and actual-product image sources for the new listings", () => {
+  expect(VERIFIED_RECOMMENDATIONS.length).toBe(154);
+  for (const p of VERIFIED_RECOMMENDATIONS) {
+    expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(1);
+    expect(p.price).toBeGreaterThan(0);
+    expect(productImages(p)).toContain(p.brandImage ?? amazonCdnImage(p.asin));
+    expect(amazonUrl(p.asin)).toContain(p.asin);
+  }
+});
+
+it("has at least 50 individually listed products in every budget tier", () => {
+  for (const tier of ["under25", "25to50", "50to100", "over100"] as const) {
+    expect(PRODUCTS.filter(p => tierOf(p.price) === tier).length, tier).toBeGreaterThanOrEqual(50);
+  }
 });
