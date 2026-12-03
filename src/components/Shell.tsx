@@ -4,7 +4,7 @@ import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { daysUntil } from "../lib/format";
 import { upcomingLabel } from "../lib/engagement";
-import { isRevealed, getDisplayName, initials } from "../lib/saved";
+import { isRevealed, getDisplayName } from "../lib/saved";
 import { GiftLineArt } from "./Art";
 import { Flor } from "./Flor";
 import { AccountMode } from "./AccountMode";
@@ -88,7 +88,7 @@ function Avatar() {
   // Signed out, the device's saved name is not an identity: generic icon, no name.
   const name = email ? getDisplayName() : "";
   const accountEmail = email ?? pendingEmail?.email;
-  const ini = accountEmail ? initials(name) || accountEmail.slice(0, 2).toUpperCase() : "";
+  const ini = accountEmail ? Array.from(name.trim() || accountEmail)[0]?.toUpperCase() ?? "" : "";
   return (
     <Popover
       label="Your menu"
