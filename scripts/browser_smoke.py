@@ -82,7 +82,7 @@ def run(browser, label, size):
                 if state["hold_view"]:
                     state["pending"].append((route, headers))
                     return
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}], "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}] + ([{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": not state.get("roster_confirmed", False)}] if state.get("test_roster") else []), "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
@@ -378,6 +378,18 @@ def run(browser, label, size):
     expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("0 unconfirmed")
     expect(page.locator("#manage-santa-list-title img")).to_have_js_property("naturalWidth", 76)
     expect(page.locator("#manage-naughty-list-title img")).to_have_js_property("naturalWidth", 76)
+    state["test_roster"] = True
+    page.reload()
+    expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("Pending Guest")
+    expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("1 unconfirmed")
+    expect(page.get_by_role("region", name="Naughty’s List").get_by_role("button", name="Remove Pending Guest")).to_be_visible()
+    state["roster_confirmed"] = True
+    page.reload()
+    expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("Pending Guest")
+    expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("2 confirmed")
+    expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("0 unconfirmed")
+    state["test_roster"] = False
+    page.reload()
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
