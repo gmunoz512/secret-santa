@@ -948,3 +948,31 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
   .desktop-entry__rule svg { width: 18px; height: 18px; }
   .desktop-entry__motifs svg { width: 23px; height: 23px; }
 }
+
+/* Approved Exchanges-tab confirmation cards; compact Home cards stay unchanged. */
+.x-list--rosters { align-items: start; }
+.exchange-roster-card { min-width: 0; padding: 12px; display: grid; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--pill-shadow); }
+.exchange-roster-card .x-card--roster-header { border: 0; box-shadow: none; background: transparent; padding: 4px 0 6px; gap: 10px; }
+.exchange-roster-card .x-card__title { font-size: 1.35rem; }
+.exchange-roster-card .x-card__thumb { width: 72px; height: 72px; }
+.exchange-roster-card .x-card__role { color: #94621d; border: 1px solid #bc914f; border-radius: 999px; padding: 3px 9px; }
+.exchange-roster__open { font-size: .82rem; font-weight: 650; color: var(--red); white-space: nowrap; }
+.exchange-roster { display: grid; gap: 12px; min-width: 0; }
+.exchange-roster__panel { border: 1px solid #c6ccb8; border-radius: 15px; overflow: hidden; min-width: 0; background: #f9f7ef; }
+.exchange-roster__panel--naughty { border-color: #e2c4b9; background: #fff7ef; }
+.exchange-roster__head { display: flex; align-items: center; gap: 8px; padding: 10px; background: #e9eddf; }
+.exchange-roster__panel--naughty .exchange-roster__head { background: #fae9df; }
+.exchange-roster__head img { flex: none; width: 54px; height: 54px; object-fit: contain; }
+.exchange-roster__titles { flex: 1; min-width: 0; }
+.exchange-roster__titles h4 { font: 600 1.15rem/1.15 var(--font-display); color: var(--green); margin: 0; }
+.exchange-roster__titles p { color: var(--muted); font-size: .76rem; line-height: 1.2; margin: 3px 0 0; }
+.exchange-roster__count { flex: none; border-radius: 999px; padding: 5px 8px; color: white; background: #245b36; font-size: .74rem; font-weight: 650; white-space: nowrap; }
+.exchange-roster__panel--naughty .exchange-roster__count { background: var(--red); }
+.exchange-roster__rows { list-style: none; padding: 0 12px; margin: 0; }
+.exchange-roster__row { display: flex; align-items: center; gap: 10px; min-height: 49px; padding: 7px 0; }
+.exchange-roster__row + .exchange-roster__row { border-top: 1px solid var(--line); }
+.exchange-roster__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.exchange-roster__status { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #276639; color: white; flex: none; }
+.exchange-roster__panel--naughty .exchange-roster__status { color: var(--muted); background: transparent; }
+.exchange-roster__empty { padding: 12px; margin: 0; font-size: .85rem; }
+@media (max-width: 520px) { .exchange-roster__open { display: none; } .exchange-roster__head img { width: 43px; height: 43px; } .exchange-roster__head { gap: 6px; padding: 8px; } .exchange-roster__count { padding: 5px 6px; font-size: .68rem; } .exchange-roster__titles h4 { font-size: 1.05rem; } }
