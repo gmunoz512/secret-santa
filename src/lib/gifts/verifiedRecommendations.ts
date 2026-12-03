@@ -57,7 +57,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her",
       "stocking"
     ],
-    "keywords": "travel organizer makeup cosmetics toiletries puffy"
+    "keywords": "travel organizer makeup cosmetics toiletries puffy",
+    "brandImage": "https://cdn.shopify.com/s/files/1/1990/3257/files/Crush_Toiletry_Bag_Destination_Organization.webp?v=1767173005"
   },
   {
     "asin": "B000CO89T8",

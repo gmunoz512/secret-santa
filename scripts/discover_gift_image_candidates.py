@@ -34,7 +34,7 @@ for asin,page in PAGES.items():
     try:
         endpoint = page.split("?")[0] + ".js"
         product = json.loads(fetch(endpoint))
-        variants = [{"title":v.get("title"),"sku":v.get("sku"),"image":v.get("featured_image")} for v in product.get("variants",[]) if (asin == "B0CKYYDHLS" and "black" in v.get("title","").lower()) or (asin == "B0C4GYJ4XK" and "cream" in v.get("title","").lower() and "queen" in v.get("title","").lower())]
+        variants = [{"title":v.get("title"),"sku":v.get("sku"),"image":v.get("featured_image")} for v in product.get("variants",[]) if (asin == "B0CKYYDHLS" and "black" in v.get("title","").lower()) or (asin == "B0C4GYJ4XK" and any(color in v.get("title","").lower() for color in ("cream", "ivory")) and "queen" in v.get("title","").lower())]
         print("VARIANT CANDIDATES", json.dumps({"title":product.get("title"),"featured_image":product.get("featured_image"),"variants":variants}, ensure_ascii=False), flush=True)
     except Exception as e:
         print("VARIANT DATA UNAVAILABLE", str(e), flush=True)
