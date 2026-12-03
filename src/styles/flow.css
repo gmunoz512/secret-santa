@@ -984,3 +984,16 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .santa-roster__head .santa-roster__art { width: 68px; height: 62px; object-fit: contain; background: transparent; border-radius: 0; }
 @media (max-width: 520px) { .exchange-roster__head { gap: 7px; padding: 8px; } .exchange-roster__head img { width: clamp(58px, 18vw, 76px); height: auto; aspect-ratio: 144 / 126; } .exchange-roster__titles p { font-size: .8rem; } .exchange-roster__count { font-size: .68rem; padding: 5px 6px; } }
 @media (max-width: 350px) { .exchange-roster__head { display: grid; grid-template-columns: 58px minmax(0,1fr); } .exchange-roster__head img { grid-row: span 2; } .exchange-roster__count { justify-self: start; } }
+
+/* Showcase the approved flag-hat illustration without crowding the roster title. */
+.exchange-roster__panel--santa .exchange-roster__head img {
+  width: 108px; height: auto; aspect-ratio: 144 / 132;
+}
+@media (max-width: 520px) {
+  .exchange-roster__panel--santa .exchange-roster__head img {
+    width: clamp(66px, 23vw, 96px);
+  }
+}
+@media (max-width: 350px) {
+  .exchange-roster__panel--santa .exchange-roster__head img { width: 58px; }
+}
