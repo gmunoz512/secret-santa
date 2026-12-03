@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EntryArtwork, useEntryTheme, useWideEntry } from "../components/EntryArtwork";
+import { DesktopEntryHeader, EntryArtwork, useEntryTheme, useWideEntry } from "../components/EntryArtwork";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/flow";
 import { LostLinkForm } from "../components/LostLink";
@@ -23,7 +23,7 @@ export function Splash() {
   }, []);
   const exact = !wide && !signedIn && !artFailed;
   return (
-    <main className={`entry-screen entry-screen--welcome${exact ? " entry-screen--exact" : ""}`}>
+    <main className={`entry-screen entry-screen--welcome${exact ? " entry-screen--exact" : wide ? " desktop-entry" : ""}`}>
       {exact ? (
         <div className="welcome-reference">
           <h1 className="welcome-reference__art"><img src="/img/welcome-exact.webp" width={780} height={1170} alt="Santacló. Secret Santa" fetchPriority="high" onError={() => setArtFailed(true)} /></h1>
@@ -37,9 +37,11 @@ export function Splash() {
             <em className="welcome-reference__lost-joke">Po te jodite</em>
           </div>
         </div>
-      ) : <div className="entry-screen__frame">
-        <EntryArtwork variant="welcome" />
-        <div className="entry-screen__body">
+      ) : <div className={`entry-screen__frame${wide ? " desktop-entry__frame" : ""}`}>
+        {wide && <DesktopEntryHeader />}
+        {wide ? <div className="desktop-entry__art desktop-entry__art--welcome"><EntryArtwork variant="welcome" /><img className="entry-screen__gifts" src="/img/welcome-gifts.webp" alt="" width={780} height={270} /></div> : <EntryArtwork variant="welcome" />}
+        <div className={`entry-screen__body${wide ? " desktop-entry__body" : ""}`}>
+          {wide && <><h2 className="desktop-entry__headline">Make Your Holiday<br />Exchange <em>Magical</em></h2><div className="desktop-entry__rule" aria-hidden="true"><Icon name="sparkle" size={24} /></div></>}
           <p className="entry-screen__tagline">Plan an exchange, draw names,<br className="entry-screen__break" /> and share wishlists with your group.</p>
           <div className="splash__actions entry-screen__actions">
             {/* Public entry always requires an explicit choice. */}
@@ -54,7 +56,7 @@ export function Splash() {
             </div>
           </div>
         </div>
-        <img className="entry-screen__gifts" src="/img/welcome-gifts.webp" alt="" width={780} height={270} />
+        {!wide && <img className="entry-screen__gifts" src="/img/welcome-gifts.webp" alt="" width={780} height={270} />}
       </div>}
       <Sheet open={pasting} onClose={() => setPasting(false)} title="Open a link">
         <OpenLink label="Paste an invite, personal invite or your private link" id="splash-open-link" autoFocus />

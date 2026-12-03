@@ -144,6 +144,8 @@ def run(browser, label, size):
     else:
         page.wait_for_function("() => [...document.querySelectorAll('.entry-screen__frame img')].every(img => img.naturalWidth > 0)")
         expect(page.locator(".welcome-reference")).to_have_count(0)
+        expect(page.get_by_role("heading", name="Make Your Holiday Exchange Magical")).to_be_visible()
+        expect(page.locator(".desktop-entry__art--welcome")).to_be_visible()
         for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
             page.set_viewport_size({"width": width, "height": height})
             entry_fits()
@@ -313,6 +315,8 @@ def run(browser, label, size):
     expect(page.get_by_role("progressbar", name="Opening your exchange…")).to_be_visible()
     expect(page.get_by_role("heading", name="Exchange progress")).to_have_count(0)
     if size["width"] >= 960:
+        expect(page.get_by_role("heading", name="Getting your exchange ready…")).to_be_visible()
+        expect(page.locator(".desktop-entry__art--loading img")).to_have_js_property("complete", True)
         for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
             page.set_viewport_size({"width": width, "height": height})
             entry_fits()
