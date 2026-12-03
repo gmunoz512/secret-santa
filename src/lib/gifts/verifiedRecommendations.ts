@@ -1613,35 +1613,76 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "tablet computer streaming reading"
   },
   {
-    "asin": "B0FVF2SJNP",
-    "name": "Conical burr coffee grinder, stainless steel",
-    "brand": "UDW Home",
-    "price": 39.99,
+    "asin": "B0BQZBMXD4",
+    "brand": "Twelve South",
+    "name": "AirFly SE Bluetooth audio transmitter, white",
+    "price": 33.83,
     "categories": [
-      "home"
+      "tech"
     ],
-    "keywords": "coffee grinder kitchen espresso pour over"
+    "keywords": "travel headphones airplane bluetooth adapter"
   },
   {
-    "asin": "B0H2YDGV52",
-    "name": "Carbon fiber pickleball paddles, 16 mm",
-    "brand": "Leqqu",
-    "price": 35.99,
+    "asin": "B0H4X1SBC7",
+    "brand": "HydroJug",
+    "name": "Traveler 40 oz insulated tumbler, Berry Pop",
+    "price": 26.99,
     "categories": [
-      "him",
-      "her"
-    ],
-    "keywords": "pickleball paddle sports fitness outdoor"
-  },
-  {
-    "asin": "B0FR4BFG7Q",
-    "name": "3.7 V mini electric screwdriver, 57-in-1 magnetic set",
-    "brand": "SUFICY",
-    "price": 39.99,
-    "categories": [
-      "him",
+      "her",
       "home"
     ],
-    "keywords": "tools screwdriver repair electronics diy"
+    "keywords": "water bottle drinkware straw"
+  },
+  {
+    "asin": "B0BQPNMXQV",
+    "brand": "JBL",
+    "name": "Vibe Beam wireless earbuds, black",
+    "price": 29.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones bluetooth music"
+  },
+  {
+    "asin": "B0FKBDT8FR",
+    "brand": "Kodak",
+    "name": "Charmera keychain digital camera blind box",
+    "price": 34.99,
+    "categories": [
+      "tech",
+      "kids"
+    ],
+    "keywords": "mini camera photography retro"
+  },
+  {
+    "asin": "B0C6DXY5KC",
+    "brand": "Dylanto",
+    "name": "Kids instant-print digital camera, pink",
+    "price": 39.99,
+    "categories": [
+      "kids",
+      "tech"
+    ],
+    "keywords": "camera photos instant print toy"
+  },
+  {
+    "asin": "B0DJGDC3BD",
+    "brand": "Amazon Fire TV",
+    "name": "Fire TV Stick HD with Alexa Voice Remote",
+    "price": 39.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "streaming tv movies"
+  },
+  {
+    "asin": "B0C1QNRGHC",
+    "brand": "JBL",
+    "name": "Tune Flex noise-cancelling earbuds, black",
+    "price": 39.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "wireless headphones music noise cancelling"
   }
 ];
