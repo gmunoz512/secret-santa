@@ -119,7 +119,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B00HFQQ0VU",
     "name": "Aquarius WP-660 water flosser",
     "brand": "Waterpik",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "home",
       "her",
@@ -1611,5 +1611,37 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "tablet computer streaming reading"
+  },
+  {
+    "asin": "B0FVF2SJNP",
+    "name": "Conical burr coffee grinder, stainless steel",
+    "brand": "UDW Home",
+    "price": 39.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee grinder kitchen espresso pour over"
+  },
+  {
+    "asin": "B0H2YDGV52",
+    "name": "Carbon fiber pickleball paddles, 16 mm",
+    "brand": "Leqqu",
+    "price": 35.99,
+    "categories": [
+      "him",
+      "her"
+    ],
+    "keywords": "pickleball paddle sports fitness outdoor"
+  },
+  {
+    "asin": "B0FR4BFG7Q",
+    "name": "3.7 V mini electric screwdriver, 57-in-1 magnetic set",
+    "brand": "SUFICY",
+    "price": 39.99,
+    "categories": [
+      "him",
+      "home"
+    ],
+    "keywords": "tools screwdriver repair electronics diy"
   }
 ];
