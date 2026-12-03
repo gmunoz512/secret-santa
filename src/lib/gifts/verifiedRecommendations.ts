@@ -57,17 +57,19 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her",
       "stocking"
     ],
-    "keywords": "travel organizer makeup cosmetics toiletries puffy"
+    "keywords": "travel organizer makeup cosmetics toiletries puffy",
+    "brandImage": "https://cdn.shopify.com/s/files/1/1990/3257/files/Crush_Toiletry_Bag_Destination_Organization.webp?v=1767173005"
   },
   {
-    "asin": "B0CC8DS2S5",
-    "name": "Coffee mug warmer",
-    "brand": "KitchekShop",
-    "price": 22,
+    "asin": "B000CO89T8",
+    "name": "17W coffee mug warmer, black",
+    "brand": "Mr. Coffee",
+    "price": 20.95,
     "categories": [
       "home"
     ],
-    "keywords": "desk home kitchenware coffee warmer"
+    "keywords": "desk home kitchenware coffee warmer",
+    "brandImage": "https://s7d1.scene7.com/is/image/NewellBrands/mwblk-2?hei=400&wid=400"
   },
   {
     "asin": "B0B9HPYZJH",
@@ -654,7 +656,9 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "home"
     ],
-    "keywords": "electric heated blanket bed comfort"
+    "keywords": "electric heated blanket bed comfort",
+    "brandImage": "https://bedsurehome.com/cdn/shop/files/8img3_a3b53179-f108-4742-934f-3839c595e5b1.jpg?v=1767953241&width=1946",
+    "pitch": "Manufacturer photo shows the blanket style; size and controller appearance may vary."
   },
   {
     "asin": "B0HFSXPSFV",

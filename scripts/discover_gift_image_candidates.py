@@ -8,9 +8,8 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 PAGES = {
-    "B0DSZKKJTK": "https://www.anker.com/eu-en/products/a110m-anker-zolo-power-bank-20k-45w-built-in-cables",
-    "B083X648R2": "https://www.bagsmart.com/products/the-space-saver-hanging-toiletry-bag",
-    "B0BZR6YBHK": "https://bedsurehome.com/collections/heated-blankets/products/ribbed-flannel-heated-blanket?variant=40873183248486",
+    "B0CKYYDHLS": "https://www.bagsmart.com/products/crush-toiletry-bag?variant=40608259801170",
+    "B0C4GYJ4XK": "https://bedsurehome.com/products/solid-flannel-heated-blanket",
 }
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html,application/json"})
@@ -35,7 +34,7 @@ for asin,page in PAGES.items():
     try:
         endpoint = page.split("?")[0] + ".js"
         product = json.loads(fetch(endpoint))
-        variants = [{"title":v.get("title"),"sku":v.get("sku"),"image":v.get("featured_image")} for v in product.get("variants",[])]
+        variants = [{"title":v.get("title"),"sku":v.get("sku"),"image":v.get("featured_image")} for v in product.get("variants",[]) if (asin == "B0CKYYDHLS" and "black" in v.get("title","").lower()) or (asin == "B0C4GYJ4XK" and any(color in v.get("title","").lower() for color in ("cream", "ivory")) and "queen" in v.get("title","").lower())]
         print("VARIANT CANDIDATES", json.dumps({"title":product.get("title"),"featured_image":product.get("featured_image"),"variants":variants}, ensure_ascii=False), flush=True)
     except Exception as e:
         print("VARIANT DATA UNAVAILABLE", str(e), flush=True)
