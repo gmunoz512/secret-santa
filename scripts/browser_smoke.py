@@ -47,7 +47,7 @@ def run(browser, label, size):
             if fn == "get_invite":
                 if route.request.post_data_json["p_code"] != INVITE:
                     return route.fulfill(headers=headers, body="null", content_type="application/json")
-                return route.fulfill(headers=headers, json={**VIEW["exchange"], "name": "Mock invited exchange", "people": ["Test Guest", "Nickname"], "roster": [{"name": "Test Guest", "confirmed": True}, {"name": "Nickname", "confirmed": state.get("invite_confirmed", False)}]})
+                return route.fulfill(headers=headers, json={**VIEW["exchange"], "theme": state.get("invite_theme", "lights"), "name": "Mock invited exchange", "people": ["Test Guest", "Nickname"], "roster": [{"name": "Test Guest", "confirmed": True}, {"name": "Nickname", "confirmed": state.get("invite_confirmed", False)}]})
             if fn == "confirm_invited_name":
                 data = route.request.post_data_json
                 assert data == {"p_code": INVITE, "p_name": "Nickname", "p_email": "guest@example.invalid"}
@@ -191,9 +191,15 @@ def run(browser, label, size):
     spa("/home")
     spa("/exchanges")
     expect(page.locator(".pending-invite-card")).to_contain_text("Unconfirmed")
+    cover = page.locator(".pending-invite-card img.x-card__thumb")
+    expect(cover).to_have_attribute("src", "/img/theme-lights-sm.webp")
+    page.wait_for_function("() => document.querySelector('.pending-invite-card img')?.naturalWidth > 0")
     expect(page.get_by_role("heading", name="No exchanges yet")).to_have_count(0)
+    # Backwards compatibility for already-open invites without a stored cover.
+    page.evaluate("() => { const key='santaclo:pending-invitations'; const rows=JSON.parse(sessionStorage.getItem(key)); rows.forEach(row => delete row.theme); sessionStorage.setItem(key, JSON.stringify(rows)); }")
     page.reload()
     expect(page.locator(".pending-invite-card")).to_have_count(1)
+    expect(cover).to_have_attribute("src", "/img/theme-lights-sm.webp")
     fresh = context.new_page()
     fresh.goto(BASE + "/exchanges")
     expect(fresh.locator(".pending-invite-card")).to_have_count(0)
@@ -209,6 +215,14 @@ def run(browser, label, size):
     assert state.get("invite_confirmed", False)
     assert state["views"] == before_invite_views, "Shared invite exposed private membership"
     spa("/exchanges")
+    expect(page.locator(".pending-invite-card")).to_contain_text("Confirmed")
+    expect(cover).to_have_attribute("src", "/img/theme-lights-sm.webp")
+    page.reload()
+    expect(cover).to_have_attribute("src", "/img/theme-lights-sm.webp")
+    # A later organizer cover change is reflected without losing confirmation.
+    state["invite_theme"] = "snow"
+    page.reload()
+    expect(cover).to_have_attribute("src", "/img/theme-snow-sm.webp")
     expect(page.locator(".pending-invite-card")).to_contain_text("Confirmed")
     page.get_by_role("button", name="Dismiss invitation to Mock invited exchange").click()
     expect(page.get_by_role("heading", name="No exchanges yet")).to_be_visible()

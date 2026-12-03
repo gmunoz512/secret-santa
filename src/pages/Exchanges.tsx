@@ -1,13 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { themeImage } from "../lib/catalog";
+import { api } from "../lib/api";
+import type { Theme } from "../lib/types";
 import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
-import { listPendingInvites, forgetPendingInvite } from "../lib/pendingInvites";
+import { listPendingInvites, forgetPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
 import { GroupList, GroupsHeader } from "../components/GroupList";
 import { Shell } from "../components/Shell";
 import { OpenLink } from "../components/OpenLink";
 
+/** Use exactly the same small theme image as the joined/organizer exchange card. */
+function InvitationCover({ theme }: { theme?: Theme }) {
+  const src = theme ? themeImage(theme, "sm") : undefined;
+  const [failed, setFailed] = useState<string | undefined>();
+  return src && src !== failed
+    ? <img className="x-card__thumb" src={src} alt="" width={64} height={64} loading="lazy" onError={() => setFailed(src)} />
+    : <span className="x-card__thumb x-card__thumb--empty"><Icon name="gift" size={22}/></span>;
+}
+
 export function Exchanges() {
   const [invites, setInvites] = useState(listPendingInvites);
+  useEffect(() => {
+    let active = true;
+    // Also hydrate older in-session cards that were saved before themes were stored.
+    for (const { code } of listPendingInvites()) {
+      void api.getInvite(code).then(latest => {
+        if (!active || !latest) return;
+        refreshPendingInviteCover(code, latest.name, latest.theme);
+        setInvites(listPendingInvites());
+      }).catch(() => { /* Keep the last known cover when offline. */ });
+    }
+    return () => { active = false; };
+  }, []);
   return (
     <Shell>
       <div className="page-head">
@@ -20,7 +44,7 @@ export function Exchanges() {
         <h2 className="subhead" id="pending-invites-title">Pending invitations</h2>
         <div className="x-list">{invites.map(invite => <div key={invite.code} className="section-stack">
           <Link href={`/join/${invite.code}`} className="x-card pending-invite-card">
-            <span className="x-card__thumb x-card__thumb--empty"><Icon name="gift" size={22}/></span>
+            <InvitationCover theme={invite.theme}/>
             <div className="x-card__body"><h3 className="x-card__title">{invite.name}</h3><p className="x-card__meta">{invite.confirmed ? "Check your email for your private link" : "Open your invitation to join"}</p><span className={`pill pill--${invite.confirmed ? "ready" : "waiting"}`}>{invite.confirmed ? "Confirmed" : "Unconfirmed"}</span></div>
             <Icon name="chevronRight" size={20} className="x-card__chev"/>
           </Link>

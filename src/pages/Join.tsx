@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { forgetPendingInvite, listPendingInvites, rememberPendingInvite } from "../lib/pendingInvites";
+import { forgetPendingInvite, listPendingInvites, rememberPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
 import { EntryLoading } from "../components/EntryArtwork";
@@ -36,7 +36,7 @@ export function Join({ code }: { code: string }) {
           setLoadError("This invite link isn't valid. Check you copied all of it, or ask the organizer to send it again.");
           return;
         }
-        rememberPendingInvite(code, i.name);
+        rememberPendingInvite(code, i.name, false, i.theme);
         setInvite(i);
         document.title = `Join ${i.name} | Santaclo`;
       },
@@ -68,13 +68,13 @@ export function Join({ code }: { code: string }) {
       if (selected) {
         const result = await api.confirmInvitedName(code, selected, c.contact.value);
         if (!result.confirmed) throw new Error("Could not confirm your spot. Try again.");
-        rememberPendingInvite(code, invite.name, true);
+        rememberPendingInvite(code, invite.name, true, invite.theme);
         setConfirmed(true);
         setInvite(current => current ? { ...current, roster: (current.roster ?? []).map(person => person.name === selected ? { ...person, confirmed: true } : person) } : current);
         setSelected(null);
         setYes(false);
         setEmail("");
-        void api.getInvite(code).then(latest => { if (latest) setInvite(latest); }).catch(() => {});
+        void api.getInvite(code).then(latest => { if (latest) { setInvite(latest); refreshPendingInviteCover(code, latest.name, latest.theme); } }).catch(() => {});
       } else {
         const { token } = await api.join(code, joiningName, c.contact);
         remember({ token, name: invite.name, me: joiningName });
