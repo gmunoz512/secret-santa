@@ -179,6 +179,11 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="Mock invited exchange", exact=True)).to_be_visible()
     expect(page.locator("#santa-list-title")).to_be_visible()
     expect(page.locator("#naughty-list-title")).to_be_visible()
+    for title, asset in [("santa-list-title", "roster-santa.webp"), ("naughty-list-title", "roster-coal.webp")]:
+        emblem = page.locator("#" + title + " img.santa-roster__art")
+        expect(emblem).to_have_attribute("src", "/img/" + asset)
+        expect(emblem).to_have_js_property("naturalWidth", 76)
+    fit(); shot("invitation-illustrated-rosters")
     expect(page.get_by_role("button", name="Confirm as Nickname")).to_be_visible()
     page.get_by_role("button", name="Confirm as Nickname").click()
     page.get_by_role("dialog", name="Confirm participation?").get_by_role("button", name="No", exact=True).click()

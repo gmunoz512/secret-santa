@@ -1431,3 +1431,8 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .santa-roster__pick:hover { background:rgba(31,61,43,.05); }
 .santa-roster__pick:focus-visible { outline:2px solid #285a43; outline-offset:2px; border-radius:8px; }
 .santa-confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+/* Illustrated holiday roster emblems, cropped from the approved mockup. */
+.santa-roster__head .subhead { display:flex; align-items:center; gap:8px; min-width:0; }
+.santa-roster__art { display:block; width:44px; height:44px; flex:0 0 44px; object-fit:contain; mix-blend-mode:multiply; }
+@media(max-width:380px) { .santa-roster__art { width:36px; height:36px; flex-basis:36px; } .santa-roster__head .subhead { gap:6px; } }
