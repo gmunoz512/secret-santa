@@ -8,7 +8,7 @@ Scope: individual Amazon ASINs, not search suggestions. Existing prices are stat
 | B0FJ3VXF3Q | Skullcandy Hesh 360 | 49.99 | 69.99 | Dec 1 | https://www.basketprice.com/p/skullcandy-hesh-360-wireless-over-ear-bluetooth-headphones-b0fj3vxf3q |
 | B0FXN2JWST | Echo Dot graphite (newest model) | 49.99 | 99.99 | Dec 2 | https://app.parseshelf.com/best-sellers/electronics/667846011-home-audio-and-theater/ |
 
-Five products moved from $25–50 to $50–100; two additional existing estimates were refreshed within their existing tiers. Seven new candidates replace the five slots with a two-product buffer. Expected static catalog counts: 50 / 52 / 55 / 50, plus one gift card without a fixed price. The first three replacement candidates were removed because their image checks failed. Newly added photos must pass real image tests; a successful URL download alone is not a browser-rendering check.
+Five products moved from $25–50 to $50–100; three additional existing estimates were refreshed within their existing tiers. Seven new candidates replace the five slots with a two-product buffer. Expected static catalog counts: 50 / 52 / 55 / 50, plus one gift card without a fixed price. The first three replacement candidates were removed because their image checks failed. Newly added photos must pass real image tests; a successful URL download alone is not a browser-rendering check.
 
 ## Additional December 3 observations
 
@@ -18,6 +18,7 @@ Five products moved from $25–50 to $50–100; two additional existing estimate
 | B0BP9SNVH9 | 45 | 84.99 | https://parseshelf.com/best-sellers/electronics/ |
 | B0CFPJYX7P | 160 | 199.99 | https://parseshelf.com/best-sellers/electronics/ |
 | B00EB4ADQW | 16 | 18.17 | https://parseshelf.com/best-sellers/electronics/ |
+| B0CCY6VG8Z | 33.99 | 41.99 | https://app.parseshelf.com/best-sellers/brand/dreo/ (Dec 2) |
 | B0BQZBMXD4 | New | 33.83 | https://app.parseshelf.com/best-sellers/electronics/667846011-home-audio-and-theater/ |
 | B0H4X1SBC7 | New | 26.99 | https://app.parseshelf.com/best-sellers/home-garden/ |
 | B0BQPNMXQV | New | 29.95 | https://parseshelf.com/best-sellers/electronics/ |
