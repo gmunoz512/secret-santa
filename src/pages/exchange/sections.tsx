@@ -69,7 +69,6 @@ export function InviteSection({ view }: Props) {
     <div className="section-stack">
       <p className="muted">Anyone with the link can join with just their name. Each person gets their own private page.</p>
       <InviteActions url={url} exchangeName={exchange.name} organizer={exchange.organizer_name} />
-      <ConfirmationRosters people={participants} prefix="invite" renderPerson={p => <li key={p.id} className="people-list__row"><Initial name={p.name} photo={p.photo} tone={p.pending ? "red" : "green"} /><span className="people-list__name">{p.name}{p.is_organizer && " (Organizer)"}</span><Icon name={p.pending ? "clock" : "check"} size={18} /></li>} />
       {pending.length > 0 && (
         <div>
           <h3 className="subhead">Personal invites</h3>
@@ -143,7 +142,8 @@ export function ManageSection({ token, view, reload }: Props) {
         {inDraw.length} in the draw{inDraw.length < 3 && !drawn ? ` · you need at least 3` : ""}
         {drawn && " · names are drawn. Name edits keep the matches in place."}
       </p>
-      <ConfirmationRosters people={participants} prefix="manage" renderPerson={p => {
+      <ul className="people-list">
+        {participants.map(p => {
           const apart = (exclusions ?? []).filter((x) => x.a_id === p.id || x.b_id === p.id);
           return (
             <li key={p.id} className="people-list__row">
@@ -172,7 +172,8 @@ export function ManageSection({ token, view, reload }: Props) {
               />
             </li>
           );
-        }} />
+        })}
+      </ul>
       {(exclusions ?? []).length > 0 && (
         <ul className="pair-chips">
           {(exclusions ?? []).map((x) => (
