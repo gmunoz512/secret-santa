@@ -341,5 +341,293 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home"
     ],
     "keywords": "kitchenware baking mixer appliances"
+  },
+  {
+    "asin": "B0C2JD7VZY",
+    "name": "Gumy HAA7T2B wireless earbuds, black",
+    "brand": "JVC",
+    "price": 19.99,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "earbuds headphones wireless music electronics"
+  },
+  {
+    "asin": "B0H1N4F5L9",
+    "name": "CX 80U USB-C wired earbuds, white",
+    "brand": "Sennheiser",
+    "price": 19.95,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "earbuds headphones music electronics"
+  },
+  {
+    "asin": "B09P8CFQRS",
+    "name": "3-in-1 immersion blender, black",
+    "brand": "MEGAWISE",
+    "price": 18.2,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender cooking appliances"
+  },
+  {
+    "asin": "B0CZPFGVD6",
+    "name": "6-quart manual slow cooker, Surf",
+    "brand": "bella",
+    "price": 23.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware slow cooker crock pot cooking"
+  },
+  {
+    "asin": "B0FLMBHN7J",
+    "name": "1.7 L digital glass electric kettle, green",
+    "brand": "Gourmia",
+    "price": 39.89,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware tea coffee kettle cooking"
+  },
+  {
+    "asin": "B0DPNL8XYQ",
+    "name": "Fits-Anywhere 6-quart slim air fryer, Surf",
+    "brand": "bella",
+    "price": 47.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware air fryer cooking appliances"
+  },
+  {
+    "asin": "B0DPNKGT13",
+    "name": "Fits-Anywhere SAUTE electric skillet, Seaglass",
+    "brand": "bella",
+    "price": 25.49,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware skillet pan cookware cooking"
+  },
+  {
+    "asin": "B0GDSMFTVR",
+    "name": "SAVOR 6-quart programmable slow cooker, Slate",
+    "brand": "bella",
+    "price": 29.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware cooking slow cooker appliances"
+  },
+  {
+    "asin": "B09SK5NPZN",
+    "name": "Taco Tuesday Tailgator frozen drink blender, 128 oz",
+    "brand": "Nostalgia",
+    "price": 59.99,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "kitchenware blender smoothies frozen drinks party"
+  },
+  {
+    "asin": "B084BS1J9K",
+    "name": "VACMOP VM252 cordless vacuum and spray mop",
+    "brand": "Shark",
+    "price": 59.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "vacuum mop cleaning home"
+  },
+  {
+    "asin": "B0H9DC6DD8",
+    "name": "Vertuo Pop+ Deluxe coffee machine, white and gold",
+    "brand": "Nespresso",
+    "price": 98.95,
+    "categories": [
+      "home",
+      "trending"
+    ],
+    "keywords": "coffee espresso capsule machine kitchenware"
+  },
+  {
+    "asin": "B0FXXYXQ6Z",
+    "name": "CleanView 4438 upright vacuum",
+    "brand": "BISSELL",
+    "price": 64.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "vacuum floor care home cleaning pets"
+  },
+  {
+    "asin": "B0CMR4BDHT",
+    "name": "Slide & Lock espresso machine with steam wand",
+    "brand": "Hamilton Beach",
+    "price": 99.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso maker milk frother kitchenware"
+  },
+  {
+    "asin": "B0HGBLB4KR",
+    "name": "TotalCrush Professional Duo IQ701SL blender",
+    "brand": "Ninja",
+    "price": 99.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware blender smoothies appliances"
+  },
+  {
+    "asin": "B09R91DQNQ",
+    "name": "Core Custom FP-110AG 10-cup food processor",
+    "brand": "Cuisinart",
+    "price": 129.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware food processor cooking appliance"
+  },
+  {
+    "asin": "B0G8HN99MK",
+    "name": "KSM55SXXX 5.5-quart bowl-lift mixer, porcelain white",
+    "brand": "KitchenAid",
+    "price": 299.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware stand mixer baking"
+  },
+  {
+    "asin": "B0DPNCNJ43",
+    "name": "AIRX-221 9-quart basket air fryer",
+    "brand": "Cuisinart",
+    "price": 109.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware air fryer cooking"
+  },
+  {
+    "asin": "B00X7R1FZ2",
+    "name": "Rotator NV752 TruePet upright vacuum",
+    "brand": "Shark",
+    "price": 197.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "vacuum cleaning pets home"
+  },
+  {
+    "asin": "B0HD8P5DDR",
+    "name": "Roomba Plus 575 robot vacuum and mop",
+    "brand": "iRobot",
+    "price": 474.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "robot vacuum smart home cleaning"
+  },
+  {
+    "asin": "B01H7R1EJY",
+    "name": "SM-50NAS 5.5-quart stand mixer, white linen",
+    "brand": "Cuisinart",
+    "price": 199.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware baking stand mixer"
+  },
+  {
+    "asin": "B0GMS9SWV2",
+    "name": "Iceman Trio compressor ice cream maker",
+    "brand": "Chefman",
+    "price": 129.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware ice cream frozen desserts"
+  },
+  {
+    "asin": "B0HLRL7X4L",
+    "name": "HydraSense WF1001PK1 countertop water filter, pink",
+    "brand": "Ninja",
+    "price": 199.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchenware water filter appliance"
+  },
+  {
+    "asin": "B09T4YZGQR",
+    "name": "AI Ultra AV2511AE robot vacuum",
+    "brand": "Shark",
+    "price": 249.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "robot vacuum cleaning smart home"
+  },
+  {
+    "asin": "B0HG288YWV",
+    "name": "DualBrew Prestige CFN801 coffee and espresso system",
+    "brand": "Ninja",
+    "price": 199.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee espresso kitchenware frother"
+  },
+  {
+    "asin": "B0B15Q3HCQ",
+    "name": "Foodi DZ550 Smart XL 10-quart dual-basket air fryer",
+    "brand": "Ninja",
+    "price": 149.99,
+    "categories": [
+      "home",
+      "trending"
+    ],
+    "keywords": "air fryer cooking kitchenware"
+  },
+  {
+    "asin": "B0CT9552BL",
+    "name": "V8 Plus cordless vacuum",
+    "brand": "Dyson",
+    "price": 299.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "cordless vacuum cleaning home"
+  },
+  {
+    "asin": "B0DCPX2M8N",
+    "name": "PowerDetect AV2800ZE robot vacuum and mop",
+    "brand": "Shark",
+    "price": 379.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "robot vacuum mop smart home"
+  },
+  {
+    "asin": "B0GFXNFHNP",
+    "name": "CleanView Max Allergen 4377 upright vacuum",
+    "brand": "BISSELL",
+    "price": 99.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "vacuum cleaning home"
   }
 ];

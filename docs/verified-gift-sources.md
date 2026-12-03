@@ -36,3 +36,41 @@ Collected December 2, 2026. ASINs are sourced from individual Amazon links or th
 | B09QV24FFZ | 197.99 | https://the411.shop/best-amazon-holiday-gifts-2026 |
 | B0B5HRWH1S | 109.99 | https://the411.shop/best-amazon-holiday-gifts-2026 |
 | B004GUVD6K | 349.99 | https://www.getfindsy.com/deals/kitchenaid-artisan-series-5-quart-tilt-head-stand-mixer-contour-b004guvd6k |
+
+## Batch 2 — Dec 2, 2026
+
+Dated third-party Amazon price observations, not live offers. ASINs and variants matched to the tracker entries; product images still require visual inspection. Sources:
+
+- Home & kitchen: https://dealagram.co/?category=1055398
+- General deals: https://dealagram.co/
+
+| ASIN | Observed USD | Source |
+|---|---:|---|
+| B0C2JD7VZY | 19.99 | General deals |
+| B0H1N4F5L9 | 19.95 | General deals |
+| B09P8CFQRS | 18.20 | Home & kitchen |
+| B0CZPFGVD6 | 23.99 | Home & kitchen |
+| B0FLMBHN7J | 39.89 | General deals |
+| B0DPNL8XYQ | 47.99 | Home & kitchen |
+| B0DPNKGT13 | 25.49 | Home & kitchen |
+| B0GDSMFTVR | 29.99 | Home & kitchen |
+| B09SK5NPZN | 59.99 | Home & kitchen |
+| B084BS1J9K | 59.99 | Home & kitchen |
+| B0H9DC6DD8 | 98.95 | Home & kitchen |
+| B0FXXYXQ6Z | 64.99 | Home & kitchen |
+| B0CMR4BDHT | 99.99 | Home & kitchen |
+| B0HGBLB4KR | 99.99 | Home & kitchen |
+| B09R91DQNQ | 129.95 | Home & kitchen |
+| B0G8HN99MK | 299.99 | Home & kitchen |
+| B0DPNCNJ43 | 109.99 | Home & kitchen |
+| B00X7R1FZ2 | 197.99 | Home & kitchen |
+| B0HD8P5DDR | 474.99 | Home & kitchen |
+| B01H7R1EJY | 199.95 | Home & kitchen |
+| B0GMS9SWV2 | 129.99 | Home & kitchen |
+| B0HLRL7X4L | 199.99 | Home & kitchen |
+| B09T4YZGQR | 249.99 | Home & kitchen |
+| B0HG288YWV | 199.99 | Home & kitchen |
+| B0B15Q3HCQ | 149.99 | Home & kitchen |
+| B0CT9552BL | 299.99 | Home & kitchen |
+| B0DCPX2M8N | 379.99 | Home & kitchen |
+| B0GFXNFHNP | 99.99 | Home & kitchen |
