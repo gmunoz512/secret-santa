@@ -267,3 +267,7 @@ Main audit: 191/201 image responses decoded, 10 failed. Six new manufacturer pho
 | B0HJ98PDWM | https://ember.com/products/ember-mug-3?view=mug3-10oz | https://ember.com/cdn/shop/files/Ember_Ortho-10oz-F-Black_030326_4e5440f5-8c3d-4457-a831-57342f4373e4.png?v=1788112329&width=600 |
 | B07VP3XY58 | https://www.jessupbeauty.com/collections/top-must-have-makeup-brushes/products/luxury-light-gray-comprehensive-eye-and-face-brush-set-14pcs-t329 | https://www.jessupbeauty.com/cdn/shop/products/T329-4-1_2000x2000_04aa058f-e463-41c6-8ee1-37dbca2e8933.jpg?v=1776816382&width=1080 |
 | B01MTB55WH | https://www.soundcore.com/products/soundcore-2 | https://cdn.shopify.com/s/files/1/0516/3761/6830/files/A3105011-Soundcore-2000x2000-01_55ab9c3c-5498-424b-8bec-6a04c0cd03d8_3840x.png?v=1752033682 |
+
+## Final three missing images
+
+Production screenshot confirms BAGSMART and KitchekShop fallbacks. Replaced KitchekShop B0CC8DS2S5 with Mr. Coffee B000CO89T8, $20.95 observed Nov 12 2026 (https://softpickr.com/product/mr-coffee-mug-warmer-review/). Official model photo candidate: https://s7d1.scene7.com/is/image/NewellBrands/mwblk-2?hei=400&wid=400 from https://www.mrcoffee.com/accessories/mug-warmers/mr.coffee-mug-warmer/SAP_MWBLKPDQRB.html . Network and usage permission pending. Remaining black BAGSMART and cream queen Bedsure photos require exact variant matching; discovery job logs only those variants. No pink or ribbed substitute photo assigned to the black bag or solid flannel blanket.

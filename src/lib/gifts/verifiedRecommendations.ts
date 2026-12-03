@@ -60,14 +60,15 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "travel organizer makeup cosmetics toiletries puffy"
   },
   {
-    "asin": "B0CC8DS2S5",
-    "name": "Coffee mug warmer",
-    "brand": "KitchekShop",
-    "price": 22,
+    "asin": "B000CO89T8",
+    "name": "17W coffee mug warmer, black",
+    "brand": "Mr. Coffee",
+    "price": 20.95,
     "categories": [
       "home"
     ],
-    "keywords": "desk home kitchenware coffee warmer"
+    "keywords": "desk home kitchenware coffee warmer",
+    "brandImage": "https://s7d1.scene7.com/is/image/NewellBrands/mwblk-2?hei=400&wid=400"
   },
   {
     "asin": "B0B9HPYZJH",
