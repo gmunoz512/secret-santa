@@ -24,7 +24,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
   const [adding, setAdding] = useState(startAdding);
   const [personal, setPersonal] = useState(() => !location.hash);
   const showingPersonal = personal || !mine.length;
-  const current = mine.find((g) => g.saved.token === picked) ?? mine[0];
+  const current = picked ? mine.find((g) => g.saved.token === picked) : mine.length === 1 ? mine[0] : undefined;
 
   return (
     <Shell chrome="back">
@@ -65,6 +65,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
           </div>
         )}
 
+        {tab === "list" && !showingPersonal && !current && <p className="panel muted">Choose an exchange to open its own wishlist.</p>}
         {current && tab === "list" && !showingPersonal && (
           <div className="wishlist-page__body">
             <p className="muted wishlist-page__note">Only your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
@@ -74,7 +75,8 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
 
         {tab === "ideas" && (
           <div className="wishlist-page__body ideas-tab">
-            {current && <GifteeIdeas token={current.saved.token} view={current.view!} />}
+            {mine.length > 1 && !current && <p className="panel muted">Choose an exchange to see its own recipient and budget.</p>}
+            {current && <GifteeIdeas key={current.saved.token} token={current.saved.token} view={current.view!} />}
             <GuidePicks budget={current?.view?.exchange.budget ?? null} />
           </div>
         )}

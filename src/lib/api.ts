@@ -1,5 +1,4 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
-import { adminRpc } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
@@ -155,9 +154,9 @@ export const api = {
   },
   addExclusion: (token: string, a: string, b: string) => rpc("add_exclusion", { p_token: token, p_a: a, p_b: b }),
   removeExclusion: (token: string, id: string) => rpc("remove_exclusion", { p_token: token, p_id: id }),
-  /** Everyone can rename themselves. Renaming someone else requires an admin session. */
-  renamePerson: (token: string, id: string, name: string, asAdmin = false) =>
-    (asAdmin ? adminRpc : rpc)<{ id: string; name: string }>("rename_person", { p_token: token, p_id: id, p_name: name }),
+  /** Members can rename themselves; only the organizer of this exchange can rename others. */
+  renamePerson: (token: string, id: string, name: string) =>
+    rpc<{ id: string; name: string }>("rename_person", { p_token: token, p_id: id, p_name: name }),
   setParticipantPhoto: (token: string, id: string, photo: string | null) =>
     rpc("set_participant_photo", { p_token: token, p_id: id, p_photo: photo }),
   setRevealPhoto: (token: string, id: string, photo: string | null) =>

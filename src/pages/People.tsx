@@ -1,20 +1,23 @@
+import { useState } from "react";
 import { Initial } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 
-/** Everyone you're doing an exchange with, grouped by exchange. */
+/** Show one private roster at a time, selected by its membership token. */
 export function People() {
   const { groups, reload } = useGroups();
   const offline = (groups ?? []).some((g) => g.state === "offline");
   const missing = (groups ?? []).some((g) => g.state === "gone");
   const loaded = (groups ?? []).filter((g) => g.view);
+  const [picked, setPicked] = useState<string | null>(null);
+  const current = picked ? loaded.find(g => g.saved.token === picked) : loaded.length === 1 ? loaded[0] : undefined;
   return (
     <Shell>
       <div className="page-head">
         <h1 className="section-head__title">People</h1>
-        <p className="muted page-head__note">Who's in each of your exchanges, and who still needs to make a wishlist.</p>
+        <p className="muted page-head__note">Choose an exchange to see its private participant list.</p>
       </div>
       {groups === null && <p className="muted loading">Loading…</p>}
       {groups !== null && loaded.length === 0 && !offline && !missing && (
@@ -33,13 +36,14 @@ export function People() {
         <Link href="/exchanges" className="see-all">Manage saved exchanges</Link>
       </div>}
       <div className="people-page">
-        {loaded.map(({ saved, view }) => {
+        {loaded.length > 1 && <div className="panel"><h2 className="subhead">Choose an exchange</h2><div className="pick-row" role="radiogroup" aria-label="People exchange">{loaded.map(g => <button key={g.saved.token} className="pick" type="button" role="radio" aria-checked={g === current} onClick={() => setPicked(g.saved.token)}>{g.view!.exchange.name} · {g.view!.me.is_organizer ? "Organizer" : "Participant"}</button>)}</div></div>}
+        {current ? [current].map(({ saved, view }) => {
           const v = view!;
           return (
             <section key={saved.token} className="panel">
               <div className="people-page__head">
                 <h2 className="subhead">{v.exchange.name}</h2>
-                <Link href={`/p/${saved.token}/${v.me.is_organizer && v.exchange.status === "open" ? "manage" : "people"}`} className="see-all">
+                <Link href={`/p/${saved.token}/${v.me.is_organizer ? "manage" : "people"}`} className="see-all">
                   {v.me.is_organizer && v.exchange.status === "open" ? "Manage" : "Open"} <Icon name="chevronRight" size={16} />
                 </Link>
               </div>
@@ -56,7 +60,7 @@ export function People() {
               </ul>
             </section>
           );
-        })}
+        }) : null}
       </div>
     </Shell>
   );

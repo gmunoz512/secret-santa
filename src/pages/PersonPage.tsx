@@ -98,7 +98,9 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const { exchange, me } = view;
   const drawn = exchange.status === "drawn";
   const rows = rowsFor(view);
-  const asked = SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : null;
+  const requested = SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : null;
+  const organizerOnly = requested !== null && (["invite", "manage", "edit", "draw", "qr"] as Section[]).includes(requested);
+  const asked = organizerOnly && !me.is_organizer ? "people" : requested;
   // Allow organizers to reach edit/manage/details after the draw from the … menu too.
   const active: Section = asked ?? rows[0];
   const status = groupStatus(view);
