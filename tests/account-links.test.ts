@@ -90,7 +90,7 @@ it("keeps a removed account exchange hidden across account refreshes, without sa
 it("uses authenticated account removal and restoration for linked exchanges", async () => {
   login("a@example.com", true);
   await syncSavedAccount([member, guest]);
-  const rpc = vi.fn(async (_url: string, _init: RequestInit) => new Response("true", { status: 200 }));
+  const rpc = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("true", { status: 200 }));
   vi.stubGlobal("fetch", rpc);
   expect(await forget(member.token)).toBe(true);
   expect(listSaved().map(x => x.token)).toEqual([guest.token]);
