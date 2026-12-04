@@ -14,13 +14,13 @@ create function app.hash_token(text) returns text language sql immutable as $$ s
 create function app.new_token() returns text language sql volatile as $$ select gen_random_uuid()::text $$;
 create function app.seal(text) returns bytea language sql immutable as $$ select convert_to($1,'UTF8') $$;
 create function app.unseal(bytea) returns text language sql immutable as $$ select convert_from($1,'UTF8') $$;
-create function public.create_exchange(p_name text,p_budget text,p_exchange_date date,p_message text,p_organizer_name text,p_organizer_email text,p_takes_part boolean,p_occasion text,p_theme text,p_contact_kind text,p_contact text) returns jsonb language plpgsql as $
+create function public.create_exchange(p_name text,p_budget text,p_exchange_date date,p_message text,p_organizer_name text,p_organizer_email text,p_takes_part boolean,p_occasion text,p_theme text,p_contact_kind text,p_contact text) returns jsonb language plpgsql as $$
 declare eid uuid:=gen_random_uuid(); tok text:=app.new_token();
 begin
  insert into app.exchanges values(eid,p_name);
  insert into app.participants(id,exchange_id,name,contact_kind,contact,token_hash,token_enc) values(gen_random_uuid(),eid,p_organizer_name,p_contact_kind,p_contact,tok,app.seal(tok));
  return jsonb_build_object('token',tok,'invite_code','mock');
-end $;
+end $$;
 \ir account_phone_candidate.sql
 \ir organizer_ownership_candidate.sql
 insert into auth.users values
@@ -63,10 +63,10 @@ end $$;
 reset role;
 -- Owner creates with an unrelated delivery contact and no verified phone.
 set local role authenticated;
-do $ declare result jsonb; tok text; begin
+do $$ declare result jsonb; tok text; begin
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
  perform set_config('request.jwt.claims','{"email":"owner@example.invalid"}',true);
- result:=public.create_account_exchange('Account group',null,null,null,'Organizer',null,true,'christmas','giftbox','email','other@example.invalid');
+ result:=public.create_account_exchange('Account group',null,null,null,'Organizer',null,true,'christmas','giftbox','sms','+15552014478');
  tok:=result->>'token';
  if not exists(select 1 from jsonb_array_elements(public.my_exchanges()) x where x->>'token'=tok) then raise exception 'Account-created exchange missing'; end if;
  if not public.set_account_exchange_hidden(tok,true) or exists(select 1 from jsonb_array_elements(public.my_exchanges()) x where x->>'token'=tok) then raise exception 'Owner hide failed'; end if;
@@ -78,14 +78,17 @@ do $ declare result jsonb; tok text; begin
  begin perform public.attach_organizer_exchange(tok); raise exception 'Account transfer accepted'; exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims','{"email":"other@example.invalid","is_anonymous":true}',true);
  begin perform public.create_account_exchange('Invalid',null,null,null,'Organizer',null,true,'christmas','giftbox','sms','+15552014477'); raise exception 'Unverified creator accepted'; exception when insufficient_privilege then null; end;
-end $;
+end $$;
 reset role;
-update app.participants set contact_kind='sms',contact='+15552014478' where organizer_account_id='00000000-0000-4000-8000-000000000001';
+update app.participants set contact_kind='email',contact='other@example.invalid' where organizer_account_id='00000000-0000-4000-8000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"email":"owner@example.invalid"}',true);
-do $ begin
+do $$ begin
  if jsonb_array_length(public.my_exchanges())<>3 then raise exception 'Changed delivery contact lost account membership'; end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+ perform set_config('request.jwt.claims','{"email":"other@example.invalid"}',true);
+ if public.my_exchanges()<>'[]'::jsonb then raise exception 'Changed contact obtained ownership'; end if;
  raise notice 'PASS: account-bound organizer creation and recovery independent of delivery contact';
-end $;
+end $$;
 rollback;

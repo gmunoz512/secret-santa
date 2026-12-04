@@ -338,7 +338,6 @@ export function LinkSection({ token, view, reload }: Props) {
         <p className="muted">There's no password: this link is how you get back in. Don't share it.</p>
         <ShareLink url={`${location.origin}/p/${token}`} label="Your private link" />
         <MyContact token={token} me={view.me} onSaved={reload} />
-        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{await adminRpc("attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges()) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
     </div>
   );
@@ -493,6 +492,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <h3 className="subhead">Your private link</h3>
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
+        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{await adminRpc("attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges()) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
       {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <ReminderSettings key={token} token={token} organizer={me.is_organizer} />

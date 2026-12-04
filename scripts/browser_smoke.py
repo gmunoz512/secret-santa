@@ -81,7 +81,14 @@ def run(browser, label, size):
                 assert not state.get("invite_confirmed", False)
                 state["invite_confirmed"] = True
                 return route.fulfill(headers=headers, json={"confirmed": True})
+            if fn == "create_account_exchange":
+                assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
+                args = route.request.post_data_json
+                assert args["p_contact_kind"] == "sms" and args["p_contact"] == "+15552014478"
+                state["owned_create"] = True
+                return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "create_exchange":
+                assert not route.request.headers.get("authorization"), "Guest creation must not borrow account identity"
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_participant_reveal_photo":
@@ -857,6 +864,19 @@ def run(browser, label, size):
     page.get_by_role("button",name="Delete profile").click()
     expect(page.get_by_text("No family profiles yet.",exact=True)).to_be_visible()
     assert state["family_profiles"] == []
+    # Verified organizer chooses SMS without verifying that number separately.
+    page.goto(BASE + "/quick")
+    page.get_by_label("Exchange Name").fill("Mock Christmas")
+    page.get_by_label("Your Name").fill("Test Guest")
+    page.get_by_role("radio", name="Text message").click()
+    page.get_by_label("Your mobile number").fill("5552014478")
+    page.get_by_role("button", name="Create Exchange", exact=False).click()
+    expect(page).to_have_url(BASE + "/ready/" + TOKEN)
+    assert state.get("owned_create"), "Signed-in SMS exchange was not account-bound"
+    before_import = state["account_imports"]
+    page.goto(BASE + "/home")
+    expect(page.locator(".hx-row")).to_be_visible()
+    assert state["account_imports"] > before_import
     # Signed-in landing (the screenshot-reported variant).
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Open Home")).to_be_visible()
