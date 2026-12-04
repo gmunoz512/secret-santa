@@ -105,7 +105,7 @@ export function Join({ code }: { code: string }) {
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
               <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src={`/img/${naughtyMeta.art}`} alt="" width={44} height={44}/>{naughtyMeta.title}</h2><span className="pill pill--waiting">{naughty.length} {naughtyMeta.label}</span></div>
               {naughty.length ? <>
-                {!closed && !confirmed && <p className="muted small">{sending?.email === true ? "Tap your name to confirm you\'re joining." : "Email delivery is unavailable or still being checked. Ask the organizer for your personal invitation so you can open your private page without email."}</p>}
+                {!closed && !confirmed && <p className="muted small">{sending?.email === true ? "Tap your name to confirm you're joining." : "Email delivery is unavailable or still being checked. Ask the organizer for your personal invitation so you can open your private page without email."}</p>}
                 <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" disabled={sending?.email !== true} onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
               </> : <p className="muted">{naughtyMeta.empty}</p>}
             </section>
