@@ -12,7 +12,7 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.get_my_view(text) from public;
 grant execute on function public.get_my_view(text) to anon, authenticated;
-\ir ../../supabase/patches/conditional_exchange_snapshot.sql
+\ir ../../supabase/migrations/20261204043944_conditional_exchange_snapshot.sql
 insert into app.test_views
 select token, jsonb_build_object(
   'exchange', jsonb_build_object('name','Synthetic exchange'),
