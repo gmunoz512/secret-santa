@@ -22,7 +22,7 @@ create table app.deliveries (
 -- Stub encryption with synthetic markers to test routing, not cryptography.
 create function app.unseal(bytea) returns text language sql immutable
 as $$ select convert_from($1, 'UTF8') $$;
-\ir ../../supabase/patches/guard_queued_delivery_destination.sql
+\ir ../../supabase/migrations/20261204034550_guard_queued_delivery_destination.sql
 
 do $$
 declare
