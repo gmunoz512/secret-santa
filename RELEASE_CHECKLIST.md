@@ -38,3 +38,11 @@ If any check fails, stop the release. Preserve exchange data; do not reset or re
 **Gate status:** code/tests green; release held for provider and Vercel confirmation. Do not treat this preflight as a completed production release.
 
 Notification priority: see NOTIFICATION_SETUP.md. Stage sender hardening and run controlled provider tests before releasing live exchange notification changes.
+
+## Release packaging and email verification
+
+- Tested commit 44f22aaa33f9880d7ef46d604dad1bbc22dfd0e5: 187/187 unit tests, all three CI jobs successful.
+- Controlled live Resend delivery passed twice; both landed in Junk. DMARC publication and Resend Insights check passed. See NOTIFICATION_SETUP.md. SMS remains a separate provider-configuration gate.
+- The CI `santaclo-release-bundle` artifact packages the four ordered SQL candidates, their combined SQL, relevant edge sources and SHA-256 manifest, without touching production. The database security job must also pass for the exact packaged commit before use.
+- Before any production mutation, verify the exact deployed schema and obtain a backup/recovery plan, including prior definitions of changed RPCs, indexes and grants. Apply reviewed SQL transactionally; keep new schema additive and compatible with old frontend. If a frontend release fails, preserve account ownership data rather than dropping columns. Roll back behavior with reviewed prior function definitions only if needed.
+- Vercel capacity and owner release approval remain separate from build completion. No automatic merge or deployment is authorized by a successful CI run.

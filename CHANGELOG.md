@@ -34,3 +34,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Report pending manual resends accurately; serialize contact edits with reset and test contact changes after cancellation. Add browser regression for retry after temporary exchange read failure.
 
 - Unify reveal/notification keys by draw timestamp, so renames do not re-cover an opened match. Improve keyboard radio selection, disclosure focus handling, compact SMS layout, and forced-color focus. Add mobile/desktop regressions and a consolidated release gate checklist.
+
+- Bind tab-scoped account cache and hide/restore calls to immutable account identity; package exact tested database candidates and sender sources in CI, with a release manifest. Record successful controlled production email receipt and DMARC verification; SMS provider setup remains external.

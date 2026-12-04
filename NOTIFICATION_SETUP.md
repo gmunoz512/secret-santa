@@ -16,8 +16,16 @@ The sender uses Edge Function secrets, not Supabase Auth custom SMTP.
 ## Controlled verification
 - Never paste secrets into GitHub, chat, logs or frontend configuration.
 - Setting Edge Function secrets does not require a Vercel deployment.
-- Current production history shows only dry runs; these are terminal and will not be sent automatically on adding keys.
+- Historical dry runs are terminal and will not be sent automatically on adding keys. New email sends are now operational.
 - Use a dedicated synthetic exchange and a mailbox/number controlled by the owner, with explicit permission before sending. Verify provider acceptance AND actual receipt, correct private link, no match identity in messages, STOP behavior for SMS, and history status.
 - Do not resend historical notifications or modify scheduled draws in real exchanges during setup.
 - The staged code uses Resend idempotency keys per delivery and sanitizes provider errors. Deploy matching notify and draw bundles together after tests pass and release is authorized. Resend deduplication is time-limited; SMS has no equivalent guarantee here.
 - Existing notification UI and cron use provider-presence status, not a live credential validity test.
+
+## Production verification — December 4, 2026
+
+- Resend secrets added; live notify status returned email=true, sms=false.
+- Two explicitly authorized isolated organizer emails were accepted by Resend on their first attempt, with provider IDs and no errors. Owner confirmed both reached iCloud Junk.
+- DMARC TXT `v=DMARC1; p=none;` verified through public DNS; subsequent Resend Insights showed a valid DMARC record and no critical warnings. Dedicated sending subdomain remains optional.
+- Inbox placement is not guaranteed. Avoid repeated identical tests; owner opted to continue development rather than test another mailbox now.
+- SMS sender credentials/approval and actual SMS receipt remain unverified; do not mark SMS operational. Do not replay dry runs automatically.
