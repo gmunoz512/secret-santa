@@ -106,6 +106,7 @@ describe("live providers (with a fake fetch; nothing is really sent)", () => {
     expect(r).toEqual({ sent: 2, failed: 0, dry_run: 0 });
     expect(calls[0].url).toBe("https://api.resend.com/emails");
     expect(calls[0].init.headers.Authorization).toBe("Bearer re_test");
+    expect(calls[0].init.headers["Idempotency-Key"]).toBe("santaclo-delivery/d1");
     expect(JSON.parse(calls[0].init.body)).toMatchObject({ from: "Santaclo <hello@example.com>", to: ["ana@example.com"], subject: "You've been matched in Office Party" });
     expect(calls[1].url).toBe("https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages.json");
     expect(calls[1].init.headers.Authorization).toBe(`Basic ${b64("ACtest:secret")}`);
@@ -114,6 +115,25 @@ describe("live providers (with a fake fetch; nothing is really sent)", () => {
     expect(form.get("From")).toBe("+15550006666");
     expect(form.get("Body")).toContain(SMS_OPT_OUT);
     expect(finished.map((f) => [f.p_status, f.p_provider_id])).toEqual([["sent", "em_1"], ["sent", "SM1"]]);
+  });
+  it("uses the same email idempotency key on a repeated claim, but different keys for distinct deliveries", async () => {
+    const keys:string[]=[];
+    const fetchFn:Fetch=async (_url,init)=>{keys.push(init.headers["Idempotency-Key"]);return {ok:true,status:200,text:async()=>JSON.stringify({id:"em_1"})};};
+    const providers=providersFromEnv(env,fetchFn,b64);
+    await processQueue(fakeRpc([base]).rpc,providers,SITE);
+    await processQueue(fakeRpc([base,{...base,id:"d2"}]).rpc,providers,SITE);
+    expect(keys).toEqual(["santaclo-delivery/d1","santaclo-delivery/d1","santaclo-delivery/d2"]);
+  });
+  it("never stores or logs untrusted provider error contents",async()=>{
+    const fetchFn:Fetch=async()=>({ok:false,status:400,text:async()=>JSON.stringify({message:"Rejected "+base.to+" "+linkFor(base,SITE)+" secret-auth",code:30034})});
+    const {rpc,finished}=fakeRpc([base,{...base,id:"d2",channel:"sms",to:"+15552014477"}]);
+    const lines:string[]=[];
+    await processQueue(rpc,providersFromEnv(env,fetchFn,b64),SITE,l=>lines.push(l));
+    const output=JSON.stringify([finished,lines]);
+    expect(output).not.toContain(base.to);
+    expect(output).not.toContain(base.token);
+    expect(output).not.toContain("secret-auth");
+    expect(finished.map(f=>f.p_error)).toEqual(["Email provider rejected the request (HTTP 400).","Text provider rejected the request (HTTP 400, code 30034)."]);
   });
   it("records a STOPped number as failed with a plain reason", async () => {
     const fetchFn: Fetch = async () => ({ ok: false, status: 400, text: async () => JSON.stringify({ code: 21610, message: "unsubscribed" }) });

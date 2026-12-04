@@ -36,3 +36,5 @@ If any check fails, stop the release. Preserve exchange data; do not reset or re
 - Production has not applied the new ownership column or any of the five new public RPCs. Apply the four candidates in the order above, as one approved backend release; verify against live schema and record migration versions before merging frontend.
 
 **Gate status:** code/tests green; release held for provider and Vercel confirmation. Do not treat this preflight as a completed production release.
+
+Notification priority: see NOTIFICATION_SETUP.md. Stage sender hardening and run controlled provider tests before releasing live exchange notification changes.

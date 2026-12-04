@@ -90,7 +90,7 @@ type SendResult = { ok: true; id: string | null } | { ok: false; error: string }
 interface Provider {
   readonly channel: ContactKind;
   readonly name: string;
-  send(to: string, msg: Message): Promise<SendResult>;
+  send(to: string, msg: Message, deliveryId: string): Promise<SendResult>;
 }
 export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 export type Env = (name: string) => string | undefined;
@@ -107,15 +107,15 @@ function resendProvider(apiKey: string, from: string, fetchFn: Fetch): Provider 
   return {
     channel: "email",
     name: "resend",
-    async send(to, msg) {
+    async send(to, msg, deliveryId) {
       const res = await fetchFn("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `santaclo-delivery/${deliveryId}` },
         body: JSON.stringify({ from, to: [to], subject: msg.subject, text: msg.text, html: msg.html }),
       });
       const data = await body(res);
       if (res.ok) return { ok: true, id: typeof data.id === "string" ? data.id : null };
-      return { ok: false, error: `Email provider said: ${String(data.message ?? `HTTP ${res.status}`)}` };
+      return { ok: false, error: res.status === 401 || res.status === 403 ? "Email provider rejected credentials or sender permissions." : res.status === 429 ? "Email provider rate limit reached." : `Email provider rejected the request (HTTP ${res.status}).` };
     },
   };
 }
@@ -137,7 +137,8 @@ function twilioProvider(sid: string, authToken: string, from: string, fetchFn: F
       if (res.ok) return { ok: true, id: typeof data.sid === "string" ? data.sid : null };
       if (data.code === 21610) return { ok: false, error: "This number replied STOP, so texts to it are blocked." };
       if (data.code === 21211 || data.code === 21614) return { ok: false, error: "That number can't receive texts." };
-      return { ok: false, error: `Text provider said: ${String(data.message ?? `HTTP ${res.status}`)}` };
+      const code = typeof data.code === "number" && Number.isSafeInteger(data.code) ? `, code ${data.code}` : "";
+      return { ok: false, error: `Text provider rejected the request (HTTP ${res.status}${code}).` };
     },
   };
 }
@@ -179,14 +180,14 @@ export async function processQueue(rpc: Rpc, providers: Providers, site: string,
     const msg = composeMessage(d, link);
     const provider = d.channel === "email" ? providers.email : providers.sms;
     if (!provider) {
-      log(`[dry run] ${d.channel} ${d.kind} to ${who}: ${redact(msg.text.split("\n")[0], link)}`);
+      log(`[dry run] ${d.channel} ${d.kind} to ${who}: provider not configured`);
       await finish("dry_run");
       result.dry_run++;
       continue;
     }
     let r: SendResult;
     try {
-      r = await provider.send(d.to, msg);
+      r = await provider.send(d.to, msg, d.id);
     } catch {
       r = { ok: false, error: "Couldn't reach the provider." };
     }

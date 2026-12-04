@@ -1,0 +1,23 @@
+# Production notification setup — highest priority
+
+## Email (Resend)
+The sender uses Edge Function secrets, not Supabase Auth custom SMTP.
+1. Confirm santaclo.app is verified at https://resend.com/domains (SPF and DKIM).
+2. Create a sending-access API key restricted to that verified domain at https://resend.com/api-keys.
+3. In https://supabase.com/dashboard/project/gqpglwvsmyevtdnsvtwi/functions/secrets set RESEND_API_KEY and RESEND_FROM (e.g. Santacló <notifications@santaclo.app>, only if that domain is verified).
+4. Disable click tracking for this sending domain: private bearer links must not be rewritten through tracking redirects.
+5. POST {"status":true} to the notify endpoint to check credential presence without processing the queue. Presence is not delivery verification.
+
+## SMS (Twilio)
+1. In https://console.twilio.com/ confirm an active messaging account and approved sender. US 10DLC requires A2P registration; toll-free requires verification. Trial restrictions apply. Do not purchase or register without account owner approval.
+2. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM (approved E.164 sender or Messaging Service SID) in the same Edge Function secrets dashboard.
+3. SMS consent and STOP handling are required; a phone entered by an organizer is not proof of recipient consent. Confirm approved use case before live invitations. Supabase Auth phone verification is a separate configuration.
+
+## Controlled verification
+- Never paste secrets into GitHub, chat, logs or frontend configuration.
+- Setting Edge Function secrets does not require a Vercel deployment.
+- Current production history shows only dry runs; these are terminal and will not be sent automatically on adding keys.
+- Use a dedicated synthetic exchange and a mailbox/number controlled by the owner, with explicit permission before sending. Verify provider acceptance AND actual receipt, correct private link, no match identity in messages, STOP behavior for SMS, and history status.
+- Do not resend historical notifications or modify scheduled draws in real exchanges during setup.
+- The staged code uses Resend idempotency keys per delivery and sanitizes provider errors. Deploy matching notify and draw bundles together after tests pass and release is authorized. Resend deduplication is time-limited; SMS has no equivalent guarantee here.
+- Existing notification UI and cron use provider-presence status, not a live credential validity test.
