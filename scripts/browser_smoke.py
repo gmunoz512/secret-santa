@@ -124,6 +124,8 @@ def run(browser, label, size):
                         return route.fulfill(headers=headers, status=400, json={"message": "Your wishlist changed on another device. Refresh and try again."})
                     state["cloud_personal"] = {"revision": str(uuid.uuid4()), "items": data["p_items"]}
                 return route.fulfill(headers=headers, json=state["cloud_personal"])
+            if fn == "late_round_status":
+                return route.fulfill(headers=headers, json=None)
             if fn == "repeat_exchange_info":
                 return route.fulfill(headers=headers, json={"imported": False, "avoid_previous": False})
             if fn == "exchange_reminder_settings":
