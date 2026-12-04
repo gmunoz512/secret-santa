@@ -1,7 +1,7 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
-import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
+import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
@@ -157,6 +157,8 @@ export const api = {
       p_notes: item.notes,
       p_image_url: item.image_url ?? null,
     }),
+  myGiftPurchases: (token: string, drawnAt: string) => readRpc<string[]>("my_gift_purchase_marks", { p_token: token, p_drawn_at: drawnAt }),
+  setMyGiftPurchase: (token: string, drawnAt: string, item: WishItem, purchased: boolean) => rpc<string[]>("set_my_gift_purchase", { p_token: token, p_drawn_at: drawnAt, p_wish_id: item.id, p_purchased: purchased, p_title: item.title, p_url: item.url, p_price: item.price, p_notes: item.notes }),
   deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
   send: (token: string, to: "giftee" | "santa", body: string) =>
     rpc("send_message", { p_token: token, p_to: to, p_body: body }),
