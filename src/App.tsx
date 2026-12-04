@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { EntryLoading } from "./components/EntryArtwork";
 import { watchAccount } from "./auth/account";
 import { GroupsProvider } from "./lib/groups";
@@ -31,15 +31,21 @@ function RouteLoadError() {
   );
 }
 
-function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
-  return lazy<ComponentType<P>>(() => load().catch((): { default: ComponentType<P> } => ({ default: RouteLoadError })));
-}
-
-const Wishes = lazyPage(() => import("./pages/Wishes").then(m => ({ default: m.Wishes })));
-const GiftGuide = lazyPage(() => import("./pages/GiftGuide").then(m => ({ default: m.GiftGuide })));
-const Wizard = lazyPage(() => import("./pages/Wizard").then(m => ({ default: m.Wizard })));
-const PersonPage = lazyPage(() => import("./pages/PersonPage").then(m => ({ default: m.PersonPage })));
-const AdminEntry = lazyPage(() => import("./pages/AdminEntry").then(m => ({ default: m.AdminEntry })));
+const Wishes = lazy<typeof import("./pages/Wishes").Wishes>(() =>
+  import("./pages/Wishes").then(m => ({ default: m.Wishes }), () => ({ default: RouteLoadError })),
+);
+const GiftGuide = lazy<typeof import("./pages/GiftGuide").GiftGuide>(() =>
+  import("./pages/GiftGuide").then(m => ({ default: m.GiftGuide }), () => ({ default: RouteLoadError })),
+);
+const Wizard = lazy<typeof import("./pages/Wizard").Wizard>(() =>
+  import("./pages/Wizard").then(m => ({ default: m.Wizard }), () => ({ default: RouteLoadError })),
+);
+const PersonPage = lazy<typeof import("./pages/PersonPage").PersonPage>(() =>
+  import("./pages/PersonPage").then(m => ({ default: m.PersonPage }), () => ({ default: RouteLoadError })),
+);
+const AdminEntry = lazy<typeof import("./pages/AdminEntry").AdminEntry>(() =>
+  import("./pages/AdminEntry").then(m => ({ default: m.AdminEntry }), () => ({ default: RouteLoadError })),
+);
 
 function RouteLoading() {
   const { path } = useLocation();
