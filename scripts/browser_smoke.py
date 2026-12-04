@@ -474,6 +474,13 @@ def run(browser, label, size):
     spa("/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     shot("organizer-progress")
+    spa("/join/" + INVITE)
+    expect(page.get_by_role("link", name="Open organizer dashboard")).to_be_visible()
+    expect(page.get_by_role("button", name="Join as a new guest")).to_have_count(0)
+    page.get_by_role("link", name="Open organizer dashboard").click()
+    expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
+    spa("/exchanges")
+    expect(page.locator(".pending-invite-card")).to_have_count(0)
     page.goto(BASE + "/p/" + TOKEN + "/profile")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     import base64

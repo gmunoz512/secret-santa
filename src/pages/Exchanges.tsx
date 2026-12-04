@@ -20,7 +20,7 @@ function InvitationCover({ theme }: { theme?: Theme }) {
 }
 
 export function Exchanges() {
-  const { refresh } = useGroups();
+  const { refresh, groups } = useGroups();
   // Keep cached rosters visible while refreshing on entry, not on the next poll.
   useEffect(() => { void refresh(); }, [refresh]);
   const [invites, setInvites] = useState(listPendingInvites);
@@ -36,6 +36,8 @@ export function Exchanges() {
     }
     return () => { active = false; };
   }, []);
+  const organizerCodes = new Set((groups ?? []).filter(g => g.state === "ok" && g.view?.me.is_organizer).map(g => g.view?.exchange.invite_code));
+  const visibleInvites = invites.filter(i => !organizerCodes.has(i.code));
   return (
     <Shell>
       <div className="page-head">
@@ -44,9 +46,9 @@ export function Exchanges() {
           Invitations you open stay here during this browser session. Joined exchanges and exchanges linked to your signed-in email appear here too.
         </p>
       </div>
-      {invites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">
+      {visibleInvites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">
         <h2 className="subhead" id="pending-invites-title">Pending invitations</h2>
-        <div className="x-list">{invites.map(invite => <div key={invite.code} className="section-stack">
+        <div className="x-list">{visibleInvites.map(invite => <div key={invite.code} className="section-stack">
           <Link href={`/join/${invite.code}`} className="x-card pending-invite-card">
             <InvitationCover theme={invite.theme}/>
             <div className="x-card__body"><h3 className="x-card__title">{invite.name}</h3><p className="x-card__meta">{invite.confirmed ? "Check your email for your private link" : "Open your invitation to join"}</p><span className={`pill pill--${invite.confirmed ? "ready" : "waiting"}`}>{invite.confirmed ? "Confirmed" : "Unconfirmed"}</span></div>
