@@ -400,6 +400,13 @@ def run(browser, label, size):
         page.keyboard.press(key)
         assert dialog.evaluate("(el) => el.contains(document.activeElement)"), "Focus escaped dialog"
     shot("04-link-dialog")
+    dialog.get_by_role("button", name="Lost your link? Po te jodite.").click()
+    dialog.get_by_role("radio", name="Text message").click()
+    expect(dialog.get_by_text("This delivery channel is unavailable right now.", exact=False)).to_be_visible()
+    expect(dialog.get_by_role("button", name="Send my links")).to_be_disabled()
+    expect(dialog.get_by_role("link", name="Sign in")).to_be_visible()
+    dialog.get_by_role("radio", name="Email").click()
+    expect(dialog.get_by_role("button", name="Send my links")).to_be_enabled()
     page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     expect(trigger).to_be_focused()
@@ -676,6 +683,14 @@ def run(browser, label, size):
     expect(page.get_by_role("link",name="Search Etsy")).to_have_attribute("rel","noopener noreferrer")
     fit(); shot("retailer-search")
     page.keyboard.press("Escape")
+    # A new draw in the same running app must not inherit the old reveal.
+    reads_before_redraw = state["reveal_reads"]
+    DRAW_AT = TODAY + "T13:00:00Z"
+    spa("/p/" + TOKEN + "/match")
+    page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
+    expect(page.get_by_role("button", name="Unwrap My Match")).to_be_visible()
+    expect(page.locator(".tag__name")).to_have_count(0)
+    assert state["reveal_reads"] == reads_before_redraw, "New draw inherited old reveal"
     state["drawn"] = False
     page.goto(BASE + "/p/" + TOKEN + "/profile")
     page.get_by_role("button", name="Edit photo for Test Guest").click()

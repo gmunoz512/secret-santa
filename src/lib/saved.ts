@@ -13,7 +13,7 @@ let guests: Saved[] = [];
 let visibilityRevision = 0;
 export const accountVisibilityRevision = () => visibilityRevision;
 const seen = new Map<string, number>();
-const revealed = new Set<string>();
+const revealed = new Map<string, string>();
 
 export type Saved = { token: string; name: string; me: string; savedAt: number };
 
@@ -175,8 +175,8 @@ export function setSeen(token: string, count: number) {
   seen.set(token, count);
   notify();
 }
-export function isRevealed(token: string): boolean { return revealed.has(token); }
-export function markRevealed(token: string) { revealed.add(token); notify(); }
+export function isRevealed(token: string, drawKey = ""): boolean { return revealed.get(token) === drawKey; }
+export function markRevealed(token: string, drawKey = "") { revealed.set(token, drawKey); notify(); }
 
 const ONBOARDED_KEY = "santaclaude:onboarded";
 /** Whether this device has been through the splash/sign-up screens (or joined something). */
