@@ -46,6 +46,10 @@ export function getProductSource(): ProductSource {
 let withAdded: Promise<ProductSource> | null = null;
 /** The catalog plus the gifts German added from the admin page (loaded once per visit). */
 export function loadProductSource(): Promise<ProductSource> {
-  withAdded ??= fetchAddedGifts().then((added) => (source = curatedSource(mergeAdded(PRODUCTS, added))));
+  withAdded ??= fetchAddedGifts().then((added) => (source = curatedSource(mergeAdded(PRODUCTS, added)))).catch(() => {
+    // Keep the built-in guide available offline; do not cache a failed load forever.
+    withAdded = null;
+    return getProductSource();
+  });
   return withAdded;
 }

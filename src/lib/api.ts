@@ -5,23 +5,39 @@ import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
 export class ApiError extends Error {}
 
-async function call<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response;
+  let text: string;
   const headers: Record<string, string> = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
   try {
-    res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", referrerPolicy: "no-referrer" });
+    res = await fetch(`${SUPABASE_URL}${path}`, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", referrerPolicy: "no-referrer", signal });
+    text = await res.text();
   } catch {
     throw new ApiError("Couldn't reach the server. Check your connection and try again.");
   }
-  const text = await res.text();
-  let data: { message?: string; error?: string; msg?: string } | null;
+  let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    data = null;
+    // A proxy's HTML error or truncated successful reply is not a missing exchange.
+    throw new ApiError(res.ok ? "The server returned an incomplete response. Try again." : friendly(undefined));
   }
-  if (!res.ok) throw new ApiError(friendly(data?.message ?? data?.error ?? data?.msg));
+  if (!res.ok) {
+    const err = data as { message?: string; error?: string; msg?: string } | null;
+    throw new ApiError(friendly(err?.message ?? err?.error ?? err?.msg));
+  }
   return data as T;
+}
+
+/** Bound reads only: never automatically retry a mutation that might have succeeded. */
+async function readRpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    return await call<T>(`/rest/v1/rpc/${fn}`, args, controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Postgres check-constraint errors are not written for people; translate the common ones.
@@ -94,7 +110,7 @@ export const api = {
   claim: (code: string, contact?: Contact | null) =>
     thenKick(rpc<{ token: string }>("claim_spot", { p_code: code, ...contactArgs(contact) })),
   /** null when the private link is unknown (or the person was removed). */
-  view: (token: string) => rpc<MyView | null>("get_my_view", { p_token: token }),
+  view: (token: string) => readRpc<MyView | null>("get_my_view", { p_token: token }),
   saveWish: (
     token: string,
     item: { id?: string; title: string; url: string; price: string; notes: string; image_url?: string | null },
@@ -181,5 +197,5 @@ export const api = {
 
 /** Gifts German added from the admin page (public, read-only). Empty list if the server can't be reached. */
 export function fetchAddedGifts(): Promise<AddedGift[]> {
-  return rpc<AddedGift[]>("guide_gifts", {}).catch(() => []);
+  return readRpc<AddedGift[]>("guide_gifts", {});
 }

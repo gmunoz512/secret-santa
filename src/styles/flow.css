@@ -997,3 +997,13 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 @media (max-width: 350px) {
   .exchange-roster__panel--santa .exchange-roster__head img { width: 58px; }
 }
+
+/* The exchange landing page shows its own confirmation lists, not the invite panel. */
+.xpage--menu .xpage__roster { display: grid; min-width: 0; }
+@media (max-width: 959px) {
+  .xpage--menu .xpage__menu { display: contents; }
+  .xpage--menu .xpage__roster { grid-row: 3; }
+}
+@media (min-width: 960px) {
+  .xpage--menu .xpage__roster { min-height: 0; padding: 18px; }
+}

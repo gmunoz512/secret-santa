@@ -129,3 +129,26 @@ describe("deferred email verification", () => {
     expect(sessionStorage.getItem("santaclo:pending-email")).toBeNull();
   });
 });
+
+describe("session refresh reliability", () => {
+  it("keeps an expired saved session after a transient error and retries on the next request", async () => {
+    const s = await load();
+    localStorage.setItem(s.SESSION_KEY, JSON.stringify({ access_token: jwt("a@example.com"), refresh_token: "r", expires_at: 0 }));
+    const mock = vi.fn()
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: jwt("a@example.com"), refresh_token: "r2", expires_in: 3600 })));
+    vi.stubGlobal("fetch", mock);
+    await expect(s.accessToken()).resolves.toBeNull();
+    expect(s.signedInEmail()).toBe("a@example.com");
+    await expect(s.accessToken()).resolves.toBe(jwt("a@example.com"));
+    expect(mock).toHaveBeenCalledTimes(2);
+  });
+
+  it("still discards a session when the server rejects its refresh credentials", async () => {
+    const s = await load();
+    sessionStorage.setItem(s.SESSION_KEY, JSON.stringify({ access_token: jwt("a@example.com"), refresh_token: "r", expires_at: 0 }));
+    vi.stubGlobal("fetch", () => reply(400, { error_code: "refresh_token_not_found" }));
+    await expect(s.accessToken()).resolves.toBeNull();
+    expect(s.signedInEmail()).toBeNull();
+  });
+});

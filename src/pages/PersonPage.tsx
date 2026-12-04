@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { EntryLoading } from "../components/EntryArtwork";
+import { ExchangeRoster } from "../components/GroupCard";
 import { OrganizerProgress } from "../components/ExchangeProgress";
 import { upcomingLabel } from "../lib/engagement";
 import { CornerRibbon } from "../components/Art";
@@ -12,7 +13,7 @@ import { ShareLink } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
-import { groupStatus, incomingCount } from "../lib/groups";
+import { groupStatus, incomingCount, useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { forget, getSeen, remember, restoreRemoved } from "../lib/saved";
 import type { MyView } from "../lib/types";
@@ -27,18 +28,18 @@ const POLL_MS = 10_000;
 const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details", "profile"] as const;
 export type Section = (typeof SECTIONS)[number];
 
-const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) => ReactNode }> = {
-  profile: { label: "My Profile", icon: "users", panel: (p) => <ProfileSection {...p} /> },
-  invite: { label: "Invite Participants", icon: "send", panel: (p) => <InviteSection {...p} /> },
-  manage: { label: "Manage Participants", icon: "users", panel: (p) => <ManageSection {...p} /> },
-  edit: { label: "Edit Details", icon: "edit", panel: (p) => <EditSection {...p} /> },
-  draw: { label: "Draw Names", icon: "shuffle", panel: (p) => <DrawSection {...p} /> },
-  qr: { label: "View Link / QR", icon: "qr", panel: (p) => <LinkSection {...p} /> },
-  match: { label: "View My Match", icon: "gift", panel: (p) => <MatchSection {...p} /> },
-  wishlist: { label: "My Wishlist", icon: "heart", panel: (p) => <WishlistSection {...p} /> },
-  chat: { label: "Exchange Chat", icon: "message", panel: (p) => <ChatSection {...p} /> },
-  people: { label: "Participants", icon: "users", panel: (p) => <PeopleSection {...p} /> },
-  details: { label: "Exchange Details", icon: "info", panel: (p) => <DetailsSection {...p} /> },
+const META: Record<Section, { label: string; icon: IconName; panel: ComponentType<Props> }> = {
+  profile: { label: "My Profile", icon: "users", panel: ProfileSection },
+  invite: { label: "Invite Participants", icon: "send", panel: InviteSection },
+  manage: { label: "Manage Participants", icon: "users", panel: ManageSection },
+  edit: { label: "Edit Details", icon: "edit", panel: EditSection },
+  draw: { label: "Draw Names", icon: "shuffle", panel: DrawSection },
+  qr: { label: "View Link / QR", icon: "qr", panel: LinkSection },
+  match: { label: "View My Match", icon: "gift", panel: MatchSection },
+  wishlist: { label: "My Wishlist", icon: "heart", panel: WishlistSection },
+  chat: { label: "Exchange Chat", icon: "message", panel: ChatSection },
+  people: { label: "Participants", icon: "users", panel: PeopleSection },
+  details: { label: "Exchange Details", icon: "info", panel: DetailsSection },
 };
 
 function rowsFor(view: MyView): Section[] {
@@ -52,38 +53,60 @@ function rowsFor(view: MyView): Section[] {
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
 export function PersonPage({ token, section: rawSection, fresh }: { token: string; section: string | null; fresh: string | null }) {
-  const [view, setView] = useState<MyView | null>(null);
+  const { groups } = useGroups();
+  // Only reuse the in-memory view belonging to this exact private membership.
+  // A direct link without a loaded membership still fetches normally.
+  const [view, setView] = useState<MyView | null>(() => groups?.find(g => g.saved.token === token && g.state === "ok")?.view ?? null);
+  const requestVersion = useRef(0);
+  const mounted = useRef(false);
+  const pendingRead = useRef(false);
   const [error, setError] = useState("");
   const [welcome] = useState(fresh);
 
   const load = useCallback(async () => {
+    if (!mounted.current) return;
+    const request = ++requestVersion.current;
+    pendingRead.current = true;
     try {
       const v = await api.view(token);
+      if (!mounted.current || request !== requestVersion.current) return;
       if (!v) {
         setView(null);
         setError("This link doesn't match anyone. Check you copied the whole link, or ask the organizer if you were removed.");
         return;
       }
+      setError("");
       setView(v);
       document.title = `${v.exchange.name} | Santaclo`;
     } catch (e) {
+      if (!mounted.current || request !== requestVersion.current) return;
       setError(e instanceof ApiError ? e.message : "Could not open your exchange. Check your connection and try again.");
+    } finally {
+      if (request === requestVersion.current) pendingRead.current = false;
     }
   }, [token]);
 
+  const invalidateLoad = useCallback(() => {
+    mounted.current = false;
+    pendingRead.current = false;
+    requestVersion.current++;
+  }, []);
+
   useEffect(() => {
+    mounted.current = true;
     const first = setTimeout(load, 0);
-    if (fresh) navigate(`/p/${token}`, { replace: true });
-    const id = setInterval(() => document.visibilityState === "visible" && load(), POLL_MS);
-    const onFocus = () => load();
+    if (fresh && location.pathname === `/p/${token}` && new URLSearchParams(location.search).has("welcome")) navigate(`/p/${token}`, { replace: true });
+    const onFocus = () => { if (!pendingRead.current) void load(); };
+    const id = setInterval(() => { if (document.visibilityState === "visible") onFocus(); }, POLL_MS);
     window.addEventListener("focus", onFocus);
     return () => {
+      invalidateLoad();
       clearTimeout(first);
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, load]);
+  }, [token, load, invalidateLoad]);
 
   // An explicit private-link visit restores a hidden exchange, once per route.
   useEffect(() => { void restoreRemoved(token).catch(() => {}); }, [token]);
@@ -107,7 +130,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const inDraw = view.participants.filter((p) => p.takes_part).length;
   const unread = Math.max(0, incomingCount(view) - getSeen(token));
   const base = `/p/${token}`;
-  const props = { token, view, reload: load };
+  const Panel = META[active].panel;
 
   return (
     <Shell chrome="back">
@@ -174,7 +197,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 icon={META[r].icon}
                 label={META[r].label}
                 href={`${base}/${r}`}
-                active={active === r}
+                active={asked === r}
                 sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
                 trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
               />
@@ -182,11 +205,17 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           </nav>
         </div>
 
-        <section className="xpage__detail" aria-label={META[active].label}>
-          <BackBar href={base} label={exchange.name} />
-          <h2 className="xpage__title">{META[active].label}</h2>
-          {META[active].panel(props)}
-        </section>
+        {asked ? (
+          <section className="xpage__detail" aria-label={META[active].label}>
+            <BackBar href={base} label={exchange.name} />
+            <h2 className="xpage__title">{META[active].label}</h2>
+            <Panel token={token} view={view} reload={load} />
+          </section>
+        ) : (
+          <section className="xpage__detail xpage__roster" aria-label="Exchange confirmation lists">
+            <ExchangeRoster participants={view.participants} />
+          </section>
+        )}
       </div>
     </Shell>
   );

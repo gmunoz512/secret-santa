@@ -119,9 +119,14 @@ function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraf
  */
 export function ProductImage({ product, eager }: { product: Product; eager?: boolean }) {
   const sources = productImages(product);
+  return <ProductImageSources key={JSON.stringify(sources)} product={product} sources={sources} eager={eager} />;
+}
+
+function ProductImageSources({ product, sources, eager }: { product: Product; sources: string[]; eager?: boolean }) {
   const [i, setI] = useState(0);
   const cat = mainCategory(product);
-  const next = () => setI((n) => n + 1);
+  // Ignore duplicate load/error events for an image already replaced.
+  const next = () => setI((n) => n === i ? n + 1 : n);
   return (
     <span className="gg-img">
       {i < sources.length ? (
@@ -134,7 +139,7 @@ export function ProductImage({ product, eager }: { product: Product; eager?: boo
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={(e) => e.currentTarget.naturalWidth < 2 && next()}
+          onLoad={(e) => (e.currentTarget.naturalWidth < 2 || e.currentTarget.naturalHeight < 2) && next()}
           onError={next}
         />
       ) : (
