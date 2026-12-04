@@ -26,3 +26,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Apply and verify staged account_phone, draw_reset and organizer_delivery SQL candidates before deploying the frontend. Batch deployments via the main branch only.
 
 - Bind new authenticated organizer exchanges atomically to the verified account ID, regardless of delivery preference. Older private organizer links can be explicitly attached; legacy contact recovery remains available only for unbound records.
+
+- Bound dashboard read concurrency to four; automatically refresh on reconnection; distinguish temporary exchange-read failures from invalid links and offer retry. Add account refresh action and sync after creation. Stage targeted lookup indexes; no production changes.

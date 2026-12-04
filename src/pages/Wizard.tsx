@@ -1,3 +1,4 @@
+import { syncAccountExchanges } from "../auth/account";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { ContactField } from "../components/ContactField";
 import { BackBar, Dots } from "../components/flow";
@@ -83,6 +84,7 @@ export function Wizard({ step: rawStep }: { step: string | undefined }) {
         sessionStorage.setItem(STORE, JSON.stringify({ state: created, step: "theme" }));
         dispatch({ type: "created", token, inviteCode: r.invite_code });
         remember({ token, name: fields.name, me: s.organizerName.trim() });
+      void syncAccountExchanges();
         if (!getDisplayName()) setDisplayName(s.organizerName.trim());
       } else {
         await api.updateExchange(token, fields);

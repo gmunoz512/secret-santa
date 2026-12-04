@@ -76,3 +76,7 @@ end;
 $$;
 revoke all on function public.set_account_exchange_hidden(text,boolean) from public,anon;
 grant execute on function public.set_account_exchange_hidden(text,boolean) to authenticated;
+
+-- Match the exact legacy lookup expressions; account ownership has its own index.
+create index participants_legacy_email_lookup on app.participants(lower(btrim(email))) where not account_bound;
+create index participants_legacy_contact_email_lookup on app.participants(lower(btrim(contact))) where not account_bound and contact_kind='email';

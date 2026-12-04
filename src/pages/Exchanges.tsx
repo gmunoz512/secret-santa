@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { themeImage } from "../lib/catalog";
 import { api } from "../lib/api";
 import type { Theme } from "../lib/types";
+import { syncAccountExchanges, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
@@ -21,6 +22,15 @@ function InvitationCover({ theme }: { theme?: Theme }) {
 
 export function Exchanges() {
   const { refresh, groups } = useGroups();
+  const { signedIn } = useAccount();
+  const [syncing,setSyncing] = useState(false);
+  const [syncNote,setSyncNote] = useState("");
+  const recover = async () => {
+    if(syncing)return;setSyncing(true);setSyncNote("");
+    try {const ok=await syncAccountExchanges();await refresh();setSyncNote(ok?"Account exchanges refreshed.":"Could not refresh account exchanges. Check your connection and try again.");}
+    catch {setSyncNote("Could not refresh account exchanges. Check your connection and try again.");}
+    finally {setSyncing(false);}
+  };
   // Keep cached rosters visible while refreshing on entry, not on the next poll.
   useEffect(() => { void refresh(); }, [refresh]);
   const [invites, setInvites] = useState(listPendingInvites);
@@ -43,8 +53,10 @@ export function Exchanges() {
       <div className="page-head">
         <GroupsHeader title="My exchanges" as="h1" />
         <p className="muted page-head__note">
-          Invitations you open stay here during this browser session. Joined exchanges and exchanges linked to your signed-in email appear here too.
+          Invitations you open stay here during this browser session. Joined exchanges and exchanges saved to your verified account appear here too.
         </p>
+        {signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={syncing} onClick={recover}>{syncing?"Refreshing…":"Refresh account exchanges"}</button>}
+        {syncNote && <p role="status" className="muted small">{syncNote}</p>}
       </div>
       {visibleInvites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">
         <h2 className="subhead" id="pending-invites-title">Pending invitations</h2>

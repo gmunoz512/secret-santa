@@ -52,3 +52,7 @@ end;
 $$;
 revoke all on function public.retry_unsent_links(text,text[]) from public;
 grant execute on function public.retry_unsent_links(text,text[]) to anon,authenticated;
+
+-- Match scoped latest-link lookups and reset locks without scanning delivery history.
+create index deliveries_exchange_match_lookup on app.deliveries(exchange_id,id) where kind='match';
+create index deliveries_current_link_lookup on app.deliveries(participant_id,kind,channel,created_at desc,id desc);

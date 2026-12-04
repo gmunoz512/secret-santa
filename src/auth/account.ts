@@ -41,7 +41,9 @@ export function watchAccount() {
   migrateAccountLinks();
   let email = signedInEmail();
   if (email) void syncAccountExchanges();
-  return subscribeToSession(() => {
+  const onOnline = () => { if (signedInEmail()) void syncAccountExchanges(); };
+  window.addEventListener("online",onOnline);
+  const off = subscribeToSession(() => {
     const next = signedInEmail();
     if (next === email) return;
     if (email) clearPendingInvites();
@@ -54,6 +56,7 @@ export function watchAccount() {
     sessionStorage.removeItem("santaclaude:wizard");
     if (email) void syncAccountExchanges();
   });
+  return () => { off(); window.removeEventListener("online",onOnline); };
 }
 
 /** Leave private pages and drop both account and guest access on sign-out. */

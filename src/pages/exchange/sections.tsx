@@ -20,7 +20,7 @@ import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
 import { api } from "../../lib/api";
-import { adminRpc } from "../../auth/session";
+import { accountRpc, signedInAccountId } from "../../auth/session";
 import { syncAccountExchanges, useAccount } from "../../auth/account";
 import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
@@ -492,7 +492,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <h3 className="subhead">Your private link</h3>
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
-        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{await adminRpc("attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges()) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
+        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{const owner=signedInAccountId();if(!owner)throw new Error("Sign in again.");await accountRpc(owner,"attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges()) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
       {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <ReminderSettings key={token} token={token} organizer={me.is_organizer} />

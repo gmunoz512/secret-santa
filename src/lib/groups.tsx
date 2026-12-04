@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { api } from "./api";
 import { signedInEmail, subscribeToSession } from "../auth/session";
 import { createExchangeReader } from "./exchangeReads";
+import { mapConcurrent } from "./mapConcurrent";
 import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
 import type { MyView } from "./types";
 
@@ -64,8 +65,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
     const direct = location.pathname.match(/^\/p\/([A-Za-z0-9_-]{16,64})(?:\/|$)/)?.[1];
     reader.retain(new Set(direct ? [...allowed, direct] : allowed));
     setGroups((previous) => previous?.filter((g) => allowed.has(g.saved.token)) ?? null);
-    const results = await Promise.all(
-      saved.map((s) =>
+    const results = await mapConcurrent(saved, 4, (s) =>
         reader.read(s.token, force ? "force" : "join", maxAge).then(
           ({ view }): Group =>
             view
@@ -73,7 +73,6 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
               : { saved: s, view: null, state: "gone", unread: 0 },
           (): Group => ({ saved: s, view: null, state: "offline", unread: 0 }),
         ),
-      ),
     );
     if (request !== version.current) return;
     setGroups(results);
@@ -93,10 +92,13 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
     const first = setTimeout(refresh, 0);
     const off = onDeviceChange(() => void loadGroups(false, 0));
     const offAuth = subscribeToSession(() => void loadGroups(false, 0));
-    const id = setInterval(() => document.visibilityState === "visible" && loadGroups(false, 10_000), 30_000);
+    const onOnline = () => { void loadGroups(false, 0); };
+    window.addEventListener("online", onOnline);
+    const id = setInterval(() => document.visibilityState === "visible" && navigator.onLine && loadGroups(false, 10_000), 30_000);
     return () => {
       clearTimeout(first);
       clearInterval(id);
+      window.removeEventListener("online", onOnline);
       off();
       offAuth();
       invalidate();
