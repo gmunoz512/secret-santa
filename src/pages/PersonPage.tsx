@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { EntryLoading } from "../components/EntryArtwork";
+import { ExchangeRoster } from "../components/GroupCard";
 import { OrganizerProgress } from "../components/ExchangeProgress";
 import { upcomingLabel } from "../lib/engagement";
 import { CornerRibbon } from "../components/Art";
@@ -12,7 +13,7 @@ import { ShareLink } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
-import { groupStatus, incomingCount } from "../lib/groups";
+import { groupStatus, incomingCount, useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { forget, getSeen, remember, restoreRemoved } from "../lib/saved";
 import type { MyView } from "../lib/types";
@@ -52,32 +53,45 @@ function rowsFor(view: MyView): Section[] {
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
 export function PersonPage({ token, section: rawSection, fresh }: { token: string; section: string | null; fresh: string | null }) {
-  const [view, setView] = useState<MyView | null>(null);
+  const { groups } = useGroups();
+  // Only reuse the in-memory view belonging to this exact private membership.
+  // A direct link without a loaded membership still fetches normally.
+  const [view, setView] = useState<MyView | null>(() => groups?.find(g => g.saved.token === token && g.state === "ok")?.view ?? null);
+  const requestVersion = useRef(0);
+  const mounted = useRef(false);
   const [error, setError] = useState("");
   const [welcome] = useState(fresh);
 
   const load = useCallback(async () => {
+    if (!mounted.current) return;
+    const request = ++requestVersion.current;
     try {
       const v = await api.view(token);
+      if (!mounted.current || request !== requestVersion.current) return;
       if (!v) {
         setView(null);
         setError("This link doesn't match anyone. Check you copied the whole link, or ask the organizer if you were removed.");
         return;
       }
+      setError("");
       setView(v);
       document.title = `${v.exchange.name} | Santaclo`;
     } catch (e) {
+      if (!mounted.current || request !== requestVersion.current) return;
       setError(e instanceof ApiError ? e.message : "Could not open your exchange. Check your connection and try again.");
     }
   }, [token]);
 
   useEffect(() => {
+    mounted.current = true;
     const first = setTimeout(load, 0);
-    if (fresh) navigate(`/p/${token}`, { replace: true });
+    if (fresh && location.pathname === `/p/${token}` && new URLSearchParams(location.search).has("welcome")) navigate(`/p/${token}`, { replace: true });
     const id = setInterval(() => document.visibilityState === "visible" && load(), POLL_MS);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     return () => {
+      mounted.current = false;
+      requestVersion.current++;
       clearTimeout(first);
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
@@ -174,7 +188,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 icon={META[r].icon}
                 label={META[r].label}
                 href={`${base}/${r}`}
-                active={active === r}
+                active={asked === r}
                 sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
                 trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
               />
@@ -182,11 +196,17 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           </nav>
         </div>
 
-        <section className="xpage__detail" aria-label={META[active].label}>
-          <BackBar href={base} label={exchange.name} />
-          <h2 className="xpage__title">{META[active].label}</h2>
-          {META[active].panel(props)}
-        </section>
+        {asked ? (
+          <section className="xpage__detail" aria-label={META[active].label}>
+            <BackBar href={base} label={exchange.name} />
+            <h2 className="xpage__title">{META[active].label}</h2>
+            {META[active].panel(props)}
+          </section>
+        ) : (
+          <section className="xpage__detail xpage__roster" aria-label="Exchange confirmation lists">
+            <ExchangeRoster participants={view.participants} />
+          </section>
+        )}
       </div>
     </Shell>
   );
