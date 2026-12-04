@@ -72,11 +72,20 @@ export function signedInAccountId(): string | null {
 }
 
 /** Scope a personal wishlist request to the account that initiated it. */
-export async function personalWishlistRpc<T>(owner: string, fn: "my_personal_wishlist" | "save_personal_wishlist", args: Record<string, unknown> = {}): Promise<T> {
+type PrivateListRpc = "my_personal_wishlist" | "save_personal_wishlist" | "my_family_profiles" | "save_family_profile" | "delete_family_profile";
+async function ownerListRpc<T>(owner: string, fn: PrivateListRpc, args: Record<string, unknown> = {}): Promise<T> {
   if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
   const token = await accessToken();
-  if (!token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again to sync your wishlist.");
-  return rpcWithToken<T>(token, fn, args);
+  if (!token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again to access your private lists.");
+  const result = await rpcWithToken<T>(token, fn, args);
+  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
+  return result;
+}
+export function personalWishlistRpc<T>(owner: string, fn: "my_personal_wishlist" | "save_personal_wishlist", args: Record<string, unknown> = {}): Promise<T> {
+  return ownerListRpc<T>(owner, fn, args);
+}
+export function familyProfileRpc<T>(owner: string, fn: "my_family_profiles" | "save_family_profile" | "delete_family_profile", args: Record<string, unknown> = {}): Promise<T> {
+  return ownerListRpc<T>(owner, fn, args);
 }
 
 /** Pending setup is never a login credential or an exchange identity. */
