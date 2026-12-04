@@ -3,6 +3,7 @@ import { CONFIRMATION_ROSTERS, partitionInviteRoster } from "../lib/confirmation
 import { forgetPendingInvite, listPendingInvites, rememberPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
+import { useSendingStatus } from "../components/Delivery";
 import { EntryLoading } from "../components/EntryArtwork";
 import { Shell } from "../components/Shell";
 import { ErrorNote, Field } from "../components/ui";
@@ -16,6 +17,7 @@ import { NotFound } from "./NotFound";
 
 /** Merely reading a general invitation never claims a participant. */
 export function Join({ code }: { code: string }) {
+  const sending = useSendingStatus();
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
@@ -109,7 +111,7 @@ export function Join({ code }: { code: string }) {
           </> : <section className="panel"><h2 className="subhead">Guest list</h2><p className="muted">Confirmation status is temporarily unavailable. Refresh to try again.</p></section>}
           {confirmed ? <section className="panel form-stack" role="status">
             <h2 className="subhead">You're confirmed!</h2>
-            <p className="muted">Your spot is confirmed. Check your email for your private exchange link, including your spam folder. Only your private link opens your personal exchange page.</p>
+            <p className="muted">Your spot is confirmed. {sending?.email === true ? "Check your email for your private exchange link, including your spam folder." : "If you do not receive a private link by email, ask your organizer to share it with you securely."} Only your private link opens your personal exchange page.</p>
             <Link href="/exchanges" className="btn btn--green btn--pill btn--block">My exchanges</Link>
           </section> : closed ? (
             <section className="panel"><h2 className="subhead">Names are already drawn</h2><p className="muted">This exchange is closed to new people. Ask {invite.organizer_name ?? "the organizer"} if you should be in it.</p></section>
@@ -134,7 +136,7 @@ export function Join({ code }: { code: string }) {
             <button type="button" className="btn btn--green btn--pill" onClick={() => setYes(true)}>Yes, that's me</button>
           </div> : <form className="form-stack" onSubmit={submit}>
             <Field label="Your email" type="email" required maxLength={200} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }}/>
-            <p className="muted small">We'll email your private link to this address. If the organizer saved an email for you, use that email. <Link href="/privacy">Privacy &amp; data use</Link>.</p>
+            <p className="muted small">{sending?.email === true ? "We'll email your private link to this address." : "Email delivery is not confirmed right now. Your organizer may need to share your private link manually."} If the organizer saved an email for you, use that email. <Link href="/privacy">Privacy &amp; data use</Link>.</p>
             <ErrorNote>{error}</ErrorNote>
             <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>{busy ? "Confirming…" : "Confirm participation"}</button>
           </form>}
