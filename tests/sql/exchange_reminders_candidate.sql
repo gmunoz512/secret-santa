@@ -155,3 +155,30 @@ $$;
 revoke all on function public.claim_deliveries(integer) from public, anon, authenticated;
 grant execute on function public.claim_deliveries(integer) to service_role;
 
+
+-- The normal delivery cron only runs when deliveries already exist.
+-- Independently wake the sender once an hour if new reminders become due.
+-- The sender itself checks whether the email provider is configured.
+create function app.has_due_reminders() returns boolean
+language sql stable set search_path = '' as $$
+  select exists(
+    select 1 from app.exchange_reminders r
+    join app.participants p on p.exchange_id=r.exchange_id
+    cross join (values ('rsvp_reminder'),('wishlist_reminder')) k(kind)
+    where (r.rsvp or r.wishlist) and app.reminder_due(p.id,k.kind) and app.send_allowed(p.id)
+      and not exists(select 1 from app.deliveries d where d.participant_id=p.id and d.kind=k.kind)
+  );
+$$;
+revoke all on function app.has_due_reminders() from public,anon,authenticated;
+select cron.schedule(
+  'santaclaude-due-reminders','0 * * * *',
+  $cron$
+  select net.http_post(
+    url := 'https://gqpglwvsmyevtdnsvtwi.supabase.co/functions/v1/notify',
+    body := '{}'::jsonb,
+    headers := '{"Content-Type":"application/json"}'::jsonb,
+    timeout_milliseconds := 20000
+  )
+  where app.has_due_reminders();
+  $cron$
+);

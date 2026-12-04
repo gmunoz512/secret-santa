@@ -19,6 +19,17 @@ create function app.organizer(p_token text) returns app.participants language pl
 declare p app.participants:=app.me(p_token); begin if not p.is_organizer then raise exception 'Only the organizer can do that.'; end if; return p; end; $$;
 create function app.send_allowed(uuid) returns boolean language sql stable as $$ select count(*)<5 from app.deliveries where participant_id=$1 and created_at>now()-interval '1 hour' $$;
 create function app.unseal(bytea) returns text language sql immutable as $$ select convert_from($1,'UTF8') $$;
+-- Disposable scheduler and network stubs record calls without making requests.
+create schema cron;
+create schema net;
+create table cron.jobs(name text primary key,schedule text,command text);
+create table net.calls(url text,body jsonb,headers jsonb,timeout_milliseconds integer);
+create function cron.schedule(text,text,text) returns bigint language sql as $$
+ insert into cron.jobs values($1,$2,$3) returning 1::bigint;
+$$;
+create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer) returns bigint language sql as $$
+ insert into net.calls values(url,body,headers,timeout_milliseconds) returning 1::bigint;
+$$;
 \ir exchange_reminders_candidate.sql
 insert into app.exchanges values ('00000000-0000-4000-8000-000000000001','Synthetic Christmas','open',current_date+5,now()+interval '1 day');
 insert into app.participants(id,exchange_id,name,is_organizer,takes_part,contact_kind,contact,claim_code,token_hash,token_enc,created_at)
@@ -38,6 +49,10 @@ begin
  if has_function_privilege('anon','public.queue_due_reminders()','execute') or has_function_privilege('authenticated','public.queue_due_reminders()','execute')
  or not has_function_privilege('service_role','public.queue_due_reminders()','execute') then raise exception 'Queue privilege regression'; end if;
  if public.queue_due_reminders()<>0 then raise exception 'Default opt-in violated'; end if;
+ if app.has_due_reminders() then raise exception 'Default-off scheduler wakeup'; end if;
+ if not exists(select 1 from cron.jobs where name='santaclaude-due-reminders' and schedule='0 * * * *') then raise exception 'Independent hourly schedule missing'; end if;
+ execute (select command from cron.jobs where name='santaclaude-due-reminders');
+ if exists(select 1 from net.calls) then raise exception 'Idle scheduler called sender'; end if;
 end; $$;
 set local role anon;
 do $$
@@ -51,6 +66,12 @@ begin
  if public.exchange_reminder_settings('out')->>'opted_out' <> 'true' then raise exception 'Opt-out missing'; end if;
 end; $$;
 reset role;
+do $$
+begin
+ if not app.has_due_reminders() then raise exception 'Due reminders not detected with empty delivery queue'; end if;
+ execute (select command from cron.jobs where name='santaclaude-due-reminders');
+ if (select count(*) from net.calls)<>1 then raise exception 'Scheduled sender wakeup failed'; end if;
+end; $$;
 set local role service_role;
 do $$
 begin
@@ -60,6 +81,9 @@ end; $$;
 reset role;
 do $$
 begin
+ if app.has_due_reminders() then raise exception 'Already queued reminders still trigger scheduler'; end if;
+ execute (select command from cron.jobs where name='santaclaude-due-reminders');
+ if (select count(*) from net.calls)<>1 then raise exception 'Duplicate scheduled wakeup'; end if;
  if not exists(select 1 from app.deliveries where participant_id='00000000-0000-4000-8000-000000000012' and kind='rsvp_reminder') or
  not exists(select 1 from app.deliveries where participant_id='00000000-0000-4000-8000-000000000013' and kind='wishlist_reminder') then raise exception 'Wrong reminder recipients'; end if;
  update app.participants set claim_code=null where id='00000000-0000-4000-8000-000000000012';
