@@ -1,0 +1,41 @@
+name: Production health
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Four read-only checks per day, staggered away from the top of the hour.
+    - cron: '23 */6 * * *'
+  pull_request:
+    paths:
+      - 'scripts/production_health.py'
+      - '.github/workflows/production-health.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Check live public site
+        run: |
+          set -o pipefail
+          python scripts/production_health.py | tee production-health.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-health
+          path: production-health.json
+          if-no-files-found: ignore
+          retention-days: 7
