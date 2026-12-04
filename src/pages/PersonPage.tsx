@@ -59,12 +59,14 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const [view, setView] = useState<MyView | null>(() => groups?.find(g => g.saved.token === token && g.state === "ok")?.view ?? null);
   const requestVersion = useRef(0);
   const mounted = useRef(false);
+  const pendingRead = useRef(false);
   const [error, setError] = useState("");
   const [welcome] = useState(fresh);
 
   const load = useCallback(async () => {
     if (!mounted.current) return;
     const request = ++requestVersion.current;
+    pendingRead.current = true;
     try {
       const v = await api.view(token);
       if (!mounted.current || request !== requestVersion.current) return;
@@ -79,11 +81,14 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     } catch (e) {
       if (!mounted.current || request !== requestVersion.current) return;
       setError(e instanceof ApiError ? e.message : "Could not open your exchange. Check your connection and try again.");
+    } finally {
+      if (request === requestVersion.current) pendingRead.current = false;
     }
   }, [token]);
 
   const invalidateLoad = useCallback(() => {
     mounted.current = false;
+    pendingRead.current = false;
     requestVersion.current++;
   }, []);
 
@@ -91,8 +96,8 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     mounted.current = true;
     const first = setTimeout(load, 0);
     if (fresh && location.pathname === `/p/${token}` && new URLSearchParams(location.search).has("welcome")) navigate(`/p/${token}`, { replace: true });
-    const id = setInterval(() => document.visibilityState === "visible" && load(), POLL_MS);
-    const onFocus = () => load();
+    const onFocus = () => { if (!pendingRead.current) void load(); };
+    const id = setInterval(() => { if (document.visibilityState === "visible") onFocus(); }, POLL_MS);
     window.addEventListener("focus", onFocus);
     return () => {
       invalidateLoad();
