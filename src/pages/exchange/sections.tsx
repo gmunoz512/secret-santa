@@ -194,7 +194,7 @@ export function ManageSection({ token, view, reload }: Props) {
       {withContact > 0 && (
         <button type="button" className="btn btn--outline btn--pill resend-all" disabled={busy} onClick={() => run(async () => {
           const r = await api.resendLinks(token);
-          toast(r.queued ? `Resending to ${r.queued} ${r.queued === 1 ? "person" : "people"}${r.no_contact ? ` · ${r.no_contact} with no email or phone` : ""}` : r.throttled ? "Already sent a few times this hour. Try again later." : "Nobody has an email or phone yet");
+          toast(r.queued ? `Resending to ${r.queued} ${r.queued === 1 ? "person" : "people"}${r.no_contact ? ` · ${r.no_contact} with no email or phone` : ""}` : r.throttled ? "Already sent a few times this hour. Try again later." : r.pending ? `${r.pending} links are already queued or sending.` : "Nobody has an email or phone yet");
         })}>
           <Icon name="send" size={16} /> Resend links to everyone
         </button>

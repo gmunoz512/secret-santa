@@ -86,3 +86,27 @@ end;
 $$;
 revoke all on function public.resend_links(text,uuid) from public;
 grant execute on function public.resend_links(text,uuid) to anon,authenticated;
+
+-- Contact edits must take the exchange lock before reading the participant or
+-- deriving which link to send, matching draw/reset/resend lock order.
+create or replace function public.set_contact(p_token text,p_id uuid,p_kind text,p_contact text)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare me app.participants:=app.me(p_token); target app.participants;
+ v_contact text:=app.normalize_contact(p_kind,p_contact); v_queued boolean:=false; v_kind text;
+begin
+ perform 1 from app.exchanges where id=me.exchange_id for update;
+ if not found then raise exception 'This exchange no longer exists.' using errcode='PT404'; end if;
+ select * into target from app.participants where id=coalesce(p_id,me.id) and exchange_id=me.exchange_id for update;
+ if not found then raise exception 'That person isn''t in this exchange any more.' using errcode='PT404'; end if;
+ if target.id<>me.id then
+   if not me.is_organizer then raise exception 'Only the organizer can do that.' using errcode='42501'; end if;
+   if target.claim_code is null then raise exception '% has joined, so only they can change how they get their link.',target.name using errcode='42501'; end if;
+ end if;
+ update app.participants set contact_kind=case when v_contact is not null then p_kind end,contact=v_contact where id=target.id;
+ if v_contact is not null and (v_contact is distinct from target.contact or p_kind is distinct from target.contact_kind) and app.send_allowed(target.id) then
+   v_kind:=app.current_kind(target.id);
+   v_queued:=app.enqueue(target.id,v_kind);
+ end if;
+ return jsonb_build_object('contact_kind',case when v_contact is not null then p_kind end,'contact',v_contact,'queued',v_queued);
+end;
+$$;

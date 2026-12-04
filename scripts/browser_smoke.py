@@ -727,6 +727,12 @@ def run(browser, label, size):
         expect(page.locator(selector).first).to_be_visible()
         fit(); shot(path[1:])
     state["offline"] = True
+    page.goto(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("button",name="Try again",exact=True)).to_be_visible()
+    state["offline"] = False
+    page.get_by_role("button",name="Try again",exact=True).click()
+    expect(page.get_by_role("heading",name="Mock Christmas",exact=True)).to_be_visible()
+    state["offline"] = True
     spa("/ready/" + TOKEN)
     expect(page.get_by_role("heading", name="Couldn't load your exchange")).to_be_visible()
     expect(page.get_by_role("heading", name="All Set!")).to_have_count(0)

@@ -4,7 +4,7 @@ create role anon;
 create role authenticated;
 create schema app;
 create table app.exchanges(id uuid primary key,drawn_at timestamptz,status text default 'drawn',draw_at timestamptz,draw_error text);
-create table app.participants(id uuid primary key,exchange_id uuid,name text,token text,is_organizer boolean,contact_kind text,contact text,created_at timestamptz default now());
+create table app.participants(id uuid primary key,exchange_id uuid,name text,token text,is_organizer boolean,contact_kind text,contact text,created_at timestamptz default now(),claim_code text);
 create table app.deliveries(id uuid primary key default gen_random_uuid(),exchange_id uuid,participant_id uuid,kind text,channel text,to_contact text,status text,created_at timestamptz default now(),error text,updated_at timestamptz default now());
 create table app.assignments(giver_id uuid primary key,receiver_id uuid,exchange_id uuid);
 create table app.messages(giver_id uuid,body text);
@@ -14,6 +14,10 @@ declare p app.participants; begin select * into p from app.participants where to
 create function app.current_kind(uuid) returns text language sql stable as $$ select case when exists(select 1 from app.assignments where giver_id=$1) then 'match' when is_organizer then 'created' else 'joined' end from app.participants where id=$1 $$;
 create function app.send_allowed(uuid) returns boolean language sql stable as $$ select count(*)<5 from app.deliveries where participant_id=$1 and created_at>now()-interval '1 hour' $$;
 create function app.enqueue(uuid,text) returns boolean language plpgsql as $$ begin insert into app.deliveries(exchange_id,participant_id,kind,channel,to_contact,status) select exchange_id,id,$2,contact_kind,contact,'queued' from app.participants where id=$1; return found; end; $$;
+create function app.me(p_token text) returns app.participants language plpgsql stable as $$
+declare p app.participants; begin select * into p from app.participants where token=p_token; if not found then raise exception 'Invalid link' using errcode='42501'; end if; return p; end;
+$$;
+create function app.normalize_contact(text,text) returns text language sql immutable as $$ select nullif(btrim($2),'') $$;
 \ir draw_reset_candidate.sql
 \ir organizer_delivery_candidate.sql
 insert into app.exchanges(id,drawn_at) values
@@ -68,11 +72,15 @@ select public.reset_draw_checked('org',now()-interval '1 hour',false);
 do $$ declare r jsonb; begin
  r:=public.resend_links('org','00000000-0000-4000-8000-000000000011');
  if r->>'queued'<>'1' then raise exception 'Open exchange did not resend private link'; end if;
+ r:=public.set_contact('guest',null,'email','guest-new@example.invalid');
+ if r->>'queued'<>'true' then raise exception 'Contact change did not enqueue open private link'; end if;
+ begin perform public.set_contact('org','00000000-0000-4000-8000-000000000012','email','wrong@example.invalid'); raise exception 'Organizer changed confirmed guest contact'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 do $$ begin
  if exists(select 1 from app.deliveries where exchange_id='00000000-0000-4000-8000-000000000001' and kind='match' and status='queued') then raise exception 'Old queued match survived reset'; end if;
  if not exists(select 1 from app.deliveries where kind='created' and status='queued') then raise exception 'New private link missing'; end if;
+ if not exists(select 1 from app.deliveries where kind='joined' and to_contact='guest-new@example.invalid' and status='queued') then raise exception 'New contact link has wrong kind'; end if;
  if not exists(select 1 from app.assignments where exchange_id='00000000-0000-4000-8000-000000000002') then raise exception 'Reset changed another exchange'; end if;
 end $$;
 update app.exchanges set status='drawn',drawn_at=now()+interval '1 second' where id='00000000-0000-4000-8000-000000000001';

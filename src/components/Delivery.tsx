@@ -109,7 +109,7 @@ export function PersonContact({
     try {
       const r = await api.resendLinks(token, person.id);
       await onSaved();
-      toast(r.queued ? `Resending ${isMe ? "your" : `${first}'s`} link` : r.throttled ? "Already sent a few times this hour. Try again later." : "Add an email or phone first");
+      toast(r.queued ? `Resending ${isMe ? "your" : `${first}'s`} link` : r.throttled ? "Already sent a few times this hour. Try again later." : r.pending ? "This link is already queued or sending." : "Add an email or phone first");
     } catch (e) {
       setError((e as Error).message);
     } finally {

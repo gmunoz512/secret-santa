@@ -77,7 +77,7 @@ async function thenKick<T>(p: Promise<T>): Promise<T> {
 }
 
 export type OrganizerDeliveryRow = { id: string; channel: "email" | "sms" | null; status: "no_contact" | "not_sent" | "queued" | "sending" | "sent" | "failed" | "dry_run" };
-export type DeliveryResult = { queued: number; no_contact: number; throttled: number };
+export type DeliveryResult = { queued: number; no_contact: number; throttled: number; pending?: number };
 
 export type ExchangeFields = {
   name: string;

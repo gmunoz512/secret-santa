@@ -30,3 +30,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Bound dashboard read concurrency to four; automatically refresh on reconnection; distinguish temporary exchange-read failures from invalid links and offer retry. Add account refresh action and sync after creation. Stage targeted lookup indexes; no production changes.
 
 - Preserve prior accepted link status, prevent duplicate in-flight manual resends and serialize them against draw reset. Add integrated reset/resend/redraw SQL regression. Guard in-progress account sync and bounded reads against identity changes, retain loaded forms on temporary network failures, and activate previously excluded helper tests.
+
+- Report pending manual resends accurately; serialize contact edits with reset and test contact changes after cancellation. Add browser regression for retry after temporary exchange read failure.
