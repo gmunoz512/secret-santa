@@ -579,6 +579,7 @@ def run(browser, label, size):
     expect(page.locator(".unwrap__art image")).to_have_attribute("href", "/img/unwrap-gift.webp")
     assert page.evaluate("async () => { const image = new Image(); image.src = '/img/unwrap-gift.webp'; await image.decode(); return image.naturalWidth >= 300; }")
     shot("wrapped-match")
+    if label == "phone": print("REVEAL_REVIEW_SEALED:" + base64.b64encode(page.screenshot(type="jpeg", quality=62, scale="css")).decode())
     page.get_by_role("button", name="Unwrap My Match").click()
     foil = page.get_by_test_id("match-scratch")
     expect(foil).to_be_visible()
@@ -604,6 +605,10 @@ def run(browser, label, size):
     expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])
     assert state["reveal_reads"] == 1
     fit(); shot("photo-match")
+    if label == "phone":
+        page.locator(".unwrap").scroll_into_view_if_needed()
+        page.evaluate("window.scrollTo(0,0)")
+        print("REVEAL_REVIEW_OPENED:" + base64.b64encode(page.screenshot(type="jpeg", quality=62, scale="css")).decode())
     # Purchase controls and recipient address remain private, and address is fetched only on request.
     expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
     assert state.get("shipping_reads",0) == 0

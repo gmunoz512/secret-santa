@@ -43,7 +43,7 @@ export function MatchUnwrap({exchange,name,token,portrait,ready,opening,previewR
   const first=name.split(" ")[0];
   return <section className={"unwrap"+(ready?" unwrap--revealed":started?" unwrap--peeling":"")} aria-label="Secret Santa reveal">
     <div className="unwrap__landscape" aria-hidden="true"/>
-    <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><Icon name="menu" size={23}/></Link><Link className="unwrap__brand" href="/home">santacló.</Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
+    <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home">santacló.</Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
     {!ready && !started && <div className="unwrap__heading"><h3>Your Secret Santa Match</h3><p>You drew a name in<br/>{exchange}!</p></div>}
     {ready ? <div className="unwrap__result">
       <img className="unwrap__holly" src="/img/unwrap-holly.webp" alt=""/>
