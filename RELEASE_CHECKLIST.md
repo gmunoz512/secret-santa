@@ -23,3 +23,16 @@ No test may create real exchanges or send messages without a controlled test acc
 7. Validate controlled organizer recovery and delivery with explicit owner authorization.
 
 If any check fails, stop the release. Preserve exchange data; do not reset or redraw live exchanges as part of testing.
+
+## Preflight — December 4, 2026 (tested code 9da2c1acc329cc8f764a0b54f93be398ba54d71d)
+
+- All three CI jobs passed: 185 unit tests, mocked phone/desktop browser tests, read-only live browser integration and external gift-image audit. Database security tests passed in disposable PostgreSQL.
+- Reviewed sealed/open mobile reveal screenshots; synthetic portrait is a fixture, not a real participant. Artwork blending still has visible edges; this is not a pixel-exact design acceptance.
+- Production private app tables: zero without RLS and zero direct anon/authenticated/PUBLIC grants. Checked service-only draw and delivery RPCs: neither anon nor authenticated can execute. Account and admin mutations sampled are not executable by anon.
+- Security advisor: 20 informational deny-all RLS findings; 42 anonymous and 52 authenticated SECURITY DEFINER notices require intentional RPC authorization (guest links are designed to remain available). Leaked-password protection warning remains; review Auth settings. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+- Scheduled draw, delivery, reminder and shipping purge cron jobs are active. Both existing exchanges and all 18 participants are preserved; no draw or delivery test was run on them.
+- Production delivery history (last seven days): 276 email and 62 SMS dry runs, zero recorded accepted sends. This does not prove current secret configuration; verify provider status and a controlled mailbox/number before declaring messaging operational.
+- Latest production commit recorded a Vercel failure. Current quota cannot be verified from GitHub alone. No production merge or database mutation attempted in this preflight.
+- Production has not applied the new ownership column or any of the five new public RPCs. Apply the four candidates in the order above, as one approved backend release; verify against live schema and record migration versions before merging frontend.
+
+**Gate status:** code/tests green; release held for provider and Vercel confirmation. Do not treat this preflight as a completed production release.
