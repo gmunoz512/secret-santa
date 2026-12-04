@@ -31,7 +31,7 @@ function current(owner: string, at: number) { return signedInAccountId() === own
 function subscribe(fn: () => void) {
   listeners.add(fn);
   if (!off) off = subscribeToSession(() => { scope(); emit(); });
-  return () => { listeners.delete(fn); if (!listeners.size) { off?.(); off = null; } };
+  return () => { listeners.delete(fn); };
 }
 function decode(value: Version): Version {
   if (!value || !Array.isArray(value.items) || !(value.revision === null || typeof value.revision === "string")) throw new Error("Couldn't load your wishlist.");
@@ -98,9 +98,10 @@ export async function deleteMyPersonal(id: string) {
 }
 export async function clearMyPersonal() {
   if (!signedInEmail()) { clearPersonal(); return; }
+  const owner = signedInAccountId();
   await change(() => []);
-  // Clear local legacy data only after a successful cloud mutation.
-  clearPersonal();
+  // Clear local legacy data only after a successful cloud mutation for the same account.
+  if (signedInAccountId() === owner) clearPersonal();
 }
 export async function importLegacyPersonal() {
   const owner = signedInAccountId();
