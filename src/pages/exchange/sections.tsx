@@ -4,6 +4,7 @@ import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
+import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
@@ -476,6 +477,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
+      <ReminderSettings key={token} token={token} organizer={me.is_organizer} />
       {me.is_organizer && exchange.status === "drawn" && (
         <section className="panel">
           <h3 className="subhead">Reset the draw</h3>
