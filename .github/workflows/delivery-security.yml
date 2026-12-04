@@ -63,3 +63,6 @@ jobs:
 
       - name: Test optional shipping address isolation and expiry
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/shipping_addresses.sql
+
+      - name: Test verified account family profile isolation
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/family_profiles.sql
