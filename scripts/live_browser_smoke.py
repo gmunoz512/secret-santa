@@ -16,6 +16,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 API_HOST = "gqpglwvsmyevtdnsvtwi.supabase.co"
 READS = {"guide_gifts", "get_invite", "get_claim", "get_my_view", "get_my_view_snapshot"}
 TOKEN = uuid.uuid4().hex
+# General and personal invite routes accept 4–16 alphanumeric characters.
+INVITE_CODE = uuid.uuid4().hex[:16]
 
 def run(browser, label, viewport):
     context = browser.new_context(viewport=viewport, service_workers="block")
@@ -86,9 +88,9 @@ def run(browser, label, viewport):
         page.goto(BASE + "/p/" + TOKEN)
         expect(page.get_by_role("heading", name="Nothing under this tree.")).to_be_visible(timeout=20000)
         shot("invalid-private-link")
-        page.goto(BASE + "/claim/" + TOKEN)
+        page.goto(BASE + "/claim/" + INVITE_CODE)
         expect(page.get_by_role("heading", name="Nothing under this tree.")).to_be_visible(timeout=20000)
-        page.goto(BASE + "/join/" + TOKEN)
+        page.goto(BASE + "/join/" + INVITE_CODE)
         expect(page.get_by_role("heading", name="Nothing under this tree.")).to_be_visible(timeout=20000)
         assert any(n == "guide_gifts" and s == 200 for n, s in responses), "Live catalog read failed"
         assert any(n in {"get_my_view", "get_my_view_snapshot"} and s in {200, 404} for n, s in responses), "No real private-link validation"
