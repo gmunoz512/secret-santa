@@ -1,5 +1,5 @@
 // Minimal client-side router: a handful of routes don't need a dependency.
-import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
 const EVENT = "santaclaude:navigate";
 
@@ -10,21 +10,22 @@ export function navigate(to: string, opts: { replace?: boolean } = {}) {
   window.scrollTo(0, 0);
 }
 
+// All route consumers share a synchronous browser-location snapshot. A delayed
+// data refresh cannot leave one component on an earlier route.
+function subscribeLocation(update: () => void) {
+  window.addEventListener("popstate", update);
+  window.addEventListener(EVENT, update);
+  return () => {
+    window.removeEventListener("popstate", update);
+    window.removeEventListener(EVENT, update);
+  };
+}
+const readLocation = () => location.pathname + location.search + location.hash;
+
 export function useLocation() {
-  const read = () => ({ path: location.pathname, search: new URLSearchParams(location.search) });
-  const [loc, setLoc] = useState(read);
-  useEffect(() => {
-    const update = () => setLoc(read());
-    window.addEventListener("popstate", update);
-    window.addEventListener(EVENT, update);
-    // A child may have navigated in its own effect before this listener existed.
-    update();
-    return () => {
-      window.removeEventListener("popstate", update);
-      window.removeEventListener(EVENT, update);
-    };
-  }, []);
-  return loc;
+  const snapshot = useSyncExternalStore(subscribeLocation, readLocation);
+  const url = new URL(snapshot, location.origin);
+  return { path: url.pathname, search: url.searchParams };
 }
 
 export function Link({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
