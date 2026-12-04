@@ -15,7 +15,7 @@ for (const [key, chunk] of Object.entries(manifest)) {
   if (chunk.isEntry) visit(key);
 }
 if (!initial.size) throw new Error("No build entry found");
-for (const page of ["GiftGuide", "Wishes", "PersonPage", "Wizard", "AdminEntry"]) {
+for (const page of ["GiftGuide", "Wishes", "PersonPage", "Wizard", "AdminEntry", "Settings", "Privacy", "Quick"]) {
   const key = Object.keys(manifest).find(key => key.endsWith("/" + page + ".tsx"));
   if (!key || initial.has(key) || !manifest[key].isDynamicEntry) {
     throw new Error(page + " must be a separate, on-demand route chunk");
@@ -30,6 +30,6 @@ for (const file of files) {
   compressed += gzipSync(bytes).length;
 }
 console.log("Initial JS (static dependency closure): " + raw + " bytes, " + compressed + " gzip bytes");
-console.log("Verified five feature routes are excluded from initial JS.");
+console.log("Verified eight feature routes are excluded from initial JS.");
 // Before route splitting the entry alone was about 496 kB raw / 149 kB gzip.
 if (raw > 440_000 || compressed > 135_000) throw new Error("Initial JavaScript budget exceeded");

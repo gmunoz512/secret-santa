@@ -12,6 +12,7 @@ export function OrganizerDelivery({token,participants,sending,onSaved,onSelect}:
  const [revision,setRevision]=useState(0);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
+ const [retryError,setRetryError]=useState("");
  const [note,setNote]=useState("");
  const [confirmRetry,setConfirmRetry]=useState(false);
  const [filter,setFilter]=useState<"all"|"attention">("attention");
@@ -25,9 +26,9 @@ export function OrganizerDelivery({token,participants,sending,onSaved,onSelect}:
  const count=(statuses:OrganizerDeliveryRow["status"][])=>rows?.filter(r=>statuses.includes(r.status)).length??0;
  const retry=async()=>{
   if(!confirmRetry||busy||!ready)return;
-  setBusy(true);setError("");setNote("");
+  setBusy(true);setRetryError("");setNote("");
   try {const result=await api.retryUnsentLinks(token,available);setNote(`${result.queued} queued · ${result.skipped} already sent or sending · ${result.throttled} rate limited. Provider acceptance is not inbox delivery.`);await onSaved();}
-  catch(e){setError((e as Error).message);}
+  catch(e){setRetryError((e as Error).message);}
   finally{setBusy(false);setConfirmRetry(false);setRevision(v=>v+1);}
  };
  return <section className="panel form-stack delivery-overview" aria-label="Link delivery overview">
@@ -43,6 +44,6 @@ export function OrganizerDelivery({token,participants,sending,onSaved,onSelect}:
    <button type="button" className="btn btn--green btn--pill btn--block" disabled={busy||!ready} onClick={()=>setConfirmRetry(true)}>Retry unsent links ({ready})</button>
    {confirmRetry&&<div className="form-stack"><p>Queue only unsent or failed current links on configured channels? Already accepted or pending links are skipped. No names will be redrawn.</p><div className="row"><button className="btn btn--green btn--pill" type="button" disabled={busy||!ready} onClick={retry}>{busy?"Queueing…":"Confirm retry"}</button><button className="btn btn--outline btn--pill" type="button" disabled={busy} onClick={()=>setConfirmRetry(false)}>Cancel</button></div></div>}
   </>:!error&&<p className="muted">Checking current link deliveries…</p>}
-  {note&&<p role="status" className="muted small">{note}</p>}<ErrorNote>{error}</ErrorNote>
+  {note&&<p role="status" className="muted small">{note}</p>}<ErrorNote>{error || retryError}</ErrorNote>
  </section>;
 }

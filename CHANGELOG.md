@@ -15,3 +15,12 @@
 Security improvement: distributed global preview admission budget with guest fallback preserved.
 
 Release gates: combined CI; finalize and record database migrations; verify production schema and privileges; deploy matching link-preview, draw and notify edge bundles; verify live synthetic tests; then one frontend production deployment and live checks. This candidate is not deployed. Installable web app remains deferred.
+
+## Consolidated follow-up (staged, not deployed)
+
+- Full-screen photographic reveal polish, draw-specific reveal state, guest recovery and organizer navigation.
+- Verified phone recovery on the same email account, pending SMS provider setup.
+- Guarded draw reset, optionally retaining a future schedule; cancels queued obsolete match messages.
+- Organizer link delivery overview and targeted retry of failed or unsent current links.
+- Lazy Settings, Privacy and Quick routes; coalesced simultaneous public provider-status checks; visual and accessibility refinements.
+- Apply and verify staged account_phone, draw_reset and organizer_delivery SQL candidates before deploying the frontend. Batch deployments via the main branch only.

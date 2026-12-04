@@ -1520,3 +1520,14 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .delivery-overview__rows li > * {overflow-wrap:anywhere;min-width:0;text-align:left;}
 .delivery-overview__rows li span {font-size:.8rem;color:var(--muted);text-align:right;}
 @media(min-width:960px){.delivery-overview__counts{grid-template-columns:repeat(4,minmax(0,1fr));}}
+
+/* Release polish: keep artwork edges soft and the reveal immersive. */
+
+.match-fullscreen .unwrap {min-height:100svh;}
+.unwrap__holly {mask-image:radial-gradient(ellipse 68% 70% at center,#000 50%,transparent 100%);}
+.unwrap__nav a {min-height:44px;}
+.unwrap__nav a:focus-visible,.unwrap__action:focus-visible,.unwrap__start:focus-visible,.unwrap__skip:focus-visible {outline:2px solid #c69b59;outline-offset:3px;}
+.unwrap__skip {opacity:1;}
+.delivery-overview .seg__tab[aria-pressed="true"] {background:#fffaf0;color:#173e2e;box-shadow:0 1px 4px #382b151b;font-weight:600;}
+.delivery-overview__rows li button {min-height:44px;}
+.delivery-overview__rows li span {line-height:1.4;}

@@ -577,6 +577,9 @@ def run(browser, label, size):
     overview.get_by_role("button",name="Confirm retry").click()
     expect(overview.get_by_text("1 queued",exact=False)).to_be_visible()
     expect(overview.get_by_role("button",name="Retry unsent links (0)")).to_be_disabled()
+    overview.get_by_role("button",name="Everyone").click()
+    expect(overview.get_by_text("Queued",exact=True)).to_be_visible()
+    expect(overview.get_by_role("button",name="Everyone")).to_have_attribute("aria-pressed","true")
     assert state["retried"]
     fit(); shot("delivery-overview")
     page.get_by_role("button", name="Edit photo for Test Guest").click()

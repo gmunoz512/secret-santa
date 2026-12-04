@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { coalesceRead } from "../lib/coalesceRead";
 import { checkContact, draftFrom, formatContact, type ContactDraft } from "../lib/contact";
 import { dateTimeLabel } from "../lib/format";
 import type { Delivery, Person } from "../lib/types";
@@ -18,12 +19,14 @@ const KIND: Record<Delivery["kind"], string> = {
   wishlist_reminder: "wishlist reminder",
 };
 
+const readSendingStatus = coalesceRead(api.notifyStatus);
+
 /** Which channels can really send. null while loading or if the check failed. */
 export function useSendingStatus() {
   const [status, setStatus] = useState<{ email: boolean; sms: boolean } | null>(null);
   useEffect(() => {
     let alive = true;
-    api.notifyStatus().then((s) => alive && setStatus(s));
+    readSendingStatus().then((s) => alive && setStatus(s));
     return () => { alive = false; };
   }, []);
   return status;

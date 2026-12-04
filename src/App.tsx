@@ -6,17 +6,14 @@ import { navigate, useLocation } from "./lib/router";
 import { Home } from "./pages/Home";
 import { Exchanges } from "./pages/Exchanges";
 import { People } from "./pages/People";
-import { Settings } from "./pages/Settings";
 import { Splash } from "./pages/Splash";
 import { NameStep } from "./pages/NameStep";
 import { Welcome } from "./pages/Welcome";
-import { Quick } from "./pages/Quick";
 import { Ready } from "./pages/Ready";
 import { Join } from "./pages/Join";
 import { Claim } from "./pages/Claim";
 import { NotFound } from "./pages/NotFound";
 import { SignIn } from "./pages/SignIn";
-import { Privacy } from "./pages/Privacy";
 
 // Keep the entry and common lightweight screens immediately available.
 // Larger feature screens load only on navigation; importing a chunk does
@@ -45,6 +42,18 @@ const PersonPage = lazy<typeof import("./pages/PersonPage").PersonPage>(() =>
 );
 const AdminEntry = lazy<typeof import("./pages/AdminEntry").AdminEntry>(() =>
   import("./pages/AdminEntry").then(m => ({ default: m.AdminEntry }), () => ({ default: RouteLoadError })),
+);
+
+const Settings = lazy<typeof import("./pages/Settings").Settings>(() =>
+  import("./pages/Settings").then(m => ({ default: m.Settings }), () => ({ default: RouteLoadError })),
+);
+
+const Privacy = lazy<typeof import("./pages/Privacy").Privacy>(() =>
+  import("./pages/Privacy").then(m => ({ default: m.Privacy }), () => ({ default: RouteLoadError })),
+);
+
+const Quick = lazy<typeof import("./pages/Quick").Quick>(() =>
+  import("./pages/Quick").then(m => ({ default: m.Quick }), () => ({ default: RouteLoadError })),
 );
 
 function RouteLoading() {
