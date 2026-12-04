@@ -180,6 +180,10 @@ export const api = {
     thenKick(
       rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name, ...contactArgs(contact) }),
     ),
+  lateRoundStatus: (token: string) => readRpc<{ id: string; member_ids: string[] } | null>("late_round_status", { p_token: token }),
+  addLatePeople: (token: string, names: string[]) => rpc<number>("add_late_people", { p_token: token, p_names: names }),
+  removeLatePending: (token: string, round: string, person: string) => rpc("remove_late_pending", { p_token: token, p_round: round, p_person: person }),
+  completeLateRound: (token: string, round: string) => thenKick(rpc<number>("complete_late_round", { p_token: token, p_round: round })),
   /** Yourself any time; the organizer only for people who haven't opened their invite yet. null clears it. */
   setContact: (token: string, id: string, contact: Contact | null) =>
     thenKick(

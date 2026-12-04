@@ -4,6 +4,7 @@ import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
+import { LateParticipants } from "../../components/LateParticipants";
 import { RepeatExchangePanel } from "../../components/RepeatExchangePanel";
 import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
@@ -110,6 +111,7 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      {drawn && <LateParticipants key={token} token={token} view={view} reload={reload} />}
       {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
       {!drawn && (
         <form className="add-contact" onSubmit={add}>
@@ -354,7 +356,7 @@ export function MatchSection({ token, view }: Props) {
     return (
       <div className="match">
         <div className="match__tag">
-          <GiftTag to="Not drawn yet" from={exchange.draw_at ? `Names are drawn ${when(exchange.draw_at)}` : `${exchange.organizer_name ?? "The organizer"} draws names once everyone's in`} size="md" />
+          <GiftTag to="Not drawn yet" from={exchange.status === "drawn" ? "Your match will appear after your late group is drawn" : exchange.draw_at ? `Names are drawn ${when(exchange.draw_at)}` : `${exchange.organizer_name ?? "The organizer"} draws names once everyone's in`} size="md" />
         </div>
         <p className="muted match__hint">While you wait, add a few things to your wishlist.</p>
       </div>

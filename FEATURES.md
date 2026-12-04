@@ -161,3 +161,7 @@ Before inviting new members, an organizer may import selected confirmed particip
 ## Automatic reminders
 
 Organizer controls in Exchange Details enable optional email-only RSVP and wishlist reminders. RSVP reminders are due within 48 hours of a scheduled draw, or within seven calendar days of the exchange when no draw is scheduled. Wishlist reminders target empty lists within seven calendar days of the exchange. New participants have a 24-hour grace period. Each person receives at most one queued reminder of each kind per exchange; eligibility and current email are rechecked on claim. Participant opt-out is available through their private exchange page. No new SMS or notification service.
+
+## Late participants
+
+After a draw and before the exchange ends, Manage Participants can invite a separate group of three or more newcomers using fresh personal links. They must all claim before the organizer draws their separate group. Only unconfirmed late invitees can be removed, provided at least three remain. Existing assignments, messages and original drawn date do not change. A single newcomer cannot be inserted without altering an existing match. Late groups do not inherit previous-year or original-group exclusions. Explicit full reset retains all participants but clears late-round markers with the assignments.
