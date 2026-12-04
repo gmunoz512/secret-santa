@@ -173,6 +173,7 @@ def run(browser, label, size):
             if fn == "organizer_delivery_summary":
                 return route.fulfill(headers=headers,json=[{"id":"test-member","channel":"email","status":"queued" if state.get("retried") else "failed"}])
             if fn == "retry_unsent_links":
+                args = route.request.post_data_json
                 assert args["p_token"] == TOKEN and args["p_channels"] == ["email"]
                 state["retried"] = True
                 return route.fulfill(headers=headers,json={"queued":1,"skipped":0,"throttled":0})
