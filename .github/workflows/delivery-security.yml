@@ -72,3 +72,6 @@ jobs:
 
       - name: Test safe draw cancellation and schedule handling
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/draw_reset.sql
+
+      - name: Test organizer delivery status and targeted retries
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/organizer_delivery.sql
