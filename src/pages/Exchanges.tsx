@@ -20,9 +20,9 @@ function InvitationCover({ theme }: { theme?: Theme }) {
 }
 
 export function Exchanges() {
-  const { reload } = useGroups();
+  const { refresh } = useGroups();
   // Keep cached rosters visible while refreshing on entry, not on the next poll.
-  useEffect(() => { void reload(); }, [reload]);
+  useEffect(() => { void refresh(); }, [refresh]);
   const [invites, setInvites] = useState(listPendingInvites);
   useEffect(() => {
     let active = true;
