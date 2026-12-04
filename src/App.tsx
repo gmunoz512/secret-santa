@@ -1,26 +1,51 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { EntryLoading } from "./components/EntryArtwork";
 import { watchAccount } from "./auth/account";
 import { GroupsProvider } from "./lib/groups";
 import { navigate, useLocation } from "./lib/router";
 import { Home } from "./pages/Home";
 import { Exchanges } from "./pages/Exchanges";
-import { Wishes } from "./pages/Wishes";
-import { GiftGuide } from "./pages/GiftGuide";
 import { People } from "./pages/People";
 import { Settings } from "./pages/Settings";
 import { Splash } from "./pages/Splash";
 import { NameStep } from "./pages/NameStep";
 import { Welcome } from "./pages/Welcome";
-import { Wizard } from "./pages/Wizard";
 import { Quick } from "./pages/Quick";
 import { Ready } from "./pages/Ready";
 import { Join } from "./pages/Join";
 import { Claim } from "./pages/Claim";
-import { PersonPage } from "./pages/PersonPage";
 import { NotFound } from "./pages/NotFound";
-import { AdminEntry } from "./pages/AdminEntry";
 import { SignIn } from "./pages/SignIn";
 import { Privacy } from "./pages/Privacy";
+
+// Keep the entry and common lightweight screens immediately available.
+// Larger feature screens load only on navigation; importing a chunk does
+// not fetch any private exchange data or initialize a page.
+function RouteLoadError() {
+  return (
+    <main className="empty-state" role="alert">
+      <h1 className="section-head__title">Couldn't load this page.</h1>
+      <p className="muted">Check your connection or refresh to get the latest version of Santacló.</p>
+      <button type="button" className="btn btn--green" onClick={() => location.reload()}>Reload page</button>
+    </main>
+  );
+}
+
+function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  return lazy(() => load().catch(() => ({ default: RouteLoadError as ComponentType<P> })));
+}
+
+const Wishes = lazyPage(() => import("./pages/Wishes").then(m => ({ default: m.Wishes })));
+const GiftGuide = lazyPage(() => import("./pages/GiftGuide").then(m => ({ default: m.GiftGuide })));
+const Wizard = lazyPage(() => import("./pages/Wizard").then(m => ({ default: m.Wizard })));
+const PersonPage = lazyPage(() => import("./pages/PersonPage").then(m => ({ default: m.PersonPage })));
+const AdminEntry = lazyPage(() => import("./pages/AdminEntry").then(m => ({ default: m.AdminEntry })));
+
+function RouteLoading() {
+  const { path } = useLocation();
+  if (path.startsWith("/p/")) return <EntryLoading label="Opening your exchange…" />;
+  return <main className="empty-state" aria-busy="true"><p className="muted loading" role="status">Loading…</p></main>;
+}
 
 const TITLES: Record<string, string> = {
   "/home": "Santaclo: Secret Santa",
@@ -81,7 +106,9 @@ export function App() {
   useEffect(watchAccount, []);
   return (
     <GroupsProvider>
-      <Routes />
+      <Suspense fallback={<RouteLoading />}>
+        <Routes />
+      </Suspense>
     </GroupsProvider>
   );
 }
