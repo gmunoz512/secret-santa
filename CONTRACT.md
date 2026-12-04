@@ -87,7 +87,9 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 Before calling a change done, also run against the deployed URL:
 
 - `npm run smoke:api` (live API + security smoke: anon can't read tables, non-organizers can't draw, exclusions hold, santa stays anonymous, claim links work once (also after a rename), renames follow the admin/self rules and leave matches and restrictions untouched, a scheduled draw runs through cron, cron RPCs are locked, account RPCs are gone, admin RPCs refuse anon, link-preview refuses private addresses). Set `SMOKE_WAIT_CRON=0` to skip the ~2 minute cron wait.
-- `npm run e2e -- <url> <out-dir>` (full browser flow at phone and desktop sizes, with screenshots)
+- `python scripts/live_browser_smoke.py <url> <out-dir>` (real public Supabase reads, invalid-link handling, guest-local wishlist and retailer search on phone and desktop; blocks non-allowlisted writes). CI runs it against the built candidate; run again against the deployed site.
+- `npm run e2e -- <url> <out-dir>` (mutating full browser flow at phone and desktop sizes, with screenshots). Only run in a controlled environment with `SANTACLO_ALLOW_LIVE_WRITES=1` and `SANTACLO_E2E_EMAIL` set to a mailbox you control; this creates synthetic exchange records and may send emails. Do not use real participant information. Remove synthetic test exchanges after the run.
+- Before releasing email-dependent features, verify the live `notify` status reports `email: true` and a controlled test message is delivered. Supabase Auth SMTP is separate from Edge Function `RESEND_API_KEY` and `RESEND_FROM`.
 - the self-check skill (screenshots reviewed, diff reviewed, slop score < 3)
 
 ## Known advisor findings (by design)
