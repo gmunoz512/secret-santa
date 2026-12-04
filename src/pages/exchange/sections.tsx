@@ -1,5 +1,5 @@
 // The panels behind each row on the exchange page (screens 13 and 14).
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
@@ -17,6 +17,7 @@ import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
+import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView, Person } from "../../lib/types";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
@@ -44,22 +45,6 @@ function useRun(reload: () => Promise<void>) {
 
 const when = (iso: string) => dateTimeLabel(iso, { weekday: true });
 
-/** Same confirmation categories as the shared invite, scoped to the current exchange.
- * People sitting out are kept separate, as they are excluded from the public roster. */
-function ConfirmationRosters({ people, renderPerson, prefix }: { people: Person[]; renderPerson: (person: Person) => ReactNode; prefix: string }) {
-  const groups = [
-    { id: "santa", title: "Santa’s List", art: "roster-santa-latino.svg", tone: "ready", count: "confirmed", empty: "No one has confirmed yet.", people: people.filter(p => p.takes_part && !p.pending) },
-    { id: "naughty", title: "Naughty’s List", art: "roster-coal-sack.svg", tone: "waiting", count: "unconfirmed", empty: "Everyone on the list has confirmed!", people: people.filter(p => p.takes_part && p.pending) },
-  ];
-  const sittingOut = people.filter(p => !p.takes_part);
-  return <>
-    {groups.map(group => <section key={group.id} className="panel santa-roster" aria-labelledby={`${prefix}-${group.id}-list-title`}>
-      <div className="santa-roster__head"><h3 className="subhead" id={`${prefix}-${group.id}-list-title`}><img className="santa-roster__art" src={`/img/${group.art}`} alt="" width={44} height={44} />{group.title}</h3><span className={`pill pill--${group.tone}`}>{group.people.length} {group.count}</span></div>
-      {group.people.length ? <ul className="people-list">{group.people.map(renderPerson)}</ul> : <p className="muted">{group.empty}</p>}
-    </section>)}
-    {sittingOut.length > 0 && <section className="panel"><h3 className="subhead">Not participating in the draw</h3><ul className="people-list">{sittingOut.map(renderPerson)}</ul></section>}
-  </>;
-}
 
 export function InviteSection({ view }: Props) {
   const { exchange, participants } = view;
