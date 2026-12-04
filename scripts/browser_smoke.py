@@ -167,6 +167,9 @@ def run(browser, label, size):
         page.set_viewport_size(size)
         expect(page.locator(".entry-screen__frame")).to_be_visible()
         entry_fits()
+    # Heavy feature modules should not be downloaded just to show the welcome.
+    initial_resources = page.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
+    assert not any("/assets/" + route + "-" in url for route in ("GiftGuide", "Wishes", "PersonPage", "Wizard", "AdminEntry") for url in initial_resources), "Feature bundle loaded on splash"
     fit(); shot("01-splash")
     page.get_by_role("button", name="Have a link? Paste it").click()
     expect(page.get_by_role("dialog", name="Open a link")).to_be_visible()
@@ -197,6 +200,7 @@ def run(browser, label, size):
     fit(); shot("03-home-empty")
     spa("/gifts")
     expect(page.get_by_role("heading", name="Gift Guide", exact=True)).to_be_visible()
+    assert page.evaluate("performance.getEntriesByType('resource').some(e => e.name.includes('/assets/GiftGuide-'))"), "Gift Guide chunk was not loaded on navigation"
     expect(page.locator(".gg-head__art")).to_have_js_property("naturalWidth", 302)
     expect(page.locator(".gg-disclosure")).to_contain_text("We may earn commissions from these links at no extra cost to you.")
     page.get_by_role("button", name="Read more", exact=True).click()
