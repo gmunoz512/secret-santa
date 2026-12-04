@@ -59,3 +59,44 @@ export function findImage(html: string, pageUrl: string): string | null {
   }
   return null;
 }
+
+/** Bound the entire operation, including promises (such as DNS) that do not accept a signal. */
+export function beforeDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(signal.reason ?? new Error("Preview deadline exceeded"));
+    signal.addEventListener("abort", abort, { once: true });
+    work.then(
+      value => { signal.removeEventListener("abort", abort); if (signal.aborted) abort(); else resolve(value); },
+      error => { signal.removeEventListener("abort", abort); reject(error); },
+    );
+    if (signal.aborted) { signal.removeEventListener("abort", abort); abort(); }
+  });
+}
+
+/** Read only the byte budget, including a final oversized chunk. Cancel unread data.
+ * Strict mode rejects oversize request bodies instead of parsing a truncated prefix. */
+export async function readBoundedText(
+  body: ReadableStream<Uint8Array> | null, limit: number, signal: AbortSignal, strict = false,
+): Promise<string> {
+  if (!body) return "";
+  const reader = body.getReader();
+  const buffer = new Uint8Array(limit);
+  let size = 0;
+  try {
+    while (size < limit || strict) {
+      signal.throwIfAborted();
+      const { done, value } = await beforeDeadline(reader.read(), signal);
+      if (done) break;
+      const remaining = limit - size;
+      if (strict && value.length > remaining) throw new Error("Body too large");
+      const length = Math.min(remaining, value.length);
+      buffer.set(value.subarray(0, length), size);
+      size += length;
+    }
+    return new TextDecoder().decode(buffer.subarray(0, size));
+  } finally {
+    // Do not let an uncooperative upstream cancellation extend the deadline.
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
