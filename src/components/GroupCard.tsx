@@ -5,6 +5,7 @@ import { Link } from "../lib/router";
 import { forget } from "../lib/saved";
 import { Icon } from "./Icon";
 import { Initial } from "./flow";
+import { CONFIRMATION_ROSTERS, partitionParticipants } from "../lib/confirmationRosters";
 import type { Person } from "../lib/types";
 
 /** One exchange in a list: theme thumbnail, name, key facts, status, unread count. */
@@ -67,10 +68,8 @@ export function GroupCard({ group, showRoster = false }: { group: Group; showRos
 }
 
 export function ExchangeRoster({ participants }: { participants: Person[] }) {
-  const groups = [
-    { id: "santa", title: "Santa’s List", description: "Confirmed participants", art: "roster-santa-latino.svg", label: "confirmed", empty: "No one has confirmed yet.", members: participants.filter(p => p.takes_part && !p.pending) },
-    { id: "naughty", title: "Naughty’s List", description: "Participants awaiting confirmation", art: "roster-coal-sack.svg", label: "unconfirmed", empty: "Everyone on the list has confirmed!", members: participants.filter(p => p.takes_part && p.pending) },
-  ];
+  const members = partitionParticipants(participants);
+  const groups = CONFIRMATION_ROSTERS.map(group => ({ ...group, members: members[group.id] }));
   return <div className="exchange-roster">
     {groups.map(g => <section key={g.id} className={`exchange-roster__panel exchange-roster__panel--${g.id}`} aria-label={g.title}>
       <div className="exchange-roster__head">
