@@ -62,8 +62,8 @@ const empty: Draft = { title: "", url: "", price: "", notes: "" };
 /** Your own wishlist: tap an item to edit it; the + button (or `adding`) opens the add sheet. */
 export function WishlistEditor({ token, items, onChange, adding, setAdding, personalSave, personalDelete }: {
   token?: string;
-  personalSave?: (draft: Draft) => void;
-  personalDelete?: (id: string) => void;
+  personalSave?: (draft: Draft) => void | Promise<void>;
+  personalDelete?: (id: string) => void | Promise<void>;
   items: WishItem[];
   onChange: () => Promise<void>;
   adding: boolean;
@@ -95,7 +95,7 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
       }
       if (!open.url.trim()) image = null;
       setBusy("save");
-      if (personalSave) personalSave({ ...open, image_url: image });
+      if (personalSave) await personalSave({ ...open, image_url: image });
       else if (token) await api.saveWish(token, { ...open, image_url: image });
       await onChange();
       close();
@@ -112,7 +112,7 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
     lock.current = true;
     setBusy("delete");
     try {
-      if (personalDelete) personalDelete(open.id);
+      if (personalDelete) await personalDelete(open.id);
       else if (token) await api.deleteWish(token, open.id);
       await onChange();
       close();
