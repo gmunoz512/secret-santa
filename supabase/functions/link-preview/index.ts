@@ -2,7 +2,7 @@
 // Finds a product photo (og:image) for a wishlist link. Server side so the
 // browser doesn't hit CORS walls; only public http(s) hosts, one 10s deadline,
 // 4 KiB request / 400 KB HTML caps, redirects re-checked hop by hop.
-import { beforeDeadline, findImage, isSafeUrl, publicDnsAnswers, readBoundedText } from "../_shared/preview.ts";
+import { beforeDeadline, findImage, isSafeUrl, publicDnsAnswers, readBoundedText, reservePreviewBudget } from "../_shared/preview.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -73,6 +73,8 @@ Deno.serve(async (req) => {
   const url = isSafeUrl(withScheme);
   if (!url) return json({ image: null });
   try {
+    const admitted = await reservePreviewBudget(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), signal);
+    if (!admitted) return json({ image: null });
     const page = await fetchHtml(url, signal);
     return json({ image: page ? findImage(page.html, page.url) : null });
   } catch {
