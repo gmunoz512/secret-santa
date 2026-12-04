@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
+import { OrganizerDelivery } from "../../components/OrganizerDelivery";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
 import { LateParticipants } from "../../components/LateParticipants";
@@ -114,6 +115,7 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      <OrganizerDelivery key={token} token={token} participants={participants} sending={sending} onSaved={reload} onSelect={setContactFor}/>
       {drawn && <LateParticipants key={token} token={token} view={view} reload={reload} />}
       {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
       {!drawn && (

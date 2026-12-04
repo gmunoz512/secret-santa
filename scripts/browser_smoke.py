@@ -170,6 +170,12 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers,json=profile)
             if fn == "repeat_exchange_info":
                 return route.fulfill(headers=headers, json={"imported": False, "avoid_previous": False})
+            if fn == "organizer_delivery_summary":
+                return route.fulfill(headers=headers,json=[{"id":"test-member","channel":"email","status":"queued" if state.get("retried") else "failed"}])
+            if fn == "retry_unsent_links":
+                assert args["p_token"] == TOKEN and args["p_channels"] == ["email"]
+                state["retried"] = True
+                return route.fulfill(headers=headers,json={"queued":1,"skipped":0,"throttled":0})
             if fn == "exchange_reminder_settings":
                 return route.fulfill(headers=headers, json={"rsvp": False, "wishlist": False, "opted_out": False, "email_eligible": True})
             if fn == "my_exchanges":
@@ -564,6 +570,14 @@ def run(browser, label, size):
     state["test_roster"] = False
     page.goto(BASE + "/p/" + TOKEN + "/manage")
     expect(page.get_by_role("region", name="Santa’s List")).to_have_count(0)
+    overview=page.get_by_role("region",name="Link delivery overview")
+    expect(overview.get_by_role("button",name="Retry unsent links (1)")).to_be_enabled()
+    overview.get_by_role("button",name="Retry unsent links (1)").click()
+    overview.get_by_role("button",name="Confirm retry").click()
+    expect(overview.get_by_text("1 queued",exact=False)).to_be_visible()
+    expect(overview.get_by_role("button",name="Retry unsent links (0)")).to_be_disabled()
+    assert state["retried"]
+    fit(); shot("delivery-overview")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")

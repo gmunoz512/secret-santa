@@ -75,6 +75,7 @@ async function thenKick<T>(p: Promise<T>): Promise<T> {
   return r;
 }
 
+export type OrganizerDeliveryRow = { id: string; channel: "email" | "sms" | null; status: "no_contact" | "not_sent" | "queued" | "sending" | "sent" | "failed" | "dry_run" };
 export type DeliveryResult = { queued: number; no_contact: number; throttled: number };
 
 export type ExchangeFields = {
@@ -203,6 +204,8 @@ export const api = {
   setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
   setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
   /** Organizer: re-send private links to one person, or everyone when id is omitted. */
+  organizerDeliverySummary: (token: string) => readRpc<OrganizerDeliveryRow[]>("organizer_delivery_summary", { p_token: token }),
+  retryUnsentLinks: (token: string, channels: ("email" | "sms")[]) => thenKick(rpc<{ queued: number; skipped: number; throttled: number }>("retry_unsent_links", { p_token: token, p_channels: channels })),
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),
   /** Always answers the same way, whether or not the contact is on file. */
