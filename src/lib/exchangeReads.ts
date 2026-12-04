@@ -5,7 +5,7 @@
 type Mode = "join" | "force";
 type Entry<T> = { scope: symbol; pending?: Promise<T>; last?: { value: T; at: number } };
 
-export function createExchangeReader<T>(fetchView: (token: string) => Promise<T>, now = Date.now) {
+export function createExchangeReader<T>(fetchView: (token: string, previous?: T) => Promise<T>, now = Date.now) {
   const entries = new Map<string, Entry<T>>();
   let generation = 0;
   const read = (token: string, mode: Mode = "join", maxAge = 0): Promise<T> => {
@@ -26,7 +26,7 @@ export function createExchangeReader<T>(fetchView: (token: string) => Promise<T>
       if (generation !== requestGeneration || !latest || latest.scope !== entry.scope) throw new Error("Exchange access changed.");
       return latest;
     };
-    const pending = Promise.resolve().then(() => fetchView(token)).then(
+    const pending = Promise.resolve().then(() => fetchView(token, previous?.last?.value)).then(
       value => {
         const latest = current();
         if (latest !== entry) {
