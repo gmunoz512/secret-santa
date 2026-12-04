@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runDueDraws, type Rpc } from "../supabase/functions/_shared/scheduled";
-import { findImage, isPrivateIp, isSafeUrl } from "../supabase/functions/_shared/preview";
+import { findImage, isPublicIp, isSafeUrl } from "../supabase/functions/_shared/preview";
 
 type Ex = { people: { id: string; name: string }[]; exclusions: [string, string][]; drawn?: { giver: string; receiver: string }[]; error?: string };
 
@@ -61,14 +61,14 @@ describe("link preview safety", () => {
       "http://192.168.1.1", "https://user:pw@shop.com", "http://shop.com:8080/", "http://intranet", "http://[::1]/"]) {
       expect(isSafeUrl(bad), bad).toBeNull();
     }
-    expect(isPrivateIp("172.20.1.1")).toBe(true);
-    expect(isPrivateIp("8.8.8.8")).toBe(false);
+    expect(isPublicIp("172.20.1.1")).toBe(false);
+    expect(isPublicIp("8.8.8.8")).toBe(true);
   });
 
   it("finds og:image and resolves it to https", () => {
     const html = `<head><meta content="/img/p.jpg" property="og:image"><meta name="twitter:image" content="https://cdn.x/t.jpg"></head>`;
-    expect(findImage(html, "https://shop.example/item")).toBe("https://shop.example/img/p.jpg");
-    expect(findImage(`<meta name="twitter:image" content="http://cdn.x/t.jpg?a=1&amp;b=2">`, "https://s.example")).toBe("https://cdn.x/t.jpg?a=1&b=2");
-    expect(findImage("<p>no meta</p>", "https://s.example")).toBeNull();
+    expect(findImage(html, "https://shop.example.com/item")).toBe("https://shop.example.com/img/p.jpg");
+    expect(findImage(`<meta name="twitter:image" content="http://cdn.x/t.jpg?a=1&amp;b=2">`, "https://s.example.com")).toBe("https://cdn.x/t.jpg?a=1&b=2");
+    expect(findImage("<p>no meta</p>", "https://s.example.com")).toBeNull();
   });
 });
