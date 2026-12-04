@@ -230,7 +230,7 @@ export const api = {
   removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
   setTakesPart: (token: string, takesPart: boolean) =>
     rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),
-  resetDraw: (token: string) => rpc("reset_draw", { p_token: token }),
+  resetDraw: (token: string, drawnAt: string, keepSchedule: boolean) => rpc("reset_draw_checked", { p_token: token, p_drawn_at: drawnAt, p_keep_schedule: keepSchedule }),
   draw: (token: string) => call<{ ok: true; count: number }>("/functions/v1/draw", { token }),
   /** Best-effort product photo for a wishlist link; null when none was found. */
   linkImage: async (url: string): Promise<string | null> => {

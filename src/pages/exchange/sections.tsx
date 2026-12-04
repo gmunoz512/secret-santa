@@ -464,6 +464,8 @@ export function DetailsSection({ token, view, reload }: Props) {
   const { exchange, me } = view;
   const { busy, error, run } = useRun(reload);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [keepSchedule, setKeepSchedule] = useState(false);
+  const futureDraw = !!exchange.draw_at && new Date(exchange.draw_at).getTime() > Date.now();
   const rows: [string, string][] = [
     ["Occasion", occasionLabel(exchange.occasion)],
     ["Exchange date", formatDate(exchange.exchange_date) ?? "Not set"],
@@ -491,9 +493,11 @@ export function DetailsSection({ token, view, reload }: Props) {
           <h3 className="subhead">Reset the draw</h3>
           {confirmReset ? (
             <>
-              <p>Everyone's match and all anonymous messages will be deleted, and you can draw again.</p>
+              <p>This removes every assignment, anonymous match message, purchase mark and shared shipping address. Participants and wishlists stay. Already delivered emails cannot be recalled.</p>
+              {futureDraw && <label><input type="checkbox" checked={keepSchedule} onChange={e=>setKeepSchedule(e.target.checked)}/> Keep the scheduled draw on {when(exchange.draw_at!)}</label>}
+              {(!futureDraw || !keepSchedule) && <p className="muted small">The exchange will return to manual drawing.</p>}
               <div className="row">
-                <button type="button" className="btn btn--danger btn--outline btn--pill" disabled={busy} onClick={async () => { if (await run(() => api.resetDraw(token), "Draw reset")) setConfirmReset(false); }}>Reset the draw</button>
+                <button type="button" className="btn btn--danger btn--outline btn--pill" disabled={busy || !exchange.drawn_at} onClick={async () => { if (await run(() => api.resetDraw(token, exchange.drawn_at!, keepSchedule && futureDraw), "Draw reset")) setConfirmReset(false); }}>Reset the draw</button>
                 <button type="button" className="btn btn--quiet" onClick={() => setConfirmReset(false)}>Keep it</button>
               </div>
             </>
