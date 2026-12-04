@@ -1,26 +1,27 @@
 // Account membership links are kept in sessionStorage, not guest storage.
 import { useEffect, useState } from "react";
 import { accountVisibilityRevision, clearAccountLinks, clearGuestLinks, markOnboarded, migrateAccountLinks, syncSavedAccount } from "../lib/saved";
-import { adminRpc, isAdmin, pendingEmailSetup, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
+import { accountRpc, isAdmin, pendingEmailSetup, signedInAccountId, signedInEmail, signOut as endSession, subscribeToSession } from "./session";
 import { navigate } from "../lib/router";
 import { clearTemporaryPersonal } from "../lib/personal";
 import { clearPendingInvites } from "../lib/pendingInvites";
 
 type Membership = { token: string; name: string; me: string };
 let generation = 0;
-let pending: { email: string; result: Promise<boolean> } | null = null;
+let pending: { owner: string; result: Promise<boolean> } | null = null;
 
 /** Both remembered and temporary sessions import only their verified memberships. */
-export function syncAccountExchanges(): Promise<boolean> {
+export function syncAccountExchanges(force = false): Promise<boolean> {
   const email = signedInEmail();
-  if (!email) return Promise.resolve(false);
-  if (pending?.email === email) return pending.result;
+  const owner = signedInAccountId();
+  if (!email || !owner) return Promise.resolve(false);
+  if (!force && pending?.owner === owner) return pending.result;
   const attempt = ++generation;
   const revision = accountVisibilityRevision();
-  const current = () => generation === attempt && accountVisibilityRevision() === revision;
+  const current = () => generation === attempt && signedInAccountId() === owner && accountVisibilityRevision() === revision;
   const result = (async () => {
     try {
-      const rows = await adminRpc<Membership[]>("my_exchanges");
+      const rows = await accountRpc<Membership[]>(owner,"my_exchanges");
       if (!Array.isArray(rows) || signedInEmail() !== email || !current()) return false;
       await syncSavedAccount(rows, current);
       if (signedInEmail() !== email || !current()) return false;
@@ -32,7 +33,7 @@ export function syncAccountExchanges(): Promise<boolean> {
   })().finally(() => {
     if (pending?.result === result) pending = null;
   });
-  pending = { email, result };
+  pending = { owner, result };
   return result;
 }
 
@@ -40,12 +41,15 @@ export function syncAccountExchanges(): Promise<boolean> {
 export function watchAccount() {
   migrateAccountLinks();
   let email = signedInEmail();
+  let owner = signedInAccountId();
   if (email) void syncAccountExchanges();
   const onOnline = () => { if (signedInEmail()) void syncAccountExchanges(); };
   window.addEventListener("online",onOnline);
   const off = subscribeToSession(() => {
     const next = signedInEmail();
-    if (next === email) return;
+    const nextOwner = signedInAccountId();
+    if (next === email && nextOwner === owner) return;
+    owner = nextOwner;
     if (email) clearPendingInvites();
     email = next;
     generation++;

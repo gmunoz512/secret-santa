@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
-import { signedInEmail, subscribeToSession } from "../auth/session";
+import { signedInAccountId, subscribeToSession } from "../auth/session";
 import { createExchangeReader } from "./exchangeReads";
 import { mapConcurrent } from "./mapConcurrent";
 import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
@@ -41,9 +41,9 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
 
   const version = useRef(0);
   const [reader] = useState(() => createExchangeReader(api.viewSnapshot));
-  const identity = useRef(signedInEmail());
+  const identity = useRef(signedInAccountId());
   const syncIdentity = useCallback(() => {
-    const next = signedInEmail();
+    const next = signedInAccountId();
     if (identity.current !== next) {
       identity.current = next;
       version.current++;
@@ -66,7 +66,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
     reader.retain(new Set(direct ? [...allowed, direct] : allowed));
     setGroups((previous) => previous?.filter((g) => allowed.has(g.saved.token)) ?? null);
     const results = await mapConcurrent(saved, 4, (s) =>
-        reader.read(s.token, force ? "force" : "join", maxAge).then(
+        request !== version.current ? Promise.resolve<Group>({ saved:s,view:null,state:"offline",unread:0 }) : reader.read(s.token, force ? "force" : "join", maxAge).then(
           ({ view }): Group =>
             view
               ? { saved: s, view, state: "ok", unread: Math.max(0, incomingCount(view) - getSeen(s.token)) }

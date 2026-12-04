@@ -28,3 +28,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Bind new authenticated organizer exchanges atomically to the verified account ID, regardless of delivery preference. Older private organizer links can be explicitly attached; legacy contact recovery remains available only for unbound records.
 
 - Bound dashboard read concurrency to four; automatically refresh on reconnection; distinguish temporary exchange-read failures from invalid links and offer retry. Add account refresh action and sync after creation. Stage targeted lookup indexes; no production changes.
+
+- Preserve prior accepted link status, prevent duplicate in-flight manual resends and serialize them against draw reset. Add integrated reset/resend/redraw SQL regression. Guard in-progress account sync and bounded reads against identity changes, retain loaded forms on temporary network failures, and activate previously excluded helper tests.

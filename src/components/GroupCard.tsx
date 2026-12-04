@@ -25,6 +25,7 @@ export function GroupCard({ group, showRoster = false }: { group: Group; showRos
               : "Couldn't load this exchange. Check your connection."}
           </p>
         </div>
+        {group.state === "offline" && <Link href={page} className="btn btn--small btn--outline">Try again</Link>}
         {group.state === "gone" && (
           <button type="button" className="btn btn--small btn--outline" onClick={() => { void forget(saved.token).catch(() => {}); }}>
             Remove

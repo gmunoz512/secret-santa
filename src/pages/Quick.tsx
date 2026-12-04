@@ -49,7 +49,7 @@ export function Quick() {
         organizerName: form.me.trim(), takesPart: true, contact: c.contact,
       });
       remember({ token: r.token, name: form.name.trim(), me: form.me.trim() });
-      void syncAccountExchanges();
+      void syncAccountExchanges(true);
       if (!getDisplayName()) setDisplayName(form.me);
       navigate(`/ready/${r.token}`, { replace: true });
     } catch (err) {

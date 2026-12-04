@@ -7,7 +7,8 @@ returns app.deliveries language sql stable set search_path='' as $$
  where p.id=p_id and d.channel=p.contact_kind and d.to_contact=p.contact
  and d.kind=app.current_kind(p.id)
  and (d.kind<>'match' or d.created_at>=e.drawn_at)
- order by d.created_at desc,d.id desc limit 1
+ -- An accepted current link stays accepted even if a later manual resend failed.
+ order by case d.status when 'sent' then 0 when 'sending' then 1 when 'queued' then 2 else 3 end,d.created_at desc,d.id desc limit 1
 $$;
 revoke all on function app.current_link_delivery(uuid) from public,anon,authenticated;
 
@@ -42,6 +43,7 @@ begin
   if d.status in ('sent','queued','sending') or exists(
    select 1 from app.deliveries q where q.participant_id=p.id and q.exchange_id=me.exchange_id
    and q.kind=app.current_kind(p.id) and q.channel=p.contact_kind and q.to_contact=p.contact
+   and (q.kind<>'match' or q.created_at >= (select drawn_at from app.exchanges where id=me.exchange_id))
    and q.status in ('queued','sending')) then skipped:=skipped+1;
   elsif not app.send_allowed(p.id) then throttled:=throttled+1;
   elsif app.enqueue(p.id,app.current_kind(p.id)) then n:=n+1;
@@ -56,3 +58,31 @@ grant execute on function public.retry_unsent_links(text,text[]) to anon,authent
 -- Match scoped latest-link lookups and reset locks without scanning delivery history.
 create index deliveries_exchange_match_lookup on app.deliveries(exchange_id,id) where kind='match';
 create index deliveries_current_link_lookup on app.deliveries(participant_id,kind,channel,created_at desc,id desc);
+
+-- Manual resends remain explicit (including already accepted links), but
+-- serialize with reset/draw and do not enqueue a duplicate in-flight link.
+create or replace function public.resend_links(p_token text,p_id uuid default null)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare me app.participants:=app.organizer(p_token); p app.participants;
+ v_queued integer:=0; v_no_contact integer:=0; v_throttled integer:=0; v_pending integer:=0; v_kind text; v_drawn_at timestamptz;
+begin
+ select drawn_at into v_drawn_at from app.exchanges where id=me.exchange_id for update;
+ if not found then raise exception 'This exchange no longer exists.' using errcode='PT404'; end if;
+ if p_id is not null and not exists(select 1 from app.participants where id=p_id and exchange_id=me.exchange_id) then
+   raise exception 'That person isn''t in this exchange any more.' using errcode='PT404';
+ end if;
+ for p in select * from app.participants where exchange_id=me.exchange_id and (p_id is null or id=p_id) order by id for update loop
+   v_kind:=app.current_kind(p.id);
+   if p.contact is null then v_no_contact:=v_no_contact+1;
+   elsif exists(select 1 from app.deliveries d where d.participant_id=p.id and d.exchange_id=me.exchange_id
+     and d.kind=v_kind and d.channel=p.contact_kind and d.to_contact=p.contact
+     and (d.kind<>'match' or d.created_at>=v_drawn_at) and d.status in ('queued','sending')) then v_pending:=v_pending+1;
+   elsif not app.send_allowed(p.id) then v_throttled:=v_throttled+1;
+   elsif app.enqueue(p.id,v_kind) then v_queued:=v_queued+1;
+   end if;
+ end loop;
+ return jsonb_build_object('queued',v_queued,'no_contact',v_no_contact,'throttled',v_throttled,'pending',v_pending);
+end;
+$$;
+revoke all on function public.resend_links(text,uuid) from public;
+grant execute on function public.resend_links(text,uuid) to anon,authenticated;

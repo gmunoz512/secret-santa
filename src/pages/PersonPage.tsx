@@ -121,7 +121,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     if (view) remember({ token, name: view.exchange.name, me: view.me.name });
   }, [token, view]);
 
-  if (error && (connectionError || !view)) return <NotFound message={error} retry={connectionError ? () => { void load(); } : undefined} />;
+  if (error && !view) return <NotFound message={error} retry={connectionError ? () => { void load(); } : undefined} />;
   if (!view) return <EntryLoading label="Opening your exchange…" />;
 
   const { exchange, me } = view;
@@ -142,6 +142,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
 
   return (
     <Shell chrome="back">
+      {connectionError && <div className="panel form-stack" role="status"><p className="muted">Connection interrupted. Showing your last loaded exchange.</p><button type="button" className="btn btn--outline btn--pill" onClick={()=>void load()}>Retry connection</button></div>}
       <div className={`xpage ${asked ? "xpage--section" : "xpage--menu"}`}>
         <div className="xpage__menu">
           <BackBar href="/exchanges" label="Exchanges" />
