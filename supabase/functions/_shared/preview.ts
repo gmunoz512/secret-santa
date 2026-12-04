@@ -1,36 +1,53 @@
 // Pure helpers for the link-preview function (tested in Node).
 
-/** Only public http(s) URLs: no credentials, no local/private hosts, default ports. */
+// Conservative policy for a product preview: ordinary DNS hostnames only.
+// Special-purpose addresses are intentionally rejected even if some are globally
+// reachable. See IANA IPv4 and IPv6 special-purpose address registries.
+const LOCAL_SUFFIXES = new Set(["localhost", "local", "internal", "lan", "home", "corp", "arpa", "test", "invalid", "example", "onion"]);
+
 export function isSafeUrl(raw: string): URL | null {
   let u: URL;
-  try {
-    u = new URL(raw);
-  } catch {
-    return null;
-  }
+  try { u = new URL(raw); } catch { return null; }
   if (u.protocol !== "https:" && u.protocol !== "http:") return null;
-  if (u.username || u.password) return null;
-  if (u.port && u.port !== "80" && u.port !== "443") return null;
-  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (!host.includes(".") || host.endsWith(".local") || host.endsWith(".internal") || host === "localhost") return null;
-  if (isPrivateIp(host)) return null;
+  if (u.username || u.password || u.port) return null; // URL strips the protocol's default port.
+  const host = u.hostname.toLowerCase().replace(/\.$/, "");
+  const labels = host.split(".");
+  if (host.length > 253 || labels.length < 2 || LOCAL_SUFFIXES.has(labels[labels.length - 1])) return null;
+  if (!labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return null;
+  if (!/^[a-z]/.test(labels[labels.length - 1])) return null; // no IP literals or numeric aliases
+  u.hostname = host;
   return u;
 }
 
-export function isPrivateIp(host: string): boolean {
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+/** Accept only ordinary public unicast DNS answers. Unknown/malformed answers fail closed. */
+export function isPublicIp(raw: string): boolean {
+  const v4 = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    return (
-      a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224
+    const [a, b, c, d] = v4.slice(1).map(Number);
+    if ([a, b, c, d].some(n => n > 255)) return false;
+    return !(
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && (b === 168 || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113)
     );
   }
-  if (host.includes(":")) {
-    const h = host.toLowerCase();
-    return h === "::1" || h === "::" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80") || h.startsWith("::ffff:");
-  }
-  return false;
+  if (!/^[0-9a-f:]+$/i.test(raw) || !raw.includes(":")) return false;
+  try {
+    const canonical = new URL("https://[" + raw + "]/").hostname.slice(1, -1);
+    const [first, second] = canonical.split(":");
+    const a = parseInt(first, 16), b = parseInt(second || "0", 16);
+    // Ordinary global unicast only; reject special-use, transition and documentation ranges.
+    return a >= 0x2000 && a <= 0x3fff &&
+      !(a === 0x2001 && (b < 0x200 || b === 0xdb8)) &&
+      a !== 0x2002 && !(a === 0x3fff && b < 0x1000);
+  } catch { return false; }
+}
+
+export function publicDnsAnswers(ips: readonly string[]): boolean {
+  return ips.length > 0 && ips.every(isPublicIp);
 }
 
 const decode = (s: string) =>
@@ -52,7 +69,8 @@ export function findImage(html: string, pageUrl: string): string | null {
     try {
       const abs = new URL(value, pageUrl);
       if (abs.protocol === "http:") abs.protocol = "https:";
-      if (abs.protocol === "https:" && abs.href.length <= 800) return abs.href;
+      const safe = isSafeUrl(abs.href);
+      if (safe?.protocol === "https:" && safe.href.length <= 800) return safe.href;
     } catch {
       // ignore malformed
     }
