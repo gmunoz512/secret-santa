@@ -28,7 +28,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
 
   return (
     <Shell chrome="back">
-      <div className="wishlist-page">
+      <div className={`wishlist-page${tab === "list" && showingPersonal ? " wishlist-page--personal" : ""}`}>
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
           <h1 className="flow-title">My Wishlist</h1>
