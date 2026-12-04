@@ -184,7 +184,9 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json=True)
             if fn == "guide_gifts":
                 return route.fulfill(headers=headers, json=[])
-            if fn in ("notify", "set_draw_schedule"):
+            if fn == "notify":
+                return route.fulfill(headers=headers, json={"email": state.get("sender_ready", False), "sms": False})
+            if fn == "set_draw_schedule":
                 return route.fulfill(headers=headers, json={})
             return route.fulfill(headers=headers, status=400, json={"message": "Unexpected mock RPC"})
         return route.abort()
@@ -355,6 +357,7 @@ def run(browser, label, size):
     page.get_by_label("Your email", exact=True).fill("guest@example.invalid")
     page.get_by_role("button", name="Confirm participation", exact=True).click()
     expect(page.get_by_text("You're confirmed!", exact=True)).to_be_visible()
+    expect(page.get_by_text("ask your organizer to share it with you securely", exact=False)).to_be_visible()
     expect(page.locator(".santa-roster").first).to_contain_text("Nickname")
     expect(page.get_by_role("button", name="Confirm as Nickname")).to_have_count(0)
     assert state.get("invite_confirmed", False)
@@ -587,6 +590,15 @@ def run(browser, label, size):
     page.get_by_role("button", name="Mark Blue mug as not purchased").click()
     expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
     page.goto(BASE + "/p/" + TOKEN + "/details")
+    expect(page.get_by_text("Email sending is not configured yet.", exact=False)).to_be_visible()
+    expect(page.get_by_role("checkbox", name="Remind unconfirmed participants")).to_be_disabled()
+    expect(page.get_by_role("checkbox", name="Remind participants to make a wishlist")).to_be_disabled()
+    expect(page.get_by_role("checkbox", name="Allow reminder emails for me")).to_be_enabled()
+    state["sender_ready"] = True
+    page.reload()
+    expect(page.get_by_role("checkbox", name="Remind unconfirmed participants")).to_be_enabled()
+    expect(page.get_by_role("checkbox", name="Remind participants to make a wishlist")).to_be_enabled()
+    state["sender_ready"] = False
     page.get_by_role("button", name="Share a shipping address").click()
     page.get_by_label("Mailing address",exact=True).fill("Synthetic PO Box 123")
     expect(page.get_by_role("button",name="Share address",exact=True)).to_be_disabled()
