@@ -177,3 +177,7 @@ Gift Guide has a separate Shop other stores panel. It opens direct, non-affiliat
 ## Optional shipping addresses
 
 After a completed assignment, the recipient may explicitly share a mailing address in Exchange Details for their current assigned giver. The giver opens it on the revealed Match screen only on request. No account required. Addresses are sealed with the existing Vault-backed helper, private to the two relevant participants, not in public snapshots, emails or rosters. Revocation and a full draw reset remove the stored address; read access expires after 30 days and a daily database job purges expired ciphertext. A recipient may renew or use a pickup address. Previously copied addresses cannot be recalled.
+
+## Family profiles
+
+Verified-account users can open Family profiles below their personal wishlist, create or rename up to 12 named household profiles, manage up to 30 items per private list, and delete an entire profile. Per-profile revision checks prevent lost edits across devices, and ownership comes from the verified account, not a name or browser-provided owner ID. A family profile is a private gift planner, not a delegated exchange identity: it cannot claim invitations, sign in as another user, read their exchange or automatically share wishlist data. Guest features remain unchanged.

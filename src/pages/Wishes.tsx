@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAccount } from "../auth/account";
+import { FamilyProfiles } from "../components/FamilyProfiles";
 import { PersonalWishlist } from "../components/PersonalWishlist";
 import { BackBar } from "../components/flow";
 import { Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
@@ -55,7 +56,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
           <button type="button" role="radio" aria-checked={showingPersonal} className="pick" onClick={() => { setPersonal(true); setAdding(false); }}>Personal</button>
           {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!showingPersonal && current === g} className="pick" onClick={() => { setPersonal(false); setPicked(g.saved.token); setAdding(false); }}>{g.view!.exchange.name}</button>)}
         </div>}
-        {tab === "list" && showingPersonal && <PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} />}
+        {tab === "list" && showingPersonal && <><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} /><FamilyProfiles/></>}
         {tab === "ideas" && mine.length > 1 && (
           <div className="pick-row" role="radiogroup" aria-label="Exchange">
             {mine.map((g) => (
