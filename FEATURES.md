@@ -153,3 +153,7 @@ The public welcome page and request-driven loading screens use the approved Flor
 - Signed-out welcome uses the exact approved reference image rather than approximated gradients and independently positioned art. Get Started, Sign in, paste-link and recovery are native interactive hit targets. The original 2:3 composition scales without distortion; authenticated entry and asset-failure fallback retain live typography and buttons.
 
 - Tall portrait entry screens extend the approved velvet artwork into the remaining viewport height. Dark pine page backgrounds and a temporary theme-color eliminate app-owned cream gutters; native browser chrome tint is browser-controlled.
+
+## Repeat exchanges and optional previous-match rule
+
+Before inviting new members, an organizer may import selected confirmed participants from another completed past exchange they organized. Only names are copied; fresh private invitation codes are generated. Contact details, wishes, photos and old assignments are never copied to the browser. Private historical directional constraints can be enabled or disabled before a draw; manual and scheduled draws enforce them, and SQL revalidates the result. Small groups may have predictable or impossible draws. The panel is absent for first-year exchanges without eligible history.
