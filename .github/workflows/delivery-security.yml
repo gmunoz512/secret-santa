@@ -57,3 +57,6 @@ jobs:
 
       - name: Test isolated late participant groups
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/late_participants.sql
+
+      - name: Test private gift purchase marks
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/gift_purchase_marks.sql
