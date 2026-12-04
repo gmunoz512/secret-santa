@@ -32,7 +32,7 @@ function RouteLoadError() {
 }
 
 function lazyPage<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
-  return lazy(() => load().catch(() => ({ default: RouteLoadError as ComponentType<P> })));
+  return lazy<ComponentType<P>>(() => load().catch((): { default: ComponentType<P> } => ({ default: RouteLoadError })));
 }
 
 const Wishes = lazyPage(() => import("./pages/Wishes").then(m => ({ default: m.Wishes })));
