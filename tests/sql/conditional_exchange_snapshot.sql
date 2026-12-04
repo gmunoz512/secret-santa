@@ -70,7 +70,7 @@ do $$
 begin
   if public.get_my_view_snapshot('synthetic-b',null)->>'kind' <> 'full' then raise exception 'Guest read broken'; end if;
   if public.get_my_view_snapshot('synthetic-a',null)->>'kind' <> 'missing' then raise exception 'Revoked guest read accepted'; end if;
-  if has_table_privilege(current_user,'app.test_views','select') then raise exception 'Private table exposed'; end if;
+  if has_schema_privilege(current_user,'app','usage') then raise exception 'Private table exposed'; end if;
 end;
 $$;
 reset role;
