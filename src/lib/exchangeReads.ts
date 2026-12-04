@@ -3,7 +3,7 @@
  * earlier request that could contain stale values.
  */
 type Mode = "join" | "force";
-type Entry<T> = { pending?: Promise<T>; last?: { value: T; at: number } };
+type Entry<T> = { scope: symbol; pending?: Promise<T>; last?: { value: T; at: number } };
 
 export function createExchangeReader<T>(fetchView: (token: string) => Promise<T>, now = Date.now) {
   const entries = new Map<string, Entry<T>>();
@@ -17,13 +17,13 @@ export function createExchangeReader<T>(fetchView: (token: string) => Promise<T>
       }
     }
     const requestGeneration = generation;
-    const entry: Entry<T> = {};
+    const entry: Entry<T> = { scope: previous?.scope ?? Symbol() };
     entries.set(token, entry);
     // If a post-mutation read supersedes this read, callers of the earlier
     // request follow the newer result rather than displaying stale data.
     const current = (): Entry<T> => {
       const latest = entries.get(token);
-      if (generation !== requestGeneration || !latest) throw new Error("Exchange access changed.");
+      if (generation !== requestGeneration || !latest || latest.scope !== entry.scope) throw new Error("Exchange access changed.");
       return latest;
     };
     const pending = Promise.resolve().then(() => fetchView(token)).then(
