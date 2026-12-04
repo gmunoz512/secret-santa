@@ -42,3 +42,6 @@ jobs:
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/queued_delivery_destination.sql
       - name: Test authorized conditional exchange snapshots in disposable PostgreSQL
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/conditional_exchange_snapshot.sql
+
+      - name: Test email reminder eligibility in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/exchange_reminders.sql
