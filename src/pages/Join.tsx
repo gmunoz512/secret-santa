@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { CONFIRMATION_ROSTERS, partitionInviteRoster } from "../lib/confirmationRosters";
 import { forgetPendingInvite, listPendingInvites, rememberPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
 import { checkContact, emptyContact } from "../lib/contact";
 import { InviteHead } from "../components/InviteHead";
@@ -50,8 +51,8 @@ export function Join({ code }: { code: string }) {
 
   const closed = invite.status !== "open";
   const roster = invite.roster ?? [];
-  const santa = roster.filter(person => person.confirmed);
-  const naughty = roster.filter(person => !person.confirmed);
+  const { santa, naughty } = partitionInviteRoster(roster);
+  const [santaMeta, naughtyMeta] = CONFIRMATION_ROSTERS;
   const resetDialog = () => { if (!busy) { setSelected(null); setYes(false); setEmail(""); setError(""); } };
   const choose = (nickname: string) => { setSelected(nickname); setYes(false); setEmail(""); setError(""); setAdding(false); };
 
@@ -95,15 +96,15 @@ export function Join({ code }: { code: string }) {
         <div className="join-page__side">
           {invite.roster ? <>
             <section className="panel santa-roster" aria-labelledby="santa-list-title">
-              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src="/img/roster-santa-latino.svg" alt="" width={44} height={44}/>Santa’s List</h2><span className="pill pill--ready">{santa.length} confirmed</span></div>
-              {santa.length ? <ul className="santa-roster__rows">{santa.map(person => <li key={person.name} className="santa-roster__row"><Initial name={person.name}/><span>{person.name}</span><Icon name="check" size={18}/></li>)}</ul> : <p className="muted">No one has confirmed yet.</p>}
+              <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src={`/img/${santaMeta.art}`} alt="" width={44} height={44}/>{santaMeta.title}</h2><span className="pill pill--ready">{santa.length} {santaMeta.label}</span></div>
+              {santa.length ? <ul className="santa-roster__rows">{santa.map(person => <li key={person.name} className="santa-roster__row"><Initial name={person.name}/><span>{person.name}</span><Icon name="check" size={18}/></li>)}</ul> : <p className="muted">{santaMeta.empty}</p>}
             </section>
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
-              <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src="/img/roster-coal-sack.svg" alt="" width={44} height={44}/>Naughty’s List</h2><span className="pill pill--waiting">{naughty.length} unconfirmed</span></div>
+              <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src={`/img/${naughtyMeta.art}`} alt="" width={44} height={44}/>{naughtyMeta.title}</h2><span className="pill pill--waiting">{naughty.length} {naughtyMeta.label}</span></div>
               {naughty.length ? <>
                 {!closed && !confirmed && <p className="muted small">Tap your name to confirm you're joining.</p>}
                 <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
-              </> : <p className="muted">Everyone on the list has confirmed!</p>}
+              </> : <p className="muted">{naughtyMeta.empty}</p>}
             </section>
           </> : <section className="panel"><h2 className="subhead">Guest list</h2><p className="muted">Confirmation status is temporarily unavailable. Refresh to try again.</p></section>}
           {confirmed ? <section className="panel form-stack" role="status">
