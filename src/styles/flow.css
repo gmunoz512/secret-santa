@@ -1031,3 +1031,8 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
   .personal-list .wish-row__notes { white-space: normal; overflow-wrap: anywhere; }
   .personal-list .wish-row__link { position: absolute; top: 16px; right: 16px; background: var(--card); border: 1px solid var(--line); }
 }
+
+/* Private purchase controls only on the revealed recipient list. */
+.wish-row__purchase { flex: none; width: 44px; height: 44px; }
+.wish-row__purchase.is-purchased { color: var(--green); border-color: var(--green); background: #e7eee3; }
+.wish-row__purchased { font-size: .76rem; color: var(--green); font-weight: 700; }

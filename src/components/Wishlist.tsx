@@ -16,7 +16,8 @@ function WishThumb({ item }: { item: WishItem }) {
   return <span className="wish-row__img wish-row__img--empty"><Icon name="gift" size={22} /></span>;
 }
 
-function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
+type PurchaseControl = { purchased: boolean; disabled: boolean; toggle: () => void };
+function WishRow({ item, onEdit, purchase }: { item: WishItem; onEdit?: () => void; purchase?: PurchaseControl }) {
   const href = safeHref(item.url);
   const body = (
     <>
@@ -28,6 +29,7 @@ function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
           {item.notes && <span className="wish-row__notes">{item.notes}</span>}
           {!item.price && !item.notes && href && <span className="wish-row__notes">{hostOf(href)}</span>}
         </span>
+        {purchase?.purchased && <span className="wish-row__purchased">Purchased</span>}
       </span>
     </>
   );
@@ -38,6 +40,7 @@ function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
       ) : (
         <span className="wish-row__main">{body}</span>
       )}
+      {purchase && <button type="button" className={`round-btn wish-row__purchase${purchase.purchased ? " is-purchased" : ""}`} disabled={purchase.disabled} aria-pressed={purchase.purchased} aria-label={`Mark ${item.title} ${purchase.purchased ? "as not purchased" : "as purchased"}`} onClick={purchase.toggle}><Icon name={purchase.purchased ? "check" : "bag"} size={20}/></button>}
       {href && (
         <a className="wish-row__link" href={href} target="_blank" rel={isTaggedAmazonUrl(href) ? AFFILIATE_REL : "noopener noreferrer"} aria-label={`Open ${item.title} on ${hostOf(href)}`}>
           <Icon name="external" size={18} />
@@ -48,10 +51,10 @@ function WishRow({ item, onEdit }: { item: WishItem; onEdit?: () => void }) {
 }
 
 /** Read-only wishlist, shown to the person who drew you. */
-export function WishList({ items }: { items: WishItem[] }) {
+export function WishList({ items, purchase }: { items: WishItem[]; purchase?: { marked: ReadonlySet<string>; busy: boolean; toggle: (item: WishItem) => void } }) {
   return (
     <ul className="wish-rows">
-      {items.map((w) => <WishRow key={w.id} item={w} />)}
+      {items.map((w) => <WishRow key={w.id} item={w} purchase={purchase && { purchased: purchase.marked.has(w.id), disabled: purchase.busy, toggle: () => purchase.toggle(w) }} />)}
     </ul>
   );
 }

@@ -6,7 +6,8 @@ import { Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
 import { GUIDES, PRODUCTS, tierForBudget, tierOf } from "../lib/gifts/catalog";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { WishList, WishlistEditor } from "../components/Wishlist";
+import { GiftPurchaseList } from "../components/GiftPurchaseList";
+import { WishlistEditor } from "../components/Wishlist";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
@@ -99,7 +100,7 @@ function GifteeIdeas({ token, view }: { token: string; view: MyView }) {
   return (
     <section className="panel">
       <h2 className="subhead">{first}'s wishlist</h2>
-      {giftee.wishlist.length ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
+      {giftee.wishlist.length ? <GiftPurchaseList token={token} drawnAt={view.exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
     </section>
   );
 }

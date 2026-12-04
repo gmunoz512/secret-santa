@@ -10,7 +10,8 @@ import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
-import { WishList, WishlistEditor } from "../../components/Wishlist";
+import { GiftPurchaseList } from "../../components/GiftPurchaseList";
+import { WishlistEditor } from "../../components/Wishlist";
 import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
 import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
@@ -374,7 +375,7 @@ export function MatchSection({ token, view }: Props) {
       {ready && (
         <section className="section-stack">
           <h3 className="subhead">{first}'s wishlist</h3>
-          {giftee.wishlist.length > 0 ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+          {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
         </section>
       )}
     </div>
