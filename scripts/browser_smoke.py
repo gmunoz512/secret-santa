@@ -576,6 +576,8 @@ def run(browser, label, size):
     expect(page.get_by_role("button", name="Unwrap My Match")).to_be_visible()
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
+    expect(page.locator(".unwrap__art image")).to_have_attribute("href", "/img/unwrap-gift.webp")
+    assert page.evaluate("async () => { const image = new Image(); image.src = '/img/unwrap-gift.webp'; await image.decode(); return image.naturalWidth >= 300; }")
     shot("wrapped-match")
     page.get_by_role("button", name="Unwrap My Match").click()
     foil = page.get_by_test_id("match-scratch")

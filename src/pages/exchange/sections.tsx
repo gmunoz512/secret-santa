@@ -342,18 +342,20 @@ export function LinkSection({ token, view, reload }: Props) {
 export function MatchSection({ token, view }: Props) {
   const { giftee, exchange } = view;
   const [revealed, setRevealed] = useState(() => isRevealed(token));
+  const [peekKey, setPeekKey] = useState("");
   const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
   const [revealError, setRevealError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const revealKey = giftee ? JSON.stringify([token, exchange.drawn_at, giftee.name]) : "";
+  const canFetchPortrait = revealed || (!!revealKey && peekKey === revealKey);
   useEffect(() => {
-    if (!revealed || !revealKey) return;
+    if (!canFetchPortrait || !revealKey) return;
     let current = true;
     api.revealPhoto(token).then(photo => { if (current) { setSecret({ key: revealKey, photo }); setRevealError(""); } }).catch(() => {
       if (current) { setSecret({ key: revealKey, photo: null }); setRevealError("Couldn't load the secret picture."); }
     });
     return () => { current = false; };
-  }, [token, revealKey, revealed, attempt]);
+  }, [token, revealKey, canFetchPortrait, attempt]);
   const ready = revealed && secret?.key === revealKey;
   if (!giftee) {
     return (
@@ -368,7 +370,7 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} onOpen={() => { markRevealed(token); setRevealed(true); }}/>
+      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} previewReady={secret?.key === revealKey} onPeek={() => setPeekKey(revealKey)} onOpen={() => { markRevealed(token); setRevealed(true); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
