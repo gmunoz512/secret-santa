@@ -132,6 +132,8 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const base = `/p/${token}`;
   const Panel = META[active].panel;
 
+  if (asked === "match" && view.giftee) return <Shell chrome="bare"><div className="match-fullscreen"><Panel token={token} view={view} reload={load}/></div></Shell>;
+
   return (
     <Shell chrome="back">
       <div className={`xpage ${asked ? "xpage--section" : "xpage--menu"}`}>
