@@ -140,7 +140,7 @@ Guest exchange tokens, read state and turned-over tags are in memory only. Displ
 
 ## Phase 6 engagement
 
-- Wishlist has a private browser-only Personal list and exchange-specific lists. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Guest lists stay on the device; remembered account lists are separated by email; temporary account lists are tab-scoped. No cross-device personal-list synchronization.
+- Wishlist has a private Personal list and exchange-specific lists. Guest lists remain browser-local. Verified accounts use an owner-scoped server list with revision checks; legacy local account lists can be imported explicitly. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Cloud edits require a connection and reject stale revisions.
 - Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
 - After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
 
