@@ -57,6 +57,8 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const invalidate = useCallback(() => { version.current++; }, []);
+
   useEffect(() => {
     const first = setTimeout(reload, 0);
     const off = onDeviceChange(() => void reload());
@@ -67,9 +69,9 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
       clearInterval(id);
       off();
       offAuth();
-      version.current++;
+      invalidate();
     };
-  }, [reload]);
+  }, [reload, invalidate]);
 
   return <GroupsContext.Provider value={{ groups, reload }}>{children}</GroupsContext.Provider>;
 }
