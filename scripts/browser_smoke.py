@@ -113,6 +113,8 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json={"id": wish["id"]})
             if fn == "admin_check":
                 return route.fulfill(headers=headers, json=False)
+            if fn == "exchange_reminder_settings":
+                return route.fulfill(headers=headers, json={"rsvp": False, "wishlist": False, "opted_out": False, "email_eligible": True})
             if fn == "my_exchanges":
                 assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
                 state["account_imports"] += 1
