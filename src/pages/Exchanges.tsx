@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { themeImage } from "../lib/catalog";
 import { api } from "../lib/api";
 import type { Theme } from "../lib/types";
+import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
 import { listPendingInvites, forgetPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
@@ -19,6 +20,9 @@ function InvitationCover({ theme }: { theme?: Theme }) {
 }
 
 export function Exchanges() {
+  const { reload } = useGroups();
+  // Keep cached rosters visible while refreshing on entry, not on the next poll.
+  useEffect(() => { void reload(); }, [reload]);
   const [invites, setInvites] = useState(listPendingInvites);
   useEffect(() => {
     let active = true;
