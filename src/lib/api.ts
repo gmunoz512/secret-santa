@@ -170,6 +170,9 @@ export const api = {
       p_occasion: e.occasion,
       p_theme: e.theme,
     }),
+  repeatExchangeInfo: (token: string) => readRpc<{ imported: boolean; avoid_previous: boolean }>("repeat_exchange_info", { p_token: token }),
+  repeatExchangePeople: (token: string, sourceToken: string, people: string[], avoid: boolean) => rpc<number>("repeat_exchange_people", { p_token: token, p_source_token: sourceToken, p_people: people, p_avoid: avoid }),
+  setRepeatAvoidance: (token: string, enabled: boolean) => rpc("set_repeat_avoidance", { p_token: token, p_enabled: enabled }),
   /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
   setDrawSchedule: (token: string, drawAt: string | null) =>
     rpc("set_draw_schedule", { p_token: token, p_draw_at: drawAt }),
