@@ -18,7 +18,7 @@ import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
-import type { MyView, Person } from "../../lib/types";
+import type { MyView } from "../../lib/types";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
