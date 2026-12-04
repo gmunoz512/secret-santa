@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runDueDraws, type Rpc } from "../supabase/functions/_shared/scheduled";
 import { findImage, isPublicIp, isSafeUrl } from "../supabase/functions/_shared/preview";
 
-type Ex = { people: { id: string; name: string }[]; exclusions: [string, string][]; drawn?: { giver: string; receiver: string }[]; error?: string };
+type Ex = { people: { id: string; name: string }[]; exclusions: [string, string][]; prior_matches?: [string,string][]; drawn?: { giver: string; receiver: string }[]; error?: string };
 
 function fakeDb(exchanges: Record<string, Ex>): { rpc: Rpc; db: Record<string, Ex> } {
   const rpc: Rpc = async (fn, args = {}) => {
@@ -11,7 +11,7 @@ function fakeDb(exchanges: Record<string, Ex>): { rpc: Rpc; db: Record<string, E
       case "due_draws":
         return { data: Object.keys(exchanges).filter((k) => !exchanges[k].drawn), error: null };
       case "draw_inputs_by_id":
-        return { data: { people: exchanges[id].people, exclusions: exchanges[id].exclusions }, error: null };
+        return { data: { people: exchanges[id].people, exclusions: exchanges[id].exclusions, prior_matches: exchanges[id].prior_matches }, error: null };
       case "save_draw_by_id":
         exchanges[id].drawn = args.p_pairs as Ex["drawn"];
         return { data: null, error: null };
@@ -71,4 +71,12 @@ describe("link preview safety", () => {
     expect(findImage(`<meta name="twitter:image" content="http://cdn.x/t.jpg?a=1&amp;b=2">`, "https://s.example.com")).toBe("https://cdn.x/t.jpg?a=1&b=2");
     expect(findImage("<p>no meta</p>", "https://s.example.com")).toBeNull();
   });
+});
+
+
+it("prevents historical matches in scheduled draws too", async () => {
+  const previous: [string,string][] = [["p0","p1"],["p1","p2"],["p2","p0"]];
+  const { rpc, db } = fakeDb({ a: { people: people(3), exclusions: [], prior_matches: previous } });
+  expect((await runDueDraws(rpc)).drawn).toEqual(["a"]);
+  expect(db.a.drawn?.every(p => !previous.some(([g,r]) => p.giver === g && p.receiver === r))).toBe(true);
 });

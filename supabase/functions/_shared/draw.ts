@@ -40,10 +40,11 @@ function pairKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
-function buildAllowed(exclusions: readonly Exclusion[]) {
+function buildAllowed(exclusions: readonly Exclusion[], priorMatches: readonly Exclusion[] = []) {
   const blocked = new Set(exclusions.map(([a, b]) => pairKey(a, b)));
+  const directed = new Set(priorMatches.map(([a, b]) => `${a}|${b}`));
   return (giver: string, receiver: string) =>
-    giver !== receiver && !blocked.has(pairKey(giver, receiver));
+    giver !== receiver && !blocked.has(pairKey(giver, receiver)) && !directed.has(`${giver}|${receiver}`);
 }
 
 /** True when `pairs` is a complete, valid draw for `ids` under `exclusions`. */
@@ -51,10 +52,11 @@ export function isValidDraw(
   ids: readonly string[],
   exclusions: readonly Exclusion[],
   pairs: readonly Pair[],
+  priorMatches: readonly Exclusion[] = [],
 ): boolean {
   const people = new Set(ids);
   if (pairs.length !== people.size) return false;
-  const allowed = buildAllowed(exclusions);
+  const allowed = buildAllowed(exclusions, priorMatches);
   const givers = new Set<string>();
   const receivers = new Set<string>();
   for (const { giver, receiver } of pairs) {
@@ -130,17 +132,19 @@ export function drawNames(
   inputIds: readonly string[],
   exclusions: readonly Exclusion[] = [],
   rng: Rng = Math.random,
+  priorMatches: readonly Exclusion[] = [],
 ): Pair[] {
   const ids = [...new Set(inputIds)];
   if (ids.length < MIN_PEOPLE) {
     throw new DrawError("too_few", `You need at least ${MIN_PEOPLE} people to draw names.`);
   }
-  const allowed = buildAllowed(exclusions);
+  const allowed = buildAllowed(exclusions, priorMatches);
 
   const cantGive = ids.filter((g) => !ids.some((r) => allowed(g, r)));
   const cantReceive = ids.filter((r) => !ids.some((g) => allowed(g, r)));
   const stuck = [...new Set([...cantGive, ...cantReceive])];
   if (stuck.length > 0) {
+    if (priorMatches.length) throw new DrawError("impossible", "The previous-match rule and current restrictions leave no valid draw. Change the rules and try again.");
     throw new DrawError("no_options", "Someone is excluded from everyone else.", stuck);
   }
 
@@ -148,7 +152,7 @@ export function drawNames(
   if (!result) {
     throw new DrawError(
       "impossible",
-      "These exclusions leave no way to give everyone a match. Remove one and try again.",
+      priorMatches.length ? "The previous-match rule and current restrictions leave no valid draw. Change the rules and try again." : "These exclusions leave no way to give everyone a match. Remove one and try again.",
     );
   }
   return shuffle(result, rng);

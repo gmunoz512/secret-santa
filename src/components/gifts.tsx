@@ -4,7 +4,8 @@ import { CATEGORIES, GUIDES, type Product, type TierId } from "../lib/gifts/cata
 import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
 import { RECOMMENDED_BUDGETS } from "../lib/gifts/recommended";
 import { useGroups, type Group } from "../lib/groups";
-import { savePersonal, usePersonalItems, wishSignature, type WishDraft } from "../lib/personal";
+import { wishSignature, type WishDraft } from "../lib/personal";
+import { saveMyPersonal, usePersonalList } from "../lib/cloudPersonal";
 import { Sheet } from "./flow";
 import { Icon, type IconName } from "./Icon";
 import { toast } from "./Toast";
@@ -59,7 +60,7 @@ export function AddToWishlist({ product, compact }: { product: Product; compact?
 function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraft; asin?: string; compact?: boolean; exchangeNotes?: string }) {
   const { reload } = useGroups();
   const lists = useMyWishlists();
-  const personal = usePersonalItems();
+  const { items: personal, account } = usePersonalList();
   const alreadyPersonal = personal.some(w => wishSignature(w) === wishSignature(item));
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,7 +86,7 @@ function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraf
   };
 
   const onClick = () => setPicking(true);
-  const addPersonal = () => { try { if (!alreadyPersonal) savePersonal(item); setAdded(true); setPicking(false); toast(alreadyPersonal ? "Already on your personal list" : "Added to your personal wishlist"); } catch (e) { toast((e as Error).message); } };
+  const addPersonal = async () => { setBusy(true); try { if (!alreadyPersonal) await saveMyPersonal(item); setAdded(true); setPicking(false); toast(alreadyPersonal ? "Already on your personal list" : "Added to your personal wishlist"); } catch (e) { toast((e as Error).message); } finally { setBusy(false); } };
   const label = added ? "On your wishlist" : busy ? "Adding…" : compact ? "Wishlist" : "Add to my wishlist";
 
   return (
@@ -97,9 +98,9 @@ function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraf
       <Sheet open={picking} onClose={() => setPicking(false)} title="Add to which wishlist?">
         <p className="muted gg-sheet-lead">{item.title}</p>
         <div className="gg-pick">
-          <button type="button" className="gg-pick__row" onClick={addPersonal}>
+          <button type="button" className="gg-pick__row" disabled={busy} onClick={() => void addPersonal()}>
             <span className="group-card__icon"><Icon name="heart" size={20} /></span>
-            <span className="gg-pick__text"><strong>Personal wishlist</strong><small>{alreadyPersonal ? "Already on this list" : "Private · saved in this browser"}</small></span>
+            <span className="gg-pick__text"><strong>Personal wishlist</strong><small>{alreadyPersonal ? "Already on this list" : account ? "Private · synced to your account" : "Private · saved in this browser"}</small></span>
             <Icon name={alreadyPersonal ? "check" : "plus"} size={18} />
           </button>
           {lists.map(g => <button key={g.saved.token} type="button" className="gg-pick__row" onClick={() => void add(g)}>

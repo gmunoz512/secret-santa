@@ -1,6 +1,8 @@
 """Read-only-to-production browser regression. All external traffic is mocked/blocked."""
 from datetime import date
 import hashlib
+import base64
+import uuid
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -53,7 +55,7 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json={})
             if fn == "token":
                 if state["confirmed"]:
-                    jwt = "mock.eyJlbWFpbCI6InBlbmRpbmdAZXhhbXBsZS5jb20ifQ.mock"
+                    jwt = "mock." + base64.urlsafe_b64encode(json.dumps({"email": "pending@example.com", "sub": "00000000-0000-4000-8000-000000000001"}).encode()).decode().rstrip("=") + ".mock"
                     return route.fulfill(headers=headers, json={"access_token": jwt, "refresh_token": "mock-refresh", "expires_in": 3600})
                 return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
             if fn == "get_claim":
@@ -113,6 +115,19 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers, json={"id": wish["id"]})
             if fn == "admin_check":
                 return route.fulfill(headers=headers, json=False)
+            if fn in ("my_personal_wishlist", "save_personal_wishlist"):
+                assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
+                state.setdefault("cloud_personal", {"revision": None, "items": []})
+                if fn == "save_personal_wishlist":
+                    data = route.request.post_data_json
+                    if data["p_revision"] != state["cloud_personal"]["revision"]:
+                        return route.fulfill(headers=headers, status=400, json={"message": "Your wishlist changed on another device. Refresh and try again."})
+                    state["cloud_personal"] = {"revision": str(uuid.uuid4()), "items": data["p_items"]}
+                return route.fulfill(headers=headers, json=state["cloud_personal"])
+            if fn == "repeat_exchange_info":
+                return route.fulfill(headers=headers, json={"imported": False, "avoid_previous": False})
+            if fn == "exchange_reminder_settings":
+                return route.fulfill(headers=headers, json={"rsvp": False, "wishlist": False, "opted_out": False, "email_eligible": True})
             if fn == "my_exchanges":
                 assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
                 state["account_imports"] += 1
@@ -590,6 +605,30 @@ def run(browser, label, size):
     page.evaluate("localStorage.setItem(\'santaclaude:name\', \'German Example\'); window.dispatchEvent(new Event(\'santaclaude:device-change\'))")
     expect(page.locator(".avatar__circle")).to_have_text("G")
     shot("verified-signin")
+
+    # The authenticated wishlist is retrieved from the account, not browser storage.
+    page.goto(BASE + "/wishes")
+    expect(page.get_by_text("Your private list syncs across devices when signed in.", exact=False)).to_be_visible()
+    page.get_by_role("button", name="Add an item", exact=True).first.click()
+    page.get_by_label("What would you like?").fill("Cloud wishlist gift")
+    page.get_by_role("button", name="Add to wishlist", exact=True).click()
+    expect(page.get_by_role("button", name="Edit Cloud wishlist gift")).to_be_visible()
+    assert state["cloud_personal"]["items"][0]["title"] == "Cloud wishlist gift"
+    page.evaluate("() => { for (const k of Object.keys(localStorage)) if (k.startsWith('santaclo:personal:account:')) localStorage.removeItem(k); }")
+    page.reload()
+    expect(page.get_by_role("button", name="Edit Cloud wishlist gift")).to_be_visible()
+    # Simulate a second device modifying the server revision while the editor is open.
+    page.get_by_role("button", name="Edit Cloud wishlist gift").click()
+    state["cloud_personal"]["revision"] = str(uuid.uuid4())
+    page.get_by_label("What would you like?").fill("Conflicting edit")
+    page.get_by_role("button", name="Save changes", exact=True).click()
+    expect(page.get_by_role("dialog").get_by_text("Your wishlist changed on another device.", exact=False)).to_be_visible()
+    assert state["cloud_personal"]["items"][0]["title"] == "Cloud wishlist gift"
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Refresh wishlist").click()
+    expect(page.get_by_role("button", name="Edit Cloud wishlist gift")).to_be_visible()
+    shot("synced-personal-wishlist")
+
     page.goto(BASE + "/exchanges")
     expect(page.locator(".x-card")).to_be_visible()
     page.goto(BASE + "/p/" + TOKEN)

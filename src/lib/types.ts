@@ -28,7 +28,7 @@ export type Person = {
 };
 
 export type Delivery = {
-  kind: "created" | "joined" | "invite" | "match" | "lost_link";
+  kind: "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder";
   channel: "email" | "sms";
   status: "queued" | "sending" | "sent" | "failed" | "dry_run";
   error: string | null;

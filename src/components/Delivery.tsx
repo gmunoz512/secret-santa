@@ -14,6 +14,8 @@ const KIND: Record<Delivery["kind"], string> = {
   invite: "invite",
   match: "match link",
   lost_link: "link again",
+  rsvp_reminder: "RSVP reminder",
+  wishlist_reminder: "wishlist reminder",
 };
 
 /** Which channels can really send. null while loading or if the check failed. */
