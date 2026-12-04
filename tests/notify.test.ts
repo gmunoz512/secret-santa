@@ -131,3 +131,17 @@ describe("live providers (with a fake fetch; nothing is really sent)", () => {
     expect(new URLSearchParams(body).get("MessagingServiceSid")).toBe("MG123");
   });
 });
+
+
+describe("reminder messages", () => {
+  it("uses private claim links for RSVP reminders and private exchange links for wishlist reminders", () => {
+    const invite: Delivery = {...base,kind:"rsvp_reminder",token:null,claim_code:"synthetic-code"};
+    const rsvp = composeMessage(invite,linkFor(invite,SITE)!);
+    expect(rsvp.subject).toBe("Reminder: join Office Party");
+    expect(rsvp.text).toContain(SITE+"/claim/synthetic-code");
+    const wishlist = composeMessage({...base,kind:"wishlist_reminder"},linkFor(base,SITE)!);
+    expect(wishlist.text).toContain("add a few gift ideas");
+    expect(wishlist.text).toContain(SITE+"/p/"+base.token);
+    expect(wishlist.text).toContain("turn off reminders");
+  });
+});
