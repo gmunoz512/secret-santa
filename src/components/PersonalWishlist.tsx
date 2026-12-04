@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { useGroups } from "../lib/groups";
-import { deletePersonal, savePersonal, usePersonalItems, wishSignature } from "../lib/personal";
+import { wishSignature } from "../lib/personal";
+import { deleteMyPersonal, saveMyPersonal, usePersonalList, refreshPersonalCloud, importLegacyPersonal } from "../lib/cloudPersonal";
 import { WishlistEditor } from "./Wishlist";
 import { Sheet } from "./flow";
 import { Icon } from "./Icon";
@@ -9,7 +10,14 @@ import { toast } from "./Toast";
 import { ErrorNote } from "./ui";
 
 export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean) => void }) {
-  const items = usePersonalItems();
+  const { items, account, legacy, phase, error: syncError } = usePersonalList();
+  const [importing, setImporting] = useState(false);
+  useEffect(() => {
+    if (!account) return;
+    const refresh = () => { void refreshPersonalCloud(true); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [account]);
   const { groups, reload } = useGroups();
   const lists = (groups ?? []).filter((g) => g.view?.me.takes_part);
   const [copying, setCopying] = useState(false);
@@ -41,8 +49,11 @@ export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAd
   };
   return (
     <div className="section-stack">
-      <p className="muted">Your own private list, saved in this browser. Nothing is shared until you copy it into an exchange. It does not sync across devices.</p>
-      <WishlistEditor items={items} adding={adding} setAdding={setAdding} personalSave={savePersonal} personalDelete={deletePersonal} onChange={async () => {}} />
+      <p className="muted">{account ? "Your private list syncs across devices when signed in." : "Your private list stays in this browser. Sign in to use a separate synced list."} Nothing is shared until you copy it into an exchange.</p>
+      {account && phase === "loading" && <p className="muted" role="status">Syncing your wishlist…</p>}
+      {account && phase === "error" && <div className="section-stack"><ErrorNote>{syncError}</ErrorNote><button type="button" className="btn btn--outline btn--small" onClick={() => void refreshPersonalCloud(true)}>Refresh wishlist</button></div>}
+      {account && legacy.length > 0 && <button type="button" className="btn btn--outline btn--pill" disabled={importing || phase !== "ready"} onClick={async () => { setImporting(true); try { await importLegacyPersonal(); toast("Saved items imported"); } catch (e) { toast((e as Error).message); } finally { setImporting(false); } }}>{importing ? "Importing…" : "Import items saved in this browser"}</button>}
+      <WishlistEditor items={items} adding={adding} setAdding={setAdding} personalSave={saveMyPersonal} personalDelete={deleteMyPersonal} onChange={async () => {}} />
       {items.length > 0 && <button className="btn btn--green btn--pill" disabled={!lists.length} onClick={() => { setPicked(lists[0]?.saved.token ?? ""); setSelected([]); setError(""); setCopying(true); }}><Icon name="copy" /> Copy items to an exchange</button>}
       {items.length > 0 && !lists.length && <p className="muted small">Join or create an exchange to share selected items with your Santa.</p>}
       <Sheet open={copying} onClose={() => { if (!busy) setCopying(false); }} title="Copy to an exchange">
