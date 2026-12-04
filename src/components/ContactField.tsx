@@ -22,6 +22,7 @@ export function ContactField({
   hint?: string;
 }) {
   const id = useId();
+  const hintId = id+"-hint";
   const set = (patch: Partial<ContactDraft>) => onChange({ ...value, ...patch });
   const own = who === "you";
   return (
@@ -37,6 +38,8 @@ export function ContactField({
             type="button"
             role="radio"
             aria-checked={value.kind === k}
+            tabIndex={value.kind === k ? 0 : -1}
+            onKeyDown={e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;e.preventDefault();const next=e.key==="Home"?"email":e.key==="End"?"sms":k==="email"?"sms":"email";if(next!==k)onChange({...value,kind:next,text:""});const buttons=e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');buttons?.[next==="email"?0:1]?.focus();}}
             className="seg__tab"
             onClick={() => value.kind !== k && onChange({ ...value, kind: k, text: "" })}
           >
@@ -49,6 +52,7 @@ export function ContactField({
           <label htmlFor={id}>{own ? "Your email" : `${who}'s email`}</label>
           <input
             id={id}
+            aria-describedby={hintId}
             type="email"
             inputMode="email"
             autoComplete={own ? "email" : "off"}
@@ -76,6 +80,7 @@ export function ContactField({
             </select>
             <input
               id={id}
+              aria-describedby={hintId}
               type="tel"
               inputMode="tel"
               autoComplete={own ? "tel-national" : "off"}
@@ -87,7 +92,7 @@ export function ContactField({
           </div>
         </div>
       )}
-      <p className="field__hint">
+      <p className="field__hint" id={hintId}>
         {hint ??
           (own
             ? "Only you and the organizer can see this. We use it to send your private link, and never to show who you drew."

@@ -25,6 +25,7 @@ import { syncAccountExchanges, useAccount } from "../../auth/account";
 import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
+import { matchRevealKey } from "../../lib/revealKey";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView } from "../../lib/types";
@@ -345,7 +346,7 @@ export function LinkSection({ token, view, reload }: Props) {
 
 export function MatchSection({ token, view }: Props) {
   const { giftee, exchange } = view;
-  const revealKey = giftee ? JSON.stringify([token, exchange.drawn_at, giftee.name]) : "";
+  const revealKey = matchRevealKey(token,view);
   const [openedKey, setOpenedKey] = useState(() => isRevealed(token, revealKey) ? revealKey : "");
   const revealed = !!revealKey && openedKey === revealKey;
   const [peekKey, setPeekKey] = useState("");
@@ -404,7 +405,7 @@ export function WishlistSection({ token, view, reload }: Props) {
 
 export function ChatSection({ token, view, reload }: Props) {
   const { giftee, santa } = view;
-  const revealed = !!giftee && isRevealed(token, JSON.stringify([token, view.exchange.drawn_at, giftee.name]));
+  const revealed = !!giftee && isRevealed(token, matchRevealKey(token,view));
   const [tab, setTab] = useState<"giftee" | "santa">(giftee && revealed ? "giftee" : "santa");
   useEffect(() => {
     setSeen(token, incomingCount(view));

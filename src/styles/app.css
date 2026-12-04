@@ -1531,3 +1531,12 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .delivery-overview .seg__tab[aria-pressed="true"] {background:#fffaf0;color:#173e2e;box-shadow:0 1px 4px #382b151b;font-weight:600;}
 .delivery-overview__rows li button {min-height:44px;}
 .delivery-overview__rows li span {line-height:1.4;}
+
+/* Release accessibility and compact viewport refinements. */
+.popover__panel {min-width:min(248px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height: min(65vh,460px);max-height:min(65dvh,460px);overflow-y:auto;overscroll-behavior:contain;}
+.contact-field__seg .seg__tab {min-height:44px;}
+.contact-field__phone > * {min-height:44px;}
+.delivery-overview__head .link-button {min-height:44px;}
+.delivery-overview .seg__tab {min-height:44px;}
+@media(max-width:360px){.contact-field__phone {flex-wrap:wrap;}.contact-field__country {width:100%;}.contact-field__phone input {flex:1 1 100%;}.delivery-overview__counts>div{padding:9px;}}
+@media(forced-colors:active){:focus-visible {outline:2px solid Highlight!important;}.contact-field__seg [aria-checked="true"],.delivery-overview [aria-pressed="true"] {border:2px solid Highlight;}}

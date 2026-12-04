@@ -175,7 +175,7 @@ export function setSeen(token: string, count: number) {
   seen.set(token, count);
   notify();
 }
-export function isRevealed(token: string, drawKey = ""): boolean { return revealed.get(token) === drawKey; }
+export function isRevealed(token: string, drawKey = ""): boolean { return !!drawKey && revealed.get(token) === drawKey; }
 export function markRevealed(token: string, drawKey = "") { revealed.set(token, drawKey); notify(); }
 
 const ONBOARDED_KEY = "santaclaude:onboarded";

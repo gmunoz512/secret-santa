@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 /** A button that opens a small floating panel; closes on outside click or Escape. */
 export function Popover({
@@ -15,6 +15,7 @@ export function Popover({
   align?: "start" | "end";
 }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -24,9 +25,12 @@ export function Popover({
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && ref.current?.contains(document.activeElement)) { setOpen(false); trigger.current?.focus(); } };
+    const onFocus = (e:FocusEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
@@ -34,10 +38,10 @@ export function Popover({
 
   return (
     <div className={`popover ${className}`} ref={ref}>
-      <button ref={trigger} type="button" className="popover__trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button ref={trigger} type="button" className="popover__trigger" aria-label={label} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen((o) => !o)}>
         {button}
       </button>
-      {open && <div className={`popover__panel popover__panel--${align}`}>{children(() => setOpen(false))}</div>}
+      {open && <div id={panelId} className={`popover__panel popover__panel--${align}`}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
