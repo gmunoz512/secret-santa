@@ -53,7 +53,7 @@ export function LateParticipants({ token, view, reload }: { token: string; view:
     <Sheet open={open} onClose={() => { if (!busy) setOpen(false); }} title="Invite late participants">
       <div className="form-stack">
         <p className="muted">Enter one name per line. {round ? "Add at least one person." : "At least three people are needed."} Each gets a fresh personal invitation; send it privately after saving.</p>
-        <label className="ffield"><span className="ffield__label">Names</span><textarea className="ffield__input" rows={5} maxLength={1220} value={names} onChange={e => setNames(e.target.value)} placeholder={"Alex\nJamie\nTaylor"}/></label>
+        <label className="ffield"><span className="ffield__label">Names</span><textarea aria-label="Names" className="ffield__input" rows={5} maxLength={1220} value={names} onChange={e => setNames(e.target.value)} placeholder={"Alex\nJamie\nTaylor"}/></label>
         <p className="muted small">Late groups do not reuse old restrictions. Everyone must confirm before the separate draw.</p>
         <ErrorNote>{error}</ErrorNote>
         <button type="button" className="btn btn--red btn--pill btn--block" disabled={busy || !valid || view.participants.length + parsed.length > 100} onClick={() => void perform(async () => { await api.addLatePeople(token,parsed); setOpen(false); setNames(""); toast("Late invitations created"); })}>{busy ? "Saving…" : "Create personal invitations"}</button>

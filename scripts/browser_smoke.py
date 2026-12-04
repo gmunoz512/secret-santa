@@ -600,9 +600,9 @@ def run(browser, label, size):
     assert state["own_shipping"] is None
     page.goto(BASE + "/p/" + TOKEN + "/manage")
     page.get_by_role("button",name="Invite late participants",exact=True).click()
-    page.get_by_label("Names",exact=True).fill("Late Alex")
+    page.get_by_role("dialog",name="Invite late participants").locator("textarea").fill("Late Alex")
     expect(page.get_by_role("button",name="Create personal invitations")).to_be_disabled()
-    page.get_by_label("Names",exact=True).fill("Late Alex\nLate Jamie\nLate Taylor")
+    page.get_by_role("dialog",name="Invite late participants").locator("textarea").fill("Late Alex\nLate Jamie\nLate Taylor")
     page.get_by_role("button",name="Create personal invitations").click()
     expect(page.get_by_role("button",name="Copy late invite for Late Alex")).to_be_visible()
     expect(page.get_by_role("button",name="Draw late group")).to_be_disabled()
