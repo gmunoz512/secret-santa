@@ -25,9 +25,8 @@ begin
   if public.reserve_preview_budget() then raise exception 'Limit exceeded'; end if;
   if (select used from app.preview_budget) <> 60 then raise exception 'Unexpected count'; end if;
   update app.preview_budget set window_start = window_start - interval '1 minute';
-  if not public.reserve_preview_budget() or (select used from app.preview_budget) <> 1 then
-    raise exception 'New minute failed to reset count';
-  end if;
+  if not public.reserve_preview_budget() then raise exception 'New minute reservation denied'; end if;
+  if (select used from app.preview_budget) <> 1 then raise exception 'New minute failed to reset count'; end if;
   update app.preview_budget set window_start = window_start + interval '1 minute';
   if public.reserve_preview_budget() then raise exception 'Older request rewound the budget'; end if;
   raise notice 'PASS: service-only quota, exact cap, reset, monotonic window';
