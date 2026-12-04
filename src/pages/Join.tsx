@@ -61,6 +61,7 @@ export function Join({ code }: { code: string }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy || closed || confirmed) return;
+    if (selected && sending?.email !== true) { setError("Email delivery is unavailable. Ask the organizer for a personal invitation instead."); return; }
     const c = checkContact({ ...emptyContact("email"), text: email }, true);
     if (!c.ok || !c.contact) { setError(c.ok ? "Enter your email." : c.error); return; }
     const joiningName = selected ?? name.trim();
@@ -104,14 +105,14 @@ export function Join({ code }: { code: string }) {
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
               <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src={`/img/${naughtyMeta.art}`} alt="" width={44} height={44}/>{naughtyMeta.title}</h2><span className="pill pill--waiting">{naughty.length} {naughtyMeta.label}</span></div>
               {naughty.length ? <>
-                {!closed && !confirmed && <p className="muted small">Tap your name to confirm you're joining.</p>}
-                <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
+                {!closed && !confirmed && <p className="muted small">{sending?.email === true ? "Tap your name to confirm you\'re joining." : "Email delivery is unavailable or still being checked. Ask the organizer for your personal invitation so you can open your private page without email."}</p>}
+                <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" disabled={sending?.email !== true} onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
               </> : <p className="muted">{naughtyMeta.empty}</p>}
             </section>
           </> : <section className="panel"><h2 className="subhead">Guest list</h2><p className="muted">Confirmation status is temporarily unavailable. Refresh to try again.</p></section>}
           {confirmed ? <section className="panel form-stack" role="status">
             <h2 className="subhead">You're confirmed!</h2>
-            <p className="muted">Your spot is confirmed. {sending?.email === true ? "Check your email for your private exchange link, including your spam folder." : "If you do not receive a private link by email, ask your organizer to share it with you securely."} Only your private link opens your personal exchange page.</p>
+            <p className="muted">Your spot is confirmed. {sending?.email === true ? "Check your email for your private exchange link, including your spam folder." : "If your email does not arrive, ask your organizer to resend your private link when email sending is restored."} Only your private link opens your personal exchange page.</p>
             <Link href="/exchanges" className="btn btn--green btn--pill btn--block">My exchanges</Link>
           </section> : closed ? (
             <section className="panel"><h2 className="subhead">Names are already drawn</h2><p className="muted">This exchange is closed to new people. Ask {invite.organizer_name ?? "the organizer"} if you should be in it.</p></section>
@@ -136,9 +137,9 @@ export function Join({ code }: { code: string }) {
             <button type="button" className="btn btn--green btn--pill" onClick={() => setYes(true)}>Yes, that's me</button>
           </div> : <form className="form-stack" onSubmit={submit}>
             <Field label="Your email" type="email" required maxLength={200} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }}/>
-            <p className="muted small">{sending?.email === true ? "We'll email your private link to this address." : "Email delivery is not confirmed right now. Your organizer may need to share your private link manually."} If the organizer saved an email for you, use that email. <Link href="/privacy">Privacy &amp; data use</Link>.</p>
+            <p className="muted small">{sending?.email === true ? "We'll email your private link to this address." : "Email delivery is not confirmed right now. Close this dialog and ask your organizer for a personal invitation."} If the organizer saved an email for you, use that email. <Link href="/privacy">Privacy &amp; data use</Link>.</p>
             <ErrorNote>{error}</ErrorNote>
-            <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy}>{busy ? "Confirming…" : "Confirm participation"}</button>
+            <button className="btn btn--red btn--large btn--pill btn--block" disabled={busy || sending?.email !== true}>{busy ? "Confirming…" : "Confirm participation"}</button>
           </form>}
         </div>
       </Sheet>
