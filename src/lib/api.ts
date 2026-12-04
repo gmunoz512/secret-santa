@@ -3,7 +3,10 @@ import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
+export type ViewSnapshot = { view: MyView | null; revision: string | null };
 
 async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response;
@@ -23,8 +26,8 @@ async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promi
     throw new ApiError(res.ok ? "The server returned an incomplete response. Try again." : friendly(undefined));
   }
   if (!res.ok) {
-    const err = data as { message?: string; error?: string; msg?: string } | null;
-    throw new ApiError(friendly(err?.message ?? err?.error ?? err?.msg));
+    const err = data as { message?: string; error?: string; msg?: string; code?: string } | null;
+    throw new ApiError(friendly(err?.message ?? err?.error ?? err?.msg), err?.code);
   }
   return data as T;
 }
@@ -111,6 +114,36 @@ export const api = {
     thenKick(rpc<{ token: string }>("claim_spot", { p_code: code, ...contactArgs(contact) })),
   /** null when the private link is unknown (or the person was removed). */
   view: (token: string) => readRpc<MyView | null>("get_my_view", { p_token: token }),
+  /** Only a matching validator from this exact reader can reuse a private view. */
+  viewSnapshot: async (token: string, previous?: ViewSnapshot): Promise<ViewSnapshot> => {
+    let response: unknown;
+    try {
+      response = await readRpc<unknown>("get_my_view_snapshot", {
+        p_token: token, p_revision: previous?.revision ?? null,
+      });
+    } catch (error) {
+      // Rolling deploy compatibility, not a fallback for network/permission errors.
+      if (error instanceof ApiError && error.code === "PGRST202") {
+        return { view: await api.view(token), revision: null };
+      }
+      throw error;
+    }
+    const invalid = () => new ApiError("The server returned an incomplete response. Try again.");
+    if (!response || typeof response !== "object") throw invalid();
+    const value = response as { kind?: unknown; revision?: unknown; view?: unknown };
+    if (value.kind === "missing") return { view: null, revision: null };
+    if (typeof value.revision !== "string" || !/^[a-f0-9]{64}$/.test(value.revision)) throw invalid();
+    if (value.kind === "unchanged") {
+      if (!previous?.view || previous.revision !== value.revision) throw invalid();
+      return previous;
+    }
+    if (value.kind === "full" && value.view && typeof value.view === "object") {
+      const view = value.view as MyView;
+      if (!view.exchange || !view.me || !Array.isArray(view.participants) || !Array.isArray(view.my_wishlist)) throw invalid();
+      return { view, revision: value.revision };
+    }
+    throw invalid();
+  },
   saveWish: (
     token: string,
     item: { id?: string; title: string; url: string; price: string; notes: string; image_url?: string | null },

@@ -39,7 +39,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
   const [groups, setGroups] = useState<Group[] | null>(null);
 
   const version = useRef(0);
-  const [reader] = useState(() => createExchangeReader(api.view));
+  const [reader] = useState(() => createExchangeReader(api.viewSnapshot));
   const identity = useRef(signedInEmail());
   const syncIdentity = useCallback(() => {
     const next = signedInEmail();
@@ -53,7 +53,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
 
   const readExchange = useCallback((token: string, force = false) => {
     syncIdentity();
-    return reader.read(token, force ? "force" : "join", force ? 0 : 2_000);
+    return reader.read(token, force ? "force" : "join", force ? 0 : 2_000).then(snapshot => snapshot.view);
   }, [reader, syncIdentity]);
 
   const loadGroups = useCallback(async (force: boolean, maxAge: number) => {
@@ -67,7 +67,7 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
     const results = await Promise.all(
       saved.map((s) =>
         reader.read(s.token, force ? "force" : "join", maxAge).then(
-          (view): Group =>
+          ({ view }): Group =>
             view
               ? { saved: s, view, state: "ok", unread: Math.max(0, incomingCount(view) - getSeen(s.token)) }
               : { saved: s, view: null, state: "gone", unread: 0 },

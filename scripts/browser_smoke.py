@@ -1,5 +1,7 @@
 """Read-only-to-production browser regression. All external traffic is mocked/blocked."""
 from datetime import date
+import hashlib
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
@@ -24,6 +26,16 @@ VIEW = {
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
     state = {"confirmed": False, "secret": None, "reveal_reads": 0, "photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
+    def fulfill_view(route, headers, view):
+        if urlsplit(route.request.url).path.endswith("/get_my_view_snapshot"):
+            args = route.request.post_data_json
+            revision = hashlib.sha256(json.dumps([args["p_token"], view], sort_keys=True).encode()).hexdigest()
+            if args.get("p_revision") == revision:
+                state["unchanged_views"] = state.get("unchanged_views", 0) + 1
+                return route.fulfill(headers=headers, json={"kind": "unchanged", "revision": revision})
+            return route.fulfill(headers=headers, json={"kind": "full", "revision": revision, "view": view})
+        return route.fulfill(headers=headers, json=view)
+
     def intercept(route):
         url = urlsplit(route.request.url)
         if url.hostname == "127.0.0.1":
@@ -77,12 +89,12 @@ def run(browser, label, size):
                 state["photo"] = data["p_photo"]
                 assert state["photo"] is None or (state["photo"].startswith("data:image/jpeg;base64,/9j/") and len(state["photo"]) <= 24576)
                 return route.fulfill(headers=headers, json=None)
-            if fn == "get_my_view":
+            if fn in ("get_my_view", "get_my_view_snapshot"):
                 state["views"] += 1
                 if state["hold_view"]:
                     state["pending"].append((route, headers))
                     return
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else route.fulfill(headers=headers, json={**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}] + ([{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": not state.get("roster_confirmed", False)}] if state.get("test_roster") else []), "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else fulfill_view(route, headers, {**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}] + ([{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": not state.get("roster_confirmed", False)}] if state.get("test_roster") else []), "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
@@ -325,7 +337,7 @@ def run(browser, label, size):
     fit(); shot("entry-loading")
     state["hold_view"] = False
     for pending, headers in state["pending"]:
-        pending.fulfill(headers=headers, json={**VIEW, "my_wishlist": state["wishes"]})
+        fulfill_view(pending, headers, {**VIEW, "my_wishlist": state["wishes"]})
     state["pending"].clear()
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     spa("/home")
@@ -409,7 +421,7 @@ def run(browser, label, size):
     assert state["views"] - before_reads == 1, "Overlapping exchange refreshes must share one request"
     state["hold_view"] = False
     for pending, headers in state["pending"]:
-        pending.fulfill(headers=headers, json={**VIEW, "participants": VIEW["participants"] + [{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": True}], "my_wishlist": state["wishes"]})
+        fulfill_view(pending, headers, {**VIEW, "participants": VIEW["participants"] + [{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": True}], "my_wishlist": state["wishes"]})
     state["pending"].clear()
     state["roster_confirmed"] = True
     page.goto(BASE + "/p/" + TOKEN)
@@ -417,6 +429,10 @@ def run(browser, label, size):
     spa("/exchanges")
     expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("Pending Guest")
     expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("2 confirmed")
+    before_unchanged = state.get("unchanged_views", 0)
+    page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
+    page.wait_for_timeout(200)
+    assert state.get("unchanged_views", 0) > before_unchanged, "Unchanged exchange response was not conditional"
     expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("0 unconfirmed")
     state["test_roster"] = False
     page.goto(BASE + "/p/" + TOKEN + "/manage")
