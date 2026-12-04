@@ -6,6 +6,7 @@ create table app.preview_budget (
 );
 alter table app.preview_budget enable row level security;
 revoke all on app.preview_budget from public, anon, authenticated;
+grant usage on schema app to service_role;
 grant select, insert, update on app.preview_budget to service_role;
 
 create function public.reserve_preview_budget() returns boolean
