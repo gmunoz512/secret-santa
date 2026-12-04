@@ -1,5 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
-import { adminRpc, signedInAccountId, signedInEmail } from "../auth/session";
+import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
@@ -106,7 +106,7 @@ export const api = {
       ...contactArgs(a.contact),
     };
     if (signedInEmail() && !owner) throw new ApiError("Sign in again before creating your exchange.");
-    const result = await thenKick(owner ? adminRpc<{ token: string; invite_code: string }>("create_account_exchange", args) : rpc<{ token: string; invite_code: string }>("create_exchange", args));
+    const result = await thenKick(owner ? accountRpc<{ token: string; invite_code: string }>(owner, "create_account_exchange", args) : rpc<{ token: string; invite_code: string }>("create_exchange", args));
     if (signedInAccountId() !== owner) throw new ApiError("Account changed. Sign in to the original account to recover your exchange.");
     return result;
   },

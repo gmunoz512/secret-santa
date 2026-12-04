@@ -289,6 +289,15 @@ export async function adminRpc<T>(fn: string, args: Record<string, unknown> = {}
   return rpcWithToken<T>(token, fn, args);
 }
 
+export async function accountRpc<T>(owner: string, fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
+  const token = await accessToken();
+  if (!token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again.");
+  const result = await rpcWithToken<T>(token, fn, args);
+  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
+  return result;
+}
+
 async function rpcWithToken<T>(token: string, fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
