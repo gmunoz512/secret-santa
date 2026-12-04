@@ -1036,3 +1036,5 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .wish-row__purchase { flex: none; width: 44px; height: 44px; }
 .wish-row__purchase.is-purchased { color: var(--green); border-color: var(--green); background: #e7eee3; }
 .wish-row__purchased { font-size: .76rem; color: var(--green); font-weight: 700; }
+
+.shipping-address__text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }

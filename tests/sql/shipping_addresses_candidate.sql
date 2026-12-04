@@ -39,7 +39,7 @@ begin
     delete from app.shipping_addresses where recipient_id=me.id;
     return null;
   end if;
-  v_address := btrim(replace(p_address,chr(13),''));
+  v_address := btrim(replace(p_address,chr(13),''),' '||chr(10)||chr(9));
   if char_length(v_address) not between 5 and 500
     or regexp_replace(v_address,chr(10),'','g') ~ '[[:cntrl:]]'
     then raise exception 'Enter a mailing address of 5 to 500 characters, using line breaks if needed.'; end if;

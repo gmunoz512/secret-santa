@@ -10,6 +10,7 @@ import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
+import { MyShippingAddress, RecipientShippingAddress } from "../../components/ShippingAddress";
 import { GiftPurchaseList } from "../../components/GiftPurchaseList";
 import { WishlistEditor } from "../../components/Wishlist";
 import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
@@ -372,6 +373,7 @@ export function MatchSection({ token, view }: Props) {
       {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
+      {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       {ready && (
         <section className="section-stack">
           <h3 className="subhead">{first}'s wishlist</h3>
@@ -482,6 +484,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
+      {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <ReminderSettings key={token} token={token} organizer={me.is_organizer} />
       {me.is_organizer && exchange.status === "drawn" && (
         <section className="panel">

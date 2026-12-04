@@ -173,3 +173,7 @@ After opening the gift tag, the assigned giver can mark individual recipient wis
 ## Other retailers
 
 Gift Guide has a separate Shop other stores panel. It opens direct, non-affiliate search links for Target, Walmart, Etsy, Best Buy and Sephora from an editable user query, and offers a shortcut to add a chosen product URL to the existing wishlist editor. No partner catalog, live stock, price comparison, checkout or scraping is implied. Amazon product cards and affiliate disclosures remain separate and unchanged.
+
+## Optional shipping addresses
+
+After a completed assignment, the recipient may explicitly share a mailing address in Exchange Details for their current assigned giver. The giver opens it on the revealed Match screen only on request. No account required. Addresses are sealed with the existing Vault-backed helper, private to the two relevant participants, not in public snapshots, emails or rosters. Revocation and a full draw reset remove the stored address; read access expires after 30 days and a daily database job purges expired ciphertext. A recipient may renew or use a pickup address. Previously copied addresses cannot be recalled.
