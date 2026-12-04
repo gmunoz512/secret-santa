@@ -153,3 +153,7 @@ The public welcome page and request-driven loading screens use the approved Flor
 - Signed-out welcome uses the exact approved reference image rather than approximated gradients and independently positioned art. Get Started, Sign in, paste-link and recovery are native interactive hit targets. The original 2:3 composition scales without distortion; authenticated entry and asset-failure fallback retain live typography and buttons.
 
 - Tall portrait entry screens extend the approved velvet artwork into the remaining viewport height. Dark pine page backgrounds and a temporary theme-color eliminate app-owned cream gutters; native browser chrome tint is browser-controlled.
+
+## Automatic reminders
+
+Organizer controls in Exchange Details enable optional email-only RSVP and wishlist reminders. RSVP reminders are due within 48 hours of a scheduled draw, or within seven calendar days of the exchange when no draw is scheduled. Wishlist reminders target empty lists within seven calendar days of the exchange. New participants have a 24-hour grace period. Each person receives at most one queued reminder of each kind per exchange; eligibility and current email are rechecked on claim. Participant opt-out is available through their private exchange page. No new SMS or notification service.

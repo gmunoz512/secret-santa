@@ -187,6 +187,9 @@ export const api = {
         p_contact: contact?.value || null,
       }),
     ),
+  reminderSettings: (token: string) => readRpc<{ rsvp: boolean; wishlist: boolean; opted_out: boolean; email_eligible: boolean }>("exchange_reminder_settings", { p_token: token }),
+  setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
+  setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
   /** Organizer: re-send private links to one person, or everyone when id is omitted. */
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),
