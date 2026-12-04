@@ -2,7 +2,7 @@
 // Finds a product photo (og:image) for a wishlist link. Server side so the
 // browser doesn't hit CORS walls; only public http(s) hosts, one 10s deadline,
 // 4 KiB request / 400 KB HTML caps, redirects re-checked hop by hop.
-import { beforeDeadline, findImage, isPrivateIp, isSafeUrl, readBoundedText } from "../_shared/preview.ts";
+import { beforeDeadline, findImage, isSafeUrl, publicDnsAnswers, readBoundedText } from "../_shared/preview.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -13,13 +13,12 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 async function resolvesPublic(host: string): Promise<boolean> {
-  if (/^[\d.]+$/.test(host) || host.includes(":")) return !isPrivateIp(host);
   try {
     const ips = [
       ...(await Deno.resolveDns(host, "A").catch(() => [] as string[])),
       ...(await Deno.resolveDns(host, "AAAA").catch(() => [] as string[])),
     ];
-    return ips.length > 0 && ips.every((ip) => !isPrivateIp(ip));
+    return publicDnsAnswers(ips);
   } catch {
     return false;
   }
