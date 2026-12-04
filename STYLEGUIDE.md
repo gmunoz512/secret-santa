@@ -117,3 +117,5 @@ Use the approved Flor de Pascua illustration for the shared wordmark and festive
 Home invitation card uses the same raised glass edge and deeper shadow as creation cards, in cream. Keep approximately triple the previous separation below the creation cards (105px including the grid gap on phones). The start heading retains its gold rule without a flower. The shared paste-link form uses the owner's exact Dominican-style recovery label, while the recovery flow and welcome artwork stay unchanged.
 
 Home invitation card no longer has a flower topper. A thin gold rule matching the start heading is centered in the generous gap between the creation cards and the cream invitation card; the header logo and other pages remain unchanged.
+
+The independent other-retailer search uses the existing cream panel, outlined pill and sheet row styles. Keep the Amazon product cards and affiliate disclosure separate from the other retailer search; do not represent unverified results as product cards.
