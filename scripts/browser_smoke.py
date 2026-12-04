@@ -28,6 +28,8 @@ VIEW = {
 def run(browser, label, size):
     context = browser.new_context(viewport=size, reduced_motion="reduce", service_workers="block")
     state = {"confirmed": False, "secret": None, "reveal_reads": 0, "photo": None, "drawn": False, "creates": 0, "offline": False, "wishes": [], "views": 0, "hold_view": False, "pending": [], "account_imports": 0, "resends": 0}
+    DRAW_AT = TODAY + "T12:00:00Z"
+    RECIPIENT_WISH = {"id":"recipient-wish", "title":"Blue mug", "url":None, "price":"$12", "notes":None}
     def fulfill_view(route, headers, view):
         if urlsplit(route.request.url).path.endswith("/get_my_view_snapshot"):
             args = route.request.post_data_json
@@ -107,7 +109,7 @@ def run(browser, label, size):
                 if state["hold_view"]:
                     state["pending"].append((route, headers))
                     return
-                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else fulfill_view(route, headers, {**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}] + ([{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": not state.get("roster_confirmed", False)}] if state.get("test_roster") else []), "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open"}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [], "thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
+                return route.fulfill(headers=headers, status=503, json={"message": "Mock offline"}) if state["offline"] else fulfill_view(route, headers, {**VIEW, "me": {**VIEW["me"], "photo": state["photo"]}, "participants": [{**VIEW["participants"][0], "photo": state["photo"]}] + ([{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": not state.get("roster_confirmed", False)}] if state.get("test_roster") else []) + state.get("late_people", []), "exchange": {**VIEW["exchange"], "status": "drawn" if state["drawn"] else "open", "drawn_at": DRAW_AT if state["drawn"] else None}, "giftee": {"name": "Secret Recipient", "photo": state["photo"], "wishlist": [RECIPIENT_WISH], "thread": []} if state["drawn"] else None, "santa": {"thread": []} if state["drawn"] else None, "my_wishlist": state["wishes"]})
             if fn == "save_wish_item":
                 data = route.request.post_data_json
                 wish = {"id": "wish-1", "title": data["p_title"], "url": data["p_url"], "price": data["p_price"], "notes": data["p_notes"]}
@@ -124,8 +126,48 @@ def run(browser, label, size):
                         return route.fulfill(headers=headers, status=400, json={"message": "Your wishlist changed on another device. Refresh and try again."})
                     state["cloud_personal"] = {"revision": str(uuid.uuid4()), "items": data["p_items"]}
                 return route.fulfill(headers=headers, json=state["cloud_personal"])
-            if fn == "late_round_status":
-                return route.fulfill(headers=headers, json=None)
+            if fn in ("late_round_status","add_late_people","complete_late_round"):
+                args = route.request.post_data_json
+                assert args["p_token"] == TOKEN and state["drawn"]
+                if fn == "add_late_people":
+                    assert args["p_names"] == ["Late Alex", "Late Jamie", "Late Taylor"]
+                    state["late_people"] = [{"id":f"late-{i}", "name":name, "is_organizer":False, "takes_part":True, "wish_count":0, "pending":True, "claim_code":f"test-late-{i}"} for i,name in enumerate(args["p_names"])]
+                    state["late_round"] = {"id":"mock-late-round","member_ids":[p["id"] for p in state["late_people"]]}
+                    return route.fulfill(headers=headers, json=3)
+                if fn == "complete_late_round":
+                    assert args["p_round"] == "mock-late-round" and all(not p["pending"] for p in state["late_people"])
+                    state["late_round"] = None
+                    return route.fulfill(headers=headers, json=3)
+                return route.fulfill(headers=headers, body=json.dumps(state.get("late_round")), content_type="application/json")
+            if fn in ("my_gift_purchase_marks","set_my_gift_purchase","my_shipping_address","set_my_shipping_address","my_recipient_shipping_address"):
+                args = route.request.post_data_json
+                assert args["p_token"] == TOKEN and args["p_drawn_at"] == DRAW_AT and state["drawn"]
+                if fn == "set_my_gift_purchase":
+                    assert args["p_wish_id"] == RECIPIENT_WISH["id"] and args["p_title"] == RECIPIENT_WISH["title"]
+                    state["purchase_marks"] = [args["p_wish_id"]] if args["p_purchased"] else []
+                if fn in ("my_gift_purchase_marks","set_my_gift_purchase"):
+                    assert state["reveal_reads"] > 0, "Purchase marks requested before reveal"
+                    return route.fulfill(headers=headers, json=state.get("purchase_marks",[]))
+                if fn == "set_my_shipping_address":
+                    state["own_shipping"] = {"address":args["p_address"], "expires_at":"2099-01-01T00:00:00Z"} if args["p_address"] else None
+                if fn == "my_recipient_shipping_address":
+                    state["shipping_reads"] = state.get("shipping_reads",0)+1
+                    return route.fulfill(headers=headers, json={"address":"Synthetic PO Box 456","expires_at":"2099-01-01T00:00:00Z"})
+                return route.fulfill(headers=headers, body=json.dumps(state.get("own_shipping")), content_type="application/json")
+            if fn in ("my_family_profiles","save_family_profile","delete_family_profile"):
+                assert state["confirmed"] and route.request.headers.get("authorization","").startswith("Bearer ")
+                profiles = state.setdefault("family_profiles",[])
+                if fn == "my_family_profiles":
+                    return route.fulfill(headers=headers,json=profiles)
+                args = route.request.post_data_json
+                old = next((p for p in profiles if p["id"]==args["p_id"]),None)
+                assert args["p_revision"] == (old["revision"] if old else None)
+                if old: profiles.remove(old)
+                if fn == "delete_family_profile":
+                    return route.fulfill(headers=headers,body="null",content_type="application/json")
+                profile = {"id":args["p_id"],"name":args["p_name"],"items":args["p_items"],"revision":str(uuid.uuid4())}
+                profiles.append(profile)
+                return route.fulfill(headers=headers,json=profile)
             if fn == "repeat_exchange_info":
                 return route.fulfill(headers=headers, json={"imported": False, "avoid_previous": False})
             if fn == "exchange_reminder_settings":
@@ -530,6 +572,56 @@ def run(browser, label, size):
     expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])
     assert state["reveal_reads"] == 1
     fit(); shot("photo-match")
+    # Purchase controls and recipient address remain private, and address is fetched only on request.
+    expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
+    assert state.get("shipping_reads",0) == 0
+    page.get_by_role("button", name="Mark Blue mug as purchased").click()
+    expect(page.get_by_role("button", name="Mark Blue mug as not purchased")).to_have_attribute("aria-pressed","true")
+    fit(); shot("gift-purchased")
+    page.get_by_role("button", name="Check shipping address").click()
+    expect(page.get_by_text("Synthetic PO Box 456",exact=True)).to_be_visible()
+    assert state["shipping_reads"] == 1
+    fit(); shot("recipient-shipping")
+    page.get_by_role("button", name="Hide address").click()
+    expect(page.get_by_text("Synthetic PO Box 456",exact=True)).to_have_count(0)
+    page.get_by_role("button", name="Mark Blue mug as not purchased").click()
+    expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
+    page.goto(BASE + "/p/" + TOKEN + "/details")
+    page.get_by_role("button", name="Share a shipping address").click()
+    page.get_by_label("Mailing address",exact=True).fill("Synthetic PO Box 123")
+    expect(page.get_by_role("button",name="Share address",exact=True)).to_be_disabled()
+    page.get_by_label("I agree to share this address",exact=False).check()
+    page.get_by_role("button",name="Share address",exact=True).click()
+    expect(page.get_by_text("Synthetic PO Box 123",exact=True)).to_be_visible()
+    fit(); shot("own-shipping")
+    page.once("dialog",lambda dialog:dialog.accept())
+    page.get_by_role("button",name="Remove address",exact=True).click()
+    expect(page.get_by_role("button",name="Share a shipping address")).to_be_visible()
+    assert state["own_shipping"] is None
+    page.goto(BASE + "/p/" + TOKEN + "/manage")
+    page.get_by_role("button",name="Invite late participants",exact=True).click()
+    page.get_by_label("Names",exact=True).fill("Late Alex")
+    expect(page.get_by_role("button",name="Create personal invitations")).to_be_disabled()
+    page.get_by_label("Names",exact=True).fill("Late Alex\nLate Jamie\nLate Taylor")
+    page.get_by_role("button",name="Create personal invitations").click()
+    expect(page.get_by_role("button",name="Copy late invite for Late Alex")).to_be_visible()
+    expect(page.get_by_role("button",name="Draw late group")).to_be_disabled()
+    fit(); shot("late-group-pending")
+    for p in state["late_people"]: p["pending"]=False; p["claim_code"]=None
+    page.reload()
+    expect(page.get_by_role("button",name="Draw late group")).to_be_enabled()
+    page.once("dialog",lambda dialog:dialog.accept())
+    page.get_by_role("button",name="Draw late group").click()
+    expect(page.get_by_role("button",name="Invite late participants",exact=True)).to_be_visible()
+    assert state["late_round"] is None
+    state["late_people"] = []
+    page.goto(BASE + "/gifts")
+    page.get_by_role("button",name="Shop other stores").click()
+    page.get_by_label("What are you looking for?",exact=True).fill("coffee & tea")
+    expect(page.get_by_role("link",name="Search Target")).to_have_attribute("href","https://www.target.com/s?searchTerm=coffee+%26+tea")
+    expect(page.get_by_role("link",name="Search Etsy")).to_have_attribute("rel","noopener noreferrer")
+    fit(); shot("retailer-search")
+    page.keyboard.press("Escape")
     state["drawn"] = False
     page.goto(BASE + "/p/" + TOKEN + "/profile")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
@@ -655,6 +747,29 @@ def run(browser, label, size):
     assert not state["account_hidden"]
     page.goto(BASE + "/exchanges")
     expect(page.locator(".x-card")).to_be_visible()
+    # Household profile create/edit/delete uses verified account RPCs, not exchange membership.
+    page.goto(BASE + "/wishes")
+    page.get_by_role("button",name="Open family profiles").click()
+    page.get_by_role("button",name="Add profile",exact=True).click()
+    page.get_by_label("Name or nickname",exact=True).fill("Synthetic family")
+    expect(page.get_by_role("button",name="Save profile",exact=True)).to_be_disabled()
+    page.get_by_label("I have permission to keep this private gift list.",exact=False).check()
+    page.get_by_role("button",name="Save profile",exact=True).click()
+    expect(page.get_by_role("heading",name="Synthetic family's wishlist")).to_be_visible()
+    page.get_by_role("button",name="Add family wishlist item").click()
+    page.get_by_label("What would you like?",exact=False).fill("Family gift")
+    page.get_by_role("dialog",name="Add to your wishlist").get_by_role("button",name="Add to wishlist",exact=False).click()
+    expect(page.get_by_role("button",name="Edit Family gift")).to_be_visible()
+    assert state["family_profiles"][0]["items"][0]["title"] == "Family gift"
+    fit(); shot("family-profile")
+    page.get_by_role("button",name="Rename profile").click()
+    page.get_by_label("Name or nickname",exact=True).fill("Renamed family")
+    page.get_by_role("button",name="Save profile",exact=True).click()
+    expect(page.get_by_role("heading",name="Renamed family's wishlist")).to_be_visible()
+    page.once("dialog",lambda dialog:dialog.accept())
+    page.get_by_role("button",name="Delete profile").click()
+    expect(page.get_by_text("No family profiles yet.",exact=True)).to_be_visible()
+    assert state["family_profiles"] == []
     # Signed-in landing (the screenshot-reported variant).
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Open Home")).to_be_visible()
