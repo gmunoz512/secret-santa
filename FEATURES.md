@@ -169,3 +169,7 @@ After a draw and before the exchange ends, Manage Participants can invite a sepa
 ## Private gift purchase marks
 
 After opening the gift tag, the assigned giver can mark individual recipient wishlist items as purchased, or undo a mark, from either View My Match or Gift Ideas. Marks are server-side and scoped to the giver's current assignment, not exposed in recipient or organizer views. They sync through the same private link, with no account required. Stale draw timestamps or changed wishlist item content are rejected; changing an item hides its old mark and deleting an item or assignment removes its marks. This tracks self-reported purchases, not orders or payment. Existing overall preparation stages remain local.
+
+## Other retailers
+
+Gift Guide has a separate Shop other stores panel. It opens direct, non-affiliate search links for Target, Walmart, Etsy, Best Buy and Sephora from an editable user query, and offers a shortcut to add a chosen product URL to the existing wishlist editor. No partner catalog, live stock, price comparison, checkout or scraping is implied. Amazon product cards and affiliate disclosures remain separate and unchanged.

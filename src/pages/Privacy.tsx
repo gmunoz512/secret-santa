@@ -27,7 +27,7 @@ export function Privacy() {
         <section className="panel">
           <h2 className="subhead">Service providers and external links</h2>
           <p>Santaclo uses Vercel for website hosting and Supabase for exchange data and authentication. The delivery system supports Resend for email and Twilio for SMS. Organizers may enable optional exchange reminder emails. Each participant can turn off their own reminders in Exchange Details. Reminder emails are limited to one per type per exchange. When enabled, these services receive information needed to deliver your private link. Standard message and data rates may apply; reply STOP to opt out of SMS.</p>
-          <p>Google Fonts and externally hosted product photos may make requests to other providers. Product links can open third-party stores. A wishlist URL may be requested by the link-preview service to find a product image.</p>
+          <p>Google Fonts and externally hosted product photos may make requests to other providers. Product links can open third-party stores. The separate retailer search sends only your entered search words to the selected store when you open its link; no private exchange link or contact data is included. A wishlist URL may be requested by the link-preview service to find a product image.</p>
           <p>As an Amazon Associate I earn from qualifying purchases. Third-party shops have their own privacy and purchase terms.</p>
         </section>
         <section className="panel">
