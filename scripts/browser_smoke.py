@@ -386,6 +386,25 @@ def run(browser, label, size):
     for artwork in page.locator(".exchange-roster__head img").all():
         expect(artwork).to_have_js_property("naturalWidth", 144)
     fit(); shot("exchange-confirmation-rosters")
+    # Exercise real links, not only synthetic router events. The current membership
+    # is already loaded: even with the next RPC held, opening the exchange should
+    # show its roster immediately and the Exchanges tab should navigate directly.
+    state["hold_view"] = True
+    page.locator(".exchange-roster-card .x-card").click()
+    expect(page).to_have_url(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("Test Guest", timeout=2000)
+    expect(page.get_by_role("region", name="Naughty’s List")).to_contain_text("Pending Guest", timeout=2000)
+    fit(); shot("opened-exchange-rosters")
+    nav = page.locator(".tabbar" if size["width"] < 960 else ".sidebar__nav")
+    nav.get_by_role("link", name="Exchanges", exact=True).click()
+    expect(page).to_have_url(BASE + "/exchanges")
+    expect(page.get_by_role("heading", name="My exchanges")).to_be_visible(timeout=2000)
+    expect(page.locator(".exchange-roster-card")).to_be_visible(timeout=2000)
+    expect(page.locator(".xpage")).to_have_count(0)
+    state["hold_view"] = False
+    for pending, headers in state["pending"]:
+        pending.fulfill(headers=headers, json={**VIEW, "participants": VIEW["participants"] + [{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": True}], "my_wishlist": state["wishes"]})
+    state["pending"].clear()
     state["roster_confirmed"] = True
     page.goto(BASE + "/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
