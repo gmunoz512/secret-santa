@@ -56,6 +56,17 @@ def run(browser, label, size):
                     jwt = "mock.eyJlbWFpbCI6InBlbmRpbmdAZXhhbXBsZS5jb20ifQ.mock"
                     return route.fulfill(headers=headers, json={"access_token": jwt, "refresh_token": "mock-refresh", "expires_in": 3600})
                 return route.fulfill(headers=headers, status=400, json={"error_code": "email_not_confirmed", "msg": "Email not confirmed"})
+            if fn == "get_claim":
+                code = route.request.post_data_json["p_code"]
+                if code == "claimslow":
+                    state.setdefault("held_claims", []).append((route, headers))
+                    return
+                person = {"claimfirst": "First Invite", "claimsecond": "Second Invite"}.get(code)
+                if not person:
+                    return route.fulfill(headers=headers, body="null", content_type="application/json")
+                return route.fulfill(headers=headers, json={**VIEW["exchange"], "name": person + " Exchange", "person_name": person, "contact_kind": "email", "contact_hint": "f***@example.invalid"})
+            if fn == "claim_spot":
+                raise AssertionError("Read-isolation test must not claim an invitation")
             if fn == "get_invite":
                 if route.request.post_data_json["p_code"] != INVITE:
                     return route.fulfill(headers=headers, body="null", content_type="application/json")
@@ -171,6 +182,35 @@ def run(browser, label, size):
     initial_resources = page.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
     assert not any("/assets/" + route + "-" in url for route in ("GiftGuide", "Wishes", "PersonPage", "Wizard", "AdminEntry") for url in initial_resources), "Feature bundle loaded on splash"
     fit(); shot("01-splash")
+    # Switch between personal invitations in the same document. Form state
+    # and late responses must never cross invitation boundaries.
+    spa("/claim/claimfirst")
+    expect(page.get_by_role("button", name="I'm First Invite, open my page")).to_be_visible()
+    page.get_by_role("button", name="Use a different one").click()
+    spa("/claim/claimslow")
+    expect(page.get_by_role("progressbar", name="Opening your invite…")).to_be_visible()
+    expect(page.get_by_role("button", name="I'm First Invite, open my page")).to_have_count(0)
+    for _ in range(100):
+        if state.get("held_claims"):
+            break
+        page.wait_for_timeout(50)
+    assert state.get("held_claims"), "Slow claim request did not reach the mock"
+    spa("/claim/claimsecond")
+    expect(page.get_by_role("button", name="I'm Second Invite, open my page")).to_be_visible()
+    expect(page.get_by_role("button", name="Use a different one")).to_be_visible()
+    for pending, headers in state.pop("held_claims"):
+        pending.fulfill(headers=headers, json={**VIEW["exchange"], "name": "Late Invite Exchange", "person_name": "Late Invite"})
+    page.wait_for_timeout(200)
+    expect(page.get_by_role("button", name="I'm Second Invite, open my page")).to_be_visible()
+    expect(page).to_have_title("Second Invite Exchange | Santaclo")
+    expect(page.get_by_role("button", name="I'm Late Invite, open my page")).to_have_count(0)
+    spa("/claim/invalidcode")
+    expect(page.get_by_text("This personal invite has already been used.", exact=False)).to_be_visible()
+    spa("/claim/claimfirst")
+    expect(page.get_by_role("button", name="I'm First Invite, open my page")).to_be_visible()
+    page.goto(BASE + "/")
+    expect(page.get_by_role("link", name="Get Started")).to_be_visible()
+
     page.get_by_role("button", name="Have a link? Paste it").click()
     expect(page.get_by_role("dialog", name="Open a link")).to_be_visible()
     page.keyboard.press("Escape")

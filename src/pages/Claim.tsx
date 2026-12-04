@@ -21,8 +21,10 @@ export function Claim({ code }: { code: string }) {
   const [changing, setChanging] = useState(false);
 
   useEffect(() => {
+    let active = true;
     api.getClaim(code).then(
       (c) => {
+        if (!active) return;
         if (!c) {
           setLoadError("This personal invite has already been used. If that wasn't you, ask the organizer for a new one. If it was, open the exchange from the device you used, or paste your private link there.");
           return;
@@ -30,8 +32,9 @@ export function Claim({ code }: { code: string }) {
         setInfo(c);
         document.title = `${c.name} | Santaclo`;
       },
-      (e) => setLoadError((e as Error).message),
+      (e) => { if (active) setLoadError((e as Error).message); },
     );
+    return () => { active = false; };
   }, [code]);
 
   if (loadError) return <NotFound message={loadError} />;
