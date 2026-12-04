@@ -13,7 +13,7 @@ const maskContact = (c: { kind: ContactKind; value: string }) =>
 
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
-export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link";
+export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder";
 
 /** One queued message, as returned by the service-role RPC claim_deliveries. */
 export type Delivery = {
@@ -57,6 +57,10 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
       return { subject: `You're in ${exchange}`, line: `You're in ${exchange}! Here's your private Santaclo link. Keep it to yourself: ${link}`, button: "Open my exchange" };
     case "created":
       return { subject: `${exchange} is ready`, line: `${exchange} is ready on Santaclo. Your private organizer link (keep it to yourself): ${link}`, button: "Open my exchange" };
+    case "rsvp_reminder":
+      return { subject: `Reminder: join ${exchange}`, line: `A little reminder to confirm your spot in ${exchange}. Open your private invitation when you’re ready: ${link}`, button: "Confirm my spot" };
+    case "wishlist_reminder":
+      return { subject: `Your wishlist for ${exchange}`, line: `A little reminder to add a few gift ideas to your wishlist for ${exchange}: ${link}`, button: "Open my wishlist" };
     case "lost_link":
       return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclo link for ${exchange}: ${link}`, button: "Open my exchange" };
   }
@@ -65,7 +69,7 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
 export function composeMessage(d: Delivery, link: string): Message {
   const { subject, line, button } = messageLines(d.kind, d.exchange_name, d.organizer_name, link);
   if (d.channel === "sms") return { subject, text: `Santaclo: ${line} ${SMS_OPT_OUT}`, html: "", link };
-  const privacy = "You're getting this because this address was added to a Santaclo gift exchange. We only use it to send your private links, and only you and the organizer can see it. Not you? Just ignore this email.";
+  const privacy = "You're getting this because this address was added to a Santaclo gift exchange. We use it to send your private links and exchange reminders, and only you and the organizer can see it. Not you? Just ignore this email. You can turn off reminders from your exchange details.";
   const text = `${line}\n\nThis link is private to you, so please don't forward it.\n\n${privacy}`;
   const lead = esc(line.slice(0, line.lastIndexOf(link)).replace(/[:\s]+$/, "."));
   const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;color:#1f2a22;background:#f5efe4">
