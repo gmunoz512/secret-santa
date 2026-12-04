@@ -1,4 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
+import { adminRpc, signedInAccountId, signedInEmail } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
@@ -88,10 +89,11 @@ export type ExchangeFields = {
 };
 
 export const api = {
-  createExchange: (
+  createExchange: async (
     a: ExchangeFields & { organizerName: string; organizerEmail?: string; takesPart: boolean; contact?: Contact | null },
-  ) =>
-    thenKick(rpc<{ token: string; invite_code: string }>("create_exchange", {
+  ) => {
+    const owner = signedInAccountId();
+    const args = {
       p_name: a.name,
       p_budget: a.budget,
       p_exchange_date: a.date || null,
@@ -102,7 +104,12 @@ export const api = {
       p_occasion: a.occasion,
       p_theme: a.theme,
       ...contactArgs(a.contact),
-    })),
+    };
+    if (signedInEmail() && !owner) throw new ApiError("Sign in again before creating your exchange.");
+    const result = await thenKick(owner ? adminRpc<{ token: string; invite_code: string }>("create_account_exchange", args) : rpc<{ token: string; invite_code: string }>("create_exchange", args));
+    if (signedInAccountId() !== owner) throw new ApiError("Account changed. Sign in to the original account to recover your exchange.");
+    return result;
+  },
   /** null when the invite code is unknown. */
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, contact: Contact | null) =>

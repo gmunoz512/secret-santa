@@ -15,6 +15,10 @@ language sql stable set search_path = '' as $$
 $$;
 revoke all on function app.account_recovery_contacts() from public,anon,authenticated;
 
+alter table app.participants add column organizer_account_id uuid references auth.users(id) on delete set null;
+alter table app.participants add column account_bound boolean not null default false;
+create index participants_organizer_account_idx on app.participants(organizer_account_id) where organizer_account_id is not null;
+
 create or replace function public.my_exchanges() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_email text; v_phone text; r record; v_token text; v_out jsonb := '[]'::jsonb;
@@ -24,17 +28,17 @@ begin
   for r in
     select p.id,p.name,p.claim_code,p.token_enc,e.name as exchange_name
     from app.participants p join app.exchanges e on e.id=p.exchange_id
-    where (lower(btrim(p.email))=v_email or (p.contact_kind='email' and lower(btrim(p.contact))=v_email)
-       or (v_phone is not null and p.contact_kind='sms' and p.contact=v_phone))
+    where (p.organizer_account_id=auth.uid() or (not p.account_bound and (lower(btrim(p.email))=v_email or (p.contact_kind='email' and lower(btrim(p.contact))=v_email)
+       or (v_phone is not null and p.contact_kind='sms' and p.contact=v_phone))))
       and not exists(select 1 from app.account_hidden_exchanges h where h.user_id=auth.uid() and h.exchange_id=e.id)
-    order by p.created_at desc limit 50
+    order by p.created_at desc
   loop
     v_token:=null;
     if r.claim_code is not null then
       v_token:=app.new_token();
       update app.participants set token_hash=app.hash_token(v_token),token_enc=app.seal(v_token),claim_code=null
        where id=r.id and claim_code is not null
-       and (lower(btrim(email))=v_email or (contact_kind='email' and lower(btrim(contact))=v_email)
+       and not account_bound and (lower(btrim(email))=v_email or (contact_kind='email' and lower(btrim(contact))=v_email)
           or (v_phone is not null and contact_kind='sms' and contact=v_phone));
       if not found then v_token:=null; end if;
     elsif r.token_enc is not null then
@@ -59,8 +63,8 @@ begin
   if p_token is null or p_hidden is null then return false; end if;
   select p.exchange_id into v_exchange from app.participants p
    where p.token_hash=app.hash_token(p_token)
-     and (lower(btrim(p.email))=v_email or (p.contact_kind='email' and lower(btrim(p.contact))=v_email)
-       or (v_phone is not null and p.contact_kind='sms' and p.contact=v_phone));
+     and (p.organizer_account_id=auth.uid() or (not p.account_bound and (lower(btrim(p.email))=v_email or (p.contact_kind='email' and lower(btrim(p.contact))=v_email)
+       or (v_phone is not null and p.contact_kind='sms' and p.contact=v_phone))));
   if not found then return false; end if;
   if p_hidden then
     insert into app.account_hidden_exchanges(user_id,exchange_id) values(auth.uid(),v_exchange) on conflict do nothing;

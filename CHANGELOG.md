@@ -24,3 +24,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Organizer link delivery overview and targeted retry of failed or unsent current links.
 - Lazy Settings, Privacy and Quick routes; coalesced simultaneous public provider-status checks; visual and accessibility refinements.
 - Apply and verify staged account_phone, draw_reset and organizer_delivery SQL candidates before deploying the frontend. Batch deployments via the main branch only.
+
+- Bind new authenticated organizer exchanges atomically to the verified account ID, regardless of delivery preference. Older private organizer links can be explicitly attached; legacy contact recovery remains available only for unbound records.

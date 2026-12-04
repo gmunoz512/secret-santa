@@ -20,6 +20,8 @@ import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
 import { api } from "../../lib/api";
+import { adminRpc } from "../../auth/session";
+import { syncAccountExchanges, useAccount } from "../../auth/account";
 import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
@@ -336,6 +338,7 @@ export function LinkSection({ token, view, reload }: Props) {
         <p className="muted">There's no password: this link is how you get back in. Don't share it.</p>
         <ShareLink url={`${location.origin}/p/${token}`} label="Your private link" />
         <MyContact token={token} me={view.me} onSaved={reload} />
+        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{await adminRpc("attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges()) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
     </div>
   );
@@ -467,6 +470,7 @@ export function DetailsSection({ token, view, reload }: Props) {
   const { exchange, me } = view;
   const { busy, error, run } = useRun(reload);
   const [confirmReset, setConfirmReset] = useState(false);
+  const { signedIn } = useAccount();
   const [keepSchedule, setKeepSchedule] = useState(false);
   const [resetTime, setResetTime] = useState(0);
   const futureDraw = !!exchange.draw_at && new Date(exchange.draw_at).getTime() > resetTime;
