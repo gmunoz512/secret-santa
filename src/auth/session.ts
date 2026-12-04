@@ -14,6 +14,9 @@ type Session = { access_token: string; refresh_token: string; expires_at: number
 
 export class AdminError extends Error {}
 export class EmailUnconfirmedError extends AdminError {}
+class AuthHttpError extends AdminError {
+  constructor(message: string, readonly status: number) { super(message); }
+}
 
 function read(): { session: Session; store: Storage } | null {
   for (const name of ["sessionStorage", "localStorage"] as const) {
@@ -97,7 +100,7 @@ async function auth<T>(path: string, body: unknown): Promise<T> {
     if (res.status === 429) throw new AdminError(/^(signup|recover)/.test(path) ? "Too many emails were sent in the last hour. Try again later." : "Too many attempts. Try again later.");
     const msg = data?.msg ?? data?.error_description ?? data?.message;
     if (data?.error_code === "email_not_confirmed" || msg === "Email not confirmed") throw new EmailUnconfirmedError("Your email is not verified yet.");
-    throw new AdminError(friendly(data?.error_code, msg));
+    throw new AuthHttpError(friendly(data?.error_code, msg), res.status);
   }
   return data as T;
 }
@@ -226,8 +229,9 @@ async function refreshSession({ session, store }: StoredSession): Promise<string
     store.setItem(KEY, JSON.stringify(toSession(t)));
     changed();
     return t.access_token;
-  } catch {
-    if (stillCurrent()) {
+  } catch (error) {
+    // Offline, throttled or server errors must not destroy a valid saved session.
+    if (stillCurrent() && error instanceof AuthHttpError && [400, 401, 403].includes(error.status)) {
       store.removeItem(KEY);
       changed();
     }
