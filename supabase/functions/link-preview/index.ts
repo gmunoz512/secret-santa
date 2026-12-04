@@ -1,8 +1,8 @@
 // POST { url } -> { image: string | null }
 // Finds a product photo (og:image) for a wishlist link. Server side so the
-// browser doesn't hit CORS walls; only public http(s) hosts, 6s timeout,
-// first 400 KB of HTML, redirects re-checked hop by hop.
-import { findImage, isPrivateIp, isSafeUrl } from "../_shared/preview.ts";
+// browser doesn't hit CORS walls; only public http(s) hosts, one 10s deadline,
+// 4 KiB request / 400 KB HTML caps, redirects re-checked hop by hop.
+import { beforeDeadline, findImage, isPrivateIp, isSafeUrl, readBoundedText } from "../_shared/preview.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -25,13 +25,15 @@ async function resolvesPublic(host: string): Promise<boolean> {
   }
 }
 
-async function fetchHtml(start: URL): Promise<{ html: string; url: string } | null> {
+async function fetchHtml(start: URL, signal: AbortSignal): Promise<{ html: string; url: string } | null> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
-    if (!(await resolvesPublic(url.hostname))) return null;
+    signal.throwIfAborted();
+    if (!(await beforeDeadline(resolvesPublic(url.hostname), signal))) return null;
+    signal.throwIfAborted();
     const res = await fetch(url, {
       redirect: "manual",
-      signal: AbortSignal.timeout(6000),
+      signal,
       headers: {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 SantacloLinkPreview/1.0 (+https://santaclo.app)",
         Accept: "text/html,application/xhtml+xml",
@@ -40,34 +42,17 @@ async function fetchHtml(start: URL): Promise<{ html: string; url: string } | nu
     });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get("location");
-      await res.body?.cancel();
+      void res.body?.cancel().catch(() => {});
       const safe = next ? isSafeUrl(new URL(next, url).href) : null;
       if (!safe) return null;
       url = safe;
       continue;
     }
     if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) {
-      await res.body?.cancel();
+      void res.body?.cancel().catch(() => {});
       return null;
     }
-    const reader = res.body!.getReader();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    while (size < 400_000) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      size += value.length;
-    }
-    await reader.cancel();
-    const buf = new Uint8Array(size);
-    let off = 0;
-    for (const c of chunks) {
-      buf.set(c.subarray(0, Math.min(c.length, size - off)), off);
-      off += c.length;
-      if (off >= size) break;
-    }
-    return { html: new TextDecoder().decode(buf), url: url.href };
+    return { html: await readBoundedText(res.body, 400_000, signal), url: url.href };
   }
   return null;
 }
@@ -75,9 +60,12 @@ async function fetchHtml(start: URL): Promise<{ html: string; url: string } | nu
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
+  const signal = AbortSignal.timeout(10_000);
+  const contentLength = req.headers.get("content-length");
+  if (contentLength && Number(contentLength) > 4096) return json({ image: null });
   let raw: unknown;
   try {
-    ({ url: raw } = await req.json());
+    ({ url: raw } = JSON.parse(await readBoundedText(req.body, 4096, signal, true)));
   } catch {
     return json({ error: "Send { url }." }, 400);
   }
@@ -86,7 +74,7 @@ Deno.serve(async (req) => {
   const url = isSafeUrl(withScheme);
   if (!url) return json({ image: null });
   try {
-    const page = await fetchHtml(url);
+    const page = await fetchHtml(url, signal);
     return json({ image: page ? findImage(page.html, page.url) : null });
   } catch {
     return json({ image: null });
