@@ -15,7 +15,7 @@ async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promi
   } catch {
     throw new ApiError("Couldn't reach the server. Check your connection and try again.");
   }
-  let data: unknown = null;
+  let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
