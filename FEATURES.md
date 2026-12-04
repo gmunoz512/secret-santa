@@ -165,3 +165,7 @@ Organizer controls in Exchange Details enable optional email-only RSVP and wishl
 ## Late participants
 
 After a draw and before the exchange ends, Manage Participants can invite a separate group of three or more newcomers using fresh personal links. They must all claim before the organizer draws their separate group. Only unconfirmed late invitees can be removed, provided at least three remain. Existing assignments, messages and original drawn date do not change. A single newcomer cannot be inserted without altering an existing match. Late groups do not inherit previous-year or original-group exclusions. Explicit full reset retains all participants but clears late-round markers with the assignments.
+
+## Private gift purchase marks
+
+After opening the gift tag, the assigned giver can mark individual recipient wishlist items as purchased, or undo a mark, from either View My Match or Gift Ideas. Marks are server-side and scoped to the giver's current assignment, not exposed in recipient or organizer views. They sync through the same private link, with no account required. Stale draw timestamps or changed wishlist item content are rejected; changing an item hides its old mark and deleting an item or assignment removes its marks. This tracks self-reported purchases, not orders or payment. Existing overall preparation stages remain local.
