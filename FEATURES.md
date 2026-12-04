@@ -140,7 +140,7 @@ Guest exchange tokens, read state and turned-over tags are in memory only. Displ
 
 ## Phase 6 engagement
 
-- Wishlist has a private browser-only Personal list and exchange-specific lists. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Guest lists stay on the device; remembered account lists are separated by email; temporary account lists are tab-scoped. No cross-device personal-list synchronization.
+- Wishlist has a private Personal list and exchange-specific lists. Guest lists remain browser-local. Verified accounts use an owner-scoped server list with revision checks; legacy local account lists can be imported explicitly. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Cloud edits require a connection and reject stale revisions.
 - Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
 - After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
 
@@ -153,3 +153,11 @@ The public welcome page and request-driven loading screens use the approved Flor
 - Signed-out welcome uses the exact approved reference image rather than approximated gradients and independently positioned art. Get Started, Sign in, paste-link and recovery are native interactive hit targets. The original 2:3 composition scales without distortion; authenticated entry and asset-failure fallback retain live typography and buttons.
 
 - Tall portrait entry screens extend the approved velvet artwork into the remaining viewport height. Dark pine page backgrounds and a temporary theme-color eliminate app-owned cream gutters; native browser chrome tint is browser-controlled.
+
+## Repeat exchanges and optional previous-match rule
+
+Before inviting new members, an organizer may import selected confirmed participants from another completed past exchange they organized. Only names are copied; fresh private invitation codes are generated. Contact details, wishes, photos and old assignments are never copied to the browser. Private historical directional constraints can be enabled or disabled before a draw; manual and scheduled draws enforce them, and SQL revalidates the result. Small groups may have predictable or impossible draws. The panel is absent for first-year exchanges without eligible history.
+
+## Automatic reminders
+
+Organizer controls in Exchange Details enable optional email-only RSVP and wishlist reminders. RSVP reminders are due within 48 hours of a scheduled draw, or within seven calendar days of the exchange when no draw is scheduled. Wishlist reminders target empty lists within seven calendar days of the exchange. New participants have a 24-hour grace period. Each person receives at most one queued reminder of each kind per exchange; eligibility and current email are rechecked on claim. Participant opt-out is available through their private exchange page. No new SMS or notification service.

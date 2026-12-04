@@ -8,7 +8,7 @@ import { toast } from "../components/Toast";
 import { Field } from "../components/ui";
 import { useGroups } from "../lib/groups";
 import { OpenLink } from "../components/OpenLink";
-import { clearPersonal } from "../lib/personal";
+import { clearMyPersonal } from "../lib/cloudPersonal";
 import { forgetAll, getDisplayName, setDisplayName } from "../lib/saved";
 
 export function Settings() {
@@ -91,8 +91,8 @@ export function Settings() {
 
         <section className="panel">
           <h2 className="subhead">Personal wishlist</h2>
-          <p className="muted">Clear the private personal wishlist for your current browser profile. Exchange wishlists are not changed.</p>
-          <button type="button" className="btn btn--outline btn--danger" onClick={() => { if (confirm("Clear your personal wishlist?")) { try { clearPersonal(); toast("Personal wishlist cleared"); } catch { toast("Could not clear your wishlist"); } } }}>Clear personal wishlist</button>
+          <p className="muted">{email ? "Clear your private personal wishlist across signed-in devices." : "Clear the personal wishlist saved in this browser."} Exchange wishlists are not changed.</p>
+          <button type="button" className="btn btn--outline btn--danger" onClick={async () => { if (confirm("Clear your personal wishlist?")) { try { await clearMyPersonal(); toast("Personal wishlist cleared"); } catch { toast("Could not clear your wishlist"); } } }}>Clear personal wishlist</button>
         </section>
         <section className="panel">
           <h2 className="subhead">How privacy works</h2>

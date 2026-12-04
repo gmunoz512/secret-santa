@@ -170,6 +170,9 @@ export const api = {
       p_occasion: e.occasion,
       p_theme: e.theme,
     }),
+  repeatExchangeInfo: (token: string) => readRpc<{ imported: boolean; avoid_previous: boolean }>("repeat_exchange_info", { p_token: token }),
+  repeatExchangePeople: (token: string, sourceToken: string, people: string[], avoid: boolean) => rpc<number>("repeat_exchange_people", { p_token: token, p_source_token: sourceToken, p_people: people, p_avoid: avoid }),
+  setRepeatAvoidance: (token: string, enabled: boolean) => rpc("set_repeat_avoidance", { p_token: token, p_enabled: enabled }),
   /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
   setDrawSchedule: (token: string, drawAt: string | null) =>
     rpc("set_draw_schedule", { p_token: token, p_draw_at: drawAt }),
@@ -187,6 +190,9 @@ export const api = {
         p_contact: contact?.value || null,
       }),
     ),
+  reminderSettings: (token: string) => readRpc<{ rsvp: boolean; wishlist: boolean; opted_out: boolean; email_eligible: boolean }>("exchange_reminder_settings", { p_token: token }),
+  setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
+  setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
   /** Organizer: re-send private links to one person, or everyone when id is omitted. */
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),
