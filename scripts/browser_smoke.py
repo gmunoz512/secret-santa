@@ -573,13 +573,16 @@ def run(browser, label, size):
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
     page.goto(BASE + "/p/" + TOKEN + "/match")
-    expect(page.get_by_role("button", name="Tap to see who you drew")).to_be_visible()
+    expect(page.get_by_role("button", name="Unwrap My Match")).to_be_visible()
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
+    shot("wrapped-match")
+    page.get_by_role("button", name="Unwrap My Match").click()
     foil = page.get_by_test_id("match-scratch")
     expect(foil).to_be_visible()
-    expect(page.get_by_role("button", name="Reveal without scratching")).to_be_visible()
+    expect(page.get_by_role("button", name="Reveal without dragging")).to_be_visible()
     expect(page.locator(".tag__name")).to_have_count(0)
+    foil.scroll_into_view_if_needed()
     bounds = foil.bounding_box()
     assert bounds
     # A tiny scratch must not reveal the name or fetch the secret portrait.

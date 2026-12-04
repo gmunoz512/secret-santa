@@ -1437,11 +1437,33 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .santa-roster__art { display:block; width:44px; height:44px; flex:0 0 44px; object-fit:contain; mix-blend-mode:multiply; }
 @media(max-width:380px) { .santa-roster__art { width:36px; height:36px; flex-basis:36px; } .santa-roster__head .subhead { gap:6px; } }
 
-/* Invisible-ink inspired decorative scratch cover; no recipient content is mounted underneath. */
-.tag__scratch-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; width: 82%; }
-.tag__scratch { position: relative; display: block; width: 100%; aspect-ratio: 2.55; border-radius: 9px; overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; background: #193b2a; box-shadow: inset 0 0 0 1px #d1b57b; }
-.tag__scratch-under { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; color: #f9e5b0; font-size: clamp(.7rem, 3.4cqw, 1rem); text-align: center; }
-.tag__scratch-foil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tag__scratch-progress { width: 65%; height: 3px; border-radius: 10px; background: rgb(255 255 255 / .2); overflow: hidden; }
-.tag__scratch-progress > span { display: block; height: 100%; background: #e7cb8f; }
-.tag__scratch-skip { display: block; margin: 12px auto 0; min-height: 44px; font-size: .85rem; }
+
+/* Wrapped-gift match reveal, based on the approved cream and velvet-red concept. */
+.unwrap { isolation:isolate; position:relative; overflow:hidden; background:linear-gradient(180deg,#0d2b23 0%,#1d3d2c 67%,#d5c3a3 100%); color:#fff7e5; border-radius:24px; padding:clamp(18px,4vw,32px) clamp(12px,3vw,26px) 22px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; min-width:0; }
+.unwrap__landscape { position:absolute; z-index:-1; inset:0 0 auto; height:200px; background:linear-gradient(180deg,rgba(9,33,26,.38),#173829 98%),url('/img/theme-snow.webp') center 42% / cover; opacity:.65; }
+.unwrap__heading { margin:0 auto; padding-top:clamp(8px,3vw,24px); max-width:420px; }
+.unwrap__heading h3 { font:500 clamp(1.45rem,4.5vw,2.1rem)/1.18 var(--font-display); margin:0 0 8px; color:#fff6df; text-wrap:balance; }
+.unwrap__heading p { margin:0; font-size:.95rem; color:#fff8ed; overflow-wrap:anywhere; }
+.unwrap__parcel { position:relative; width:min(100%,320px); aspect-ratio:320/360; user-select:none; touch-action:pan-y; filter:drop-shadow(0 12px 12px #0005); }
+.unwrap__parcel.is-started { touch-action:none; cursor:grab; }
+.unwrap__parcel.is-started:active {cursor:grabbing}
+.unwrap__art {display:block;width:100%;height:100%;position:relative;pointer-events:none}
+.unwrap__under {position:absolute;inset:25% 8% 7%;border-radius:12px;background:linear-gradient(145deg,#fdf0d7,#e1c598);border:2px solid #b9975a;color:#36523b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:var(--font-display);font-size:1.25rem;opacity:0}
+.unwrap__parcel.is-started .unwrap__under {opacity:1}
+.unwrap__start {display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d7a092;background:linear-gradient(145deg,#aa2630,#721018);box-shadow:inset 0 1px #e8a49d66,0 4px 12px #0003;color:#fff6e7;border-radius:999px;min-height:54px;padding:12px 22px;width:min(100%,320px);font-weight:600;cursor:pointer;}
+.unwrap__instruction {margin:0;color:#fff7e6;font-weight:600;min-height:32px}
+.unwrap__skip {color:#fffaf0;text-decoration:underline;text-underline-offset:3px;background:#193528;border:1px solid #d1c2a277;border-radius:999px;padding:8px 14px;min-height:44px;font-size:.8rem;cursor:pointer}
+.unwrap__skip:disabled {opacity:.55;cursor:wait}
+.unwrap__result {position:relative;width:min(100%,340px);display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px auto 12px;background:linear-gradient(145deg,#fff5df,#eed9b8);border:1px solid #ad8650;outline:3px double #f4dbad;outline-offset:-7px;border-radius:32px 32px 26px 26px;padding:26px 20px 30px;color:#193d2b;box-shadow:0 14px 24px #0004;animation:unwrap-appear .55s ease-out both;}
+.unwrap__holly {width:130px;height:36px;}
+.unwrap__portrait .initial {width:clamp(90px,26vw,128px);height:clamp(90px,26vw,128px);font-size:3rem;border:2px solid #c0a16a;overflow:hidden}
+.unwrap__portrait img {width:100%;height:100%;object-fit:cover}
+.unwrap__result .unwrap__name {font:italic 500 clamp(1.8rem,7vw,2.7rem)/1.1 var(--font-display);margin:0;color:#193d2b;max-width:100%;overflow-wrap:anywhere;}
+.unwrap__divider {display:flex;align-items:center;width:100%;gap:8px;color:#9b252a;}
+.unwrap__divider::before,.unwrap__divider::after {content:"";height:1px;background:#b58d58;flex:1;}
+.unwrap__divider svg {width:36px;height:24px}
+.unwrap__line {font:italic 500 1.05rem var(--font-display);margin:0 0 8px;}
+.unwrap__action {display:flex;width:100%;align-items:center;gap:9px;justify-content:space-between;min-height:48px;padding:10px 12px;text-align:left;font-size:.9rem;font-weight:600;color:#1d3429;text-decoration:none;background:#fff6e7;border:1px solid #c3a575;border-radius:16px;box-shadow:0 3px 8px #81603b18;overflow-wrap:anywhere;}
+.unwrap__action svg {flex-shrink:0}
+@keyframes unwrap-appear {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.unwrap__result{animation:none}}

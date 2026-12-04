@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     everyone = dict(people, German=org)
     for name, p in everyone.items():
         p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match")
-        p.get_by_role("button", name="Reveal without scratching").click(); p.wait_for_timeout(1000)
+        p.get_by_role("button", name="Reveal without dragging").click(); p.wait_for_timeout(1000)
         matches[name] = p.locator(".tag__name").inner_text().split(" ")[0]
     print("Checked synthetic draw permutation")
     assert all(g != r for g, r in matches.items()), "self draw"
@@ -184,8 +184,8 @@ with sync_playwright() as pw:
     expect(ben.locator(".people-list__name", has_text="Benjamin")).to_be_visible()
     assert ben.get_by_role("button", name=re.compile("^Rename (Ana|German)")).count() == 0, "participant can rename others"
     for name, p in everyone.items():
-        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".tag__card")
-        if p.locator(".tag__card.is-open").count() == 0: p.get_by_role("button", name="Reveal without scratching").click(); p.wait_for_timeout(900)
+        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".unwrap")
+        if p.locator(".unwrap__result").count() == 0: p.get_by_role("button", name="Reveal without dragging").click(); p.wait_for_timeout(900)
         now = p.locator(".tag__name").inner_text().split(" ")[0]
         expected = {"Ben": "Benjamin"}.get(matches[name], matches[name])
         assert now == expected, f"{name}'s match changed after rename: {now} vs {expected}"

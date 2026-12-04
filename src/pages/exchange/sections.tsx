@@ -9,6 +9,7 @@ import { RepeatExchangePanel } from "../../components/RepeatExchangePanel";
 import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
+import { MatchUnwrap } from "../../components/MatchUnwrap";
 import { Thread } from "../../components/Thread";
 import { MyShippingAddress, RecipientShippingAddress } from "../../components/ShippingAddress";
 import { GiftPurchaseList } from "../../components/GiftPurchaseList";
@@ -367,15 +368,12 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <div className="match__tag">
-        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} scratch sealLabel="Tap to see who you drew" />
-      </div>
-      {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
+      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} onOpen={() => { markRevealed(token); setRevealed(true); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       {ready && (
-        <section className="section-stack">
+        <section className="section-stack" id="recipient-wishlist">
           <h3 className="subhead">{first}'s wishlist</h3>
           {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
         </section>
