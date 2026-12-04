@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AddToWishlist, Disclosure, DisclosureSheet, ProductCard, ProductImage } from "../components/gifts";
+import { RetailerSearch } from "../components/RetailerSearch";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
@@ -117,6 +118,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
           )}
         </form>
         <Disclosure onReadMore={() => setAbout(true)} />
+        <section className="panel section-stack" aria-label="Other retailers"><div><h2 className="subhead">More places to shop</h2><p className="muted small">Search Target, Walmart, Etsy, Best Buy and Sephora independently of the Amazon gift catalog.</p></div><RetailerSearch initial={text}/></section>
 
         <section className="gg-section" aria-labelledby="gg-cat">
           <h2 className="gg-h2" id="gg-cat">Shop by Category</h2>

@@ -154,3 +154,25 @@ describe("isValidDraw", () => {
     expect(isValidDraw(ids, [], [{ giver: "a", receiver: "b" }, { giver: "b", receiver: "b" }, { giver: "c", receiver: "a" }])).toBe(false);
   });
 });
+
+
+describe("previous-match prevention", () => {
+  it("blocks only the previous direction while preserving ordinary mutual exclusions", () => {
+    const ids = ["a","b","c"];
+    const previous: Exclusion[] = [["a","b"],["b","c"],["c","a"]];
+    for (let seed = 0; seed < 20; seed++) {
+      const pairs = drawNames(ids, [], seeded(seed), previous);
+      expect(isValidDraw(ids, [], pairs, previous)).toBe(true);
+      expect(pairs.find(p => p.giver === "a")?.receiver).toBe("c");
+      expect(pairs.find(p => p.giver === "b")?.receiver).toBe("a");
+    }
+    const error = expectDrawError(() => drawNames(ids, [["a","c"]], seeded(1), previous), "impossible");
+    expect(error.people).toEqual([]);
+    expect(error.message).toMatch(/previous-match rule/);
+  });
+  it("ignores historical endpoints not in the new draw", () => {
+    const ids = ["a","b","c","d"];
+    const previous: Exclusion[] = [["a","missing"],["missing","b"]];
+    expect(isValidDraw(ids, [], drawNames(ids, [], seeded(7), previous), previous)).toBe(true);
+  });
+});

@@ -4,10 +4,16 @@ import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
+import { LateParticipants } from "../../components/LateParticipants";
+import { RepeatExchangePanel } from "../../components/RepeatExchangePanel";
+import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
+import { MatchUnwrap } from "../../components/MatchUnwrap";
 import { Thread } from "../../components/Thread";
-import { WishList, WishlistEditor } from "../../components/Wishlist";
+import { MyShippingAddress, RecipientShippingAddress } from "../../components/ShippingAddress";
+import { GiftPurchaseList } from "../../components/GiftPurchaseList";
+import { WishlistEditor } from "../../components/Wishlist";
 import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
 import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
@@ -108,6 +114,8 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      {drawn && <LateParticipants key={token} token={token} view={view} reload={reload} />}
+      {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
       {!drawn && (
         <form className="add-contact" onSubmit={add}>
           <div className="add-person">
@@ -351,7 +359,7 @@ export function MatchSection({ token, view }: Props) {
     return (
       <div className="match">
         <div className="match__tag">
-          <GiftTag to="Not drawn yet" from={exchange.draw_at ? `Names are drawn ${when(exchange.draw_at)}` : `${exchange.organizer_name ?? "The organizer"} draws names once everyone's in`} size="md" />
+          <GiftTag to="Not drawn yet" from={exchange.status === "drawn" ? "Your match will appear after your late group is drawn" : exchange.draw_at ? `Names are drawn ${when(exchange.draw_at)}` : `${exchange.organizer_name ?? "The organizer"} draws names once everyone's in`} size="md" />
         </div>
         <p className="muted match__hint">While you wait, add a few things to your wishlist.</p>
       </div>
@@ -360,16 +368,14 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <div className="match__tag">
-        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
-      </div>
-      {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
+      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} onOpen={() => { markRevealed(token); setRevealed(true); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
+      {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       {ready && (
-        <section className="section-stack">
+        <section className="section-stack" id="recipient-wishlist">
           <h3 className="subhead">{first}'s wishlist</h3>
-          {giftee.wishlist.length > 0 ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+          {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
         </section>
       )}
     </div>
@@ -476,6 +482,8 @@ export function DetailsSection({ token, view, reload }: Props) {
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
+      {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
+      <ReminderSettings key={token} token={token} organizer={me.is_organizer} />
       {me.is_organizer && exchange.status === "drawn" && (
         <section className="panel">
           <h3 className="subhead">Reset the draw</h3>

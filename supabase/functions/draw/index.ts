@@ -68,11 +68,12 @@ Deno.serve(async (req) => {
 
   const people = data.people as { id: string; name: string }[];
   const exclusions = data.exclusions as Exclusion[];
+  const priorMatches = (data.prior_matches ?? []) as Exclusion[];
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
 
   let pairs;
   try {
-    pairs = drawNames(people.map((p) => p.id), exclusions);
+    pairs = drawNames(people.map((p) => p.id), exclusions, Math.random, priorMatches);
   } catch (e) {
     if (e instanceof DrawError) return json({ error: drawErrorMessage(e, nameOf), code: e.code }, 422);
     throw e;

@@ -42,3 +42,27 @@ jobs:
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/queued_delivery_destination.sql
       - name: Test authorized conditional exchange snapshots in disposable PostgreSQL
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/conditional_exchange_snapshot.sql
+
+      - name: Test service-only preview budget in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/preview_budget.sql
+
+      - name: Test private personal wishlist ownership in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/personal_wishlist.sql
+
+      - name: Test repeat exchange and previous-match rules in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/repeat_exchange.sql
+
+      - name: Test email reminder eligibility in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/exchange_reminders.sql
+
+      - name: Test isolated late participant groups
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/late_participants.sql
+
+      - name: Test private gift purchase marks
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/gift_purchase_marks.sql
+
+      - name: Test optional shipping address isolation and expiry
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/shipping_addresses.sql
+
+      - name: Test verified account family profile isolation
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/family_profiles.sql

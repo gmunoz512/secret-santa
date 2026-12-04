@@ -26,9 +26,11 @@ function fakeRpc(queue: Delivery[]) {
 }
 
 describe("messages", () => {
-  it("match message is exactly the agreed text and links to the person's own page", () => {
+  it("match message is exactly the agreed text and links directly to the person's private reveal", () => {
     const link = linkFor(base, SITE)!;
-    expect(link).toBe(`${SITE}/p/TOKEN123456789abcdef`);
+    expect(link).toBe(`${SITE}/p/TOKEN123456789abcdef/match`);
+    expect(composeMessage(base, link).html).toContain(`href="${link}"`);
+    expect(linkFor({...base, kind:"joined"}, SITE)).toBe(`${SITE}/p/TOKEN123456789abcdef`);
     expect(messageLines("match", "Office Party", "German", link).line).toBe(
       `You've been matched in Office Party! Tap to see who you're buying for: ${link}`,
     );
@@ -129,5 +131,19 @@ describe("live providers (with a fake fetch; nothing is really sent)", () => {
     const { rpc } = fakeRpc([{ ...base, channel: "sms", to: "+15552014477" }]);
     await processQueue(rpc, providersFromEnv(env2, fetchFn, b64), SITE);
     expect(new URLSearchParams(body).get("MessagingServiceSid")).toBe("MG123");
+  });
+});
+
+
+describe("reminder messages", () => {
+  it("uses private claim links for RSVP reminders and private exchange links for wishlist reminders", () => {
+    const invite: Delivery = {...base,kind:"rsvp_reminder",token:null,claim_code:"synthetic-code"};
+    const rsvp = composeMessage(invite,linkFor(invite,SITE)!);
+    expect(rsvp.subject).toBe("Reminder: join Office Party");
+    expect(rsvp.text).toContain(SITE+"/claim/synthetic-code");
+    const wishlist = composeMessage({...base,kind:"wishlist_reminder"},linkFor(base,SITE)!);
+    expect(wishlist.text).toContain("add a few gift ideas");
+    expect(wishlist.text).toContain(SITE+"/p/"+base.token);
+    expect(wishlist.text).toContain("turn off reminders");
   });
 });

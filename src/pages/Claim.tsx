@@ -69,7 +69,7 @@ export function Claim({ code }: { code: string }) {
           <section className="panel form-stack">
             <h2 className="subhead">Hi {info.person_name.split(" ")[0]}!</h2>
             <p className="muted">
-              {info.organizer_name ?? "The organizer"} saved you a spot. Open your private page to {info.status === "drawn" ? "see who you drew" : "add your wishlist"}.
+              {info.organizer_name ?? "The organizer"} saved you a spot. Open your private page to {info.status === "drawn" ? "see your match when it’s ready" : "add your wishlist"}.
               This link works once, so open it on the phone or computer you'll use.
             </p>
             {saved ? (

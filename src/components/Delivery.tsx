@@ -14,6 +14,8 @@ const KIND: Record<Delivery["kind"], string> = {
   invite: "invite",
   match: "match link",
   lost_link: "link again",
+  rsvp_reminder: "RSVP reminder",
+  wishlist_reminder: "wishlist reminder",
 };
 
 /** Which channels can really send. null while loading or if the check failed. */
@@ -36,7 +38,7 @@ export function SendingBanner({ status }: { status: { email: boolean; sms: boole
       <p>
         <strong>Sending not set up yet.</strong>{" "}
         {none
-          ? "Emails and texts aren't going out yet, so share private links yourself for now. Everything below is saved and will send once it's switched on."
+          ? "Emails and texts aren't going out yet, so share private links yourself for now. After sending is configured, use Resend to send links that were not delivered."
           : `${status.email ? "Texts" : "Emails"} aren't going out yet. ${status.email ? "Emails" : "Texts"} work.`}
       </p>
     </div>

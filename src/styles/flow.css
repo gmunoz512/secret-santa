@@ -1007,3 +1007,34 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 @media (min-width: 960px) {
   .xpage--menu .xpage__roster { min-height: 0; padding: 18px; }
 }
+
+/* Approved personal wishlist: cream cards, understated green sync status, photo-first desktop grid. */
+.personal-list__header { display: grid; gap: 8px; }
+.personal-list__title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.personal-list__title .subhead { margin: 0; color: var(--green-deep); }
+.personal-list__status { display: inline-flex; align-items: center; gap: 5px; color: var(--green); background: #e7eee3; border: 1px solid #d0dfcb; border-radius: 999px; padding: 5px 9px; font-size: .76rem; font-weight: 700; }
+.personal-list__header > p { font-size: .88rem; margin: 0; }
+.personal-list__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.personal-list__sort { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); }
+.personal-list__sort .ffield__input { width: auto; max-width: 155px; min-height: 44px; font-size: .82rem; padding: 8px; }
+.personal-list .wish-row { min-width: 0; }
+.personal-list .wish-row__img { object-fit: contain; }
+@media (min-width: 960px) {
+  .wishlist-page--personal { max-width: 1120px; }
+  .personal-list .wish-rows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 16px; }
+  .personal-list .wish-row { align-items: flex-start; flex-direction: column; padding: 12px; position: relative; border-radius: 20px; }
+  .personal-list .wish-row__main { width: 100%; display: grid; align-content: start; gap: 12px; }
+  .personal-list .wish-row__img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px; object-fit: contain; }
+  .personal-list .wish-row__text { width: 100%; padding: 3px 2px; }
+  .personal-list .wish-row__title { white-space: normal; overflow-wrap: anywhere; font-size: 1rem; }
+  .personal-list .wish-row__meta { flex-wrap: wrap; }
+  .personal-list .wish-row__notes { white-space: normal; overflow-wrap: anywhere; }
+  .personal-list .wish-row__link { position: absolute; top: 16px; right: 16px; background: var(--card); border: 1px solid var(--line); }
+}
+
+/* Private purchase controls only on the revealed recipient list. */
+.wish-row__purchase { flex: none; width: 44px; height: 44px; }
+.wish-row__purchase.is-purchased { color: var(--green); border-color: var(--green); background: #e7eee3; }
+.wish-row__purchased { font-size: .76rem; color: var(--green); font-weight: 700; }
+
+.shipping-address__text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }

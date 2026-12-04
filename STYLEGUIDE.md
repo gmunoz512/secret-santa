@@ -20,7 +20,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | Wizard | Four Christmas setup steps; resume/start-new draft choice; back arrow + progress dots, title, body, sticky full-width red button | Centred white card (max 640px), button bottom right |
 | All Set | Deep green, gold gift with sparkles, cream summary card | Same, centred |
 | Exchange page | Theme banner card with ribbon, chips (date, budget, people), menu rows; each row opens a full screen | Card + rows on the left, the open section on the right (master-detail) |
-| Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet | Same column (max 760px) with a red round `+`; sheet becomes a centred dialog |
+| Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet; personal list has an understated sync pill and sort control | Personal list uses a photo-first responsive grid; exchange lists retain their narrow column and the sheet becomes a centred dialog |
 
 Navigation: phone header (red bow + wordmark, bell, avatar) and a fixed bottom
 tab bar (Home, Exchanges, Gift Guide, Wishlist, People; active tab red). Desktop: full-height
@@ -117,3 +117,5 @@ Use the approved Flor de Pascua illustration for the shared wordmark and festive
 Home invitation card uses the same raised glass edge and deeper shadow as creation cards, in cream. Keep approximately triple the previous separation below the creation cards (105px including the grid gap on phones). The start heading retains its gold rule without a flower. The shared paste-link form uses the owner's exact Dominican-style recovery label, while the recovery flow and welcome artwork stay unchanged.
 
 Home invitation card no longer has a flower topper. A thin gold rule matching the start heading is centered in the generous gap between the creation cards and the cream invitation card; the header logo and other pages remain unchanged.
+
+The independent other-retailer search uses the existing cream panel, outlined pill and sheet row styles. Keep the Amazon product cards and affiliate disclosure separate from the other retailer search; do not represent unverified results as product cards.

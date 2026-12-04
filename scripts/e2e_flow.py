@@ -11,11 +11,17 @@ checked, anonymous messages go both ways, and names are edited after the
 draw (a participant renames themselves) without
 changing any match. Guest journey remains available. Saves screenshots on the way.
 """
-import re, sys, time
+import os, re, sys, time
+from urllib.parse import urlsplit
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 BASE = sys.argv[1].rstrip("/")
+# This legacy full-flow test writes real exchange data and can send emails.
+# Require an explicitly controlled mailbox; never use invented example addresses.
+TEST_EMAIL = os.environ.get("SANTACLO_E2E_EMAIL", "").strip()
+if os.environ.get("SANTACLO_ALLOW_LIVE_WRITES") != "1" or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", TEST_EMAIL):
+    sys.exit("Set SANTACLO_ALLOW_LIVE_WRITES=1 and SANTACLO_E2E_EMAIL to a controlled test mailbox; otherwise use live_browser_smoke.py.")
 OUT = Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
 PHONE = dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
 DESK = dict(viewport={"width": 1440, "height": 900})
@@ -51,10 +57,11 @@ with sync_playwright() as pw:
     org.fill("#your-name", "German"); org.get_by_role("button", name="Continue as guest").click()
     expect(org.get_by_role("heading", name=re.compile("Welcome to"))).to_be_visible()
     org.get_by_role("link", name="Create an Exchange").click()
+    expect(org.get_by_label("Exchange Name")).to_be_visible()
     nxt = lambda: org.locator(".wizard__foot .btn").click()
     org.get_by_label("Exchange Name").fill(title)
     nxt(); expect(org.get_by_role("alert")).to_contain_text("email")  # the organizer's own contact is required
-    org.get_by_label("Your email").fill("german.e2e@example.com")
+    org.get_by_label("Your email").fill(TEST_EMAIL)
     shot(org, "desktop-02-wizard-details"); nxt()
     expect(org.get_by_role("heading", name="When to Draw Names?")).to_be_visible(); nxt()
     org.locator(".note-box textarea").fill("We'll swap on Christmas. Homemade gifts count!"); nxt()
@@ -72,10 +79,11 @@ with sync_playwright() as pw:
     expect(org.get_by_role("button", name="Rename Dee Lee")).to_have_count(0)
     org.goto(org_url + "/invite")
     invite_url = org.locator(".row-item", has_text="Copy Invite Link").locator(".row-item__sub").inner_text()
-    invite_url = ("http://" if invite_url.startswith("localhost") else "https://") + invite_url
+    invite_url = BASE + urlsplit(invite_url if "://" in invite_url else "https://" + invite_url).path
     org.locator(".row-item", has_text="Dee Lee").click()
     claim_url = org.evaluate("navigator.clipboard.readText()")
     assert "/claim/" in claim_url
+    claim_url = BASE + urlsplit(claim_url).path
 
     # --- Guests join on phones; Dee claims her personal link ---
     people = {}
@@ -84,11 +92,9 @@ with sync_playwright() as pw:
         expect(p.get_by_role("heading", name=title)).to_be_visible()
         expect(p.locator(".invite-head img")).to_have_attribute("src", re.compile("theme-snow"))
         if i == 0: shot(p, "phone-05-join")
+        p.get_by_role("button", name="Join as a new guest").click()
         p.get_by_label("Your name").fill(name)
-        if i % 2:
-            p.get_by_role("radio", name="Text message").click(); p.get_by_label("Your mobile number").fill(f"(555) 555-01{10 + i}")
-        else:
-            p.get_by_label("Your email").fill(f"{name.lower()}.e2e@example.com")
+        p.get_by_label("Your email").fill(TEST_EMAIL)
         p.get_by_role("button", name="Join exchange").click()
         p.wait_for_url(re.compile(r"/p/[A-Za-z0-9_-]+"))
         expect(p.get_by_text("You're in.")).to_be_visible()
@@ -101,7 +107,8 @@ with sync_playwright() as pw:
     expect(again.get_by_text(re.compile("already (been )?used", re.I)).first).to_be_visible(); again.context.close()
 
     d = ctx(b, PHONE); d.goto(invite_url)
-    d.get_by_label("Your name").fill("ana"); d.get_by_label("Your email").fill("ana2.e2e@example.com"); d.get_by_role("button", name="Join exchange").click()
+    d.get_by_role("button", name="Join as a new guest").click()
+    d.get_by_label("Your name").fill("ana"); d.get_by_label("Your email").fill(TEST_EMAIL); d.get_by_role("button", name="Join exchange").click()
     expect(d.get_by_role("alert")).to_contain_text("already joined"); d.context.close()
 
     # --- Wishlists ---
@@ -143,9 +150,9 @@ with sync_playwright() as pw:
     everyone = dict(people, German=org)
     for name, p in everyone.items():
         p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match")
-        p.locator(".tag__card").click(); p.wait_for_timeout(1000)
+        p.get_by_role("button", name="Reveal without dragging").click(); p.wait_for_timeout(1000)
         matches[name] = p.locator(".tag__name").inner_text().split(" ")[0]
-    print("matches", matches)
+    print("Checked synthetic draw permutation")
     assert all(g != r for g, r in matches.items()), "self draw"
     assert sorted(matches.values()) == sorted(matches.keys()), "not a permutation"
     assert matches["Ana"] != "Ben" and matches["Ben"] != "Ana", "exclusion broken"
@@ -177,8 +184,8 @@ with sync_playwright() as pw:
     expect(ben.locator(".people-list__name", has_text="Benjamin")).to_be_visible()
     assert ben.get_by_role("button", name=re.compile("^Rename (Ana|German)")).count() == 0, "participant can rename others"
     for name, p in everyone.items():
-        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".tag__card")
-        if p.locator(".tag__card.is-open").count() == 0: p.locator(".tag__card").click(); p.wait_for_timeout(900)
+        p.goto(f"{BASE}/p/{token_of(p) if p is not org else org_token}/match"); p.wait_for_selector(".unwrap")
+        if p.locator(".unwrap__result").count() == 0: p.get_by_role("button", name="Reveal without dragging").click(); p.wait_for_timeout(900)
         now = p.locator(".tag__name").inner_text().split(" ")[0]
         expected = {"Ben": "Benjamin"}.get(matches[name], matches[name])
         assert now == expected, f"{name}'s match changed after rename: {now} vs {expected}"
@@ -193,5 +200,5 @@ with sync_playwright() as pw:
 expected = ["status of 409", "status of 404"]
 bad = [e for e in errors if not any(x in e for x in expected)]
 print("ERRORS:", bad if bad else "none")
-print("ORG_URL", org_url)
+print("Synthetic flow complete; private link omitted from output.")
 sys.exit(1 if bad else 0)

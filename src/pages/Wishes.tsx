@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useAccount } from "../auth/account";
+import { FamilyProfiles } from "../components/FamilyProfiles";
 import { PersonalWishlist } from "../components/PersonalWishlist";
 import { BackBar } from "../components/flow";
 import { Disclosure, DisclosureSheet, ProductCard } from "../components/gifts";
 import { GUIDES, PRODUCTS, tierForBudget, tierOf } from "../lib/gifts/catalog";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
-import { WishList, WishlistEditor } from "../components/Wishlist";
+import { GiftPurchaseList } from "../components/GiftPurchaseList";
+import { WishlistEditor } from "../components/Wishlist";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
@@ -28,7 +30,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
 
   return (
     <Shell chrome="back">
-      <div className="wishlist-page">
+      <div className={`wishlist-page${tab === "list" && showingPersonal ? " wishlist-page--personal" : ""}`}>
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
           <h1 className="flow-title">My Wishlist</h1>
@@ -54,7 +56,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
           <button type="button" role="radio" aria-checked={showingPersonal} className="pick" onClick={() => { setPersonal(true); setAdding(false); }}>Personal</button>
           {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!showingPersonal && current === g} className="pick" onClick={() => { setPersonal(false); setPicked(g.saved.token); setAdding(false); }}>{g.view!.exchange.name}</button>)}
         </div>}
-        {tab === "list" && showingPersonal && <PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} />}
+        {tab === "list" && showingPersonal && <><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} /><FamilyProfiles/></>}
         {tab === "ideas" && mine.length > 1 && (
           <div className="pick-row" role="radiogroup" aria-label="Exchange">
             {mine.map((g) => (
@@ -99,7 +101,7 @@ function GifteeIdeas({ token, view }: { token: string; view: MyView }) {
   return (
     <section className="panel">
       <h2 className="subhead">{first}'s wishlist</h2>
-      {giftee.wishlist.length ? <WishList items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
+      {giftee.wishlist.length ? <GiftPurchaseList token={token} drawnAt={view.exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. <Link href={`/p/${token}/chat`}>Ask them a question</Link>.</p>}
     </section>
   );
 }

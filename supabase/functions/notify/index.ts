@@ -32,6 +32,11 @@ Deno.serve(async (req) => {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error };
   };
+  // Existing cron calls this sender. A missing reminder migration must not block normal delivery.
+  if (providers.email) {
+    const reminders = await rpc("queue_due_reminders");
+    if (reminders.error) console.error("Reminder queue unavailable; continuing normal deliveries.");
+  }
   const site = Deno.env.get("SITE_URL") ?? "https://santaclo.app";
   // eslint-disable-next-line no-console -- the dry-run log is the point
   const result = await processQueue(rpc, providers, site, (line) => console.log(line));

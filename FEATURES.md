@@ -140,7 +140,7 @@ Guest exchange tokens, read state and turned-over tags are in memory only. Displ
 
 ## Phase 6 engagement
 
-- Wishlist has a private browser-only Personal list and exchange-specific lists. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Guest lists stay on the device; remembered account lists are separated by email; temporary account lists are tab-scoped. No cross-device personal-list synchronization.
+- Wishlist has a private Personal list and exchange-specific lists. Guest lists remain browser-local. Verified accounts use an owner-scoped server list with revision checks; legacy local account lists can be imported explicitly. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Cloud edits require a connection and reject stale revisions.
 - Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
 - After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
 
@@ -153,3 +153,31 @@ The public welcome page and request-driven loading screens use the approved Flor
 - Signed-out welcome uses the exact approved reference image rather than approximated gradients and independently positioned art. Get Started, Sign in, paste-link and recovery are native interactive hit targets. The original 2:3 composition scales without distortion; authenticated entry and asset-failure fallback retain live typography and buttons.
 
 - Tall portrait entry screens extend the approved velvet artwork into the remaining viewport height. Dark pine page backgrounds and a temporary theme-color eliminate app-owned cream gutters; native browser chrome tint is browser-controlled.
+
+## Repeat exchanges and optional previous-match rule
+
+Before inviting new members, an organizer may import selected confirmed participants from another completed past exchange they organized. Only names are copied; fresh private invitation codes are generated. Contact details, wishes, photos and old assignments are never copied to the browser. Private historical directional constraints can be enabled or disabled before a draw; manual and scheduled draws enforce them, and SQL revalidates the result. Small groups may have predictable or impossible draws. The panel is absent for first-year exchanges without eligible history.
+
+## Automatic reminders
+
+Organizer controls in Exchange Details enable optional email-only RSVP and wishlist reminders. RSVP reminders are due within 48 hours of a scheduled draw, or within seven calendar days of the exchange when no draw is scheduled. Wishlist reminders target empty lists within seven calendar days of the exchange. New participants have a 24-hour grace period. Each person receives at most one queued reminder of each kind per exchange; eligibility and current email are rechecked on claim. Participant opt-out is available through their private exchange page. No new SMS or notification service.
+
+## Late participants
+
+After a draw and before the exchange ends, Manage Participants can invite a separate group of three or more newcomers using fresh personal links. They must all claim before the organizer draws their separate group. Only unconfirmed late invitees can be removed, provided at least three remain. Existing assignments, messages and original drawn date do not change. A single newcomer cannot be inserted without altering an existing match. Late groups do not inherit previous-year or original-group exclusions. Explicit full reset retains all participants but clears late-round markers with the assignments.
+
+## Private gift purchase marks
+
+After opening the gift tag, the assigned giver can mark individual recipient wishlist items as purchased, or undo a mark, from either View My Match or Gift Ideas. Marks are server-side and scoped to the giver's current assignment, not exposed in recipient or organizer views. They sync through the same private link, with no account required. Stale draw timestamps or changed wishlist item content are rejected; changing an item hides its old mark and deleting an item or assignment removes its marks. This tracks self-reported purchases, not orders or payment. Existing overall preparation stages remain local.
+
+## Other retailers
+
+Gift Guide has a separate Shop other stores panel. It opens direct, non-affiliate search links for Target, Walmart, Etsy, Best Buy and Sephora from an editable user query, and offers a shortcut to add a chosen product URL to the existing wishlist editor. No partner catalog, live stock, price comparison, checkout or scraping is implied. Amazon product cards and affiliate disclosures remain separate and unchanged.
+
+## Optional shipping addresses
+
+After a completed assignment, the recipient may explicitly share a mailing address in Exchange Details for their current assigned giver. The giver opens it on the revealed Match screen only on request. No account required. Addresses are sealed with the existing Vault-backed helper, private to the two relevant participants, not in public snapshots, emails or rosters. Revocation and a full draw reset remove the stored address; read access expires after 30 days and a daily database job purges expired ciphertext. A recipient may renew or use a pickup address. Previously copied addresses cannot be recalled.
+
+## Family profiles
+
+Verified-account users can open Family profiles below their personal wishlist, create or rename up to 12 named household profiles, manage up to 30 items per private list, and delete an entire profile. Per-profile revision checks prevent lost edits across devices, and ownership comes from the verified account, not a name or browser-provided owner ID. A family profile is a private gift planner, not a delegated exchange identity: it cannot claim invitations, sign in as another user, read their exchange or automatically share wishlist data. Guest features remain unchanged.

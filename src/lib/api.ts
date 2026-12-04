@@ -1,7 +1,7 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
-import type { Claim, Invite, MyView, Occasion, Theme } from "./types";
+import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
@@ -157,6 +157,11 @@ export const api = {
       p_notes: item.notes,
       p_image_url: item.image_url ?? null,
     }),
+  myShippingAddress: (token: string, drawnAt: string) => readRpc<{ address: string; expires_at: string } | null>("my_shipping_address", { p_token: token, p_drawn_at: drawnAt }),
+  setMyShippingAddress: (token: string, drawnAt: string, address: string | null) => rpc<{ address: string; expires_at: string } | null>("set_my_shipping_address", { p_token: token, p_drawn_at: drawnAt, p_address: address }),
+  recipientShippingAddress: (token: string, drawnAt: string) => readRpc<{ address: string; expires_at: string } | null>("my_recipient_shipping_address", { p_token: token, p_drawn_at: drawnAt }),
+  myGiftPurchases: (token: string, drawnAt: string) => readRpc<string[]>("my_gift_purchase_marks", { p_token: token, p_drawn_at: drawnAt }),
+  setMyGiftPurchase: (token: string, drawnAt: string, item: WishItem, purchased: boolean) => rpc<string[]>("set_my_gift_purchase", { p_token: token, p_drawn_at: drawnAt, p_wish_id: item.id, p_purchased: purchased, p_title: item.title, p_url: item.url, p_price: item.price, p_notes: item.notes }),
   deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
   send: (token: string, to: "giftee" | "santa", body: string) =>
     rpc("send_message", { p_token: token, p_to: to, p_body: body }),
@@ -170,6 +175,9 @@ export const api = {
       p_occasion: e.occasion,
       p_theme: e.theme,
     }),
+  repeatExchangeInfo: (token: string) => readRpc<{ imported: boolean; avoid_previous: boolean }>("repeat_exchange_info", { p_token: token }),
+  repeatExchangePeople: (token: string, sourceToken: string, people: string[], avoid: boolean) => rpc<number>("repeat_exchange_people", { p_token: token, p_source_token: sourceToken, p_people: people, p_avoid: avoid }),
+  setRepeatAvoidance: (token: string, enabled: boolean) => rpc("set_repeat_avoidance", { p_token: token, p_enabled: enabled }),
   /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
   setDrawSchedule: (token: string, drawAt: string | null) =>
     rpc("set_draw_schedule", { p_token: token, p_draw_at: drawAt }),
@@ -177,6 +185,10 @@ export const api = {
     thenKick(
       rpc<{ id: string; claim_code: string }>("add_person", { p_token: token, p_name: name, ...contactArgs(contact) }),
     ),
+  lateRoundStatus: (token: string) => readRpc<{ id: string; member_ids: string[] } | null>("late_round_status", { p_token: token }),
+  addLatePeople: (token: string, names: string[]) => rpc<number>("add_late_people", { p_token: token, p_names: names }),
+  removeLatePending: (token: string, round: string, person: string) => rpc("remove_late_pending", { p_token: token, p_round: round, p_person: person }),
+  completeLateRound: (token: string, round: string) => thenKick(rpc<number>("complete_late_round", { p_token: token, p_round: round })),
   /** Yourself any time; the organizer only for people who haven't opened their invite yet. null clears it. */
   setContact: (token: string, id: string, contact: Contact | null) =>
     thenKick(
@@ -187,6 +199,9 @@ export const api = {
         p_contact: contact?.value || null,
       }),
     ),
+  reminderSettings: (token: string) => readRpc<{ rsvp: boolean; wishlist: boolean; opted_out: boolean; email_eligible: boolean }>("exchange_reminder_settings", { p_token: token }),
+  setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
+  setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
   /** Organizer: re-send private links to one person, or everyone when id is omitted. */
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),

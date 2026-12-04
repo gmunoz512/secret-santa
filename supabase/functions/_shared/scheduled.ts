@@ -24,11 +24,11 @@ export async function runDueDraws(rpc: Rpc, random: () => number = Math.random):
       result.failed.push({ id, reason: inputs.error.message });
       continue;
     }
-    const { people, exclusions } = inputs.data as { people: { id: string; name: string }[]; exclusions: Exclusion[] };
+    const { people, exclusions, prior_matches } = inputs.data as { people: { id: string; name: string }[]; exclusions: Exclusion[]; prior_matches?: Exclusion[] };
     const nameOf = new Map(people.map((p) => [p.id, p.name]));
     let pairs;
     try {
-      pairs = drawNames(people.map((p) => p.id), exclusions, random);
+      pairs = drawNames(people.map((p) => p.id), exclusions, random, prior_matches ?? []);
     } catch (e) {
       if (!(e instanceof DrawError)) throw e;
       const reason = `The scheduled draw couldn't run: ${drawErrorMessage(e, nameOf)}`;

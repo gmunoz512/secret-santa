@@ -8,7 +8,7 @@ import { toast } from "../components/Toast";
 import { Field } from "../components/ui";
 import { useGroups } from "../lib/groups";
 import { OpenLink } from "../components/OpenLink";
-import { clearPersonal } from "../lib/personal";
+import { clearMyPersonal } from "../lib/cloudPersonal";
 import { forgetAll, getDisplayName, setDisplayName } from "../lib/saved";
 
 export function Settings() {
@@ -91,9 +91,10 @@ export function Settings() {
 
         <section className="panel">
           <h2 className="subhead">Personal wishlist</h2>
-          <p className="muted">Clear the private personal wishlist for your current browser profile. Exchange wishlists are not changed.</p>
-          <button type="button" className="btn btn--outline btn--danger" onClick={() => { if (confirm("Clear your personal wishlist?")) { try { clearPersonal(); toast("Personal wishlist cleared"); } catch { toast("Could not clear your wishlist"); } } }}>Clear personal wishlist</button>
+          <p className="muted">{email ? "Clear your private personal wishlist across signed-in devices." : "Clear the personal wishlist saved in this browser."} Exchange wishlists are not changed.</p>
+          <button type="button" className="btn btn--outline btn--danger" onClick={async () => { if (confirm("Clear your personal wishlist?")) { try { await clearMyPersonal(); toast("Personal wishlist cleared"); } catch { toast("Could not clear your wishlist"); } } }}>Clear personal wishlist</button>
         </section>
+        {email && <section className="panel"><h2 className="subhead">Family profiles</h2><p className="muted">Manage separate private household gift lists in Wishlist. Profiles cannot access other exchange memberships.</p><Link className="btn btn--outline btn--pill" href="/wishes">Open family wishlists</Link></section>}
         <section className="panel">
           <h2 className="subhead">How privacy works</h2>
           <Link href="/privacy" className="see-all">Read about privacy and data use <Icon name="chevronRight" size={16} /></Link>
