@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
-import { subscribeToSession } from "../auth/session";
+import { signedInEmail, subscribeToSession } from "../auth/session";
+import { createExchangeReader } from "./exchangeReads";
 import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
 import type { MyView } from "./types";
 
@@ -23,22 +24,49 @@ export function groupStatus(view: MyView): GroupStatus {
   return { label: "Ready to draw", tone: "ready" };
 }
 
-type Ctx = { groups: Group[] | null; reload: () => Promise<void> };
-const GroupsContext = createContext<Ctx>({ groups: null, reload: async () => {} });
+type Ctx = {
+  groups: Group[] | null;
+  reload: () => Promise<void>;
+  refresh: () => Promise<void>;
+  readExchange: (token: string, force?: boolean) => Promise<MyView | null>;
+};
+const GroupsContext = createContext<Ctx>({
+  groups: null, reload: async () => {}, refresh: async () => {}, readExchange: api.view,
+});
 
 /** Loads every exchange saved on this device, once, for the whole app. */
 export function GroupsProvider({ children }: { children: ReactNode }) {
   const [groups, setGroups] = useState<Group[] | null>(null);
 
   const version = useRef(0);
-  const reload = useCallback(async () => {
+  const [reader] = useState(() => createExchangeReader(api.view));
+  const identity = useRef(signedInEmail());
+  const syncIdentity = useCallback(() => {
+    const next = signedInEmail();
+    if (identity.current !== next) {
+      identity.current = next;
+      version.current++;
+      reader.clear();
+      setGroups(null);
+    }
+  }, [reader]);
+
+  const readExchange = useCallback((token: string, force = false) => {
+    syncIdentity();
+    return reader.read(token, force ? "force" : "join", force ? 0 : 2_000);
+  }, [reader, syncIdentity]);
+
+  const loadGroups = useCallback(async (force: boolean, maxAge: number) => {
+    syncIdentity();
     const request = ++version.current;
     const saved = listSaved();
     const allowed = new Set(saved.map((s) => s.token));
+    const direct = location.pathname.match(/^\/p\/([A-Za-z0-9_-]{16,64})(?:\/|$)/)?.[1];
+    reader.retain(new Set(direct ? [...allowed, direct] : allowed));
     setGroups((previous) => previous?.filter((g) => allowed.has(g.saved.token)) ?? null);
     const results = await Promise.all(
       saved.map((s) =>
-        api.view(s.token).then(
+        reader.read(s.token, force ? "force" : "join", maxAge).then(
           (view): Group =>
             view
               ? { saved: s, view, state: "ok", unread: Math.max(0, incomingCount(view) - getSeen(s.token)) }
@@ -55,15 +83,17 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
         remember({ token: g.saved.token, name: g.view.exchange.name, me: g.view.me.name });
       }
     }
-  }, []);
+  }, [reader, syncIdentity]);
 
-  const invalidate = useCallback(() => { version.current++; }, []);
+  const reload = useCallback(() => loadGroups(true, 0), [loadGroups]);
+  const refresh = useCallback(() => loadGroups(false, 2_000), [loadGroups]);
+  const invalidate = useCallback(() => { version.current++; reader.clear(); }, [reader]);
 
   useEffect(() => {
-    const first = setTimeout(reload, 0);
-    const off = onDeviceChange(() => void reload());
-    const offAuth = subscribeToSession(() => void reload());
-    const id = setInterval(() => document.visibilityState === "visible" && reload(), 30_000);
+    const first = setTimeout(refresh, 0);
+    const off = onDeviceChange(() => void loadGroups(false, 0));
+    const offAuth = subscribeToSession(() => void loadGroups(false, 0));
+    const id = setInterval(() => document.visibilityState === "visible" && loadGroups(false, 10_000), 30_000);
     return () => {
       clearTimeout(first);
       clearInterval(id);
@@ -71,9 +101,9 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
       offAuth();
       invalidate();
     };
-  }, [reload, invalidate]);
+  }, [refresh, loadGroups, invalidate]);
 
-  return <GroupsContext.Provider value={{ groups, reload }}>{children}</GroupsContext.Provider>;
+  return <GroupsContext.Provider value={{ groups, reload, refresh, readExchange }}>{children}</GroupsContext.Provider>;
 }
 
 export const useGroups = () => useContext(GroupsContext);
