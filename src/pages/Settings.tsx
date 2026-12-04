@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { signOut, syncAccountExchanges, useAccount } from "../auth/account";
 import { Link } from "../lib/router";
-import { resendVerification } from "../auth/session";
+import { resendVerification, requestAccountPhone, verifyAccountPhone } from "../auth/session";
+import { normalizePhone } from "../lib/contact";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { toast } from "../components/Toast";
@@ -17,6 +18,11 @@ export function Settings() {
   const [sending, setSending] = useState(false);
   const [verificationNote, setVerificationNote] = useState("");
   const [syncing, setSyncing] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [requestedPhone, setRequestedPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneNote, setPhoneNote] = useState("");
   const [name, setName] = useState(getDisplayName);
   const count = groups?.length ?? 0;
 
@@ -55,6 +61,31 @@ export function Settings() {
             <div className="row"><Link href="/signin" className="btn btn--green btn--pill">Sign in</Link><Link href="/signin?mode=create" className="btn btn--outline btn--pill">Create account</Link></div>
           </>}
         </section>
+        {email && <section className="panel form-stack">
+          <h2 className="subhead">Recover exchanges by phone</h2>
+          <p className="muted">Verify the mobile number you used to create or join an exchange. Your email and verified phone can recover exchanges on the same account.</p>
+          <form className="form-stack" onSubmit={async e => {
+            e.preventDefault(); if (phoneBusy) return; setPhoneBusy(true); setPhoneNote("");
+            try {
+              if (requestedPhone) {
+                await verifyAccountPhone(requestedPhone, phoneCode.trim());
+                setPhoneNote(await syncAccountExchanges() ? "Phone verified. Exchanges refreshed." : "Phone verified. Refresh account exchanges to try again.");
+                setRequestedPhone(""); setPhoneCode("");
+              } else {
+                const normalized = normalizePhone(phone);
+                if (!normalized.ok) throw new Error(normalized.error);
+                await requestAccountPhone(normalized.value);
+                setRequestedPhone(normalized.value); setPhoneNote("Enter the code sent to your phone.");
+              }
+            } catch (err) { setPhoneNote((err as Error).message); } finally { setPhoneBusy(false); }
+          }}>
+            <label className="field">Mobile number (include country code)<input type="tel" autoComplete="tel" value={phone} disabled={phoneBusy || !!requestedPhone} onChange={e=>setPhone(e.target.value)} required /></label>
+            {requestedPhone && <label className="field">Verification code<input inputMode="numeric" autoComplete="one-time-code" value={phoneCode} onChange={e=>setPhoneCode(e.target.value)} pattern="[0-9]{6}" required /></label>}
+            <button className="btn btn--green btn--pill" disabled={phoneBusy}>{phoneBusy ? "Working…" : requestedPhone ? "Verify phone and refresh exchanges" : "Text me a verification code"}</button>
+            {requestedPhone && <button type="button" className="btn btn--outline btn--pill" disabled={phoneBusy} onClick={()=>{setRequestedPhone("");setPhoneCode("");setPhoneNote("");}}>Change number or request a new code</button>}
+          </form>
+          {phoneNote && <p role="status" className="muted">{phoneNote}</p>}
+        </section>}
         <section className="panel">
           <h2 className="subhead">Your name</h2>
           <form className="settings__row" onSubmit={save}>
