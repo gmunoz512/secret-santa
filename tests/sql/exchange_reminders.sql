@@ -24,12 +24,12 @@ create schema cron;
 create schema net;
 create table cron.jobs(name text primary key,schedule text,command text);
 create table net.calls(url text,body jsonb,headers jsonb,timeout_milliseconds integer);
-create function cron.schedule(text,text,text) returns bigint language sql as $
+create function cron.schedule(text,text,text) returns bigint language sql as $$
  insert into cron.jobs values($1,$2,$3) returning 1::bigint;
-$;
-create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer) returns bigint language sql as $
+$$;
+create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer) returns bigint language sql as $$
  insert into net.calls values(url,body,headers,timeout_milliseconds) returning 1::bigint;
-$;
+$$;
 \ir exchange_reminders_candidate.sql
 insert into app.exchanges values ('00000000-0000-4000-8000-000000000001','Synthetic Christmas','open',current_date+5,now()+interval '1 day');
 insert into app.participants(id,exchange_id,name,is_organizer,takes_part,contact_kind,contact,claim_code,token_hash,token_enc,created_at)
@@ -66,12 +66,12 @@ begin
  if public.exchange_reminder_settings('out')->>'opted_out' <> 'true' then raise exception 'Opt-out missing'; end if;
 end; $$;
 reset role;
-do $
+do $$
 begin
  if not app.has_due_reminders() then raise exception 'Due reminders not detected with empty delivery queue'; end if;
  execute (select command from cron.jobs where name='santaclaude-due-reminders');
  if (select count(*) from net.calls)<>1 then raise exception 'Scheduled sender wakeup failed'; end if;
-end; $;
+end; $$;
 set local role service_role;
 do $$
 begin
