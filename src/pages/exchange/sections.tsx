@@ -368,7 +368,7 @@ export function MatchSection({ token, view }: Props) {
   return (
     <div className="match">
       <div className="match__tag">
-        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} sealLabel="Tap to see who you drew" />
+        <GiftTag to={giftee.name} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} from="From you, secretly" sealed={!ready} onOpen={() => { markRevealed(token); setRevealed(true); }} scratch sealLabel="Tap to see who you drew" />
       </div>
       {revealed && !ready && <p className="muted" role="status">Opening your gift tag…</p>}
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}

@@ -33,9 +33,9 @@ export type Message = { subject: string; text: string; html: string; link: strin
 
 export const SMS_OPT_OUT = "Reply STOP to opt out.";
 
-export function linkFor(d: Pick<Delivery, "token" | "claim_code">, site: string): string | null {
+export function linkFor(d: Pick<Delivery, "token" | "claim_code"> & Partial<Pick<Delivery, "kind">>, site: string): string | null {
   const base = site.replace(/\/+$/, "");
-  if (d.token) return `${base}/p/${d.token}`;
+  if (d.token) return `${base}/p/${d.token}${d.kind === "match" ? "/match" : ""}`;
   if (d.claim_code) return `${base}/claim/${d.claim_code}`;
   return null;
 }

@@ -576,7 +576,24 @@ def run(browser, label, size):
     expect(page.get_by_role("button", name="Tap to see who you drew")).to_be_visible()
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
-    page.get_by_role("button", name="Tap to see who you drew").click()
+    foil = page.get_by_test_id("match-scratch")
+    expect(foil).to_be_visible()
+    expect(page.get_by_role("button", name="Reveal without scratching")).to_be_visible()
+    expect(page.locator(".tag__name")).to_have_count(0)
+    bounds = foil.bounding_box()
+    assert bounds
+    # A tiny scratch must not reveal the name or fetch the secret portrait.
+    page.mouse.move(bounds["x"]+bounds["width"]*.10,bounds["y"]+bounds["height"]*.12)
+    page.mouse.down(); page.mouse.up()
+    expect(page.locator(".tag__name")).to_have_count(0)
+    assert state["reveal_reads"] == 0
+    # Simulate a rub across the foil (mouse input works on both test viewports).
+    for row in [.16,.40,.65,.85]:
+        if page.locator(".tag__name").count() or not foil.count(): break
+        page.mouse.move(bounds["x"]+bounds["width"]*.06,bounds["y"]+bounds["height"]*row)
+        page.mouse.down()
+        page.mouse.move(bounds["x"]+bounds["width"]*.94,bounds["y"]+bounds["height"]*row,steps=24)
+        page.mouse.up()
     expect(page.locator(".tag__name")).to_have_text("Secret Recipient")
     expect(page.locator(".tag__portrait img")).to_be_visible()
     expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])

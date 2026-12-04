@@ -1436,3 +1436,12 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .santa-roster__head .subhead { display:flex; align-items:center; gap:8px; min-width:0; }
 .santa-roster__art { display:block; width:44px; height:44px; flex:0 0 44px; object-fit:contain; mix-blend-mode:multiply; }
 @media(max-width:380px) { .santa-roster__art { width:36px; height:36px; flex-basis:36px; } .santa-roster__head .subhead { gap:6px; } }
+
+/* Invisible-ink inspired decorative scratch cover; no recipient content is mounted underneath. */
+.tag__scratch-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.2cqw; width: 82%; }
+.tag__scratch { position: relative; display: block; width: 100%; aspect-ratio: 2.55; border-radius: 9px; overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; background: #193b2a; box-shadow: inset 0 0 0 1px #d1b57b; }
+.tag__scratch-under { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; color: #f9e5b0; font-size: clamp(.7rem, 3.4cqw, 1rem); text-align: center; }
+.tag__scratch-foil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tag__scratch-progress { width: 65%; height: 3px; border-radius: 10px; background: rgb(255 255 255 / .2); overflow: hidden; }
+.tag__scratch-progress > span { display: block; height: 100%; background: #e7cb8f; }
+.tag__scratch-skip { display: block; margin: 12px auto 0; min-height: 44px; font-size: .85rem; }

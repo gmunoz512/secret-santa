@@ -26,9 +26,11 @@ function fakeRpc(queue: Delivery[]) {
 }
 
 describe("messages", () => {
-  it("match message is exactly the agreed text and links to the person's own page", () => {
+  it("match message is exactly the agreed text and links directly to the person's private reveal", () => {
     const link = linkFor(base, SITE)!;
-    expect(link).toBe(`${SITE}/p/TOKEN123456789abcdef`);
+    expect(link).toBe(`${SITE}/p/TOKEN123456789abcdef/match`);
+    expect(composeMessage(base, link).html).toContain(`href="${link}"`);
+    expect(linkFor({...base, kind:"joined"}, SITE)).toBe(`${SITE}/p/TOKEN123456789abcdef`);
     expect(messageLines("match", "Office Party", "German", link).line).toBe(
       `You've been matched in Office Party! Tap to see who you're buying for: ${link}`,
     );
