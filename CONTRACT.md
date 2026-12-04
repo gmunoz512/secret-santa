@@ -82,6 +82,8 @@ How people find out who they drew without anyone else seeing: everyone gives an 
 
 ## Deploy gates
 
+**Batched release policy.** Work on an integration/release branch rather than pushing to `main`. GitHub Actions performs builds, type checking, lint, unit/security checks and browser smoke without using Vercel builds. Retain the tested `dist/` as a private GitHub Actions artifact. Vercel automatic deployments are disabled on non-production branches by `git.deploymentEnabled`; `main` remains enabled. Keep accumulating verified changes until the release is approved and Vercel capacity is available. Merge once, then verify the production deployment status and deployed URL. A rejected rate-limited deployment is not automatically assumed to retry; use the Vercel dashboard to redeploy the approved commit once capacity returns. Do not apply production schema or Edge Function updates early unless independently necessary and backward compatible; stage and validate migrations before the release gate.
+
 `npm run build` runs `npm run verify` first: guard checks, typecheck, lint, unit tests (including the draw algorithm). Vercel and GitHub Actions both run `npm run build`, so a failing check blocks the deploy.
 
 Before calling a change done, also run against the deployed URL:

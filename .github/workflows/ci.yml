@@ -30,6 +30,12 @@ jobs:
           python scripts/check_share_preview.py
           python scripts/live_browser_smoke.py http://127.0.0.1:4173
       - uses: actions/upload-artifact@v4
+        with:
+          name: santaclo-tested-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: santaclo-browser-screens
