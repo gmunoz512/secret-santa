@@ -59,6 +59,26 @@ export function signedInEmail(): string | null {
     return null;
   }
 }
+/** Stable authenticated subject; never use email as the server-side ownership key. */
+function tokenSubject(token: string): string | null {
+  try {
+    const value = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+    return typeof value === "string" && value ? value : null;
+  } catch { return null; }
+}
+export function signedInAccountId(): string | null {
+  const session = read()?.session;
+  return session ? tokenSubject(session.access_token) : null;
+}
+
+/** Scope a personal wishlist request to the account that initiated it. */
+export async function personalWishlistRpc<T>(owner: string, fn: "my_personal_wishlist" | "save_personal_wishlist", args: Record<string, unknown> = {}): Promise<T> {
+  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
+  const token = await accessToken();
+  if (!token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again to sync your wishlist.");
+  return rpcWithToken<T>(token, fn, args);
+}
+
 /** Pending setup is never a login credential or an exchange identity. */
 export function pendingEmailSetup(): { email: string; remember: boolean } | null {
   if (read()) return null;
