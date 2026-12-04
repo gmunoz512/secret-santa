@@ -4,6 +4,7 @@ import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
+import { RepeatExchangePanel } from "../../components/RepeatExchangePanel";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
 import { Thread } from "../../components/Thread";
@@ -108,6 +109,7 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
       {!drawn && (
         <form className="add-contact" onSubmit={add}>
           <div className="add-person">
