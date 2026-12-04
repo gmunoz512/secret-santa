@@ -118,3 +118,24 @@ export async function readBoundedText(
     reader.releaseLock();
   }
 }
+
+/** Admit outbound previews only on an explicit successful reservation.
+ * Fixed trusted database URL and server credential, never the caller's headers.
+ * Errors or unavailable budget service fail closed; manual wish entry remains usable.
+ */
+export async function reservePreviewBudget(
+  base: string | undefined, key: string | undefined, signal: AbortSignal,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  if (!base || !key || signal.aborted) return false;
+  try {
+    const result = await fetchFn(base.replace(/\/+$/, "") + "/rest/v1/rpc/reserve_preview_budget", {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: "{}",
+      redirect: "error",
+      signal,
+    });
+    return result.ok && (await result.json()) === true;
+  } catch { return false; }
+}
