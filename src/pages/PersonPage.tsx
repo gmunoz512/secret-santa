@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { EntryLoading } from "../components/EntryArtwork";
 import { ExchangeRoster } from "../components/GroupCard";
 import { OrganizerProgress } from "../components/ExchangeProgress";
@@ -28,18 +28,18 @@ const POLL_MS = 10_000;
 const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details", "profile"] as const;
 export type Section = (typeof SECTIONS)[number];
 
-const META: Record<Section, { label: string; icon: IconName; panel: (p: Props) => ReactNode }> = {
-  profile: { label: "My Profile", icon: "users", panel: (p) => <ProfileSection {...p} /> },
-  invite: { label: "Invite Participants", icon: "send", panel: (p) => <InviteSection {...p} /> },
-  manage: { label: "Manage Participants", icon: "users", panel: (p) => <ManageSection {...p} /> },
-  edit: { label: "Edit Details", icon: "edit", panel: (p) => <EditSection {...p} /> },
-  draw: { label: "Draw Names", icon: "shuffle", panel: (p) => <DrawSection {...p} /> },
-  qr: { label: "View Link / QR", icon: "qr", panel: (p) => <LinkSection {...p} /> },
-  match: { label: "View My Match", icon: "gift", panel: (p) => <MatchSection {...p} /> },
-  wishlist: { label: "My Wishlist", icon: "heart", panel: (p) => <WishlistSection {...p} /> },
-  chat: { label: "Exchange Chat", icon: "message", panel: (p) => <ChatSection {...p} /> },
-  people: { label: "Participants", icon: "users", panel: (p) => <PeopleSection {...p} /> },
-  details: { label: "Exchange Details", icon: "info", panel: (p) => <DetailsSection {...p} /> },
+const META: Record<Section, { label: string; icon: IconName; panel: ComponentType<Props> }> = {
+  profile: { label: "My Profile", icon: "users", panel: ProfileSection },
+  invite: { label: "Invite Participants", icon: "send", panel: InviteSection },
+  manage: { label: "Manage Participants", icon: "users", panel: ManageSection },
+  edit: { label: "Edit Details", icon: "edit", panel: EditSection },
+  draw: { label: "Draw Names", icon: "shuffle", panel: DrawSection },
+  qr: { label: "View Link / QR", icon: "qr", panel: LinkSection },
+  match: { label: "View My Match", icon: "gift", panel: MatchSection },
+  wishlist: { label: "My Wishlist", icon: "heart", panel: WishlistSection },
+  chat: { label: "Exchange Chat", icon: "message", panel: ChatSection },
+  people: { label: "Participants", icon: "users", panel: PeopleSection },
+  details: { label: "Exchange Details", icon: "info", panel: DetailsSection },
 };
 
 function rowsFor(view: MyView): Section[] {
@@ -82,6 +82,11 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     }
   }, [token]);
 
+  const invalidateLoad = useCallback(() => {
+    mounted.current = false;
+    requestVersion.current++;
+  }, []);
+
   useEffect(() => {
     mounted.current = true;
     const first = setTimeout(load, 0);
@@ -90,14 +95,13 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     return () => {
-      mounted.current = false;
-      requestVersion.current++;
+      invalidateLoad();
       clearTimeout(first);
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, load]);
+  }, [token, load, invalidateLoad]);
 
   // An explicit private-link visit restores a hidden exchange, once per route.
   useEffect(() => { void restoreRemoved(token).catch(() => {}); }, [token]);
@@ -121,7 +125,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const inDraw = view.participants.filter((p) => p.takes_part).length;
   const unread = Math.max(0, incomingCount(view) - getSeen(token));
   const base = `/p/${token}`;
-  const props = { token, view, reload: load };
+  const Panel = META[active].panel;
 
   return (
     <Shell chrome="back">
@@ -200,7 +204,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           <section className="xpage__detail" aria-label={META[active].label}>
             <BackBar href={base} label={exchange.name} />
             <h2 className="xpage__title">{META[active].label}</h2>
-            {META[active].panel(props)}
+            <Panel token={token} view={view} reload={load} />
           </section>
         ) : (
           <section className="xpage__detail xpage__roster" aria-label="Exchange confirmation lists">
