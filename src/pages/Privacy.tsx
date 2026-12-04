@@ -16,7 +16,7 @@ export function Privacy() {
         </section>
         <section className="panel">
           <h2 className="subhead">Who can see your information</h2>
-          <p>Members can see the names of people in their exchange. Contact details are available to the relevant participant and the organizer. The organizer can manage invitations and see delivery status. Your assigned Santa can see your wishlist; the draw and anonymous messaging are designed not to reveal the sender's identity to the recipient.</p>
+          <p>Members can see the names of people in their exchange. Contact details are available to the relevant participant and the organizer. The organizer can manage invitations and see delivery status. Only your assigned Santa can see their purchase marks for your wishlist items. Those marks are stored with the assignment so the giver can access them using their private link on another device. Removing an item or resetting the draw deletes its purchase marks. Your assigned Santa can see your wishlist; the draw and anonymous messaging are designed not to reveal the sender's identity to the recipient.</p>
           <p>Anyone holding your private exchange link can open your page. Keep it private and only share invitation links intended for your group.</p>
         </section>
         <section className="panel">
