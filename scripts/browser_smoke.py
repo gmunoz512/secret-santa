@@ -390,6 +390,10 @@ def run(browser, label, size):
     # is already loaded: even with the next RPC held, opening the exchange should
     # show its roster immediately and the Exchanges tab should navigate directly.
     state["hold_view"] = True
+    before_reads = state["views"]
+    # All overview refresh signals and the subsequent detail navigation
+    # must share the same in-flight request for this exact private token.
+    page.evaluate("() => { for (let i = 0; i < 3; i++) window.dispatchEvent(new Event('santaclaude:device-change')); }")
     page.locator(".exchange-roster-card .x-card").click()
     expect(page).to_have_url(BASE + "/p/" + TOKEN)
     expect(page.get_by_role("region", name="Santa’s List")).to_contain_text("Test Guest", timeout=2000)
@@ -401,6 +405,8 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="My exchanges")).to_be_visible(timeout=2000)
     expect(page.locator(".exchange-roster-card")).to_be_visible(timeout=2000)
     expect(page.locator(".xpage")).to_have_count(0)
+    page.wait_for_timeout(200)  # Let intercepted requests reach the mock.
+    assert state["views"] - before_reads == 1, "Overlapping exchange refreshes must share one request"
     state["hold_view"] = False
     for pending, headers in state["pending"]:
         pending.fulfill(headers=headers, json={**VIEW, "participants": VIEW["participants"] + [{"id": "test-pending-member", "name": "Pending Guest", "is_organizer": False, "takes_part": True, "wish_count": 0, "pending": True}], "my_wishlist": state["wishes"]})

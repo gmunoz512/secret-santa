@@ -10,7 +10,7 @@ import { Popover } from "../components/Popover";
 import { Shell } from "../components/Shell";
 import { copyText, toast } from "../components/Toast";
 import { ShareLink } from "../components/ui";
-import { api, ApiError } from "../lib/api";
+import { ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
 import { groupStatus, incomingCount, useGroups } from "../lib/groups";
@@ -53,7 +53,7 @@ function rowsFor(view: MyView): Section[] {
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
 export function PersonPage({ token, section: rawSection, fresh }: { token: string; section: string | null; fresh: string | null }) {
-  const { groups } = useGroups();
+  const { groups, readExchange } = useGroups();
   // Only reuse the in-memory view belonging to this exact private membership.
   // A direct link without a loaded membership still fetches normally.
   const [view, setView] = useState<MyView | null>(() => groups?.find(g => g.saved.token === token && g.state === "ok")?.view ?? null);
@@ -63,12 +63,12 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const [error, setError] = useState("");
   const [welcome] = useState(fresh);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = true) => {
     if (!mounted.current) return;
     const request = ++requestVersion.current;
     pendingRead.current = true;
     try {
-      const v = await api.view(token);
+      const v = await readExchange(token, force);
       if (!mounted.current || request !== requestVersion.current) return;
       if (!v) {
         setView(null);
@@ -84,7 +84,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     } finally {
       if (request === requestVersion.current) pendingRead.current = false;
     }
-  }, [token]);
+  }, [token, readExchange]);
 
   const invalidateLoad = useCallback(() => {
     mounted.current = false;
@@ -94,9 +94,9 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
 
   useEffect(() => {
     mounted.current = true;
-    const first = setTimeout(load, 0);
+    const first = setTimeout(() => void load(false), 0);
     if (fresh && location.pathname === `/p/${token}` && new URLSearchParams(location.search).has("welcome")) navigate(`/p/${token}`, { replace: true });
-    const onFocus = () => { if (!pendingRead.current) void load(); };
+    const onFocus = () => { if (!pendingRead.current) void load(false); };
     const id = setInterval(() => { if (document.visibilityState === "visible") onFocus(); }, POLL_MS);
     window.addEventListener("focus", onFocus);
     return () => {
