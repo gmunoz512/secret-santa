@@ -12,6 +12,8 @@ import { ErrorNote } from "./ui";
 export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean) => void }) {
   const { items, account, legacy, phase, error: syncError } = usePersonalList();
   const [importing, setImporting] = useState(false);
+  const [sort, setSort] = useState<"saved" | "name">("saved");
+  const displayed = sort === "name" ? [...items].sort((a,b) => a.title.localeCompare(b.title)) : [...items].reverse();
   useEffect(() => {
     if (!account) return;
     const refresh = () => { void refreshPersonalCloud(true); };
@@ -48,12 +50,14 @@ export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAd
     } finally { lock.current = false; setBusy(false); }
   };
   return (
-    <div className="section-stack">
-      <p className="muted">{account ? "Your private list syncs across devices when signed in." : "Your private list stays in this browser. Sign in to use a separate synced list."} Nothing is shared until you copy it into an exchange.</p>
+    <div className="section-stack personal-list">
+      <header className="personal-list__header"><div className="personal-list__title"><h2 className="subhead">My Personal Wishlist</h2><span className="personal-list__status" role="status"><Icon name={account && phase === "ready" ? "check" : "heart"} size={15} />{account ? phase === "ready" ? "Synced across devices" : phase === "error" ? "Sync unavailable" : "Syncing…" : "Private · on this device"}</span></div>
+      <p className="muted">{account ? "Your private list syncs across devices when signed in." : "Your private list stays in this browser. Sign in to use a separate synced list."} Nothing is shared until you copy it into an exchange.</p></header>
       {account && phase === "loading" && <p className="muted" role="status">Syncing your wishlist…</p>}
       {account && phase === "error" && <div className="section-stack"><ErrorNote>{syncError}</ErrorNote><button type="button" className="btn btn--outline btn--small" onClick={() => void refreshPersonalCloud(true)}>Refresh wishlist</button></div>}
       {account && legacy.length > 0 && <button type="button" className="btn btn--outline btn--pill" disabled={importing || phase !== "ready"} onClick={async () => { setImporting(true); try { await importLegacyPersonal(); toast("Saved items imported"); } catch (e) { toast((e as Error).message); } finally { setImporting(false); } }}>{importing ? "Importing…" : "Import items saved in this browser"}</button>}
-      <WishlistEditor items={items} adding={adding} setAdding={setAdding} personalSave={saveMyPersonal} personalDelete={deleteMyPersonal} onChange={async () => {}} />
+      <div className="personal-list__toolbar"><span className="muted">{items.length} {items.length === 1 ? "item" : "items"}</span><label className="personal-list__sort"><span>Sort by</span><select className="ffield__input" aria-label="Sort wishlist" value={sort} onChange={e => setSort(e.target.value === "name" ? "name" : "saved")}><option value="saved">Recently added</option><option value="name">Name A–Z</option></select></label></div>
+      <WishlistEditor items={displayed} adding={adding} setAdding={setAdding} personalSave={saveMyPersonal} personalDelete={deleteMyPersonal} onChange={async () => {}} />
       {items.length > 0 && <button className="btn btn--green btn--pill" disabled={!lists.length} onClick={() => { setPicked(lists[0]?.saved.token ?? ""); setSelected([]); setError(""); setCopying(true); }}><Icon name="copy" /> Copy items to an exchange</button>}
       {items.length > 0 && !lists.length && <p className="muted small">Join or create an exchange to share selected items with your Santa.</p>}
       <Sheet open={copying} onClose={() => { if (!busy) setCopying(false); }} title="Copy to an exchange">
