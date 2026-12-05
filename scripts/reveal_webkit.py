@@ -1,6 +1,8 @@
 """Isolated WebKit mobile reveal regression. No production writes or reads."""
 import hashlib
 import json
+from io import BytesIO
+from PIL import Image
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
@@ -117,6 +119,24 @@ with sync_playwright() as p:
             });
         }""", timeout=5000)
         page.screenshot(path=str(OUT/f"webkit-fit-{width}x{height}.png"))
+        # Compare real rendered pixels at the two previously visible panel
+        # boundaries, on both sides of the card (away from the divider/art).
+        edge=page.locator(".unwrap--revealed").evaluate("""e=>{
+          const b=e.getBoundingClientRect(),n=e.querySelector('.unwrap__nav').getBoundingClientRect();
+          const art=e.querySelector('.unwrap__landscape').getBoundingClientRect();
+          return {top:n.bottom+scrollY,art:art.top+scrollY,bottom:b.bottom+scrollY};
+        }""")
+        rendered=Image.open(BytesIO(page.screenshot(full_page=True,scale="css",animations="disabled"))).convert("RGB")
+        for y in (edge["top"],edge["art"],edge["bottom"]):
+            y=round(y)
+            for x in (2,width-3):
+                before=rendered.getpixel((x,y-2))
+                after=rendered.getpixel((x,y+2))
+                assert max(abs(a-b) for a,b in zip(before,after))<=14, f"Visible artwork seam at {width}x{height}, ({x},{y}): {before} -> {after}"
+        # Preserve the pine ground below the card, not a pale full-width strip.
+        for x in (2,width//2,width-3):
+            rgb=rendered.getpixel((x,round(edge["bottom"])-1))
+            assert max(abs(a-b) for a,b in zip(rgb,(8,37,28)))<=12, f"Reveal canvas must end in pine, got {rgb}"
     page.set_viewport_size({"width":390,"height":844})
     page.evaluate("window.scrollTo(0,0)")
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")

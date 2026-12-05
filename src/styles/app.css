@@ -1970,3 +1970,21 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .unwrap__nav {display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;justify-content:normal;}
 .unwrap__nav .unwrap__back {justify-self:start;width:44px;min-height:44px;justify-content:flex-start;}
 .unwrap__nav .unwrap__brand {grid-column:2;justify-self:center;}
+
+/* One continuous pine canvas through the match header, winter artwork,
+   stationery and the preparation/shipping area. Feather decorative art at
+   both ends instead of introducing another full-width colored panel. */
+@media(max-width:959px) {
+  .match-fullscreen .unwrap.unwrap--revealed {
+    background:radial-gradient(ellipse 78% 16% at 50% 88%, #cdbba2 0%, rgba(167,156,132,.55) 32%, rgba(27,53,43,.2) 66%, transparent 100%), #08251c;
+  }
+  .unwrap--revealed .unwrap__nav {background:transparent;}
+  .unwrap--revealed .unwrap__landscape {
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 27%,#000 66%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0%,#000 27%,#000 66%,transparent 100%);
+  }
+  .unwrap--revealed .unwrap__result-sprig {
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 65%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 65%,transparent 100%);
+  }
+}
