@@ -40,3 +40,7 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Remove phone-verification settings and Auth endpoints; email-only identity and account ownership. Keep phone contact details for legacy/manual sharing, explicitly disclose that automatic SMS is unavailable, and test that even a verified phone cannot independently recover an exchange. No Twilio purchase or configuration.
 
 - Correct mobile match reveal against the approved three-stage reference: keep the raster gift visible when starting, clip the actual paper diagonally as the gesture proceeds, restore gold tear glow and gesture cue, and shape the final stationery border. Add intermediate screenshot checks and dedicated mobile WebKit coverage. No database or notification changes.
+
+- Remove the redundant introductory match screen. Direct entry opens the interactive gift with two paper flaps around the diagonal opening, followed by the recipient card. Use the shared Santacló wordmark component and verify matching font metrics in Chromium and WebKit. No changes to assignments or delivery.
+
+- Isolate interactive gift-screen refinements: preserve the bow and snowy scenery, confine the tear to the parcel face, use a narrow widening opening with shaded folded edges and fine gold particles. Keep the final card unchanged for separate design review.

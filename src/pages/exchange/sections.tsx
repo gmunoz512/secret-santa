@@ -376,7 +376,7 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} previewReady={secret?.key === revealKey} onPeek={() => setPeekKey(revealKey)} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
+      <MatchUnwrap key={revealKey} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} previewReady={secret?.key === revealKey} onPeek={() => setPeekKey(revealKey)} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
