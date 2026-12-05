@@ -1735,8 +1735,8 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
    scenery may crop; its natural aspect ratio is never changed. */
 @supports(width:1cqw) {
   .unwrap--peeling .unwrap__scene {
-    --art-width:clamp(100cqw,calc(100cqh * 941 / 1535),132cqw);
-    --art-height:calc(var(--art-width) * 1535 / 941);
+    --art-width:clamp(100cqw,calc(100cqh * 709 / 1243),132cqw);
+    --art-height:calc(var(--art-width) * 1243 / 709);
     --art-top:max(0px,calc((100cqh - var(--art-height)) / 2));
   }
   .unwrap__scene-art {
@@ -1744,20 +1744,20 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
     max-width:none;object-fit:contain;
   }
   .unwrap__scene::before {
-    content:"";position:absolute;inset:0;background:url('/img/unwrap-golden-scene.webp') center/cover;
+    content:"";position:absolute;inset:0;background:url('/img/unwrap-aura-approved.webp') center/cover;
     filter:blur(22px) brightness(.65);transform:scale(1.12);
   }
 }
 .unwrap__tap-gift {
-  position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:18%;width:84%;height:53%;
+  position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:25%;width:72%;height:45%;
   border:0;border-radius:18%;padding:0;background:transparent;appearance:none;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 @supports(width:1cqw) {
   .unwrap__tap-gift {
-    top:calc(var(--art-top) + var(--art-height) * .185);
-    width:min(96cqw,calc(var(--art-width) * .74));
-    height:calc(var(--art-height) * .51);
+    top:calc(var(--art-top) + var(--art-height) * .25);
+    width:min(96cqw,calc(var(--art-width) * .72));
+    height:calc(var(--art-height) * .45);
   }
 }
 .unwrap__tap-gift::before,.unwrap__tap-gift::after {

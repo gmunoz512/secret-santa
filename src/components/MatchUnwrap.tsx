@@ -53,7 +53,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
       <a className="unwrap__action" href="#recipient-wishlist"><Icon name="gift" size={26}/><span>View {first}'s Wishlist</span><Icon name="chevronRight" size={21}/></a>
       <Link className="unwrap__action" href={"/p/"+token+"/chat"}><Icon name="message" size={26}/><span>Message {first}</span><Icon name="chevronRight" size={21}/></Link>
     </div> : <div className={"unwrap__scene"+(pressed||opening?" is-opening":"")}>
-      <img className="unwrap__scene-art" src="/img/unwrap-golden-scene.webp" width={941} height={1535} alt="" draggable={false} fetchPriority="high"/>
+      <img className="unwrap__scene-art" src="/img/unwrap-aura-approved.webp" width={709} height={1243} alt="" draggable={false} fetchPriority="high"/>
       <button className="unwrap__tap-gift" data-testid="match-gift" type="button" aria-label="Unwrap My Match" disabled={pressed||opening} onClick={finish}/>
       {(pressed||opening) && <span className="unwrap__opening-status" role="status">Opening your gift…</span>}
     </div>}

@@ -622,10 +622,10 @@ def run(browser, label, size):
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before tapping gift"
     art = page.locator("img.unwrap__scene-art")
-    expect(art).to_have_attribute("src", "/img/unwrap-golden-scene.webp")
+    expect(art).to_have_attribute("src", "/img/unwrap-aura-approved.webp")
     expect(art).to_have_js_property("complete",True)
-    assert art.evaluate("(e)=>e.naturalWidth===941 && e.naturalHeight===1535")
-    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-941/1535)<.02")
+    assert art.evaluate("(e)=>e.naturalWidth===709 && e.naturalHeight===1243")
+    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-709/1243)<.02")
     assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
     assert page.locator(".unwrap--peeling").evaluate("(e)=>Math.abs(e.getBoundingClientRect().height-innerHeight)<3")
     expect(page.locator(".unwrap__instruction,.unwrap__skip,.unwrap__gesture")).to_have_count(0)

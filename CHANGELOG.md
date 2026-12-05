@@ -54,3 +54,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Mobile match route: paint the root canvas and safe areas pine green from initial load, synchronize theme color on client navigation, eliminate duplicate safe-area padding on the unopened gift screen, and blend the header toward the artwork. Preserve existing gift image proportions and reveal functionality. Native iOS browser controls and their actual tint remain browser-controlled; simulator tests verify page-level color only.
 
 - Make the golden aura visibly emanate outward in a repeating soft expansion and fade, with a synchronized breathing glow. Keep the gift artwork and tap target stationary and disable animation for reduced-motion preferences.
+
+- Replace the sealed gift scene with the newly approved aura artwork, cropped only to exclude the simulated phone/browser chrome and duplicate navigation. Preserve the original aspect ratio and align the real accessible tap target to the new gift bounds. Existing outward glow animation and final recipient card retained.
