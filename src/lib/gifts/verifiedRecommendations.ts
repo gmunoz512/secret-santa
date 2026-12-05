@@ -1674,7 +1674,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home",
       "treats"
     ],
-    "keywords": "coffee brewer pour over espresso"
+    "keywords": "coffee brewer pour over espresso",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0601/8783/6659/files/AP_OG_PDP_ATF_1.png?v=1757095176"
   },
   {
     "asin": "B01L6OCXAS",
@@ -1708,7 +1709,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home",
       "treats"
     ],
-    "keywords": "cocktail shaker home bar bartender"
+    "keywords": "cocktail shaker home bar bartender",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0562/0950/6394/files/hf_20260729_133859_c949cb77-43fe-4f22-94e4-4a4951e0a837.png?v=1785433607"
   },
   {
     "asin": "B0716Q348W",
@@ -1718,7 +1720,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "categories": [
       "treats"
     ],
-    "keywords": "foam roller recovery fitness massage"
+    "keywords": "foam roller recovery fitness massage",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0281/3339/2468/products/Blue_Midsize_RR_Web_800x800_954ba345-2fd4-49ce-936e-b2575e621943.jpg?v=1574112214"
   },
   {
     "asin": "B01M5J3NB1",
@@ -1729,7 +1732,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "him",
       "trending"
     ],
-    "keywords": "wallet minimalist RFID front pocket"
+    "keywords": "wallet minimalist RFID front pocket",
+    "brandImage": "https://ridge.com/cdn/shop/files/Gunmetal-DSK-Render2_600x.jpg?v=1756328934"
   },
   {
     "asin": "B0BZQTSBWZ",
@@ -1750,7 +1754,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "him",
       "trending"
     ],
-    "keywords": "multi-tool EDC pocket knife"
+    "keywords": "multi-tool EDC pocket knife",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0627/4986/8125/files/wave_20260402201902_5dib.jpg?v=1777562829"
   },
   {
     "asin": "B077MZ2MPW",
