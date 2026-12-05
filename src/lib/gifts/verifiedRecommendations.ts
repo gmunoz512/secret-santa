@@ -1832,7 +1832,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "headlamp rechargeable hiking outdoors",
-    "brandImage": "https://niteize.com/media/.renditions/wysiwyg/RH2-xx-R8_A_0001.jpg"
+    "brandImage": "https://niteize.com/media/catalog/product/r/h/rh2-0129-r8__b_0001_sqrgb_1.jpg?width=500&height=500&canvas=500,500&optimize=high&bg-color=255,255,255&fit=bounds"
   },
   {
     "asin": "B09578H58R",
@@ -1933,7 +1933,8 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her",
       "treats"
     ],
-    "keywords": "body balm geranium skincare luxury"
+    "keywords": "body balm geranium skincare luxury",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0613/3107/9307/files/DEQ25AEP53103-375238_6f73bcd8ce6b61413bb48dff402a24bc_dtl_1.jpg?v=1753280059&width=660&height=880&crop=center"
   },
   {
     "asin": "B0BFQJ1T75",
