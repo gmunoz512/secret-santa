@@ -31,10 +31,10 @@ function activeNav(path: string): NavKey {
   return "home";
 }
 
-function Wordmark() {
+export function Wordmark({floral=true}:{floral?:boolean}) {
   return (
     <span className="wordmark">
-      <Flor className="wordmark__flor" />
+      {floral && <Flor className="wordmark__flor" />}
       <span className="wordmark__text">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
     </span>
   );

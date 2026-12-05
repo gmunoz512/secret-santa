@@ -34,14 +34,15 @@ with sync_playwright() as p:
     page.goto(BASE)
     PORTRAIT=page.evaluate("""() => {const c=document.createElement("canvas");c.width=c.height=120;const ctx=c.getContext("2d");ctx.fillStyle="#a5262d";ctx.fillRect(0,0,120,120);return c.toDataURL("image/jpeg");}""")
     page.goto(BASE+"/p/"+TOKEN+"/match")
-    expect(page.get_by_role("button",name="Unwrap My Match")).to_be_visible()
+    expect(page.get_by_test_id("match-scratch")).to_be_visible()
+    expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(0)
     gift=page.locator("img.unwrap__art")
     expect(gift).to_have_js_property("complete",True)
     assert gift.evaluate("(e)=>e.naturalWidth>300")
     page.screenshot(path=str(OUT/"webkit-01-sealed.png"))
-    page.get_by_role("button",name="Unwrap My Match").tap()
     parcel=page.get_by_test_id("match-scratch")
     expect(parcel).to_have_attribute("data-progress","0.000")
+    assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
     expect(parcel.locator(".unwrap__paper")).to_have_css("clip-path","none")
     assert not reads
     page.screenshot(path=str(OUT/"webkit-02-started.png"))
@@ -52,7 +53,7 @@ with sync_playwright() as p:
     page.mouse.down()
     page.mouse.move(b["x"]+b["width"]*.55,b["y"]+b["height"]*.5,steps=18)
     page.mouse.up()
-    expect(parcel.locator(".unwrap__tear")).to_be_visible()
+    expect(parcel.locator(".unwrap__tear")).to_have_count(2)
     expect(parcel.locator(".unwrap__peek-name")).to_have_text("Jordan")
     expect(parcel.locator(".unwrap__peek-portrait img")).to_have_attribute("src",PORTRAIT)
     assert len(reads)==1
