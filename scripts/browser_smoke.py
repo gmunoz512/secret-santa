@@ -612,50 +612,31 @@ def run(browser, label, size):
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
     page.goto(BASE + "/p/" + TOKEN + "/match")
-    expect(page.get_by_test_id("match-scratch")).to_be_visible()
-    expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(0)
+    gift = page.get_by_test_id("match-gift")
+    expect(gift).to_be_visible()
+    expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
+    expect(page.get_by_role("button",name="Reveal without dragging")).to_have_count(0)
     expect(page.locator(".tag__portrait")).to_have_count(0)
-    assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
-    expect(page.locator("img.unwrap__art")).to_have_attribute("src", "/img/unwrap-gift.webp")
+    assert state["reveal_reads"] == 0, "Secret picture fetched before tapping gift"
+    art = page.locator("img.unwrap__scene-art")
+    expect(art).to_have_attribute("src", "/img/unwrap-golden-scene.webp")
+    expect(art).to_have_js_property("complete",True)
+    assert art.evaluate("(e)=>e.naturalWidth===941 && e.naturalHeight===1535")
+    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-941/1535)<.02")
     assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
-    assert page.evaluate("async () => { const image = new Image(); image.src = '/img/unwrap-gift.webp'; await image.decode(); return image.naturalWidth >= 300; }")
+    assert page.locator(".unwrap--peeling").evaluate("(e)=>Math.abs(e.getBoundingClientRect().height-innerHeight)<3")
+    expect(page.locator(".unwrap__instruction,.unwrap__skip,.unwrap__gesture")).to_have_count(0)
     shot("wrapped-match")
     if label == "phone": print("REVEAL_REVIEW_SEALED:" + base64.b64encode(page.screenshot(type="jpeg", quality=62, scale="css")).decode())
-    foil = page.get_by_test_id("match-scratch")
-    expect(foil).to_be_visible()
-    expect(page.get_by_role("button", name="Reveal without dragging")).to_be_visible()
-    expect(page.locator(".tag__name")).to_have_count(0)
-    foil.scroll_into_view_if_needed()
-    bounds = foil.bounding_box()
-    assert bounds
-    # A tiny scratch must not reveal the name or fetch the secret portrait.
-    page.mouse.move(bounds["x"]+bounds["width"]*.10,bounds["y"]+bounds["height"]*.12)
-    page.mouse.down(); page.mouse.up()
+    # Navigation and scenery are not the gift activation target.
+    page.locator(".unwrap__scene").click(position={"x":5,"y":5})
     expect(page.locator(".tag__name")).to_have_count(0)
     assert state["reveal_reads"] == 0
-    # Direct entry opens the interactive gift without exposing the card.
-    expect(foil).to_have_attribute("data-progress","0.000")
-    expect(foil.locator(".unwrap__paper")).to_have_css("clip-path","none")
-    expect(foil.locator("img.unwrap__art")).to_have_js_property("complete",True)
-    shot("unwrap-started-intact")
-    # Stop mid-gesture: both the paper and the golden tear must be present.
-    page.mouse.move(bounds["x"]+bounds["width"]*.15,bounds["y"]+bounds["height"]*.45)
-    page.mouse.down()
-    page.mouse.move(bounds["x"]+bounds["width"]*.57,bounds["y"]+bounds["height"]*.45,steps=16)
-    page.mouse.up()
-    expect(foil.locator(".unwrap__tear")).to_have_count(2)
-    assert foil.locator(".unwrap__under-layer").evaluate("(e)=>getComputedStyle(e).clipPath.startsWith('polygon(')")
-    assert 0.3 < float(foil.get_attribute("data-progress")) < 0.8
-    expect(foil.locator(".unwrap__peek-portrait img")).to_have_attribute("src",state["secret"])
-    shot("unwrap-mid-tear")
-    if label == "phone": print("REVEAL_REVIEW_TEAR:" + base64.b64encode(page.screenshot(type="jpeg",quality=62,scale="css")).decode())
-    # Simulate a rub across the foil (mouse input works on both test viewports).
-    for row in [.16,.40,.65,.85]:
-        if page.locator(".tag__name").count() or not foil.count(): break
-        page.mouse.move(bounds["x"]+bounds["width"]*.06,bounds["y"]+bounds["height"]*row)
-        page.mouse.down()
-        page.mouse.move(bounds["x"]+bounds["width"]*.94,bounds["y"]+bounds["height"]*row,steps=24)
-        page.mouse.up()
+    if label == "phone":
+        gift.click()
+    else:
+        gift.focus()
+        gift.press("Enter")
     expect(page.locator(".unwrap__frame")).to_be_visible()
     expect(page.locator(".tag__name")).to_have_text("Secret Recipient")
     expect(page.locator(".tag__portrait img")).to_be_visible()
@@ -731,8 +712,8 @@ def run(browser, label, size):
     DRAW_AT = TODAY + "T13:00:00Z"
     spa("/p/" + TOKEN + "/match")
     page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
-    expect(page.get_by_test_id("match-scratch")).to_be_visible()
-    expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(0)
+    expect(page.get_by_test_id("match-gift")).to_be_visible()
+    expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
     expect(page.locator(".tag__name")).to_have_count(0)
     assert state["reveal_reads"] == reads_before_redraw, "New draw inherited old reveal"
     state["drawn"] = False
