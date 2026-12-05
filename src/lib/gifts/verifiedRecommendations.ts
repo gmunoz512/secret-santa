@@ -1662,15 +1662,5 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "him"
     ],
     "keywords": "speaker travel music outdoor"
-  },
-  {
-    "asin": "B07FVQLBL3",
-    "brand": "Kitchen Mama",
-    "name": "Auto electric can opener, red",
-    "price": 29.99,
-    "categories": [
-      "home"
-    ],
-    "keywords": "kitchen battery operated electric can opener hands free"
   }
 ];

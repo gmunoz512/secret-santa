@@ -84,7 +84,6 @@ def run(browser, label, viewport):
         expect(page.locator(".gg-results .gg-card").first).to_be_visible()
         for asin in corrected:
             expect(page.locator(f'.gg-card a[href*="/dp/{asin}"]')).to_have_count(0)
-        expect(page.locator('.gg-results .gg-card__buy[href*="/dp/B07FVQLBL3"]')).to_have_count(1)
         page.goto(BASE + "/gifts?budget=50to100")
         for asin, price in corrected.items():
             card=page.locator(".gg-results .gg-card").filter(has=page.locator(f'a.gg-card__buy[href*="/dp/{asin}"]'))

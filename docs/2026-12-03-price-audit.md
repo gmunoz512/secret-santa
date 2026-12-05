@@ -70,3 +70,6 @@ Direct Amazon access yielded inaccessible or older cached pages, not reliable cu
 - B07BKLQR7R: $35 Dec 1 deal, current offer unverified.
 
 Do not consider the unresolved estimates verified or substitute reference MSRP for the current selling price. This patch only rebuckets the evidenced Sunbeam price and retains the 50-per-tier guard with a dated replacement. Known Lancôme external image failure remains outside this change.
+
+### Release gate correction
+CI 47481762388 rejected Kitchen Mama B07FVQLBL3: 1×1 Amazon image and failed widget endpoint. Removed it before release; no new broken card is published. The Sunbeam correction remains. The $25–50 tier temporarily contains 49 products; the 50-product goal remains, and its missing slot needs a separately price- and image-verified product. Counts: 50/49/56/50 plus one variable-price gift card. The narrowly scoped temporary test floor documents this known shortfall; other tier floors remain 50.
