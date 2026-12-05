@@ -118,6 +118,38 @@ with sync_playwright() as p:
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
     print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
+    # Long exchange titles and the rounded header must not clip organizer
+    # actions. Check real pointer hit testing, not merely DOM visibility.
+    page.goto(BASE+"/p/"+TOKEN)
+    more=page.get_by_role("button",name="More options")
+    expect(more).to_be_visible()
+    for width,height in [(320,568),(375,667),(390,700),(430,932)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("""() => {
+          document.querySelector('.xcard__title').textContent='Santaclo Email Delivery Test 2026';
+          window.scrollTo(0,0);
+        }""")
+        more.tap()
+        panel=page.locator(".xcard__more .popover__panel")
+        expect(panel).to_be_visible()
+        expect(panel.locator(".menu__item")).to_have_count(4)
+        assert page.locator(".xcard__banner").evaluate("(e)=>getComputedStyle(e).overflow==='hidden'")
+        for item in panel.locator(".menu__item").all():
+            item.scroll_into_view_if_needed()
+            assert item.evaluate("""e=>{
+              const r=e.getBoundingClientRect();
+              const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return r.height>=44 && (hit===e||e.contains(hit));
+            }"""), "Menu action must be physically tappable, not clipped by its parent"
+        page.screenshot(path=str(OUT/f"webkit-exchange-menu-{width}x{height}.png"))
+        if width==390:
+            print("WEBKIT_EXCHANGE_MENU_REVIEW:"+base64.b64encode(page.screenshot(type="jpeg",quality=70,scale="css")).decode())
+        page.keyboard.press("Escape")
+        expect(panel).to_have_count(0)
+    page.set_viewport_size({"width":390,"height":844})
+    page.goto(BASE+"/p/"+TOKEN+"/match")
+    page.get_by_test_id("match-gift").tap()
+    expect(page.locator(".unwrap__result")).to_be_visible()
     page.locator(".unwrap__nav .unwrap__brand").click()
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#F5EFE4")
     assert not page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
