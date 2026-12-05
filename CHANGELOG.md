@@ -52,3 +52,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - First recipient reveal only: use approved glowing gift scene as full-viewport artwork with natural proportions, no drag affordance or secondary reveal text. Native gift tap/keyboard activation, soft opening bloom, reduced-motion support. Secret portrait remains fetched only after activation; final card and links unchanged. Update Chromium and WebKit regression checks.
 
 - Mobile match route: paint the root canvas and safe areas pine green from initial load, synchronize theme color on client navigation, eliminate duplicate safe-area padding on the unopened gift screen, and blend the header toward the artwork. Preserve existing gift image proportions and reveal functionality. Native iOS browser controls and their actual tint remain browser-controlled; simulator tests verify page-level color only.
+
+- Make the golden aura visibly emanate outward in a repeating soft expansion and fade, with a synchronized breathing glow. Keep the gift artwork and tap target stationary and disable animation for reduced-motion preferences.

@@ -1760,20 +1760,38 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
     height:calc(var(--art-height) * .51);
   }
 }
+.unwrap__tap-gift::before,.unwrap__tap-gift::after {
+  content:"";position:absolute;pointer-events:none;mix-blend-mode:screen;
+  transform-origin:center;will-change:transform,opacity;
+}
+/* Only the aura expands: the gift artwork and hit target stay stationary. */
+.unwrap__tap-gift::before {
+  inset:-9%;
+  background:radial-gradient(ellipse at center,transparent 32%,#ffd47a10 43%,#ffcf6560 57%,#ffe6a53d 65%,transparent 78%);
+  animation:gift-radiate 2.8s ease-out infinite;
+}
 .unwrap__tap-gift::after {
-  content:"";position:absolute;inset:-7%;pointer-events:none;
-  background:radial-gradient(ellipse at center,#ffd99135 0%,#ffe4ac0c 52%,transparent 73%);
-  mix-blend-mode:screen;animation:gift-breathe 2.8s ease-in-out infinite;
+  inset:-7%;
+  background:radial-gradient(ellipse at center,#ffd99138 0%,#ffe4ac1a 48%,transparent 75%);
+  animation:gift-breathe 2.8s ease-in-out infinite;
 }
 .unwrap__tap-gift:focus-visible {outline:2px solid #ffe1a0;outline-offset:4px;}
 .unwrap__tap-gift:disabled {cursor:wait;}
 .unwrap__scene.is-opening .unwrap__scene-art {animation:gift-open-bloom .42s ease-in-out forwards;}
-.unwrap__scene.is-opening .unwrap__tap-gift::after {animation:none;opacity:0;}
+.unwrap__scene.is-opening .unwrap__tap-gift::before,.unwrap__scene.is-opening .unwrap__tap-gift::after {animation:none;opacity:0;}
 .unwrap__opening-status {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-@keyframes gift-breathe {0%,100%{opacity:.24}50%{opacity:.85}}
+@keyframes gift-radiate {
+  0%{transform:scale(.78);opacity:0}
+  24%{opacity:.95}
+  62%{opacity:.65}
+  100%{transform:scale(1.35);opacity:0}
+}
+@keyframes gift-breathe {0%,100%{transform:scale(.95);opacity:.28}48%{transform:scale(1.10);opacity:.9}}
 @keyframes gift-open-bloom {0%{filter:brightness(1)}55%{filter:brightness(1.32)}100%{filter:brightness(1.08)}}
 @media(prefers-reduced-motion:reduce){
-  .unwrap__tap-gift::after,.unwrap__scene.is-opening .unwrap__scene-art {animation:none;}
+  .unwrap__tap-gift::before,.unwrap__tap-gift::after,.unwrap__scene.is-opening .unwrap__scene-art {animation:none;will-change:auto;}
+  .unwrap__tap-gift::before {opacity:.45;}
+  .unwrap__tap-gift::after {opacity:.5;}
 }
 
 /* The browser samples the root canvas, not just the reveal panel. Paint the

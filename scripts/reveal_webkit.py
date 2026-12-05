@@ -51,6 +51,16 @@ with sync_playwright() as p:
     assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-941/1535)<.02")
     assert page.locator(".unwrap--peeling").evaluate("(e)=>Math.abs(e.getBoundingClientRect().height-innerHeight)<3")
     assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationName==='none'"), "Reduced motion must disable the expanding aura"
+    page.emulate_media(reduced_motion="no-preference")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationName==='gift-radiate'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationIterationCount==='infinite'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::after').animationName==='gift-breathe'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').pointerEvents==='none'")
+    bounds_before=art.bounding_box()
+    page.wait_for_timeout(350)
+    assert art.bounding_box()==bounds_before, "The artwork must not grow or shift with the aura"
+    page.emulate_media(reduced_motion="reduce")
     assert not reads
     page.screenshot(path=str(OUT/"webkit-01-sealed.png"))
     import base64
