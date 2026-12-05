@@ -9,6 +9,7 @@ from browser_smoke import VIEW, BASE, TOKEN, TODAY
 OUT=Path("browser-smoke-screens")
 OUT.mkdir(exist_ok=True)
 PORTRAIT=None
+PROFILE=None
 REVISION=hashlib.sha256(b"webkit-reveal").hexdigest()
 view={**VIEW,"exchange":{**VIEW["exchange"],"status":"drawn","drawn_at":TODAY+"T12:00:00Z","name":"Christmas 2026"},"giftee":{"name":"Jordan","photo":None,"wishlist":[],"thread":[]},"santa":{"thread":[]}}
 reads=[]
@@ -33,6 +34,9 @@ with sync_playwright() as p:
     page=context.new_page()
     page.goto(BASE)
     PORTRAIT=page.evaluate("""() => {const c=document.createElement("canvas");c.width=c.height=120;const ctx=c.getContext("2d");ctx.fillStyle="#a5262d";ctx.fillRect(0,0,120,120);return c.toDataURL("image/jpeg");}""")
+    PROFILE=page.evaluate("""() => {const c=document.createElement("canvas");c.width=c.height=120;const ctx=c.getContext("2d");ctx.fillStyle="#284e81";ctx.fillRect(0,0,120,120);return c.toDataURL("image/jpeg");}""")
+    view["giftee"]["photo"]=PROFILE
+    assert PORTRAIT != PROFILE
     page.goto(BASE+"/p/"+TOKEN+"/match")
     expect(page.get_by_test_id("match-scratch")).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(0)
@@ -70,6 +74,13 @@ with sync_playwright() as p:
     expect(page.locator(".unwrap__result .tag__name")).to_have_text("Jordan")
     expect(page.locator(".unwrap__frame")).to_be_visible()
     expect(page.locator(".unwrap__portrait img")).to_have_attribute("src",PORTRAIT)
+    assert page.locator(".unwrap__portrait img").get_attribute("src") != PROFILE, "Chosen secret picture must override profile picture"
+    expect(page.locator(".unwrap__result-holly")).to_have_js_property("complete",True)
+    expect(page.locator(".unwrap__result-sprig")).to_have_js_property("complete",True)
+    assert page.locator(".unwrap__result-holly").evaluate("(e)=>e.naturalWidth>100")
+    assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
+    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.873)<.02")
+    expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
     expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()
     assert len(reads)==1
     page.evaluate("window.scrollTo(0,0)")
