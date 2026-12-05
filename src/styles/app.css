@@ -1540,3 +1540,48 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .delivery-overview .seg__tab {min-height:44px;}
 @media(max-width:360px){.contact-field__phone {flex-wrap:wrap;}.contact-field__country {width:100%;}.contact-field__phone input {flex:1 1 100%;}.delivery-overview__counts>div{padding:9px;}}
 @media(forced-colors:active){:focus-visible {outline:2px solid Highlight!important;}.contact-field__seg [aria-checked="true"],.delivery-overview [aria-pressed="true"] {border:2px solid Highlight;}}
+
+/* Faithful reveal: larger gift, diagonal tear and shaped stationery.
+   Paper and peek layers use HTML/CSS polygons instead of SVG image masks. */
+.unwrap {background:linear-gradient(180deg,#102a22 0%,#153327 75%,#cdbb9c 100%);}
+.unwrap__nav {padding:12px 18px 8px;min-height:56px;}
+.unwrap__landscape {top:56px;height:clamp(104px,26vw,132px);background-size:100% auto;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent);}
+.unwrap__heading {margin:clamp(88px,13svh,112px) auto 10px;padding:0 12px;}
+.unwrap__heading h3 {font-size:clamp(1.3rem,5.8vw,1.85rem);margin-bottom:7px;}
+.unwrap__heading p {font-size:clamp(.85rem,3.9vw,1rem);line-height:1.3;}
+.unwrap__parcel {width:min(98%,390px);aspect-ratio:338/414;flex:none;position:relative;overflow:hidden;}
+.unwrap__paper,.unwrap__under-layer {position:absolute;inset:0;pointer-events:none;}
+.unwrap__paper {z-index:2;}
+.unwrap__paper .unwrap__art {display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none;
+  -webkit-mask-image:radial-gradient(ellipse 77% 75% at 50% 51%,#000 65%,transparent 100%);mask-image:radial-gradient(ellipse 77% 75% at 50% 51%,#000 65%,transparent 100%);}
+.unwrap__under-layer {z-index:1;}
+.unwrap__under {inset:14% 8% 8%;border-radius:14px;background:linear-gradient(135deg,#fff2d8,#efdaae);border:1px solid #b08a54;opacity:1;gap:9px;overflow:hidden;box-shadow:inset 0 0 18px #a47b3922;}
+.unwrap__under .unwrap__holly {width:66%;max-width:190px;}
+.unwrap__peek-portrait .initial {width:clamp(84px,25vw,112px);height:clamp(84px,25vw,112px);border:1px solid #bca174;}
+.unwrap__peek-name {font-size:clamp(1.65rem,7vw,2.4rem);}
+.unwrap__tear {position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 0 4px #ffb629);}
+.unwrap__tear-halo {filter:blur(5px);}
+.unwrap__gesture {position:absolute;z-index:4;width:68px;height:78px;bottom:15%;right:10%;pointer-events:none;filter:drop-shadow(0 0 7px #ffca69);animation:unwrap-gesture 1.8s ease-in-out infinite;}
+@keyframes unwrap-gesture {0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-10px)}}
+.unwrap--peeling .unwrap__parcel {margin-top:clamp(84px,13svh,112px);}
+.unwrap__start {width:90%;max-width:365px;margin:6px auto 0;min-height:47px;}
+.unwrap__skip {font-size:.73rem;min-height:44px;}
+.unwrap--peeling .unwrap__instruction {margin:12px 0 0;font-size:.95rem;}
+.unwrap__result {isolation:isolate;background:none;border:0;outline:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 12px 10px #0005);margin:clamp(80px,13svh,112px) auto 18px;width:min(91%,360px);padding:clamp(22px,6vw,30px) 22px 35px;gap:8px;animation:unwrap-appear .45s ease-out both;}
+.unwrap__frame {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible;}
+.unwrap__result .unwrap__holly,.unwrap__under .unwrap__holly {height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 58% 57% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 57% at center,#000 62%,transparent 100%);}
+.unwrap__result .unwrap__holly {width:65%;max-width:200px;}
+.unwrap__portrait .initial {width:clamp(100px,28vw,132px);height:clamp(100px,28vw,132px);}
+.unwrap__result .unwrap__name {font-size:clamp(2.1rem,8.5vw,3rem);}
+.unwrap__divider {width:94%;color:#8e2025;}
+.unwrap__divider svg {width:38px;height:25px;}
+.unwrap__line {font-size:clamp(1rem,4.5vw,1.25rem);margin:0 0 3px;}
+.unwrap__action {background:#fbecd4;min-height:46px;border-radius:999px;font-size:.88rem;border-color:#c6a66f;padding:9px 13px;box-shadow:0 3px 6px #9d713126;}
+.unwrap__action svg:first-child {color:#8f2927;}
+.unwrap--revealed {background:linear-gradient(180deg,#102a22 0%,#153327 77%,#cdbb9c 100%);}
+@media(max-width:767px) and (max-height:740px){.unwrap__heading{margin-top:80px}.unwrap__parcel{width:min(96%,calc(53svh * 338 / 414))}.unwrap--peeling .unwrap__parcel{margin-top:82px}.unwrap__result{margin-top:80px}}
+@media(prefers-reduced-motion:reduce){.unwrap__gesture,.unwrap__result{animation:none}}
+
+/* Keep the gesture cue on the torn gift while the recipient becomes visible. */
+.unwrap__gesture {right:13%;bottom:17%;width:58px;height:68px;}
+.unwrap__paper .unwrap__art {-webkit-mask-image:radial-gradient(ellipse 70% 68% at 50% 47%,#000 65%,transparent 100%);mask-image:radial-gradient(ellipse 70% 68% at 50% 47%,#000 65%,transparent 100%);}
