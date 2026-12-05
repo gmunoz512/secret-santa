@@ -207,7 +207,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0D2DQTHLD",
     "name": "Restful Quilted heated mattress pad, queen",
     "brand": "Sunbeam",
-    "price": 47.9,
+    "price": 59.87,
     "categories": [
       "home"
     ],

@@ -79,7 +79,7 @@ def run(browser, label, viewport):
         # actual rendered guide, not just a draft branch or preview.
         corrected = {"B09B8V1LZ3": "~$80", "B0FXN2JWST": "~$100",
                      "B0BP9SNVH9": "~$85", "B00HFQQ0VU": "~$100",
-                     "B0FJ3VXF3Q": "~$70"}
+                     "B0FJ3VXF3Q": "~$70", "B0D2DQTHLD": "~$60"}
         page.goto(BASE + "/gifts?budget=25to50")
         expect(page.locator(".gg-results .gg-card").first).to_be_visible()
         for asin in corrected:
