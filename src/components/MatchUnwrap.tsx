@@ -6,22 +6,44 @@ import { Link } from "../lib/router";
 
 type Props = { name: string; token: string; portrait: ReactNode; ready: boolean; opening: boolean; previewReady: boolean; onPeek: () => void; onOpen: () => void };
 
-// Ordinary HTML image with complementary CSS polygons instead of SVG image masking.
+// Tear only the front face, not the bow, snow or background.
+const TOP=90, BOTTOM=382, LEFT=24, RIGHT=326;
 function tearPoints(progress:number,side:"left"|"right") {
-  const offset=(side==="left"?-1:1)*progress*410;
-  return Array.from({length:25},(_,i)=>[320-i*12.6+offset+(i===0||i===24?0:i%2?5:-5),i*414/24]);
+  const sign=side==="left"?-1:1;
+  const rough=[0,3,-2,5,-4,1,-6,3,0,-3,5,-2,2,-5,4,0,-3,3,-1,0,4,-3,1,-2,0];
+  const spread=Math.min(1,progress*1.55)*136;
+  return rough.map((j,i)=>{
+    const t=i/(rough.length-1);
+    const center=310-274*t+22*Math.sin(Math.PI*t);
+    return [Math.max(LEFT,Math.min(RIGHT,center+sign*spread*(.42+.58*Math.sin(Math.PI*t))+j)),TOP+(BOTTOM-TOP)*t];
+  });
 }
-function polygon(points:number[][],side:"left"|"right") {
-  const coords=points.map(([x,y])=>`${(x/338*100).toFixed(3)}% ${(y/414*100).toFixed(3)}%`);
-  return "polygon("+[side==="left"?"0% 0%":"100% 0%",...coords,side==="left"?"0% 100%":"100% 100%"].join(",")+")";
+function openingPolygon(left:number[][],right:number[][]) {
+  return "polygon("+[...left,...right.slice().reverse()].map(([x,y])=>`${(x/338*100).toFixed(3)}% ${(y/414*100).toFixed(3)}%`).join(",")+")";
 }
-function TearGlow({points}:{points:number[][]}) {
-  const line=points.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
+function TearGlow({points,side}:{points:number[][];side:"left"|"right"}) {
+  const id=useId();
+  const sign=side==="left"?-1:1;
+  const edge=points.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
+  // Back of the curled kraft paper, with a darker shadow underneath the fold.
+  const folded=points.map(([x,y],i)=>[Math.max(LEFT,Math.min(RIGHT,x+sign*(7+11*Math.sin(i*.62)**2))),y]);
+  const fold=edge+" "+folded.slice().reverse().map(([x,y])=>"L"+x+" "+y).join(" ")+" Z";
+  const particles=Array.from({length:46},(_,i)=>{
+    const j=(i*7)%points.length;
+    const [x,y]=points[j];
+    const d=5+(i*13)%20;
+    return {x:x+sign*d,y:y+((i*17)%15)-7,r:i%9===0?2.2:i%3===0?1.25:.65};
+  });
   return <svg className="unwrap__tear" viewBox="0 0 338 414" aria-hidden="true" focusable="false">
-    <path d={line} fill="none" stroke="#ffac2d" strokeWidth="12" opacity=".65" className="unwrap__tear-halo"/>
-    <path d={line} fill="none" stroke="#ffd176" strokeWidth="5" strokeLinejoin="round"/>
-    <path d={line} fill="none" stroke="#fff8ce" strokeWidth="2" strokeLinejoin="round"/>
-    {points.filter((_,i)=>i%2===0).map(([x,y],i)=><g key={i} fill="#ffe9a7"><circle cx={x+(i%3-1)*12} cy={y-5} r={i%3===0?2.7:1.4}/><path d={`M${x+11} ${y-14} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z`} opacity={i%2?.55:.9}/></g>)}
+    <defs>
+      <linearGradient id={id+"fold"} x1={side==="left"?"0%":"100%"} y1="0" x2={side==="left"?"100%":"0%"} y2="35%"><stop stopColor="#8d5428"/><stop offset=".48" stopColor="#d5a46a"/><stop offset=".86" stopColor="#ffedc8"/><stop offset="1" stopColor="#fff9e8"/></linearGradient>
+      <filter id={id+"soft"} x="-35%" y="-20%" width="170%" height="140%"><feGaussianBlur stdDeviation="2.8"/></filter>
+    </defs>
+    <path d={edge} fill="none" stroke="#512b0c" strokeWidth="13" opacity=".62" filter={"url(#"+id+"soft)"} transform={"translate("+(-sign*3)+" 4)"}/>
+    <path d={fold} fill={"url(#"+id+"fold)"} stroke="#bd8a57" strokeWidth=".7"/>
+    <path d={edge} fill="none" stroke="#ffb237" strokeWidth="6" opacity=".72" filter={"url(#"+id+"soft)"}/>
+    <path d={edge} fill="none" stroke="#fff1c4" strokeWidth="1.65" strokeLinejoin="round"/>
+    {particles.map(({x,y,r},i)=><circle key={i} cx={x} cy={y} r={r} fill={i%4===0?"#fffce0":"#ffc35b"} opacity={.35+(i%5)*.13}/>)}
   </svg>;
 }
 function CardFrame(){
@@ -58,9 +80,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,previewReady,onPe
   const first=name.split(" ")[0];
   const left=tearPoints(progress,"left"),right=tearPoints(progress,"right");
   const tearing=progress>0&&progress<1;
-  const hidden="polygon(0 0,0 0,0 100%,0 100%)";
-  const paperClip=progress===0?"none":progress===1?hidden:polygon(left,"left");
-  const rightClip=tearing?polygon(right,"right"):hidden;
+  const gap=openingPolygon(left,right);
   return <section className={"unwrap"+(ready?" unwrap--revealed":" unwrap--peeling")} aria-label="Secret Santa reveal">
     <div className="unwrap__landscape" aria-hidden="true"/>
     <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
@@ -78,12 +98,11 @@ export function MatchUnwrap({name,token,portrait,ready,opening,previewReady,onPe
         onPointerDown={e=>{if(!e.isPrimary||e.button!==0||done.current||opening)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);last.current=null;drag(e);}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e);}}
         onPointerUp={()=>{last.current=null;}} onPointerCancel={()=>{last.current=null;}} onLostPointerCapture={()=>{last.current=null;}}>
-        <div className="unwrap__under-layer" aria-hidden="true" style={{visibility:progress===0?"hidden":"visible"}}>
+        <div className="unwrap__paper"><img className="unwrap__art" src="/img/unwrap-gift.webp" alt="" draggable={false}/></div>
+        <div className="unwrap__under-layer" aria-hidden="true" style={{visibility:progress===0?"hidden":"visible",clipPath:gap}}>
           <div className="unwrap__under"><img className="unwrap__holly" src="/img/unwrap-holly.webp" alt=""/>{previewReady ? <><div className="unwrap__peek-portrait">{portrait}</div><span className="unwrap__peek-name">{name}</span></> : <Icon name="sparkle" size={36}/>}</div>
         </div>
-        <div className="unwrap__paper" style={{clipPath:paperClip}}><img className="unwrap__art" src="/img/unwrap-gift.webp" alt="" draggable={false}/></div>
-        {tearing && <div className="unwrap__paper unwrap__paper--right" style={{clipPath:rightClip}}><img className="unwrap__art" src="/img/unwrap-gift.webp" alt="" draggable={false}/></div>}
-        {tearing && <><TearGlow points={left}/><TearGlow points={right}/></>}
+        {tearing && <><TearGlow points={left} side="left"/><TearGlow points={right} side="right"/></>}
         {progress<.72 && !opening && <svg className="unwrap__gesture" viewBox="0 0 80 92" fill="none" aria-hidden="true"><circle cx="29" cy="21" r="17" stroke="#fff3ca" strokeWidth="2"/><circle cx="29" cy="21" r="10" stroke="#fff3ca" strokeWidth="2"/><path d="M23 52 V24 Q23 16 29 16 Q35 16 35 24 V42 L38 34 Q41 31 46 35 L49 40 Q56 34 61 43 Q69 41 71 51 L72 63 Q71 77 61 84 L44 88 Q37 86 31 79 L15 60 Q11 53 17 49 Q21 48 23 52Z" fill="#f7d8a9" stroke="#fff3d9" strokeWidth="2.6" strokeLinejoin="round"/></svg>}
       </div>
       <p className="unwrap__instruction" role="status">{opening?"Opening your gift…":"‹  Drag to unwrap  ›"}</p>

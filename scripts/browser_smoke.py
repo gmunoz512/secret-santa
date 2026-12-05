@@ -644,7 +644,7 @@ def run(browser, label, size):
     page.mouse.move(bounds["x"]+bounds["width"]*.57,bounds["y"]+bounds["height"]*.45,steps=16)
     page.mouse.up()
     expect(foil.locator(".unwrap__tear")).to_have_count(2)
-    assert foil.locator(".unwrap__paper").first.evaluate("(e)=>getComputedStyle(e).clipPath.startsWith('polygon(')")
+    assert foil.locator(".unwrap__under-layer").evaluate("(e)=>getComputedStyle(e).clipPath.startsWith('polygon(')")
     assert 0.3 < float(foil.get_attribute("data-progress")) < 0.8
     expect(foil.locator(".unwrap__peek-portrait img")).to_have_attribute("src",state["secret"])
     shot("unwrap-mid-tear")

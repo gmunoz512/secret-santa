@@ -54,6 +54,8 @@ with sync_playwright() as p:
     page.mouse.move(b["x"]+b["width"]*.55,b["y"]+b["height"]*.5,steps=18)
     page.mouse.up()
     expect(parcel.locator(".unwrap__tear")).to_have_count(2)
+    assert parcel.locator(".unwrap__under-layer").evaluate("(e)=>getComputedStyle(e).clipPath.startsWith('polygon(')")
+    expect(parcel.locator(".unwrap__paper")).to_have_css("clip-path","none")
     expect(parcel.locator(".unwrap__peek-name")).to_have_text("Jordan")
     expect(parcel.locator(".unwrap__peek-portrait img")).to_have_attribute("src",PORTRAIT)
     assert len(reads)==1
