@@ -21,12 +21,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.51.0
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium webkit
       - name: Mocked mobile and desktop browser smoke
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/santaclo-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           python scripts/browser_smoke.py
+          python scripts/reveal_webkit.py
           python scripts/check_share_preview.py
           python scripts/live_browser_smoke.py http://127.0.0.1:4173
       - name: Package consolidated release sources

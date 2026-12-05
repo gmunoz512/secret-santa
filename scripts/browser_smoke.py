@@ -615,7 +615,7 @@ def run(browser, label, size):
     expect(page.get_by_role("button", name="Unwrap My Match")).to_be_visible()
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before opening tag"
-    expect(page.locator(".unwrap__art image")).to_have_attribute("href", "/img/unwrap-gift.webp")
+    expect(page.locator("img.unwrap__art")).to_have_attribute("src", "/img/unwrap-gift.webp")
     assert page.evaluate("async () => { const image = new Image(); image.src = '/img/unwrap-gift.webp'; await image.decode(); return image.naturalWidth >= 300; }")
     shot("wrapped-match")
     if label == "phone": print("REVEAL_REVIEW_SEALED:" + base64.b64encode(page.screenshot(type="jpeg", quality=62, scale="css")).decode())
@@ -632,6 +632,22 @@ def run(browser, label, size):
     page.mouse.down(); page.mouse.up()
     expect(page.locator(".tag__name")).to_have_count(0)
     assert state["reveal_reads"] == 0
+    # Confirm tapping Start preserves the intact raster and does not expose the card.
+    expect(foil).to_have_attribute("data-progress","0.000")
+    expect(foil.locator(".unwrap__paper")).to_have_css("clip-path","none")
+    expect(foil.locator("img.unwrap__art")).to_have_js_property("complete",True)
+    shot("unwrap-started-intact")
+    # Stop mid-gesture: both the paper and the golden tear must be present.
+    page.mouse.move(bounds["x"]+bounds["width"]*.15,bounds["y"]+bounds["height"]*.45)
+    page.mouse.down()
+    page.mouse.move(bounds["x"]+bounds["width"]*.57,bounds["y"]+bounds["height"]*.45,steps=16)
+    page.mouse.up()
+    expect(foil.locator(".unwrap__tear")).to_be_visible()
+    assert foil.locator(".unwrap__paper").evaluate("(e)=>getComputedStyle(e).clipPath.startsWith('polygon(')")
+    assert 0.3 < float(foil.get_attribute("data-progress")) < 0.8
+    expect(foil.locator(".unwrap__peek-portrait img")).to_have_attribute("src",state["secret"])
+    shot("unwrap-mid-tear")
+    if label == "phone": print("REVEAL_REVIEW_TEAR:" + base64.b64encode(page.screenshot(type="jpeg",quality=62,scale="css")).decode())
     # Simulate a rub across the foil (mouse input works on both test viewports).
     for row in [.16,.40,.65,.85]:
         if page.locator(".tag__name").count() or not foil.count(): break
@@ -639,6 +655,7 @@ def run(browser, label, size):
         page.mouse.down()
         page.mouse.move(bounds["x"]+bounds["width"]*.94,bounds["y"]+bounds["height"]*row,steps=24)
         page.mouse.up()
+    expect(page.locator(".unwrap__frame")).to_be_visible()
     expect(page.locator(".tag__name")).to_have_text("Secret Recipient")
     expect(page.locator(".tag__portrait img")).to_be_visible()
     expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])
@@ -922,8 +939,9 @@ def run(browser, label, size):
     context.close()
     print(f"{label}: mocked browser smoke passed")
 
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    run(browser, "phone", {"width": 390, "height": 844})
-    run(browser, "desktop", {"width": 1440, "height": 900})
-    browser.close()
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        run(browser, "phone", {"width": 390, "height": 844})
+        run(browser, "desktop", {"width": 1440, "height": 900})
+        browser.close()
