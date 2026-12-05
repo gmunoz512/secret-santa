@@ -68,6 +68,8 @@ with sync_playwright() as p:
     gift.tap()
     expect(page.locator(".unwrap__result .tag__name")).to_have_text("Jordan")
     expect(page.locator(".unwrap__frame")).to_be_visible()
+    expect(page.locator(".unwrap__santa-divider img")).to_have_attribute("src","/img/roster-santa-latino.svg")
+    expect(page.locator(".unwrap__santa-divider img")).to_have_js_property("complete",True)
     expect(page.locator(".unwrap__portrait img")).to_have_attribute("src",PORTRAIT)
     assert page.locator(".unwrap__portrait img").get_attribute("src") != PROFILE, "Chosen secret picture must override profile picture"
     expect(page.locator(".unwrap__result-holly")).to_have_js_property("complete",True)
@@ -95,7 +97,16 @@ with sync_playwright() as p:
           const vh=window.visualViewport?.height || innerHeight;
           return b.top>=0 && b.left>=0 && b.right<=innerWidth+1 && b.bottom<=vh-12
             && p.width>=96 && Math.abs(p.width-p.height)<1 && links.length===2
-            && links.every(a=>{const r=a.getBoundingClientRect();return r.height>=44 && r.bottom<=vh-12;});
+            && links.every(a=>{
+              const r=a.getBoundingClientRect();
+              const border=card.querySelector('.unwrap__frame > path:last-child');
+              const matrix=border.getScreenCTM().inverse();
+              // The rectangular extremes of each action must fit inside the
+              // inner gold outline, not just the SVG's bounding rectangle.
+              const corners=[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]];
+              return r.height>=44 && r.bottom<=vh-12 && b.bottom-r.bottom>=31
+                && corners.every(([x,y])=>border.isPointInFill(new DOMPoint(x,y).matrixTransform(matrix)));
+            });
         }""", timeout=5000)
         page.screenshot(path=str(OUT/f"webkit-fit-{width}x{height}.png"))
     page.set_viewport_size({"width":390,"height":844})
