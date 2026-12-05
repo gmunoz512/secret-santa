@@ -1964,3 +1964,9 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
   .unwrap--revealed .unwrap__result-holly {width:64%;}
   .unwrap--revealed .unwrap__line {margin-bottom:5px;}
 }
+
+/* Match screens close back to their exchange. Equal empty side columns keep
+   the shared wordmark centered after removing the redundant gift shortcut. */
+.unwrap__nav {display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;justify-content:normal;}
+.unwrap__nav .unwrap__close {justify-self:start;width:44px;min-height:44px;justify-content:flex-start;}
+.unwrap__nav .unwrap__brand {grid-column:2;justify-self:center;}

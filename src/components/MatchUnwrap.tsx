@@ -43,7 +43,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen,onWishlist
   const first=name.split(" ")[0];
   return <section className={"unwrap"+(ready?" unwrap--revealed":" unwrap--peeling")} aria-label="Secret Santa reveal">
     {ready && <div className="unwrap__landscape" aria-hidden="true"/>}
-    <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
+    <header className="unwrap__nav"><Link className="unwrap__close" href={"/p/"+token} aria-label="Close match and return to exchange"><Icon name="close" size={24}/></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link></header>
     {ready && <div className="unwrap__santa-divider" aria-hidden="true"><img src={`/img/${CONFIRMATION_ROSTERS[0].art}`} alt="" width={144} height={132}/></div>}
     {ready ? <div className="unwrap__result">
       <CardFrame/>

@@ -41,6 +41,14 @@ with sync_playwright() as p:
     assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
     assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
+    close=page.get_by_role("link",name="Close match and return to exchange")
+    expect(close).to_have_attribute("href","/p/"+TOKEN)
+    expect(page.locator(".unwrap__nav a")).to_have_count(2)
+    expect(page.locator(".unwrap__nav").get_by_role("link",name="My exchanges")).to_have_count(0)
+    assert page.locator(".unwrap__brand").evaluate("""e=>{
+      const a=e.getBoundingClientRect(), b=e.closest('.unwrap__nav').getBoundingClientRect();
+      return Math.abs((a.left+a.right-b.left-b.right)/2)<2;
+    }"""), "Brand must stay centered with one navigation icon"
     gift=page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
@@ -126,6 +134,13 @@ with sync_playwright() as p:
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
     print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
+    page.get_by_role("link",name="Close match and return to exchange").tap()
+    expect(page).to_have_url(BASE+"/p/"+TOKEN)
+    expect(page.locator(".xcard")).to_be_visible()
+    page.get_by_role("link",name="View My Match",exact=True).tap()
+    expect(page.locator(".unwrap__result .tag__name")).to_have_text("Jordan")
+    expect(page.get_by_test_id("match-gift")).to_have_count(0)
+    expect(page.locator(".unwrap__nav a")).to_have_count(2)
     page.locator(".unwrap__nav .unwrap__brand").click()
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#F5EFE4")
     assert not page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
