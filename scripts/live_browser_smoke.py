@@ -75,6 +75,21 @@ def run(browser, label, viewport):
         shot("gifts")
         page.wait_for_function("() => performance.getEntriesByType('resource').some(e => e.name.endsWith('/rpc/guide_gifts'))")
 
+        # The original December 3 price corrections must be present in the
+        # actual rendered guide, not just a draft branch or preview.
+        corrected = {"B09B8V1LZ3": "~$80", "B0FXN2JWST": "~$100",
+                     "B0BP9SNVH9": "~$85", "B00HFQQ0VU": "~$100",
+                     "B0FJ3VXF3Q": "~$70"}
+        page.goto(BASE + "/gifts?budget=25to50")
+        expect(page.locator(".gg-results .gg-card").first).to_be_visible()
+        for asin in corrected:
+            expect(page.locator(f'.gg-card a[href*="/dp/{asin}"]')).to_have_count(0)
+        page.goto(BASE + "/gifts?budget=50to100")
+        for asin, price in corrected.items():
+            card=page.locator(".gg-results .gg-card").filter(has=page.locator(f'a.gg-card__buy[href*="/dp/{asin}"]'))
+            expect(card).to_have_count(1)
+            expect(card.locator(".gg-card__price strong")).to_have_text(price)
+        shot("corrected-gift-prices")
         page.goto(BASE + "/wishes")
         expect(page.get_by_role("radio", name="Personal")).to_be_visible()
         page.locator(".empty-wish button").click()
