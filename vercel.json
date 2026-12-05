@@ -194,7 +194,8 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true
+      "main": true,
+      "preview/approved-santa-recipient-card": true
     }
   }
 }
