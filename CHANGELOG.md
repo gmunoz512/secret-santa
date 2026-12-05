@@ -50,3 +50,11 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Final reveal only: remove the cream rectangle behind holly using a true alpha matte derived from the artwork. Reposition the card and foreground pine, soften name and button weight to match the supplied reference. Add WebKit checks for actual transparent mask pixels and card position; preserve secret-picture behavior and interactive gift screen.
 
 - First recipient reveal only: use approved glowing gift scene as full-viewport artwork with natural proportions, no drag affordance or secondary reveal text. Native gift tap/keyboard activation, soft opening bloom, reduced-motion support. Secret portrait remains fetched only after activation; final card and links unchanged. Update Chromium and WebKit regression checks.
+
+- Mobile match route: paint the root canvas and safe areas pine green from initial load, synchronize theme color on client navigation, eliminate duplicate safe-area padding on the unopened gift screen, and blend the header toward the artwork. Preserve existing gift image proportions and reveal functionality. Native iOS browser controls and their actual tint remain browser-controlled; simulator tests verify page-level color only.
+
+- Make the golden aura visibly emanate outward in a repeating soft expansion and fade, with a synchronized breathing glow. Keep the gift artwork and tap target stationary and disable animation for reduced-motion preferences.
+
+- Replace the sealed gift scene with the newly approved aura artwork, cropped only to exclude the simulated phone/browser chrome and duplicate navigation. Preserve the original aspect ratio and align the real accessible tap target to the new gift bounds. Existing outward glow animation and final recipient card retained.
+
+- Final recipient screen: use the approved higher-resolution holly and winter backdrop crops, enlarge the live circular secret portrait to approximately twice its original diameter, retain the dynamic name and wishlist/message controls, and move the foreground sprig below the controls. New secret-picture uploads attempt up to 512px within the unchanged 24,576-character encoded limit; previously stored small images must be replaced to gain detail. No database migration.

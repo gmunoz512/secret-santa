@@ -591,12 +591,13 @@ def run(browser, label, size):
     fit(); shot("delivery-overview")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
-    secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
+    secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,512,512); return c.toDataURL().split(',')[1]; }")
     # The alternate encoder must work if toBlob is unavailable or fails.
     page.evaluate("() => { HTMLCanvasElement.prototype.toBlob = callback => callback(null); }")
     page.get_by_label("Upload secret picture for Test Guest").set_input_files({"name": "secret.png", "mimeType": "image/png", "buffer": base64.b64decode(secret_png)})
     expect(page.get_by_text("Replace secret picture", exact=True)).to_be_visible()
     assert state["secret"] and state["secret"] != state["photo"]
+    assert page.locator(".secret-photo img").evaluate("(e)=>e.naturalWidth>=320"), "New secret pictures should retain larger dimensions"
     previous_secret = state["secret"]
     # Both native JPEG encoders fail. Tap the real input and replace the existing image.
     page.evaluate("() => { HTMLCanvasElement.prototype.toDataURL = () => 'data:,'; }")
@@ -612,6 +613,9 @@ def run(browser, label, size):
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
     page.goto(BASE + "/p/" + TOKEN + "/match")
+    assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
     gift = page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
@@ -619,10 +623,10 @@ def run(browser, label, size):
     expect(page.locator(".tag__portrait")).to_have_count(0)
     assert state["reveal_reads"] == 0, "Secret picture fetched before tapping gift"
     art = page.locator("img.unwrap__scene-art")
-    expect(art).to_have_attribute("src", "/img/unwrap-golden-scene.webp")
+    expect(art).to_have_attribute("src", "/img/unwrap-aura-approved.webp")
     expect(art).to_have_js_property("complete",True)
-    assert art.evaluate("(e)=>e.naturalWidth===941 && e.naturalHeight===1535")
-    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-941/1535)<.02")
+    assert art.evaluate("(e)=>e.naturalWidth===709 && e.naturalHeight===1243")
+    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-709/1243)<.02")
     assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
     assert page.locator(".unwrap--peeling").evaluate("(e)=>Math.abs(e.getBoundingClientRect().height-innerHeight)<3")
     expect(page.locator(".unwrap__instruction,.unwrap__skip,.unwrap__gesture")).to_have_count(0)

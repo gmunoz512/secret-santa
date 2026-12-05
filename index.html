@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#F5EFE4" />
+    <style>
+      @media (max-width: 959px) {
+        html.match-chrome, html.match-chrome body { background-color: #08251c; }
+      }
+    </style>
+    <script>
+      // Set the canvas and legacy browser tint before the first page paint.
+      // Safari 26 samples the actual page background rather than this meta alone.
+      (() => {
+        const sync = () => {
+          const match = /^\/p\/[^/]+\/match\/?$/.test(location.pathname);
+          document.documentElement.classList.toggle("match-chrome", match);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", match ? "#08251c" : "#F5EFE4");
+        };
+        sync();
+        addEventListener("popstate", sync);
+        addEventListener("santaclaude:navigate", sync);
+      })();
+    </script>
     <title>Santaclo: Secret Santa</title>
     <meta name="description" content="Run a Secret Santa from one link. Draw names, share wishlists, and ask your giftee questions anonymously." />
     <meta property="og:title" content="Santacló · Secret Santa" />

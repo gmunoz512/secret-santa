@@ -45,7 +45,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
     <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
     {ready ? <div className="unwrap__result">
       <CardFrame/>
-      <img className="unwrap__holly unwrap__result-holly" src="/img/reveal-reference-holly.webp" alt=""/>
+      <img className="unwrap__holly unwrap__result-holly" src="/img/result-approved-holly.webp" alt=""/>
       <div className="tag__portrait unwrap__portrait">{portrait}</div>
       <h3 className="tag__name unwrap__name">{name}</h3>
       <div className="unwrap__divider"><ResultBow/></div>
@@ -53,7 +53,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
       <a className="unwrap__action" href="#recipient-wishlist"><Icon name="gift" size={26}/><span>View {first}'s Wishlist</span><Icon name="chevronRight" size={21}/></a>
       <Link className="unwrap__action" href={"/p/"+token+"/chat"}><Icon name="message" size={26}/><span>Message {first}</span><Icon name="chevronRight" size={21}/></Link>
     </div> : <div className={"unwrap__scene"+(pressed||opening?" is-opening":"")}>
-      <img className="unwrap__scene-art" src="/img/unwrap-golden-scene.webp" width={941} height={1535} alt="" draggable={false} fetchPriority="high"/>
+      <img className="unwrap__scene-art" src="/img/unwrap-aura-approved.webp" width={709} height={1243} alt="" draggable={false} fetchPriority="high"/>
       <button className="unwrap__tap-gift" data-testid="match-gift" type="button" aria-label="Unwrap My Match" disabled={pressed||opening} onClick={finish}/>
       {(pressed||opening) && <span className="unwrap__opening-status" role="status">Opening your gift…</span>}
     </div>}

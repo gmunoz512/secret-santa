@@ -38,16 +38,29 @@ with sync_playwright() as p:
     view["giftee"]["photo"]=PROFILE
     assert PORTRAIT != PROFILE
     page.goto(BASE+"/p/"+TOKEN+"/match")
+    assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
     gift=page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
     expect(page.locator(".unwrap__instruction,.unwrap__skip,.unwrap__gesture")).to_have_count(0)
     art=page.locator("img.unwrap__scene-art")
     expect(art).to_have_js_property("complete",True)
-    assert art.evaluate("(e)=>e.naturalWidth===941 && e.naturalHeight===1535")
-    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-941/1535)<.02")
+    assert art.evaluate("(e)=>e.naturalWidth===709 && e.naturalHeight===1243")
+    assert art.evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/e.getBoundingClientRect().height-709/1243)<.02")
     assert page.locator(".unwrap--peeling").evaluate("(e)=>Math.abs(e.getBoundingClientRect().height-innerHeight)<3")
     assert page.locator(".unwrap__nav .wordmark").evaluate("(e)=>{const shared=document.querySelector('.topbar .wordmark'); const a=getComputedStyle(e),b=getComputedStyle(shared);return ['fontFamily','fontSize','fontWeight','letterSpacing'].every(k=>a[k]===b[k]);}"), "Reveal wordmark must match the shared site wordmark"
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationName==='none'"), "Reduced motion must disable the expanding aura"
+    page.emulate_media(reduced_motion="no-preference")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationName==='gift-radiate'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').animationIterationCount==='infinite'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::after').animationName==='gift-breathe'")
+    assert gift.evaluate("(e)=>getComputedStyle(e,'::before').pointerEvents==='none'")
+    bounds_before=art.bounding_box()
+    page.wait_for_timeout(350)
+    assert art.bounding_box()==bounds_before, "The artwork must not grow or shift with the aura"
+    page.emulate_media(reduced_motion="reduce")
     assert not reads
     page.screenshot(path=str(OUT/"webkit-01-sealed.png"))
     import base64
@@ -59,26 +72,30 @@ with sync_playwright() as p:
     assert page.locator(".unwrap__portrait img").get_attribute("src") != PROFILE, "Chosen secret picture must override profile picture"
     expect(page.locator(".unwrap__result-holly")).to_have_js_property("complete",True)
     expect(page.locator(".unwrap__result-sprig")).to_have_js_property("complete",True)
-    assert page.locator(".unwrap__result-holly").evaluate("(e)=>e.naturalWidth>100")
     holly=page.locator(".unwrap__result-holly")
-    assert holly.evaluate("(e)=>getComputedStyle(e).maskImage.includes('reveal-holly-alpha.webp') || getComputedStyle(e).webkitMaskImage.includes('reveal-holly-alpha.webp')")
+    assert holly.evaluate("(e)=>e.naturalWidth===550 && e.naturalHeight===125")
     assert page.evaluate("""async () => {
-      const image=new Image(); image.src='/img/reveal-holly-alpha.webp'; await image.decode();
+      const image=new Image(); image.src='/img/result-approved-holly.webp'; await image.decode();
       const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
       const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
       const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      return image.width===220 && image.height===59 && a[3]===0 && a[a.length-1]===0 &&
-        a.some((v,i)=>i%4===3 && v===255);
-    }"""), "Holly mask must have transparent corners and opaque artwork"
-    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40"), "Reference card must sit lower on the landscape"
+      return a.some((v,i)=>i%4===3 && v===0) && a.some((v,i)=>i%4===3 && v===255);
+    }"""), "High-resolution holly must have real transparency"
+    assert page.locator(".unwrap__landscape").evaluate("(e)=>getComputedStyle(e).backgroundImage.includes('result-approved-landscape.webp')")
+    assert page.locator(".unwrap__result .unwrap__portrait .initial").evaluate("(e)=>{const b=e.getBoundingClientRect();return b.width>=innerWidth*.63 && Math.abs(b.width-b.height)<1;}"), "Larger circular portrait must retain its aspect ratio"
+    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.94)<.02")
+    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40")
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
-    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.873)<.02")
     expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
     expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()
     assert len(reads)==1
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
     print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
+    page.locator(".unwrap__nav .unwrap__brand").click()
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#F5EFE4")
+    assert not page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(245, 239, 228)'")
     context.close()
     browser.close()
 print("WebKit mobile: full-screen gift, tap and final stationery verified")
