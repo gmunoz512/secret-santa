@@ -1,5 +1,4 @@
 import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Bow } from "./Art";
 import { Icon } from "./Icon";
 import { Wordmark } from "./Shell";
 import { Link } from "../lib/router";
@@ -46,17 +45,28 @@ function TearGlow({points,side}:{points:number[][];side:"left"|"right"}) {
     {particles.map(({x,y,r},i)=><circle key={i} cx={x} cy={y} r={r} fill={i%4===0?"#fffce0":"#ffc35b"} opacity={.35+(i%5)*.13}/>)}
   </svg>;
 }
+// Outline traced from the approved 737 x 1536 reference; no participant data
+// is part of the artwork. All names, photos and controls are live HTML.
 function CardFrame(){
   const id=useId();
-  const shape="M55 4 H265 Q280 4 285 17 Q289 25 300 28 Q316 32 316 48 V432 Q316 448 300 452 Q289 455 285 463 Q280 476 265 476 H55 Q40 476 35 463 Q31 455 20 452 Q4 448 4 432 V48 Q4 32 20 28 Q31 25 35 17 Q40 4 55 4 Z";
-  return <svg className="unwrap__frame" viewBox="0 0 320 480" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <defs><linearGradient id={id+"paper"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff5df"/><stop offset="1" stopColor="#f1dbb1"/></linearGradient></defs>
-    <path d={shape} fill={"url(#"+id+"paper)"} stroke="#f8e7c7" strokeWidth="7"/>
-    <path d={shape} fill="none" stroke="#b48a50" strokeWidth="1.6" transform="translate(8 8) scale(.95 .967)"/>
-    <path d={shape} fill="none" stroke="#d1af74" strokeWidth=".7" transform="translate(12 12) scale(.925 .95)"/>
+  const shape="M110 14 H206 C254 14 278 3 322 3 C366 3 390 14 438 14 H531 C565 14 575 25 585 47 C591 60 601 66 614 72 C636 82 642 97 642 120 V876 C642 904 633 919 612 929 C597 937 589 942 583 956 C573 978 558 986 533 986 H111 C85 986 70 978 60 956 C53 942 45 936 30 929 C9 919 3 904 3 876 V120 C3 97 9 82 31 72 C44 66 54 60 60 47 C70 25 80 14 110 14 Z";
+  return <svg className="unwrap__frame" viewBox="0 0 645 989" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={id+"paper"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1d8"/><stop offset=".48" stopColor="#faead0"/><stop offset="1" stopColor="#f2dcb7"/></linearGradient>
+      <clipPath id={id+"clip"}><path d={shape}/></clipPath>
+      <filter id={id+"grain"} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="18" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <linearGradient id={id+"gold"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a87c3e"/><stop offset=".38" stopColor="#d6b47a"/><stop offset=".7" stopColor="#b48a49"/><stop offset="1" stopColor="#d6ab6b"/></linearGradient>
+    </defs>
+    <path d={shape} fill={"url(#"+id+"paper)"} stroke="#f8e7c9" strokeWidth="3"/>
+    <g clipPath={"url(#"+id+"clip)"} opacity=".075"><rect width="645" height="989" filter={"url(#"+id+"grain)"}/></g>
+    <path d={shape} fill="none" stroke={"url(#"+id+"gold)"} strokeWidth="1.75" transform="translate(12 12) scale(.963 .976)" vectorEffect="non-scaling-stroke"/>
   </svg>;
 }
-
+function ResultBow(){
+  return <svg viewBox="0 0 120 64" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M57 30C44 14 19 2 8 15C-3 31 24 41 57 32M63 30C76 14 101 2 112 15C123 31 96 41 63 32M57 34C42 48 24 55 7 60M63 34C78 48 96 55 113 60"/><ellipse cx="60" cy="31" rx="4.8" ry="5.8"/>
+  </svg>;
+}
 export function MatchUnwrap({name,token,portrait,ready,opening,previewReady,onPeek,onOpen}:Props) {
   const [progress,setProgress]=useState(0);
   const last=useRef<{x:number;y:number}|null>(null);
@@ -86,13 +96,13 @@ export function MatchUnwrap({name,token,portrait,ready,opening,previewReady,onPe
     <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
     {ready ? <div className="unwrap__result">
       <CardFrame/>
-      <img className="unwrap__holly" src="/img/unwrap-holly.webp" alt=""/>
+      <img className="unwrap__holly unwrap__result-holly" src="/img/reveal-reference-holly.webp" alt=""/>
       <div className="tag__portrait unwrap__portrait">{portrait}</div>
       <h3 className="tag__name unwrap__name">{name}</h3>
-      <div className="unwrap__divider"><Bow/></div>
+      <div className="unwrap__divider"><ResultBow/></div>
       <p className="unwrap__line">You're buying for {first}!</p>
-      <a className="unwrap__action" href="#recipient-wishlist"><Icon name="gift" size={21}/>View {first}'s Wishlist<Icon name="chevronRight" size={18}/></a>
-      <Link className="unwrap__action" href={"/p/"+token+"/chat"}><Icon name="message" size={21}/>Message {first}<Icon name="chevronRight" size={18}/></Link>
+      <a className="unwrap__action" href="#recipient-wishlist"><Icon name="gift" size={26}/><span>View {first}'s Wishlist</span><Icon name="chevronRight" size={21}/></a>
+      <Link className="unwrap__action" href={"/p/"+token+"/chat"}><Icon name="message" size={26}/><span>Message {first}</span><Icon name="chevronRight" size={21}/></Link>
     </div> : <>
       <div className="unwrap__parcel is-started" data-testid="match-scratch" data-progress={progress.toFixed(3)}
         onPointerDown={e=>{if(!e.isPrimary||e.button!==0||done.current||opening)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);last.current=null;drag(e);}}
@@ -108,5 +118,6 @@ export function MatchUnwrap({name,token,portrait,ready,opening,previewReady,onPe
       <p className="unwrap__instruction" role="status">{opening?"Opening your gift…":"‹  Drag to unwrap  ›"}</p>
       <button className="unwrap__skip" type="button" disabled={opening} onClick={finish}>Reveal without dragging</button>
     </>}
+    {ready && <img className="unwrap__result-sprig" src="/img/reveal-reference-sprig.webp" alt="" aria-hidden="true"/>}
   </section>;
 }

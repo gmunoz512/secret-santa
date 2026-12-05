@@ -44,3 +44,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Remove the redundant introductory match screen. Direct entry opens the interactive gift with two paper flaps around the diagonal opening, followed by the recipient card. Use the shared Santacló wordmark component and verify matching font metrics in Chromium and WebKit. No changes to assignments or delivery.
 
 - Isolate interactive gift-screen refinements: preserve the bow and snowy scenery, confine the tear to the parcel face, use a narrow widening opening with shaded folded edges and fine gold particles. Keep the final card unchanged for separate design review.
+
+- Final recipient screen only: trace the approved stationery outline and match reference spacing, textured cream paper, enlarged secret portrait, burgundy ribbon divider, pill buttons and foreground pine. Crop decorative assets from the approved reference. Preserve the shared wordmark and chosen secret-picture precedence; verify with distinct profile and secret fixtures. Approved interactive screen remains unchanged.
