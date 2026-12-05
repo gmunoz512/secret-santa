@@ -1968,5 +1968,154 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "treats"
     ],
     "keywords": "magic cream skincare set hydration glow"
+  },
+  {
+    "asin": "1932188126",
+    "brand": "Bananagrams",
+    "name": "Bananagrams Classic Word Game",
+    "price": 13.99,
+    "categories": [
+      "stocking",
+      "treats",
+      "trending"
+    ],
+    "keywords": "word game party family"
+  },
+  {
+    "asin": "B077Z1R28P",
+    "brand": "Dolphin Hat Games",
+    "name": "Taco Cat Goat Cheese Pizza",
+    "price": 9.99,
+    "categories": [
+      "stocking",
+      "treats",
+      "trending"
+    ],
+    "keywords": "card game party fun"
+  },
+  {
+    "asin": "B092W7D64G",
+    "brand": "Rubik's",
+    "name": "Rubik's Cube, The Original 3x3",
+    "price": 9.99,
+    "categories": [
+      "stocking",
+      "treats",
+      "trending"
+    ],
+    "keywords": "puzzle cube classic"
+  },
+  {
+    "asin": "B0002ZQB4M",
+    "brand": "Fisher Space Pen",
+    "name": "Fisher Space Pen Bullet, Matte Black",
+    "price": 36,
+    "categories": [
+      "stocking",
+      "him",
+      "treats"
+    ],
+    "keywords": "pen everyday carry writing"
+  },
+  {
+    "asin": "B077BHV22W",
+    "brand": "Streamlight",
+    "name": "Streamlight MicroStream USB 250-Lumen Flashlight, Black 66601",
+    "price": 37,
+    "categories": [
+      "stocking",
+      "him",
+      "tech"
+    ],
+    "keywords": "flashlight rechargeable usb everyday carry"
+  },
+  {
+    "asin": "B0B2MLRF93",
+    "brand": "Anker",
+    "name": "Anker Nano Charger 30W, Phantom Black",
+    "price": 15.99,
+    "categories": [
+      "stocking",
+      "tech",
+      "him"
+    ],
+    "keywords": "charger usb-c fast charging",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0819/5735/5793/products/0c84311e-f231-4e2d-9d0e-64cbf46d3847.png?v=1706524298"
+  },
+  {
+    "asin": "B0D3V61JC8",
+    "brand": "Loop",
+    "name": "Loop Quiet 2 Ear Plugs, Black",
+    "price": 24.95,
+    "categories": [
+      "stocking",
+      "treats",
+      "tech"
+    ],
+    "keywords": "ear plugs sleep noise reduction",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0608/0240/0489/files/PDP_QUIET_BLACK_01_9f12e035-7529-480b-a650-e1ac98b9afb1.png?v=1725885762"
+  },
+  {
+    "asin": "B09FYHDW6P",
+    "brand": "Summer Fridays",
+    "name": "Summer Fridays Lip Butter Balm, Vanilla",
+    "price": 24,
+    "categories": [
+      "stocking",
+      "her",
+      "treats"
+    ],
+    "keywords": "lip balm vanilla skincare",
+    "brandImage": "https://cdn.shopify.com/s/files/1/2382/2877/files/Square-Lip-Butter-Balm-Vanilla-Main.jpg?v=1716507861"
+  },
+  {
+    "asin": "B07QYWXCCT",
+    "brand": "Jack Black",
+    "name": "Jack Black Intense Therapy Lip Balm SPF 25, 3-pack",
+    "price": 24,
+    "categories": [
+      "stocking",
+      "him",
+      "treats"
+    ],
+    "keywords": "lip balm spf skincare"
+  },
+  {
+    "asin": "B09YTF82SH",
+    "brand": "Touchland",
+    "name": "Touchland Glow Mist, Rosewater",
+    "price": 16,
+    "categories": [
+      "stocking",
+      "her",
+      "treats"
+    ],
+    "keywords": "hand sanitizer mist rosewater glow",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0027/5395/3862/files/Desktop_Rosewater_Product_Card.jpg?v=1738605205"
+  },
+  {
+    "asin": "B09GYPT47K",
+    "brand": "Kitsch",
+    "name": "Kitsch Satin Sleep Mask, Charcoal Black",
+    "price": 17.99,
+    "categories": [
+      "stocking",
+      "her",
+      "home"
+    ],
+    "keywords": "sleep mask satin eye mask",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0104/6904/8384/files/6240-SatinPillowEyeMask-Sleep-Charcoal-Hero-1280x1280px_568ee03e-d8a0-4041-931a-8f69658ae3fd.jpg?v=1776265269"
+  },
+  {
+    "asin": "B004R1J464",
+    "brand": "HotHands",
+    "name": "HotHands Variety Pack (Hand, Super & Toe Warmers)",
+    "price": 11.99,
+    "categories": [
+      "stocking",
+      "treats",
+      "home"
+    ],
+    "keywords": "hand warmers winter heat"
   }
 ];
