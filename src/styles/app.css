@@ -1821,3 +1821,38 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
     background-image:linear-gradient(#08251c 55%,#041b13);
   }
 }
+
+/* Approved enlarged-portrait recipient card: live text and links over the
+   high-resolution decorative crops; no example participant photo in assets. */
+.unwrap--revealed .unwrap__nav {background:#08251c;}
+.unwrap--revealed .unwrap__landscape {
+  height:clamp(100px,27.23vw,150px);
+  background:url('/img/result-approved-landscape.webp') center top/100% auto no-repeat;
+  opacity:1;-webkit-mask-image:linear-gradient(#000 82%,transparent);
+  mask-image:linear-gradient(#000 82%,transparent);
+}
+.unwrap--revealed .unwrap__result {
+  width:94%;max-width:414px;
+  padding:5.7% 5.5% 10.5%;
+  margin-top:clamp(80px,26vw,114px);
+}
+.unwrap--revealed .unwrap__result-holly {
+  width:80%;max-width:none;aspect-ratio:550/125;
+  margin:0 auto 2%;
+  mix-blend-mode:normal;
+  -webkit-mask:none;mask:none;
+}
+.unwrap--revealed .unwrap__portrait .initial {
+  width:90cqw;height:90cqw;max-width:308px;max-height:308px;
+  flex:none;box-shadow:0 0 0 1px #b38a46;
+  font-size:clamp(3.2rem,22cqw,6rem);
+}
+.unwrap--revealed .unwrap__result .unwrap__name {
+  font-size:clamp(2rem,17cqw,3.55rem);margin:2.4% 0;
+}
+.unwrap--revealed .unwrap__result-sprig {
+  width:39%;bottom:0;max-width:178px;
+}
+@media(max-width:767px) and (max-height:740px) {
+  .unwrap--revealed .unwrap__result {margin-top:clamp(72px,12svh,98px);padding-bottom:10.5%;}
+}

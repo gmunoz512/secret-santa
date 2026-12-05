@@ -59,7 +59,7 @@ async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promi
 }
 
 /** Square crop and re-encode locally: original files and metadata stay on device. */
-async function portrait(file: File): Promise<string> {
+async function portrait(file: File, highResolution = false): Promise<string> {
   if (file.size > 20 * 1024 * 1024) throw new Error("Choose a photo under 20 MB.");
   if ((file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml" || [".svg", ".svgz"].some(ext => file.name.toLowerCase().endsWith(ext))) throw new Error("Choose a JPG, PNG or another supported photo.");
   const url = URL.createObjectURL(file);
@@ -72,7 +72,13 @@ async function portrait(file: File): Promise<string> {
     });
     if (!img.naturalWidth || !img.naturalHeight) throw new Error("Choose a supported photo.");
     const side = Math.min(img.naturalWidth, img.naturalHeight);
-    for (const size of [160, 128, 96, 80, 64, 48]) {
+    // Secret reveal pictures are displayed much larger than roster avatars.
+    // Try higher dimensions first, never upscale a small source, and retain
+    // the same encoded-byte limit and local-only metadata stripping.
+    const sizes = highResolution
+      ? [Math.min(side, 512), 448, 384, 320, 256, 224, 192, 160, 128, 96, 80, 64, 48].filter((n,i,a) => n <= side && a.indexOf(n) === i)
+      : [160, 128, 96, 80, 64, 48];
+    for (const size of sizes) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = size;
       try {
@@ -81,7 +87,7 @@ async function portrait(file: File): Promise<string> {
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, size, size);
         ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-        for (const quality of [.85, .6]) {
+        for (const quality of highResolution ? [.85, .72, .6] : [.85, .6]) {
           const result = await encodePortrait(canvas, quality);
           if (result) return result;
         }
@@ -165,7 +171,7 @@ function SecretPhotoEditor({ token, person }: { token: string; person: { id: str
   const save = async (file: File | null) => {
     setBusy(true); setError("");
     try {
-      const next = file ? await portrait(file) : null;
+      const next = file ? await portrait(file, true) : null;
       await api.setRevealPhoto(token, person.id, next);
       setPhoto(next); toast(file ? "Secret picture saved" : "Secret picture removed");
     } catch (e) { setError((e as Error).message || "Couldn't save the secret picture."); }

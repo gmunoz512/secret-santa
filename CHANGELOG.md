@@ -56,3 +56,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Make the golden aura visibly emanate outward in a repeating soft expansion and fade, with a synchronized breathing glow. Keep the gift artwork and tap target stationary and disable animation for reduced-motion preferences.
 
 - Replace the sealed gift scene with the newly approved aura artwork, cropped only to exclude the simulated phone/browser chrome and duplicate navigation. Preserve the original aspect ratio and align the real accessible tap target to the new gift bounds. Existing outward glow animation and final recipient card retained.
+
+- Final recipient screen: use the approved higher-resolution holly and winter backdrop crops, enlarge the live circular secret portrait to approximately twice its original diameter, retain the dynamic name and wishlist/message controls, and move the foreground sprig below the controls. New secret-picture uploads attempt up to 512px within the unchanged 24,576-character encoded limit; previously stored small images must be replaced to gain detail. No database migration.

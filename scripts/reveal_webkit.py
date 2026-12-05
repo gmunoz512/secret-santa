@@ -72,20 +72,20 @@ with sync_playwright() as p:
     assert page.locator(".unwrap__portrait img").get_attribute("src") != PROFILE, "Chosen secret picture must override profile picture"
     expect(page.locator(".unwrap__result-holly")).to_have_js_property("complete",True)
     expect(page.locator(".unwrap__result-sprig")).to_have_js_property("complete",True)
-    assert page.locator(".unwrap__result-holly").evaluate("(e)=>e.naturalWidth>100")
     holly=page.locator(".unwrap__result-holly")
-    assert holly.evaluate("(e)=>getComputedStyle(e).maskImage.includes('reveal-holly-alpha.webp') || getComputedStyle(e).webkitMaskImage.includes('reveal-holly-alpha.webp')")
+    assert holly.evaluate("(e)=>e.naturalWidth===550 && e.naturalHeight===125")
     assert page.evaluate("""async () => {
-      const image=new Image(); image.src='/img/reveal-holly-alpha.webp'; await image.decode();
+      const image=new Image(); image.src='/img/result-approved-holly.webp'; await image.decode();
       const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
       const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
       const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      return image.width===220 && image.height===59 && a[3]===0 && a[a.length-1]===0 &&
-        a.some((v,i)=>i%4===3 && v===255);
-    }"""), "Holly mask must have transparent corners and opaque artwork"
-    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40"), "Reference card must sit lower on the landscape"
+      return a.some((v,i)=>i%4===3 && v===0) && a.some((v,i)=>i%4===3 && v===255);
+    }"""), "High-resolution holly must have real transparency"
+    assert page.locator(".unwrap__landscape").evaluate("(e)=>getComputedStyle(e).backgroundImage.includes('result-approved-landscape.webp')")
+    assert page.locator(".unwrap__result .unwrap__portrait .initial").evaluate("(e)=>{const b=e.getBoundingClientRect();return b.width>=innerWidth*.63 && Math.abs(b.width-b.height)<1;}"), "Larger circular portrait must retain its aspect ratio"
+    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.94)<.02")
+    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40")
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
-    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.873)<.02")
     expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
     expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()
     assert len(reads)==1

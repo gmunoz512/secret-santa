@@ -45,7 +45,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
     <header className="unwrap__nav"><Link href={"/p/"+token} aria-label="Back to exchange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link><Link href="/exchanges" aria-label="My exchanges"><Icon name="gift" size={26}/></Link></header>
     {ready ? <div className="unwrap__result">
       <CardFrame/>
-      <img className="unwrap__holly unwrap__result-holly" src="/img/reveal-reference-holly.webp" alt=""/>
+      <img className="unwrap__holly unwrap__result-holly" src="/img/result-approved-holly.webp" alt=""/>
       <div className="tag__portrait unwrap__portrait">{portrait}</div>
       <h3 className="tag__name unwrap__name">{name}</h3>
       <div className="unwrap__divider"><ResultBow/></div>
