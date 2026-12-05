@@ -38,10 +38,11 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"email":"owner@example.invalid"}',true);
 do $$ begin
- if jsonb_array_length(public.my_exchanges())<>2 then raise exception 'Verified contacts did not recover both groups'; end if;
- if not public.set_account_exchange_hidden('phone-token',true) then raise exception 'Phone group hide failed'; end if;
- if jsonb_array_length(public.my_exchanges())<>1 then raise exception 'Hidden group returned'; end if;
- if not public.set_account_exchange_hidden('phone-token',false) then raise exception 'Restore failed'; end if;
+ if jsonb_array_length(public.my_exchanges())<>1 then raise exception 'Phone must never recover a legacy group'; end if;
+ if public.set_account_exchange_hidden('phone-token',true) then raise exception 'Phone alone must not authorize hide'; end if;
+ if not public.set_account_exchange_hidden('email-token',true) then raise exception 'Email group hide failed'; end if;
+ if jsonb_array_length(public.my_exchanges())<>0 then raise exception 'Hidden group returned'; end if;
+ if not public.set_account_exchange_hidden('email-token',false) then raise exception 'Restore failed'; end if;
  if public.set_account_exchange_hidden('other-token',true) then raise exception 'Cross-account hide accepted'; end if;
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
  perform set_config('request.jwt.claims','{"email":"other@example.invalid","phone":"15552014477","user_metadata":{"phone":"15552014477"}}',true);
@@ -58,7 +59,7 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"email":"owner@example.invalid"}',true);
 do $$ begin
  if jsonb_array_length(public.my_exchanges())<>1 then raise exception 'Revoked phone still recovers membership'; end if;
- raise notice 'PASS: verified email and phone recovery, hidden groups, account isolation, revoked/unverified/forged contacts';
+ raise notice 'PASS: verified email recovery, hidden groups, account isolation; phone never grants membership';
 end $$;
 reset role;
 -- Owner creates with an unrelated delivery contact and no verified phone.

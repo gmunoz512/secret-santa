@@ -870,7 +870,11 @@ def run(browser, label, size):
     page.get_by_role("button",name="Delete profile").click()
     expect(page.get_by_text("No family profiles yet.",exact=True)).to_be_visible()
     assert state["family_profiles"] == []
-    # Verified organizer chooses SMS without verifying that number separately.
+    page.goto(BASE + "/settings")
+    expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+    expect(page.get_by_role("heading",name="Recover exchanges by phone")).to_have_count(0)
+    expect(page.get_by_role("button",name="Text me a verification code")).to_have_count(0)
+    # Verified organizer chooses a phone contact without verifying that number.
     page.goto(BASE + "/quick")
     page.get_by_label("Exchange Name").fill("Mock Christmas")
     page.get_by_label("Your Name").fill("Test Guest")
@@ -881,6 +885,7 @@ def run(browser, label, size):
     expect(sms_radio).to_be_focused()
     expect(sms_radio).to_have_attribute("aria-checked","true")
     expect(email_radio).to_have_attribute("tabindex","-1")
+    expect(page.get_by_text("Automatic text messages are not available.",exact=True)).to_be_visible()
     page.get_by_label("Your mobile number").fill("5552014478")
     page.get_by_role("button", name="Create Exchange", exact=False).click()
     expect(page).to_have_url(BASE + "/ready/" + TOKEN)

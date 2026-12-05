@@ -344,33 +344,3 @@ export async function isAdmin(): Promise<boolean> {
     return false;
   }
 }
-
-/** Link a phone to the existing email account. Never accept an unverified phone as identity. */
-export async function requestAccountPhone(phone: string): Promise<void> {
-  const owner = signedInAccountId();
-  const token = await accessToken();
-  if (!owner || !token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again.");
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    method: "PUT", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ phone }),
-  });
-  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
-  if (!res.ok) throw new AdminError("Could not request a text verification code. SMS may not be configured; try again later.");
-}
-export async function verifyAccountPhone(phone: string, code: string): Promise<void> {
-  const current = read();
-  const owner = signedInAccountId();
-  const token = await accessToken();
-  if (!current || !owner || !token || tokenSubject(token) !== owner || signedInAccountId() !== owner) throw new AdminError("Sign in again.");
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
-    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ phone, token: code, type: "phone_change" }),
-  });
-  const data = await res.json().catch(() => null);
-  if (signedInAccountId() !== owner) throw new AdminError("Your account changed.");
-  if (!res.ok || !data || data.user?.id !== owner) throw new AdminError("Could not verify this phone. Check the code or request another.");
-  if (data.access_token && data.refresh_token && data.expires_in) {
-    if (tokenSubject(data.access_token) !== owner) throw new AdminError("Account mismatch.");
-    save(toSession(data as TokenReply), current.store === localStorage);
-  }
-}

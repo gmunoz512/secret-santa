@@ -36,3 +36,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Unify reveal/notification keys by draw timestamp, so renames do not re-cover an opened match. Improve keyboard radio selection, disclosure focus handling, compact SMS layout, and forced-color focus. Add mobile/desktop regressions and a consolidated release gate checklist.
 
 - Bind tab-scoped account cache and hide/restore calls to immutable account identity; package exact tested database candidates and sender sources in CI, with a release manifest. Record successful controlled production email receipt and DMARC verification; SMS provider setup remains external.
+
+- Remove phone-verification settings and Auth endpoints; email-only identity and account ownership. Keep phone contact details for legacy/manual sharing, explicitly disclose that automatic SMS is unavailable, and test that even a verified phone cannot independently recover an exchange. No Twilio purchase or configuration.

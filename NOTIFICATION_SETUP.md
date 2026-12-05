@@ -29,3 +29,7 @@ The sender uses Edge Function secrets, not Supabase Auth custom SMTP.
 - DMARC TXT `v=DMARC1; p=none;` verified through public DNS; subsequent Resend Insights showed a valid DMARC record and no critical warnings. Dedicated sending subdomain remains optional.
 - Inbox placement is not guaranteed. Avoid repeated identical tests; owner opted to continue development rather than test another mailbox now.
 - SMS sender credentials/approval and actual SMS receipt remain unverified; do not mark SMS operational. Do not replay dry runs automatically.
+
+## Owner decision
+
+Phone verification is removed; no paid SMS provider is required for the current release. Twilio setup above is reference only for a possible future opt-in release. Account recovery uses verified email or an explicitly attached organizer account; an old phone-only exchange needs its original private link. Do not configure SMS credentials or send verification texts.

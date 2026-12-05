@@ -67,7 +67,7 @@ jobs:
       - name: Test verified account family profile isolation
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/family_profiles.sql
 
-      - name: Test verified phone and email membership recovery
+      - name: Test email-only account ownership and reject phone-based recovery
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/account_phone.sql
 
       - name: Test safe draw cancellation and schedule handling

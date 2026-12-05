@@ -93,11 +93,7 @@ export function ContactField({
         </div>
       )}
       <p className="field__hint" id={hintId}>
-        {hint ??
-          (own
-            ? "Only you and the organizer can see this. We use it to send your private link, and never to show who you drew."
-            : `Only you and ${who} can see this. We'll send ${who} their own private link.`)}
-        {value.kind === "sms" && " Msg & data rates may apply. Reply STOP to opt out."}
+        {value.kind === "sms" ? <>Phone numbers are contact details, not account credentials. <strong>Automatic text messages are not available.</strong> Keep the private link and share it manually. No phone verification is required.</> : hint ?? (own ? "Only you and the organizer can see this. We use it to send your private link, and never to show who you drew." : `Only you and ${who} can see this. We'll send ${who} their own private link.`)}
         {" "}<a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; data use</a>.
       </p>
     </fieldset>
