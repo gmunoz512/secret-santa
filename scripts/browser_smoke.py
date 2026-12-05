@@ -104,6 +104,7 @@ def run(browser, label, size):
                 data = route.request.post_data_json
                 assert data["p_token"] == TOKEN and data["p_id"] == "test-member"
                 state["secret"] = data["p_photo"]
+                assert state["secret"] is None or (state["secret"].startswith("data:image/jpeg;base64,/9j/") and len(base64.b64decode(state["secret"].split(",",1)[1])) <= 262144)
                 return route.fulfill(headers=headers, json=None)
             if fn == "set_participant_photo":
                 data = route.request.post_data_json
@@ -591,13 +592,14 @@ def run(browser, label, size):
     fit(); shot("delivery-overview")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
-    secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,512,512); return c.toDataURL().split(',')[1]; }")
+    secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=768; const x=c.getContext('2d'); const gradient=x.createLinearGradient(0,0,768,768); gradient.addColorStop(0,'#1a6245'); gradient.addColorStop(1,'#da945c'); x.fillStyle=gradient; x.fillRect(0,0,768,768); for(let i=0;i<600;i++){x.fillStyle=`hsl(${i*137%360} 40% 55%)`; x.fillRect(i*127%768,i*53%768,8,8);} return c.toDataURL().split(',')[1]; }")
     # The alternate encoder must work if toBlob is unavailable or fails.
     page.evaluate("() => { HTMLCanvasElement.prototype.toBlob = callback => callback(null); }")
     page.get_by_label("Upload secret picture for Test Guest").set_input_files({"name": "secret.png", "mimeType": "image/png", "buffer": base64.b64decode(secret_png)})
     expect(page.get_by_text("Replace secret picture", exact=True)).to_be_visible()
     assert state["secret"] and state["secret"] != state["photo"]
-    assert page.locator(".secret-photo img").evaluate("(e)=>e.naturalWidth>=320"), "New secret pictures should retain larger dimensions"
+    assert page.locator(".secret-photo img").evaluate("(e)=>e.naturalWidth===768"), "Secret picture should retain full 768px target resolution"
+    assert len(base64.b64decode(state["secret"].split(",",1)[1])) > 18432, "Detailed reveal photo should exceed legacy budget"
     previous_secret = state["secret"]
     # Both native JPEG encoders fail. Tap the real input and replace the existing image.
     page.evaluate("() => { HTMLCanvasElement.prototype.toDataURL = () => 'data:,'; }")
@@ -608,7 +610,7 @@ def run(browser, label, size):
     expect(page.get_by_text("Replace secret picture", exact=True)).to_be_visible()
     expect(page.locator(".secret-photo img")).not_to_have_attribute("src", previous_secret)
     assert state["secret"] and state["secret"] != previous_secret
-    assert state["secret"].startswith("data:image/jpeg;base64,/9j/") and len(state["secret"]) <= 24576
+    assert state["secret"].startswith("data:image/jpeg;base64,/9j/") and len(base64.b64decode(state["secret"].split(",",1)[1])) <= 262144
     page.keyboard.press("Escape")
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True

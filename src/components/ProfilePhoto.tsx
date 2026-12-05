@@ -5,11 +5,12 @@ import { ErrorNote } from "./ui";
 import { toast } from "./Toast";
 
 const PHOTO_LIMIT = 24576;
+const REVEAL_PHOTO_BYTES = 256 * 1024;
 const JPEG_PREFIX = "data:image/jpeg;base64,";
 
 /** Normalize browser JPEG output and drop optional metadata, including bulky color profiles.
  * The image has already been oriented, cropped and rendered in an sRGB canvas. */
-function compactJpeg(bytes: Uint8Array): string | null {
+function compactJpeg(bytes: Uint8Array, highResolution: boolean): string | null {
   if (bytes.length < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 ||
       bytes[bytes.length - 2] !== 255 || bytes[bytes.length - 1] !== 217) return null;
   const parts = [bytes.subarray(0, 2)];
@@ -33,19 +34,25 @@ function compactJpeg(bytes: Uint8Array): string | null {
   }
   if (!scan) return null;
   const size = parts.reduce((n, part) => n + part.length, 0);
-  if (JPEG_PREFIX.length + Math.ceil(size / 3) * 4 > PHOTO_LIMIT) return null;
-  let binary = "";
-  for (const part of parts) for (const byte of part) binary += String.fromCharCode(byte);
+  if (highResolution ? size > REVEAL_PHOTO_BYTES : JPEG_PREFIX.length + Math.ceil(size / 3) * 4 > PHOTO_LIMIT) return null;
+  // Chunk the conversion so higher-resolution photos cannot overflow the stack.
+  const chunks: string[] = [];
+  for (const part of parts) {
+    for (let offset = 0; offset < part.length; offset += 8192) {
+      chunks.push(String.fromCharCode(...part.subarray(offset, offset + 8192)));
+    }
+  }
+  const binary = chunks.join("");
   const result = JPEG_PREFIX + btoa(binary);
   return result.startsWith(JPEG_PREFIX + "/9j/") ? result : null;
 }
 
 /** Prefer asynchronous Blob encoding; some mobile browsers behave differently for data URLs. */
-async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promise<string | null> {
+async function encodePortrait(canvas: HTMLCanvasElement, quality: number, highResolution: boolean): Promise<string | null> {
   try {
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
     if (blob) {
-      const result = compactJpeg(new Uint8Array(await blob.arrayBuffer()));
+      const result = compactJpeg(new Uint8Array(await blob.arrayBuffer()), highResolution);
       if (result) return result;
     }
   } catch { /* Try the alternate browser encoder. */ }
@@ -54,7 +61,7 @@ async function encodePortrait(canvas: HTMLCanvasElement, quality: number): Promi
     const comma = url.indexOf(",");
     if (comma === -1 || url.slice(0, comma).toLowerCase() !== "data:image/jpeg;base64") return null;
     const binary = atob(url.slice(comma + 1));
-    return compactJpeg(Uint8Array.from(binary, c => c.charCodeAt(0)));
+    return compactJpeg(Uint8Array.from(binary, c => c.charCodeAt(0)), highResolution);
   } catch { return null; }
 }
 
@@ -74,9 +81,9 @@ async function portrait(file: File, highResolution = false): Promise<string> {
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     // Secret reveal pictures are displayed much larger than roster avatars.
     // Try higher dimensions first, never upscale a small source, and retain
-    // the same encoded-byte limit and local-only metadata stripping.
+    // a separate 256 KiB reveal limit and local-only metadata stripping.
     const sizes = highResolution
-      ? [Math.min(side, 512), 448, 384, 320, 256, 224, 192, 160, 128, 96, 80, 64, 48].filter((n,i,a) => n <= side && a.indexOf(n) === i)
+      ? [Math.min(side, 768), 640, 512, 448, 384, 320, 256, 224, 192, 160, 128, 96, 80, 64, 48].filter((n,i,a) => n <= side && a.indexOf(n) === i)
       : [160, 128, 96, 80, 64, 48];
     for (const size of sizes) {
       const canvas = document.createElement("canvas");
@@ -86,9 +93,11 @@ async function portrait(file: File, highResolution = false): Promise<string> {
         if (!ctx) throw new Error("Couldn't prepare the photo.");
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, size, size);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-        for (const quality of highResolution ? [.88, .80, .72, .64] : [.85, .6]) {
-          const result = await encodePortrait(canvas, quality);
+        for (const quality of highResolution ? [.9, .85, .78, .7] : [.85, .6]) {
+          const result = await encodePortrait(canvas, quality, highResolution);
           if (result) return result;
         }
         // An independent JPEG encoder handles WebKit returning unusable canvas JPEGs.
@@ -99,8 +108,8 @@ async function portrait(file: File, highResolution = false): Promise<string> {
           const frame = { width: size, height: size, data: Uint8Array.from(pixels.data) };
           // Do not accept heavily blocky encodes of large portraits simply
           // to keep pixel dimensions. Prefer the next smaller, sharper image.
-          for (const quality of highResolution && size > 192 ? [85, 75, 65, 55] : [80, 60, 40, 25]) {
-            const result = compactJpeg(encode(frame, quality).data);
+          for (const quality of highResolution && size > 192 ? [90, 85, 75, 65] : [80, 60, 40, 25]) {
+            const result = compactJpeg(encode(frame, quality).data, highResolution);
             if (result) return result;
           }
         } catch { /* Try a smaller canvas before reporting a failure. */ }
@@ -181,7 +190,7 @@ function SecretPhotoEditor({ token, person }: { token: string; person: { id: str
   };
   return <section className="secret-photo section-stack">
     <h3 className="subhead">Secret reveal picture</h3>
-    <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag. For the clearest reveal, choose the original photo rather than a screenshot or a previously compressed image. Replace older secret pictures to use the improved upload quality.</p>
+    <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag. For the clearest reveal, choose the original photo rather than a screenshot or a previously compressed image. Secret pictures support up to 768 × 768 pixels and 256 KiB. Replace older secret pictures to use the improved upload quality.</p>
     {photo && <Initial name={person.name} photo={photo} tone="gold" />}
     {photo === undefined ? <>{error ? <button type="button" className="btn btn--outline btn--pill" onClick={() => { setError(""); setAttempt(a => a + 1); }}>Try again</button> : <p className="muted">Loading secret picture…</p>}</> : <>
       <PhotoPicker label={`Upload secret picture for ${person.name}`} action={photo ? "Replace secret picture" : "Add secret picture"} busy={busy} onSelect={file => void save(file)} />
