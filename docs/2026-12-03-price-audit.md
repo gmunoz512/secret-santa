@@ -56,3 +56,17 @@ CI run 163 rejected two additional candidates B09DT48V16 and B0FNWCYLZN (both Am
 
 ## Release reconciliation (December 4)
 The completed preview patch was still unmerged (#50). The four original files are carried onto the current main branch without reverting later features. The release gate now checks all five reclassified ASINs in both the $25–50 and $50–100 browser views. This remains a partial static-price correction, not a live checkout-price audit.
+
+## December 5 follow-up — all eleven flagged ASINs rechecked
+Direct Amazon access yielded inaccessible or older cached pages, not reliable current offers. The following are dated third-party observations of the exact US listings, not guaranteed checkout prices.
+
+- B0D2DQTHLD: $59.87, Dec 3 12:55 UTC, sold by Amazon; https://avahit.com/p/sunbeam-restful-quilted-heated-mattress-pad-queen-80-x-60 — move to 50–100.
+- B07FVQLBL3: replacement Kitchen Mama red electric can opener, $29.99, Dec 4 09:55 UTC, https://avahit.com/p/kitchen-mama-auto-electric-can-opener-battery-operated-red — retain 50 priced items in 25–50, subject to real image audit.
+- B0CTP56C5R: $49.95, Dec 4, https://deal-watch.io/io/deals/jbl-clip-5-ultra-portable-b0ctp56c5r — no change.
+- B085VQVPJK: $49.99, Dec 2, https://thepricepickr.com/tech-deals/eero-amazon-eero-6-mesh-wifi-add-on-extender-b085vqvpjk/ — keep provisionally; $79.99 regular price is not a newer offer.
+- B0BZSCS613: $39.99 Dec 1 Prime-only, unrestricted offer unverified.
+- B01N4B6VY4: $37.99 Nov 27 expired Dec 1; B07VP3XY58: $26.99 Nov 30 expired Dec 1.
+- B0B9ZTPCNZ: $49.99 Nov 19, stale; B0H2FZYRL4, B0H2GBYBCZ, B0H2G2LCCV: $47.99 November deal observations only.
+- B07BKLQR7R: $35 Dec 1 deal, current offer unverified.
+
+Do not consider the unresolved estimates verified or substitute reference MSRP for the current selling price. This patch only rebuckets the evidenced Sunbeam price and retains the 50-per-tier guard with a dated replacement. Known Lancôme external image failure remains outside this change.

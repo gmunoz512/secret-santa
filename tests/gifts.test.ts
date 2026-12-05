@@ -251,11 +251,17 @@ it("has at least 50 individually listed products in every budget tier", () => {
 
 
 it("keeps every recovered post-Cyber Monday price correction out of the $25–50 tier", () => {
-  for (const [asin, price] of [["B00HFQQ0VU", 99.99], ["B0FJ3VXF3Q", 69.99], ["B0FXN2JWST", 99.99], ["B09B8V1LZ3", 79.99], ["B0BP9SNVH9", 84.99]] as const) {
+  for (const [asin, price] of [["B00HFQQ0VU", 99.99], ["B0FJ3VXF3Q", 69.99], ["B0FXN2JWST", 99.99], ["B09B8V1LZ3", 79.99], ["B0BP9SNVH9", 84.99], ["B0D2DQTHLD", 59.87]] as const) {
     const product = PRODUCTS.find(p => p.asin === asin)!;
     expect(product.price).toBe(price);
     expect(tierOf(product.price)).toBe("50to100");
     expect(filterProducts(PRODUCTS, { tier: "25to50" }).some(p => p.asin === asin)).toBe(false);
     expect(filterProducts(PRODUCTS, { tier: "50to100" }).some(p => p.asin === asin)).toBe(true);
   }
+});
+
+it("replenishes the $25–50 tier after moving the Sunbeam mattress pad", () => {
+  const p = PRODUCTS.find(p => p.asin === "B07FVQLBL3");
+  expect(p?.price).toBe(29.99);
+  expect(filterProducts(PRODUCTS, { tier: "25to50" }).some(p => p.asin === "B07FVQLBL3")).toBe(true);
 });
