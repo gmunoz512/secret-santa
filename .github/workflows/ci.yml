@@ -29,6 +29,20 @@ jobs:
           python scripts/browser_smoke.py
           python scripts/check_share_preview.py
           python scripts/live_browser_smoke.py http://127.0.0.1:4173
+      - name: Package consolidated release sources
+        run: node scripts/package-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: santaclo-release-bundle
+          path: release-bundle/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: santaclo-tested-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:

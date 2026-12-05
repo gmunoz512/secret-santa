@@ -15,3 +15,26 @@
 Security improvement: distributed global preview admission budget with guest fallback preserved.
 
 Release gates: combined CI; finalize and record database migrations; verify production schema and privileges; deploy matching link-preview, draw and notify edge bundles; verify live synthetic tests; then one frontend production deployment and live checks. This candidate is not deployed. Installable web app remains deferred.
+
+## Consolidated follow-up (staged, not deployed)
+
+- Full-screen photographic reveal polish, draw-specific reveal state, guest recovery and organizer navigation.
+- Verified phone recovery on the same email account, pending SMS provider setup.
+- Guarded draw reset, optionally retaining a future schedule; cancels queued obsolete match messages.
+- Organizer link delivery overview and targeted retry of failed or unsent current links.
+- Lazy Settings, Privacy and Quick routes; coalesced simultaneous public provider-status checks; visual and accessibility refinements.
+- Apply and verify staged account_phone, draw_reset and organizer_delivery SQL candidates before deploying the frontend. Batch deployments via the main branch only.
+
+- Bind new authenticated organizer exchanges atomically to the verified account ID, regardless of delivery preference. Older private organizer links can be explicitly attached; legacy contact recovery remains available only for unbound records.
+
+- Bound dashboard read concurrency to four; automatically refresh on reconnection; distinguish temporary exchange-read failures from invalid links and offer retry. Add account refresh action and sync after creation. Stage targeted lookup indexes; no production changes.
+
+- Preserve prior accepted link status, prevent duplicate in-flight manual resends and serialize them against draw reset. Add integrated reset/resend/redraw SQL regression. Guard in-progress account sync and bounded reads against identity changes, retain loaded forms on temporary network failures, and activate previously excluded helper tests.
+
+- Report pending manual resends accurately; serialize contact edits with reset and test contact changes after cancellation. Add browser regression for retry after temporary exchange read failure.
+
+- Unify reveal/notification keys by draw timestamp, so renames do not re-cover an opened match. Improve keyboard radio selection, disclosure focus handling, compact SMS layout, and forced-color focus. Add mobile/desktop regressions and a consolidated release gate checklist.
+
+- Bind tab-scoped account cache and hide/restore calls to immutable account identity; package exact tested database candidates and sender sources in CI, with a release manifest. Record successful controlled production email receipt and DMARC verification; SMS provider setup remains external.
+
+- Remove phone-verification settings and Auth endpoints; email-only identity and account ownership. Keep phone contact details for legacy/manual sharing, explicitly disclose that automatic SMS is unavailable, and test that even a verified phone cannot independently recover an exchange. No Twilio purchase or configuration.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { coalesceRead } from "../lib/coalesceRead";
 import { checkContact, draftFrom, formatContact, type ContactDraft } from "../lib/contact";
 import { dateTimeLabel } from "../lib/format";
 import type { Delivery, Person } from "../lib/types";
@@ -18,12 +19,14 @@ const KIND: Record<Delivery["kind"], string> = {
   wishlist_reminder: "wishlist reminder",
 };
 
+const readSendingStatus = coalesceRead(api.notifyStatus);
+
 /** Which channels can really send. null while loading or if the check failed. */
 export function useSendingStatus() {
   const [status, setStatus] = useState<{ email: boolean; sms: boolean } | null>(null);
   useEffect(() => {
     let alive = true;
-    api.notifyStatus().then((s) => alive && setStatus(s));
+    readSendingStatus().then((s) => alive && setStatus(s));
     return () => { alive = false; };
   }, []);
   return status;
@@ -76,6 +79,7 @@ export function PersonContact({
   token, person, isMe, onSaved,
 }: { token: string; person: Person; isMe: boolean; onSaved: () => Promise<void> }) {
   const canEdit = isMe || !!person.pending;
+  const sending = useSendingStatus();
   const [draft, setDraft] = useState<ContactDraft>(() => draftFrom(person.contact_kind, person.contact));
   const [editing, setEditing] = useState(!person.contact && canEdit);
   const [busy, setBusy] = useState(false);
@@ -92,7 +96,7 @@ export function PersonContact({
       const r = await api.setContact(token, person.id, c.contact);
       await onSaved();
       setEditing(false);
-      toast(r.queued ? `Saved. Sending ${isMe ? "your" : `${first}'s`} link now` : "Saved");
+      toast(r.queued && c.contact?.kind === "email" ? `Saved. Requesting ${isMe ? "your" : `${first}'s`} link now` : "Saved");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -106,7 +110,7 @@ export function PersonContact({
     try {
       const r = await api.resendLinks(token, person.id);
       await onSaved();
-      toast(r.queued ? `Resending ${isMe ? "your" : `${first}'s`} link` : r.throttled ? "Already sent a few times this hour. Try again later." : "Add an email or phone first");
+      toast(r.queued ? `Resending ${isMe ? "your" : `${first}'s`} link` : r.throttled ? "Already sent a few times this hour. Try again later." : r.pending ? "This link is already queued or sending." : "Add an email or phone first");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -147,13 +151,14 @@ export function PersonContact({
             {person.contact && <button type="button" className="btn btn--quiet btn--pill" disabled={busy} onClick={() => { setDraft(draftFrom(person.contact_kind, person.contact)); setEditing(false); setError(""); }}>Cancel</button>}
           </>
         ) : (
-          person.contact && (
-            <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={resend}>
+          person.contact && person.contact_kind !== "sms" && (
+            <button type="button" className="btn btn--outline btn--pill" disabled={busy || sending?.email !== true} onClick={resend}>
               <Icon name="send" size={16} /> {isMe ? "Resend my link" : `Resend ${first}'s link`}
             </button>
           )
         )}
       </div>
+      {person.contact_kind === "sms" && <p className="muted small">Automatic texts are unavailable. Share the invitation or private link manually.</p>}
       <p className="muted small">Messages only ever contain a private link, never who anyone drew.</p>
     </div>
   );
@@ -195,8 +200,8 @@ export function MyContact({ token, me, onSaved }: { token: string; me: { id: str
   return (
     <p className="muted small my-contact">
       {me.contact
-        ? <>We send it to <strong>{formatContact({ kind: me.contact_kind ?? "email", value: me.contact })}</strong>, so you can get it back with “Lost your link?”. </>
-        : <>Add an email or phone so you can get this link back if you lose it. </>}
+        ? me.contact_kind === "sms" ? <>Phone contact: <strong>{formatContact({ kind: "sms", value: me.contact })}</strong>. Save your private link or sign in to your linked account; automatic texts are unavailable. </> : <>We send it to <strong>{formatContact({ kind: "email", value: me.contact })}</strong>, so you can get it back with “Lost your link?”. </>
+        : <>Add an email to recover this link, or save the private link yourself. </>}
       <button type="button" className="link-button" onClick={() => { setDraft(draftFrom(me.contact_kind, me.contact)); setEditing(true); }}>{me.contact ? "Change" : "Add one"}</button>
     </p>
   );

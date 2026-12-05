@@ -61,6 +61,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const mounted = useRef(false);
   const pendingRead = useRef(false);
   const [error, setError] = useState("");
+  const [connectionError, setConnectionError] = useState(false);
   const [welcome] = useState(fresh);
 
   const load = useCallback(async (force = true) => {
@@ -72,14 +73,17 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
       if (!mounted.current || request !== requestVersion.current) return;
       if (!v) {
         setView(null);
+        setConnectionError(false);
         setError("This link doesn't match anyone. Check you copied the whole link, or ask the organizer if you were removed.");
         return;
       }
       setError("");
+      setConnectionError(false);
       setView(v);
       document.title = `${v.exchange.name} | Santaclo`;
     } catch (e) {
       if (!mounted.current || request !== requestVersion.current) return;
+      setConnectionError(true);
       setError(e instanceof ApiError ? e.message : "Could not open your exchange. Check your connection and try again.");
     } finally {
       if (request === requestVersion.current) pendingRead.current = false;
@@ -97,13 +101,15 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     const first = setTimeout(() => void load(false), 0);
     if (fresh && location.pathname === `/p/${token}` && new URLSearchParams(location.search).has("welcome")) navigate(`/p/${token}`, { replace: true });
     const onFocus = () => { if (!pendingRead.current) void load(false); };
-    const id = setInterval(() => { if (document.visibilityState === "visible") onFocus(); }, POLL_MS);
+    const id = setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) onFocus(); }, POLL_MS);
+    window.addEventListener("online", onFocus);
     window.addEventListener("focus", onFocus);
     return () => {
       invalidateLoad();
       clearTimeout(first);
       clearInterval(id);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onFocus);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, load, invalidateLoad]);
@@ -115,7 +121,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
     if (view) remember({ token, name: view.exchange.name, me: view.me.name });
   }, [token, view]);
 
-  if (error && !view) return <NotFound message={error} />;
+  if (error && !view) return <NotFound message={error} retry={connectionError ? () => { void load(); } : undefined} />;
   if (!view) return <EntryLoading label="Opening your exchange…" />;
 
   const { exchange, me } = view;
@@ -136,6 +142,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
 
   return (
     <Shell chrome="back">
+      {connectionError && <div className="panel form-stack" role="status"><p className="muted">Connection interrupted. Showing your last loaded exchange.</p><button type="button" className="btn btn--outline btn--pill" onClick={()=>void load()}>Retry connection</button></div>}
       <div className={`xpage ${asked ? "xpage--section" : "xpage--menu"}`}>
         <div className="xpage__menu">
           <BackBar href="/exchanges" label="Exchanges" />

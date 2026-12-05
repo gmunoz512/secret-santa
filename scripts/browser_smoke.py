@@ -81,7 +81,14 @@ def run(browser, label, size):
                 assert not state.get("invite_confirmed", False)
                 state["invite_confirmed"] = True
                 return route.fulfill(headers=headers, json={"confirmed": True})
+            if fn == "create_account_exchange":
+                assert state["confirmed"] and route.request.headers.get("authorization", "").startswith("Bearer ")
+                args = route.request.post_data_json
+                assert args["p_contact_kind"] == "sms" and args["p_contact"] == "+15552014478"
+                state["owned_create"] = True
+                return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "create_exchange":
+                assert not route.request.headers.get("authorization"), "Guest creation must not borrow account identity"
                 state["creates"] += 1
                 return route.fulfill(headers=headers, json={"token": TOKEN, "invite_code": INVITE})
             if fn == "get_participant_reveal_photo":
@@ -170,6 +177,13 @@ def run(browser, label, size):
                 return route.fulfill(headers=headers,json=profile)
             if fn == "repeat_exchange_info":
                 return route.fulfill(headers=headers, json={"imported": False, "avoid_previous": False})
+            if fn == "organizer_delivery_summary":
+                return route.fulfill(headers=headers,json=[{"id":"test-member","channel":"email","status":"queued" if state.get("retried") else "failed"}])
+            if fn == "retry_unsent_links":
+                args = route.request.post_data_json
+                assert args["p_token"] == TOKEN and args["p_channels"] == ["email"]
+                state["retried"] = True
+                return route.fulfill(headers=headers,json={"queued":1,"skipped":0,"throttled":0})
             if fn == "exchange_reminder_settings":
                 return route.fulfill(headers=headers, json={"rsvp": False, "wishlist": False, "opted_out": False, "email_eligible": True})
             if fn == "my_exchanges":
@@ -400,6 +414,13 @@ def run(browser, label, size):
         page.keyboard.press(key)
         assert dialog.evaluate("(el) => el.contains(document.activeElement)"), "Focus escaped dialog"
     shot("04-link-dialog")
+    dialog.get_by_role("button", name="Lost your link? Po te jodite.").click()
+    dialog.get_by_role("radio", name="Text message").click()
+    expect(dialog.get_by_text("This delivery channel is unavailable right now.", exact=False)).to_be_visible()
+    expect(dialog.get_by_role("button", name="Send my links")).to_be_disabled()
+    expect(dialog.get_by_role("link", name="Sign in")).to_be_visible()
+    dialog.get_by_role("radio", name="Email").click()
+    expect(dialog.get_by_role("button", name="Send my links")).to_be_enabled()
     page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     expect(trigger).to_be_focused()
@@ -474,6 +495,13 @@ def run(browser, label, size):
     spa("/p/" + TOKEN)
     expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
     shot("organizer-progress")
+    spa("/join/" + INVITE)
+    expect(page.get_by_role("link", name="Open organizer dashboard")).to_be_visible()
+    expect(page.get_by_role("button", name="Join as a new guest")).to_have_count(0)
+    page.get_by_role("link", name="Open organizer dashboard").click()
+    expect(page.get_by_role("heading", name="Exchange progress")).to_be_visible()
+    spa("/exchanges")
+    expect(page.locator(".pending-invite-card")).to_have_count(0)
     page.goto(BASE + "/p/" + TOKEN + "/profile")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     import base64
@@ -550,6 +578,17 @@ def run(browser, label, size):
     state["test_roster"] = False
     page.goto(BASE + "/p/" + TOKEN + "/manage")
     expect(page.get_by_role("region", name="Santa’s List")).to_have_count(0)
+    overview=page.get_by_role("region",name="Link delivery overview")
+    expect(overview.get_by_role("button",name="Retry unsent links (1)")).to_be_enabled()
+    overview.get_by_role("button",name="Retry unsent links (1)").click()
+    overview.get_by_role("button",name="Confirm retry").click()
+    expect(overview.get_by_text("1 queued",exact=False)).to_be_visible()
+    expect(overview.get_by_role("button",name="Retry unsent links (0)")).to_be_disabled()
+    overview.get_by_role("button",name="Everyone").click()
+    expect(overview.get_by_text("Queued",exact=True)).to_be_visible()
+    expect(overview.get_by_role("button",name="Everyone")).to_have_attribute("aria-pressed","true")
+    assert state["retried"]
+    fit(); shot("delivery-overview")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
     expect(page.get_by_text("Add secret picture", exact=True)).to_be_visible()
     secret_png = page.evaluate("() => { const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.fillStyle='#2a2'; x.fillRect(0,0,40,40); return c.toDataURL().split(',')[1]; }")
@@ -669,6 +708,14 @@ def run(browser, label, size):
     expect(page.get_by_role("link",name="Search Etsy")).to_have_attribute("rel","noopener noreferrer")
     fit(); shot("retailer-search")
     page.keyboard.press("Escape")
+    # A new draw in the same running app must not inherit the old reveal.
+    reads_before_redraw = state["reveal_reads"]
+    DRAW_AT = TODAY + "T13:00:00Z"
+    spa("/p/" + TOKEN + "/match")
+    page.evaluate("window.dispatchEvent(new Event('santaclaude:device-change'))")
+    expect(page.get_by_role("button", name="Unwrap My Match")).to_be_visible()
+    expect(page.locator(".tag__name")).to_have_count(0)
+    assert state["reveal_reads"] == reads_before_redraw, "New draw inherited old reveal"
     state["drawn"] = False
     page.goto(BASE + "/p/" + TOKEN + "/profile")
     page.get_by_role("button", name="Edit photo for Test Guest").click()
@@ -679,6 +726,12 @@ def run(browser, label, size):
         spa(path)
         expect(page.locator(selector).first).to_be_visible()
         fit(); shot(path[1:])
+    state["offline"] = True
+    page.goto(BASE + "/p/" + TOKEN)
+    expect(page.get_by_role("button",name="Try again",exact=True)).to_be_visible()
+    state["offline"] = False
+    page.get_by_role("button",name="Try again",exact=True).click()
+    expect(page.get_by_role("heading",name="Mock Christmas",exact=True)).to_be_visible()
     state["offline"] = True
     spa("/ready/" + TOKEN)
     expect(page.get_by_role("heading", name="Couldn't load your exchange")).to_be_visible()
@@ -817,6 +870,45 @@ def run(browser, label, size):
     page.get_by_role("button",name="Delete profile").click()
     expect(page.get_by_text("No family profiles yet.",exact=True)).to_be_visible()
     assert state["family_profiles"] == []
+    page.goto(BASE + "/settings")
+    expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+    expect(page.get_by_role("heading",name="Recover exchanges by phone")).to_have_count(0)
+    expect(page.get_by_role("button",name="Text me a verification code")).to_have_count(0)
+    # Verified organizer chooses a phone contact without verifying that number.
+    page.goto(BASE + "/quick")
+    page.get_by_label("Exchange Name").fill("Mock Christmas")
+    page.get_by_label("Your Name").fill("Test Guest")
+    email_radio=page.get_by_role("radio",name="Email",exact=True)
+    sms_radio=page.get_by_role("radio",name="Text message")
+    email_radio.focus()
+    page.keyboard.press("ArrowRight")
+    expect(sms_radio).to_be_focused()
+    expect(sms_radio).to_have_attribute("aria-checked","true")
+    expect(email_radio).to_have_attribute("tabindex","-1")
+    expect(page.get_by_text("Automatic text messages are not available.",exact=True)).to_be_visible()
+    page.get_by_label("Your mobile number").fill("5552014478")
+    page.get_by_role("button", name="Create Exchange", exact=False).click()
+    expect(page).to_have_url(BASE + "/ready/" + TOKEN)
+    assert state.get("owned_create"), "Signed-in SMS exchange was not account-bound"
+    before_import = state["account_imports"]
+    page.goto(BASE + "/home")
+    expect(page.locator(".hx-row")).to_be_visible()
+    assert state["account_imports"] > before_import
+    # Compact viewport and keyboard disclosure controls.
+    if size["width"] < 960:
+        page.set_viewport_size({"width":320,"height":568})
+        page.goto(BASE+"/quick")
+        expect(page.get_by_label("Exchange Name")).to_be_visible()
+        page.get_by_role("radio",name="Text message").click()
+        fit(); shot("compact-quick-sms")
+        page.set_viewport_size(size)
+    page.goto(BASE+"/home")
+    menu_trigger=page.get_by_role("button",name="Your menu")
+    menu_trigger.focus(); page.keyboard.press("Enter")
+    expect(menu_trigger).to_have_attribute("aria-expanded","true")
+    page.keyboard.press("Escape")
+    expect(menu_trigger).to_have_attribute("aria-expanded","false")
+    expect(menu_trigger).to_be_focused()
     # Signed-in landing (the screenshot-reported variant).
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Open Home")).to_be_visible()

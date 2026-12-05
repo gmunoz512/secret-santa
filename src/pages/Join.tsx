@@ -10,6 +10,7 @@ import { ErrorNote, Field } from "../components/ui";
 import { Initial, Sheet } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
+import { useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { getDisplayName, markOnboarded, remember, setDisplayName } from "../lib/saved";
 import type { Invite } from "../lib/types";
@@ -18,6 +19,9 @@ import { NotFound } from "./NotFound";
 /** Merely reading a general invitation never claims a participant. */
 export function Join({ code }: { code: string }) {
   const sending = useSendingStatus();
+  const { groups } = useGroups();
+  const organizer = groups?.find(g => g.state === "ok" && g.view?.me.is_organizer && g.view.exchange.invite_code === code);
+  useEffect(() => { if (organizer) forgetPendingInvite(code); }, [organizer, code]);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
@@ -97,6 +101,7 @@ export function Join({ code }: { code: string }) {
       <div className="join-page">
         <InviteHead e={invite} people={invite.people.length} />
         <div className="join-page__side">
+          {organizer && <section className="panel form-stack"><h2 className="subhead">You organize this exchange</h2><p className="muted">This is the shared invitation. Open your private dashboard to manage participants, edit details or draw names.</p><Link className="btn btn--green btn--pill btn--block" href={`/p/${organizer.saved.token}`}>Open organizer dashboard</Link></section>}
           {invite.roster ? <>
             <section className="panel santa-roster" aria-labelledby="santa-list-title">
               <div className="santa-roster__head"><h2 className="subhead" id="santa-list-title"><img className="santa-roster__art" src={`/img/${santaMeta.art}`} alt="" width={44} height={44}/>{santaMeta.title}</h2><span className="pill pill--ready">{santa.length} {santaMeta.label}</span></div>
@@ -105,12 +110,12 @@ export function Join({ code }: { code: string }) {
             <section className="panel santa-roster" aria-labelledby="naughty-list-title">
               <div className="santa-roster__head"><h2 className="subhead" id="naughty-list-title"><img className="santa-roster__art" src={`/img/${naughtyMeta.art}`} alt="" width={44} height={44}/>{naughtyMeta.title}</h2><span className="pill pill--waiting">{naughty.length} {naughtyMeta.label}</span></div>
               {naughty.length ? <>
-                {!closed && !confirmed && <p className="muted small">{sending?.email === true ? "Tap your name to confirm you're joining." : "Email delivery is unavailable or still being checked. Ask the organizer for your personal invitation so you can open your private page without email."}</p>}
-                <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" disabled={sending?.email !== true} onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
+                {!organizer && !closed && !confirmed && <p className="muted small">{sending?.email === true ? "Tap your name to confirm you're joining." : "Email delivery is unavailable or still being checked. Ask the organizer for your personal invitation so you can open your private page without email."}</p>}
+                <ul className="santa-roster__rows">{naughty.map(person => <li key={person.name}>{organizer || closed || confirmed ? <div className="santa-roster__row"><Initial name={person.name} tone="red"/><span>{person.name}</span><small>Unconfirmed</small></div> : <button className="santa-roster__row santa-roster__pick" type="button" disabled={sending?.email !== true} onClick={() => choose(person.name)} aria-label={`Confirm as ${person.name}`}><Initial name={person.name} tone="red"/><span>{person.name}</span><Icon name="chevronRight" size={18}/></button>}</li>)}</ul>
               </> : <p className="muted">{naughtyMeta.empty}</p>}
             </section>
           </> : <section className="panel"><h2 className="subhead">Guest list</h2><p className="muted">Confirmation status is temporarily unavailable. Refresh to try again.</p></section>}
-          {confirmed ? <section className="panel form-stack" role="status">
+          {organizer ? null : confirmed ? <section className="panel form-stack" role="status">
             <h2 className="subhead">You're confirmed!</h2>
             <p className="muted">Your spot is confirmed. {sending?.email === true ? "Check your email for your private exchange link, including your spam folder." : "If your email does not arrive, ask your organizer to resend your private link when email sending is restored."} Only your private link opens your personal exchange page.</p>
             <Link href="/exchanges" className="btn btn--green btn--pill btn--block">My exchanges</Link>

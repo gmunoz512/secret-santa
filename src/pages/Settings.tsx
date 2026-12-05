@@ -30,7 +30,7 @@ export function Settings() {
     <Shell>
       <div className="page-head">
         <h1 className="section-head__title">Settings</h1>
-        <p className="muted page-head__note">Use Santaclo as a guest or sign in to find exchanges associated with your verified email.</p>
+        <p className="muted page-head__note">Use Santaclo as a guest or sign in to find exchanges saved to your verified account.</p>
       </div>
       <div className="settings">
         <section className="panel">
@@ -51,7 +51,7 @@ export function Settings() {
             </div>
             {verificationNote && <p className="muted" role="status">{verificationNote}</p>}
           </> : <>
-            <p className="muted">You can create, join and draw names without an account. An optional account helps you find exchanges associated with your verified email.</p>
+            <p className="muted">You can create, join and draw names without an account. An optional account helps you find exchanges saved to your verified account.</p>
             <div className="row"><Link href="/signin" className="btn btn--green btn--pill">Sign in</Link><Link href="/signin?mode=create" className="btn btn--outline btn--pill">Create account</Link></div>
           </>}
         </section>
@@ -65,7 +65,7 @@ export function Settings() {
 
         <section className="panel">
           <h2 className="subhead">On another phone or computer</h2>
-          <p className="muted">Each exchange gives you a private link; open it on any device to pick up where you left off. You can also sign in to find exchanges linked to your verified email. You'll find it under the <strong>…</strong> menu on each exchange.</p>
+          <p className="muted">Each exchange gives you a private link; open it on any device to pick up where you left off. You can also sign in to find exchanges saved to your verified account. You'll find it under the <strong>…</strong> menu on each exchange.</p>
           <OpenLink id="settings-open-link" />
         </section>
 

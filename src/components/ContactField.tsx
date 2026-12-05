@@ -22,6 +22,7 @@ export function ContactField({
   hint?: string;
 }) {
   const id = useId();
+  const hintId = id+"-hint";
   const set = (patch: Partial<ContactDraft>) => onChange({ ...value, ...patch });
   const own = who === "you";
   return (
@@ -37,6 +38,8 @@ export function ContactField({
             type="button"
             role="radio"
             aria-checked={value.kind === k}
+            tabIndex={value.kind === k ? 0 : -1}
+            onKeyDown={e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;e.preventDefault();const next=e.key==="Home"?"email":e.key==="End"?"sms":k==="email"?"sms":"email";if(next!==k)onChange({...value,kind:next,text:""});const buttons=e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');buttons?.[next==="email"?0:1]?.focus();}}
             className="seg__tab"
             onClick={() => value.kind !== k && onChange({ ...value, kind: k, text: "" })}
           >
@@ -49,6 +52,7 @@ export function ContactField({
           <label htmlFor={id}>{own ? "Your email" : `${who}'s email`}</label>
           <input
             id={id}
+            aria-describedby={hintId}
             type="email"
             inputMode="email"
             autoComplete={own ? "email" : "off"}
@@ -76,6 +80,7 @@ export function ContactField({
             </select>
             <input
               id={id}
+              aria-describedby={hintId}
               type="tel"
               inputMode="tel"
               autoComplete={own ? "tel-national" : "off"}
@@ -87,12 +92,8 @@ export function ContactField({
           </div>
         </div>
       )}
-      <p className="field__hint">
-        {hint ??
-          (own
-            ? "Only you and the organizer can see this. We use it to send your private link, and never to show who you drew."
-            : `Only you and ${who} can see this. We'll send ${who} their own private link.`)}
-        {value.kind === "sms" && " Msg & data rates may apply. Reply STOP to opt out."}
+      <p className="field__hint" id={hintId}>
+        {value.kind === "sms" ? <>Phone numbers are contact details, not account credentials. <strong>Automatic text messages are not available.</strong> Keep the private link and share it manually. No phone verification is required.</> : hint ?? (own ? "Only you and the organizer can see this. We use it to send your private link, and never to show who you drew." : `Only you and ${who} can see this. We'll send ${who} their own private link.`)}
         {" "}<a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy &amp; data use</a>.
       </p>
     </fieldset>

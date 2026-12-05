@@ -1,4 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "../config";
+import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
@@ -75,7 +76,8 @@ async function thenKick<T>(p: Promise<T>): Promise<T> {
   return r;
 }
 
-export type DeliveryResult = { queued: number; no_contact: number; throttled: number };
+export type OrganizerDeliveryRow = { id: string; channel: "email" | "sms" | null; status: "no_contact" | "not_sent" | "queued" | "sending" | "sent" | "failed" | "dry_run" };
+export type DeliveryResult = { queued: number; no_contact: number; throttled: number; pending?: number };
 
 export type ExchangeFields = {
   name: string;
@@ -87,10 +89,11 @@ export type ExchangeFields = {
 };
 
 export const api = {
-  createExchange: (
+  createExchange: async (
     a: ExchangeFields & { organizerName: string; organizerEmail?: string; takesPart: boolean; contact?: Contact | null },
-  ) =>
-    thenKick(rpc<{ token: string; invite_code: string }>("create_exchange", {
+  ) => {
+    const owner = signedInAccountId();
+    const args = {
       p_name: a.name,
       p_budget: a.budget,
       p_exchange_date: a.date || null,
@@ -101,7 +104,12 @@ export const api = {
       p_occasion: a.occasion,
       p_theme: a.theme,
       ...contactArgs(a.contact),
-    })),
+    };
+    if (signedInEmail() && !owner) throw new ApiError("Sign in again before creating your exchange.");
+    const result = await thenKick(owner ? accountRpc<{ token: string; invite_code: string }>(owner, "create_account_exchange", args) : rpc<{ token: string; invite_code: string }>("create_exchange", args));
+    if (signedInAccountId() !== owner) throw new ApiError("Account changed. Sign in to the original account to recover your exchange.");
+    return result;
+  },
   /** null when the invite code is unknown. */
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, contact: Contact | null) =>
@@ -203,6 +211,8 @@ export const api = {
   setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
   setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
   /** Organizer: re-send private links to one person, or everyone when id is omitted. */
+  organizerDeliverySummary: (token: string) => readRpc<OrganizerDeliveryRow[]>("organizer_delivery_summary", { p_token: token }),
+  retryUnsentLinks: (token: string, channels: ("email" | "sms")[]) => thenKick(rpc<{ queued: number; skipped: number; throttled: number }>("retry_unsent_links", { p_token: token, p_channels: channels })),
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),
   /** Always answers the same way, whether or not the contact is on file. */
@@ -230,7 +240,7 @@ export const api = {
   removePerson: (token: string, id: string) => rpc("remove_participant", { p_token: token, p_participant: id }),
   setTakesPart: (token: string, takesPart: boolean) =>
     rpc("set_takes_part", { p_token: token, p_takes_part: takesPart }),
-  resetDraw: (token: string) => rpc("reset_draw", { p_token: token }),
+  resetDraw: (token: string, drawnAt: string, keepSchedule: boolean) => rpc("reset_draw_checked", { p_token: token, p_drawn_at: drawnAt, p_keep_schedule: keepSchedule }),
   draw: (token: string) => call<{ ok: true; count: number }>("/functions/v1/draw", { token }),
   /** Best-effort product photo for a wishlist link; null when none was found. */
   linkImage: async (url: string): Promise<string | null> => {

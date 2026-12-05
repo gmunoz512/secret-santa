@@ -1,6 +1,6 @@
 import { clearPendingInvites } from "./pendingInvites";
 // Guest links exist only in the current running app; account imports are tab-scoped.
-import { adminRpc, signedInEmail } from "../auth/session";
+import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 const KEY = "santaclaude:exchanges";
 const LEGACY_KEY = "twine:exchanges";
 const NAME_KEY = "santaclaude:name";
@@ -13,7 +13,7 @@ let guests: Saved[] = [];
 let visibilityRevision = 0;
 export const accountVisibilityRevision = () => visibilityRevision;
 const seen = new Map<string, number>();
-const revealed = new Set<string>();
+const revealed = new Map<string, string>();
 
 export type Saved = { token: string; name: string; me: string; savedAt: number };
 
@@ -39,7 +39,7 @@ export function clearGuestLinks() {
 function accountSaved(): Saved[] {
   try {
     const data = JSON.parse(sessionStorage.getItem(ACCOUNT_KEY) ?? "null");
-    return data?.email && data.email === signedInEmail() && Array.isArray(data.rows) ? data.rows : [];
+    return data?.owner && data.owner === signedInAccountId() && data.email === signedInEmail() && Array.isArray(data.rows) ? data.rows : [];
   } catch {
     return [];
   }
@@ -47,7 +47,8 @@ function accountSaved(): Saved[] {
 
 function writeAccount(rows: Saved[]) {
   const email = signedInEmail();
-  if (email) sessionStorage.setItem(ACCOUNT_KEY, JSON.stringify({ email, rows }));
+  const owner = signedInAccountId();
+  if (email && owner) sessionStorage.setItem(ACCOUNT_KEY, JSON.stringify({ owner, email, rows }));
 }
 
 /** Legacy device caches contained bearer links. Never restore them automatically. */
@@ -73,18 +74,20 @@ async function hiddenKey(email: string, token: string): Promise<string> {
 
 export async function restoreRemoved(token: string) {
   const email = signedInEmail();
-  if (!email) return;
+  const owner = signedInAccountId();
+  if (!email || !owner) return;
   const key = await hiddenKey(email, token);
-  if (signedInEmail() !== email) return;
-  await adminRpc<boolean>("set_account_exchange_hidden", { p_token: token, p_hidden: false });
-  if (signedInEmail() === email) localStorage.removeItem(key);
+  if (signedInEmail() !== email || signedInAccountId() !== owner) return;
+  await accountRpc<boolean>(owner,"set_account_exchange_hidden", { p_token: token, p_hidden: false });
+  if (signedInEmail() === email && signedInAccountId() === owner) localStorage.removeItem(key);
 }
 
 export async function syncSavedAccount(rows: Omit<Saved, "savedAt">[], stillCurrent = () => true) {
   const email = signedInEmail();
-  if (!email) return;
+  const owner = signedInAccountId();
+  if (!email || !owner) return;
   const candidates = await Promise.all(rows.filter(s => s.token).map(async row => ({ row, key: await hiddenKey(email, row.token) })));
-  if (signedInEmail() !== email || !stillCurrent()) return;
+  if (signedInEmail() !== email || signedInAccountId() !== owner || !stillCurrent()) return;
   const visible = candidates.filter(({ key }) => localStorage.getItem(key) !== "1").map(({ row }) => row);
   const prior = new Map(accountSaved().map((s) => [s.token, s]));
   const unique = new Map(visible.map((s) => [s.token, { ...s, savedAt: prior.get(s.token)?.savedAt ?? Date.now() }]));
@@ -120,13 +123,14 @@ export function remember(entry: Omit<Saved, "savedAt">) {
 
 export async function forget(token: string): Promise<boolean> {
   const email = signedInEmail();
+  const owner = signedInAccountId();
   let synced = false;
-  if (email) {
+  if (email && owner) {
     const key = await hiddenKey(email, token);
-    if (signedInEmail() !== email) throw new Error("Account changed.");
+    if (signedInEmail() !== email || signedInAccountId() !== owner) throw new Error("Account changed.");
     // The server verifies both the private link and the signed-in membership.
-    synced = await adminRpc<boolean>("set_account_exchange_hidden", { p_token: token, p_hidden: true });
-    if (signedInEmail() !== email) throw new Error("Account changed.");
+    synced = await accountRpc<boolean>(owner,"set_account_exchange_hidden", { p_token: token, p_hidden: true });
+    if (signedInEmail() !== email || signedInAccountId() !== owner) throw new Error("Account changed.");
     visibilityRevision++;
     if (synced) localStorage.removeItem(key);
     else localStorage.setItem(key, "1");
@@ -175,8 +179,8 @@ export function setSeen(token: string, count: number) {
   seen.set(token, count);
   notify();
 }
-export function isRevealed(token: string): boolean { return revealed.has(token); }
-export function markRevealed(token: string) { revealed.add(token); notify(); }
+export function isRevealed(token: string, drawKey = ""): boolean { return !!drawKey && revealed.get(token) === drawKey; }
+export function markRevealed(token: string, drawKey = "") { revealed.set(token, drawKey); notify(); }
 
 const ONBOARDED_KEY = "santaclaude:onboarded";
 /** Whether this device has been through the splash/sign-up screens (or joined something). */

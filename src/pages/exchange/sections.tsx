@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ContactField } from "../../components/ContactField";
 import { checkContact, emptyContact } from "../../lib/contact";
+import { OrganizerDelivery } from "../../components/OrganizerDelivery";
 import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus } from "../../components/Delivery";
 import { GiftPreparation } from "../../components/ExchangeProgress";
 import { LateParticipants } from "../../components/LateParticipants";
@@ -19,9 +20,12 @@ import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
 import { ErrorNote, ShareLink } from "../../components/ui";
 import { api } from "../../lib/api";
+import { accountRpc, signedInAccountId } from "../../auth/session";
+import { syncAccountExchanges, useAccount } from "../../auth/account";
 import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
+import { matchRevealKey } from "../../lib/revealKey";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView } from "../../lib/types";
@@ -114,6 +118,7 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      <OrganizerDelivery key={token} token={token} participants={participants} sending={sending} onSaved={reload} onSelect={setContactFor}/>
       {drawn && <LateParticipants key={token} token={token} view={view} reload={reload} />}
       {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
       {!drawn && (
@@ -190,7 +195,7 @@ export function ManageSection({ token, view, reload }: Props) {
       {withContact > 0 && (
         <button type="button" className="btn btn--outline btn--pill resend-all" disabled={busy} onClick={() => run(async () => {
           const r = await api.resendLinks(token);
-          toast(r.queued ? `Resending to ${r.queued} ${r.queued === 1 ? "person" : "people"}${r.no_contact ? ` · ${r.no_contact} with no email or phone` : ""}` : r.throttled ? "Already sent a few times this hour. Try again later." : "Nobody has an email or phone yet");
+          toast(r.queued ? `Resending to ${r.queued} ${r.queued === 1 ? "person" : "people"}${r.no_contact ? ` · ${r.no_contact} with no email or phone` : ""}` : r.throttled ? "Already sent a few times this hour. Try again later." : r.pending ? `${r.pending} links are already queued or sending.` : "Nobody has an email or phone yet");
         })}>
           <Icon name="send" size={16} /> Resend links to everyone
         </button>
@@ -341,12 +346,13 @@ export function LinkSection({ token, view, reload }: Props) {
 
 export function MatchSection({ token, view }: Props) {
   const { giftee, exchange } = view;
-  const [revealed, setRevealed] = useState(() => isRevealed(token));
+  const revealKey = matchRevealKey(token,view);
+  const [openedKey, setOpenedKey] = useState(() => isRevealed(token, revealKey) ? revealKey : "");
+  const revealed = !!revealKey && openedKey === revealKey;
   const [peekKey, setPeekKey] = useState("");
   const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
   const [revealError, setRevealError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const revealKey = giftee ? JSON.stringify([token, exchange.drawn_at, giftee.name]) : "";
   const canFetchPortrait = revealed || (!!revealKey && peekKey === revealKey);
   useEffect(() => {
     if (!canFetchPortrait || !revealKey) return;
@@ -370,7 +376,7 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} previewReady={secret?.key === revealKey} onPeek={() => setPeekKey(revealKey)} onOpen={() => { markRevealed(token); setRevealed(true); }}/>
+      <MatchUnwrap key={revealKey} exchange={exchange.name} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} previewReady={secret?.key === revealKey} onPeek={() => setPeekKey(revealKey)} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
@@ -399,7 +405,7 @@ export function WishlistSection({ token, view, reload }: Props) {
 
 export function ChatSection({ token, view, reload }: Props) {
   const { giftee, santa } = view;
-  const [revealed] = useState(() => isRevealed(token));
+  const revealed = !!giftee && isRevealed(token, matchRevealKey(token,view));
   const [tab, setTab] = useState<"giftee" | "santa">(giftee && revealed ? "giftee" : "santa");
   useEffect(() => {
     setSeen(token, incomingCount(view));
@@ -464,6 +470,10 @@ export function DetailsSection({ token, view, reload }: Props) {
   const { exchange, me } = view;
   const { busy, error, run } = useRun(reload);
   const [confirmReset, setConfirmReset] = useState(false);
+  const { signedIn } = useAccount();
+  const [keepSchedule, setKeepSchedule] = useState(false);
+  const [resetTime, setResetTime] = useState(0);
+  const futureDraw = !!exchange.draw_at && new Date(exchange.draw_at).getTime() > resetTime;
   const rows: [string, string][] = [
     ["Occasion", occasionLabel(exchange.occasion)],
     ["Exchange date", formatDate(exchange.exchange_date) ?? "Not set"],
@@ -483,6 +493,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <h3 className="subhead">Your private link</h3>
         <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
         <MyContact token={token} me={view.me} onSaved={reload} />
+        {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{const owner=signedInAccountId();if(!owner)throw new Error("Sign in again.");await accountRpc(owner,"attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges(true)) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
       {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <ReminderSettings key={token} token={token} organizer={me.is_organizer} />
@@ -491,14 +502,16 @@ export function DetailsSection({ token, view, reload }: Props) {
           <h3 className="subhead">Reset the draw</h3>
           {confirmReset ? (
             <>
-              <p>Everyone's match and all anonymous messages will be deleted, and you can draw again.</p>
+              <p>This removes every assignment, anonymous match message, purchase mark and shared shipping address. Participants and wishlists stay. Already delivered emails cannot be recalled.</p>
+              {futureDraw && <label><input type="checkbox" checked={keepSchedule} onChange={e=>setKeepSchedule(e.target.checked)}/> Keep the scheduled draw on {when(exchange.draw_at!)}</label>}
+              {(!futureDraw || !keepSchedule) && <p className="muted small">The exchange will return to manual drawing.</p>}
               <div className="row">
-                <button type="button" className="btn btn--danger btn--outline btn--pill" disabled={busy} onClick={async () => { if (await run(() => api.resetDraw(token), "Draw reset")) setConfirmReset(false); }}>Reset the draw</button>
+                <button type="button" className="btn btn--danger btn--outline btn--pill" disabled={busy || !exchange.drawn_at} onClick={async () => { if (await run(() => api.resetDraw(token, exchange.drawn_at!, keepSchedule && futureDraw), "Draw reset")) setConfirmReset(false); }}>Reset the draw</button>
                 <button type="button" className="btn btn--quiet" onClick={() => setConfirmReset(false)}>Keep it</button>
               </div>
             </>
           ) : (
-            <button type="button" className="btn btn--outline btn--pill" onClick={() => setConfirmReset(true)}>Reset the draw…</button>
+            <button type="button" className="btn btn--outline btn--pill" onClick={() => { setResetTime(Date.now()); setKeepSchedule(false); setConfirmReset(true); }}>Reset the draw…</button>
           )}
         </section>
       )}

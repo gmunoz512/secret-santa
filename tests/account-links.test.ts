@@ -10,9 +10,9 @@ class Store {
   setItem(k: string, v: string) { this.data.set(k, v); }
   removeItem(k: string) { this.data.delete(k); }
 }
-const login = (email: string, persistent = false) => {
+const login = (email: string, persistent = false, owner = `account:${email}`) => {
   const store = persistent ? localStorage : sessionStorage;
-  store.setItem(SESSION_KEY, JSON.stringify({ access_token: "x." + btoa(JSON.stringify({email})) + ".y", refresh_token: "r", expires_at: Date.now() + 3600000 }));
+  store.setItem(SESSION_KEY, JSON.stringify({ access_token: "x." + btoa(JSON.stringify({email,sub:owner})) + ".y", refresh_token: "r", expires_at: Date.now() + 3600000 }));
 };
 const guest = {token:"guest",name:"Guest exchange",me:"Guest"};
 const member = {token:"account",name:"Account exchange",me:"Member"};
@@ -38,6 +38,13 @@ describe("account link isolation", () => {
   it("hides imports from another signed-in email", async () => {
     login("a@example.com",true); await syncSavedAccount([member]);
     login("b@example.com"); expect(listSaved()).toEqual([]);
+  });
+  it("rejects cached links after account identity changes even when email matches", async () => {
+    login("a@example.com",false,"first-owner");
+    await syncSavedAccount([member]);
+    expect(listSaved().map(x=>x.token)).toEqual(["account"]);
+    login("a@example.com",false,"second-owner");
+    expect(listSaved()).toEqual([]);
   });
   it("removes all legacy cached bearer links rather than reopening them", () => {
     localStorage.setItem("santaclaude:exchanges",JSON.stringify([{...guest,savedAt:1},{...member,savedAt:2}]));

@@ -1,3 +1,4 @@
+import { syncAccountExchanges } from "../auth/account";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ContactField } from "../components/ContactField";
 import { checkContact, emptyContact } from "../lib/contact";
@@ -48,6 +49,7 @@ export function Quick() {
         organizerName: form.me.trim(), takesPart: true, contact: c.contact,
       });
       remember({ token: r.token, name: form.name.trim(), me: form.me.trim() });
+      void syncAccountExchanges(true);
       if (!getDisplayName()) setDisplayName(form.me);
       navigate(`/ready/${r.token}`, { replace: true });
     } catch (err) {

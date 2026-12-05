@@ -134,7 +134,7 @@ const signInPage = readFileSync(join("src", "pages", "SignIn.tsx"), "utf8");
 if (!/signInWithPassword/.test(signInPage) || !/signUpWithPassword/.test(signInPage)) fail("/signin must offer email + password sign-in and account creation.");
 if (/Send sign-in email|admin\/gifts/.test(signInPage)) fail("/signin must not show the emailed-code flow or a Gift admin link.");
 for (const file of walk("src")) {
-  if (/auth\/v1\/otp|`otp\?/.test(readFileSync(file, "utf8"))) fail(`${file} uses emailed-code (OTP) sign-in; sign-in is email + password.`);
+  if (/auth\/v1\/otp|`otp\?|phone_change|requestAccountPhone|verifyAccountPhone/.test(readFileSync(file, "utf8"))) fail(`${file} uses emailed-code (OTP) sign-in; sign-in is email + password.`);
 }
 
 if (failures.length) {

@@ -171,7 +171,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!el.contains(document.activeElement)) (focusable()[0] ?? el).focus();
     const onKey = (e: KeyboardEvent) => {
       if (!topmost()) return;
-      if (e.key === "Escape") { e.preventDefault(); close.current(); return; }
+      if (e.key === "Escape") { if (e.defaultPrevented) return; e.preventDefault(); close.current(); return; }
       if (e.key !== "Tab") return;
       const items = focusable();
       const first = items[0], last = items.at(-1);

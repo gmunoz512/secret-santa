@@ -4,6 +4,7 @@ import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
 import { daysUntil } from "../lib/format";
 import { upcomingLabel } from "../lib/engagement";
+import { matchRevealKey } from "../lib/revealKey";
 import { isRevealed, getDisplayName } from "../lib/saved";
 import { GiftLineArt } from "./Art";
 import { Flor } from "./Flor";
@@ -42,7 +43,7 @@ function Wordmark() {
 function Bell() {
   const { groups } = useGroups();
   const unread = (groups ?? []).filter((g) => g.unread > 0);
-  const matches = (groups ?? []).filter(g => g.view?.giftee && !isRevealed(g.saved.token));
+  const matches = (groups ?? []).filter(g => g.view?.giftee && !isRevealed(g.saved.token,matchRevealKey(g.saved.token,g.view)));
   const upcoming = (groups ?? []).filter(g => { const days = daysUntil(g.view?.exchange.exchange_date); return days !== null && days >= 0 && days <= 7; });
   const hasUpdates = unread.length + matches.length + upcoming.length > 0;
   return (
