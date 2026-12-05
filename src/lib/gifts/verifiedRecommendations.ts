@@ -119,7 +119,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B00HFQQ0VU",
     "name": "Aquarius WP-660 water flosser",
     "brand": "Waterpik",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "home",
       "her",
@@ -154,7 +154,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CCY6VG8Z",
     "name": "HM311 humidifier",
     "brand": "Dreo",
-    "price": 33.99,
+    "price": 41.99,
     "categories": [
       "home"
     ],
@@ -860,7 +860,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CVDZ7WYW",
     "name": "Fire HD 8 tablet, 64 GB, black",
     "brand": "Amazon",
-    "price": 79.99,
+    "price": 74.99,
     "categories": [
       "tech"
     ],
@@ -922,7 +922,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FXN2JWST",
     "name": "Echo Dot smart speaker, graphite",
     "brand": "Amazon Echo",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "tech",
       "home"
@@ -1310,7 +1310,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FJ3VXF3Q",
     "name": "Hesh 360 wireless headphones",
     "brand": "Skullcandy",
-    "price": 49.99,
+    "price": 69.99,
     "categories": [
       "tech"
     ],
@@ -1611,5 +1611,56 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "tablet computer streaming reading"
+  },
+  {
+    "asin": "B0BQZBMXD4",
+    "brand": "Twelve South",
+    "name": "AirFly SE Bluetooth audio transmitter, white",
+    "price": 33.83,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "travel headphones airplane bluetooth adapter"
+  },
+  {
+    "asin": "B0BQPNMXQV",
+    "brand": "JBL",
+    "name": "Vibe Beam wireless earbuds, black",
+    "price": 29.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones bluetooth music"
+  },
+  {
+    "asin": "B0DJGDC3BD",
+    "brand": "Amazon Fire TV",
+    "name": "Fire TV Stick HD with Alexa Voice Remote",
+    "price": 39.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "streaming tv movies"
+  },
+  {
+    "asin": "B0C1QNRGHC",
+    "brand": "JBL",
+    "name": "Tune Flex noise-cancelling earbuds, black",
+    "price": 39.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "wireless headphones music noise cancelling"
+  },
+  {
+    "asin": "B0GHYJ7BS9",
+    "brand": "JBL",
+    "name": "Go 5 portable waterproof Bluetooth speaker, black",
+    "price": 39.95,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "speaker travel music outdoor"
   }
 ];
