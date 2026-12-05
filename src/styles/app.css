@@ -1686,3 +1686,28 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
  .unwrap--revealed .unwrap__result-sprig {bottom:12px;}
 }
 @media(prefers-reduced-motion:reduce){.unwrap--revealed .unwrap__result{animation:none}}
+
+/* Final reveal reference polish: an image-specific alpha matte removes the
+   original cream rectangle rather than blending two different paper colors. */
+.unwrap--revealed .unwrap__result {
+  margin-top:clamp(96px,26vw,114px);
+  padding-bottom:12%;
+}
+.unwrap--revealed .unwrap__result-holly {
+  width:69%;margin:0 auto 1.1%;mix-blend-mode:normal;
+  -webkit-mask:url('/img/reveal-holly-alpha.webp') center/100% 100% no-repeat;
+  mask:url('/img/reveal-holly-alpha.webp') center/100% 100% no-repeat;
+  mask-mode:alpha;
+}
+.unwrap--revealed .unwrap__result .unwrap__name {
+  font-weight:500;letter-spacing:-.035em;
+}
+.unwrap--revealed .unwrap__action {font-weight:500;}
+.unwrap--revealed .unwrap__divider svg {width:22cqw;}
+.unwrap--revealed .unwrap__result-sprig {
+  width:51%;bottom:clamp(42px,8.5svh,76px);
+}
+@media(max-width:767px) and (max-height:740px){
+  .unwrap--revealed .unwrap__result {margin-top:clamp(78px,12svh,98px);padding-bottom:9%;}
+  .unwrap--revealed .unwrap__result-sprig {bottom:24px;}
+}
