@@ -357,7 +357,6 @@ export function MatchSection({ token, view }: Props) {
   useEffect(() => {
     if (!direct || !revealKey) return;
     if (!isRevealed(token, revealKey)) markRevealed(token, revealKey);
-    setOpenedKey(revealKey);
   }, [direct, token, revealKey]);
   const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
   const [revealError, setRevealError] = useState("");

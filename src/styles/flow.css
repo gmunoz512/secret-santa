@@ -630,8 +630,11 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .xpage--menu .xpage__detail { display: none; }
 .xpage--section .xpage__menu { display: none; }
 
-.xcard { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-card); }
-.xcard__banner { position: relative; height: 128px; }
+.xcard { position: relative; overflow: visible; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-card); }
+/* Clip the decorative banner, not the floating exchange actions. */
+.xcard__banner { position: relative; height: 128px; overflow: hidden; border-radius: 21px 21px 0 0; }
+.xcard:has(.xcard__more .popover__panel) { z-index: 5; }
+.xcard__more .menu__item { min-height: 44px; }
 .xcard__banner img { width: 100%; height: 100%; object-fit: cover; }
 .xcard__banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgb(0 0 0 / 0.18)); }
 .corner-ribbon--card { width: 112px; z-index: 1; }

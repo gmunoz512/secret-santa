@@ -43,7 +43,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen,onWishlist
   const first=name.split(" ")[0];
   return <section className={"unwrap"+(ready?" unwrap--revealed":" unwrap--peeling")} aria-label="Secret Santa reveal">
     {ready && <div className="unwrap__landscape" aria-hidden="true"/>}
-    <header className="unwrap__nav"><Link className="unwrap__close" href={"/p/"+token} aria-label="Close match and return to exchange"><Icon name="close" size={24}/></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link></header>
+    <header className="unwrap__nav"><Link className="unwrap__back" href={"/p/"+token} aria-label="Back to exchange"><Icon name="arrowLeft" size={22}/></Link><Link className="unwrap__brand" href="/home" aria-label="Santaclo home"><Wordmark floral={false}/></Link></header>
     {ready && <div className="unwrap__santa-divider" aria-hidden="true"><img src={`/img/${CONFIRMATION_ROSTERS[0].art}`} alt="" width={144} height={132}/></div>}
     {ready ? <div className="unwrap__result">
       <CardFrame/>
