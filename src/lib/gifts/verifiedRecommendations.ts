@@ -1662,5 +1662,137 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "him"
     ],
     "keywords": "speaker travel music outdoor"
+  },
+
+  // 30–40s batch, 5 Dec 2026 — prices verified live on Amazon by Germ.
+  {
+    "asin": "B0047BIWSK",
+    "brand": "AeroPress",
+    "name": "AeroPress Original Coffee Maker",
+    "price": 31,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee brewer pour over espresso"
+  },
+  {
+    "asin": "B01L6OCXAS",
+    "brand": "Hario",
+    "name": "Hario V60 Ceramic Pour Over Coffee Set, Size 02, White",
+    "price": 49,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee pour over dripper slow morning"
+  },
+  {
+    "asin": "B079HQBJ1J",
+    "brand": "Riedel",
+    "name": "Riedel Extreme Cabernet Wine Glasses, Set of 4",
+    "price": 88.5,
+    "categories": [
+      "home",
+      "her",
+      "treats"
+    ],
+    "keywords": "wine glasses cabernet home bar"
+  },
+  {
+    "asin": "B07GL4S7QS",
+    "brand": "A Bar Above",
+    "name": "A Bar Above Professional Boston Shakers Set, 18 oz",
+    "price": 25,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "cocktail shaker home bar bartender"
+  },
+  {
+    "asin": "B0716Q348W",
+    "brand": "RumbleRoller",
+    "name": "RumbleRoller Original Textured Foam Roller, 22\"",
+    "price": 59.95,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "foam roller recovery fitness massage"
+  },
+  {
+    "asin": "B01M5J3NB1",
+    "brand": "The Ridge",
+    "name": "Ridge Wallet, Gunmetal",
+    "price": 76,
+    "categories": [
+      "him",
+      "trending"
+    ],
+    "keywords": "wallet minimalist RFID front pocket"
+  },
+  {
+    "asin": "B0BZQTSBWZ",
+    "brand": "Philips Norelco",
+    "name": "Philips Norelco OneBlade 360",
+    "price": 29.96,
+    "categories": [
+      "him"
+    ],
+    "keywords": "trimmer shaver grooming face"
+  },
+  {
+    "asin": "B079MJ6MLV",
+    "brand": "Leatherman",
+    "name": "Leatherman Wave+ 18-in-1 Multi-Tool, Black",
+    "price": 103.95,
+    "categories": [
+      "him",
+      "trending"
+    ],
+    "keywords": "multi-tool EDC pocket knife"
+  },
+  {
+    "asin": "B077MZ2MPW",
+    "brand": "Asmodee",
+    "name": "Azul Board Game",
+    "price": 31,
+    "categories": [
+      "treats",
+      "trending"
+    ],
+    "keywords": "board game tile game night"
+  },
+  {
+    "asin": "B07T446163",
+    "brand": "CMYK",
+    "name": "Wavelength Party Game",
+    "price": 34.94,
+    "categories": [
+      "treats",
+      "trending"
+    ],
+    "keywords": "party game mind reading game night"
+  },
+  {
+    "asin": "0374159122",
+    "brand": "Farrar, Straus and Giroux",
+    "name": "Four Thousand Weeks",
+    "price": 15.49,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "book time management Oliver Burkeman"
+  },
+  {
+    "asin": "B0D63657GY",
+    "brand": "Tile by Life360",
+    "name": "Tile Mate (2024), Black 1-Pack",
+    "price": 14.99,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "tracker keys finder bluetooth"
   }
 ];
