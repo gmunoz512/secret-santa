@@ -46,3 +46,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Isolate interactive gift-screen refinements: preserve the bow and snowy scenery, confine the tear to the parcel face, use a narrow widening opening with shaded folded edges and fine gold particles. Keep the final card unchanged for separate design review.
 
 - Final recipient screen only: trace the approved stationery outline and match reference spacing, textured cream paper, enlarged secret portrait, burgundy ribbon divider, pill buttons and foreground pine. Crop decorative assets from the approved reference. Preserve the shared wordmark and chosen secret-picture precedence; verify with distinct profile and secret fixtures. Approved interactive screen remains unchanged.
+
+- Final reveal only: remove the cream rectangle behind holly using a true alpha matte derived from the artwork. Reposition the card and foreground pine, soften name and button weight to match the supplied reference. Add WebKit checks for actual transparent mask pixels and card position; preserve secret-picture behavior and interactive gift screen.

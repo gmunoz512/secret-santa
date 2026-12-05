@@ -78,6 +78,17 @@ with sync_playwright() as p:
     expect(page.locator(".unwrap__result-holly")).to_have_js_property("complete",True)
     expect(page.locator(".unwrap__result-sprig")).to_have_js_property("complete",True)
     assert page.locator(".unwrap__result-holly").evaluate("(e)=>e.naturalWidth>100")
+    holly=page.locator(".unwrap__result-holly")
+    assert holly.evaluate("(e)=>getComputedStyle(e).maskImage.includes('reveal-holly-alpha.webp') || getComputedStyle(e).webkitMaskImage.includes('reveal-holly-alpha.webp')")
+    assert page.evaluate("""async () => {
+      const image=new Image(); image.src='/img/reveal-holly-alpha.webp'; await image.decode();
+      const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+      const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      return image.width===220 && image.height===59 && a[3]===0 && a[a.length-1]===0 &&
+        a.some((v,i)=>i%4===3 && v===255);
+    }"""), "Holly mask must have transparent corners and opaque artwork"
+    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40"), "Reference card must sit lower on the landscape"
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
     assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.873)<.02")
     expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
