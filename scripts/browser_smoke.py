@@ -664,20 +664,32 @@ def run(browser, label, size):
         page.locator(".unwrap").scroll_into_view_if_needed()
         page.evaluate("window.scrollTo(0,0)")
         print("REVEAL_REVIEW_OPENED:" + base64.b64encode(page.screenshot(type="jpeg", quality=62, scale="css")).decode())
+    # The wishlist is opened only via the recipient card; no duplicate section below shipping.
+    expect(page.locator("#recipient-wishlist")).to_have_count(0)
+    expect(page.get_by_text("Secret's wishlist",exact=True)).to_have_count(0)
+    expect(page.get_by_role("button",name="Mark Blue mug as purchased")).to_have_count(0)
+    page.get_by_role("button",name="View Secret's Wishlist").click()
+    expect(page.get_by_role("dialog",name="Secret's wishlist")).to_be_visible()
     # Purchase controls and recipient address remain private, and address is fetched only on request.
     expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
     assert state.get("shipping_reads",0) == 0
     page.get_by_role("button", name="Mark Blue mug as purchased").click()
     expect(page.get_by_role("button", name="Mark Blue mug as not purchased")).to_have_attribute("aria-pressed","true")
     fit(); shot("gift-purchased")
+    page.get_by_role("dialog",name="Secret's wishlist").get_by_role("button",name="Close",exact=True).click()
+    expect(page.get_by_role("dialog",name="Secret's wishlist")).to_have_count(0)
     page.get_by_role("button", name="Check shipping address").click()
     expect(page.get_by_text("Synthetic PO Box 456",exact=True)).to_be_visible()
     assert state["shipping_reads"] == 1
     fit(); shot("recipient-shipping")
     page.get_by_role("button", name="Hide address").click()
     expect(page.get_by_text("Synthetic PO Box 456",exact=True)).to_have_count(0)
+    page.get_by_role("button",name="View Secret's Wishlist").click()
+    expect(page.get_by_role("dialog",name="Secret's wishlist")).to_be_visible()
     page.get_by_role("button", name="Mark Blue mug as not purchased").click()
     expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog",name="Secret's wishlist")).to_have_count(0)
     # View My Match must open the recipient card without replaying or flashing
     # the sealed gift, even after a full page load and during a slow photo read.
     page.goto(BASE + "/p/" + TOKEN)

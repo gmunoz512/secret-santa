@@ -4,7 +4,7 @@ import { Wordmark } from "./Shell";
 import { Link } from "../lib/router";
 import { CONFIRMATION_ROSTERS } from "../lib/confirmationRosters";
 
-type Props = { name: string; token: string; portrait: ReactNode; ready: boolean; opening: boolean; onOpen: () => void };
+type Props = { name: string; token: string; portrait: ReactNode; ready: boolean; opening: boolean; onOpen: () => void; onWishlist: () => void };
 
 // Outline traced from the approved 737 x 1536 reference; no participant data
 // is part of the artwork. All names, photos and controls are live HTML.
@@ -28,7 +28,7 @@ function ResultBow(){
     <path d="M57 30C44 14 19 2 8 15C-3 31 24 41 57 32M63 30C76 14 101 2 112 15C123 31 96 41 63 32M57 34C42 48 24 55 7 60M63 34C78 48 96 55 113 60"/><ellipse cx="60" cy="31" rx="4.8" ry="5.8"/>
   </svg>;
 }
-export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
+export function MatchUnwrap({name,token,portrait,ready,opening,onOpen,onWishlist}:Props) {
   const [pressed,setPressed]=useState(false);
   const done=useRef(false);
   const timer=useRef<number | null>(null);
@@ -52,7 +52,7 @@ export function MatchUnwrap({name,token,portrait,ready,opening,onOpen}:Props) {
       <h3 className="tag__name unwrap__name">{name}</h3>
       <div className="unwrap__divider"><ResultBow/></div>
       <p className="unwrap__line">You're buying for {first}!</p>
-      <a className="unwrap__action" href="#recipient-wishlist"><Icon name="gift" size={26}/><span>View {first}'s Wishlist</span><Icon name="chevronRight" size={21}/></a>
+      <button type="button" className="unwrap__action" onClick={onWishlist} aria-haspopup="dialog"><Icon name="gift" size={26}/><span>View {first}'s Wishlist</span><Icon name="chevronRight" size={21}/></button>
       <Link className="unwrap__action" href={"/p/"+token+"/chat"}><Icon name="message" size={26}/><span>Message {first}</span><Icon name="chevronRight" size={21}/></Link>
     </div> : <div className={"unwrap__scene"+(pressed||opening?" is-opening":"")}>
       <img className="unwrap__scene-art" src="/img/unwrap-aura-approved.webp" width={709} height={1243} alt="" draggable={false} fetchPriority="high"/>

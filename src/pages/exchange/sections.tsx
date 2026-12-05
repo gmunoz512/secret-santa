@@ -362,6 +362,7 @@ export function MatchSection({ token, view }: Props) {
   const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
   const [revealError, setRevealError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [wishlistKey, setWishlistKey] = useState("");
   const canFetchPortrait = revealed;
   useEffect(() => {
     if (!canFetchPortrait || !revealKey) return;
@@ -385,16 +386,13 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <MatchUnwrap key={revealKey} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : undefined} />} ready={revealed} opening={false} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
+      <MatchUnwrap key={revealKey} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : undefined} />} ready={revealed} opening={false} onWishlist={() => setWishlistKey(revealKey)} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
-      {ready && (
-        <section className="section-stack" id="recipient-wishlist">
-          <h3 className="subhead">{first}'s wishlist</h3>
-          {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
-        </section>
-      )}
+      <Sheet open={revealed && wishlistKey === revealKey} onClose={() => setWishlistKey("")} title={`${first}'s wishlist`}>
+        {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+      </Sheet>
     </div>
   );
 }
