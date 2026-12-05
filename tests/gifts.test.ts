@@ -113,7 +113,7 @@ describe("filtering", () => {
   });
   it("is case, accent and apostrophe insensitive", () => {
     expect(matchesText(PRODUCTS.find((p) => p.brand === "Burt's Bees")!, "BURTS")).toBe(true);
-    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(1);
+    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(2);
   });
   it("filters by category chip", () => {
     const kids = filterProducts(PRODUCTS, { category: "kids" });
@@ -130,7 +130,7 @@ describe("filtering", () => {
     const r = filterProducts(PRODUCTS, { text: "game", category: "kids", tier: "under25" });
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((p) => p.categories.includes("kids") && p.price! <= 25)).toBe(true);
-    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0D1XD1ZV3", "B0DGHMNQ5Z"].sort());
+    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0D1XD1ZV3", "B0DGHMNQ5Z", "B0HJB76H2V"].sort());
   });
   it("Wish of the Week chip shows exactly the featured product", () => {
     const day = new Date(2026, 10, 30);
