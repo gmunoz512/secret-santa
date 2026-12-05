@@ -70,3 +70,5 @@ Release gates: combined CI; finalize and record database migrations; verify prod
 - Fix exchange organizer menu clipping: allow the card's action popover to overflow above the roster while preserving the rounded decorative banner; keep menu actions at least 44px tall. WebKit tests cover long exchange titles, four phone sizes, and real pointer hit-testing on every menu action. No data or permission changes.
 
 - Group match navigation corrections with the exchange menu fix: View My Match skips the gift animation, the recipient wishlist opens only from the card, and both match headers use the standard back arrow with centered wordmark and no gift shortcut.
+
+- Remove the horizontal seams on the mobile recipient screen: use the same pine canvas as browser chrome and follow-on panels, fade the upper landscape into it, and feather the lower ground lighting and pine sprig. Add screenshot pixel checks on five phone sizes to guard against recurrence. Card geometry and match functionality unchanged.
