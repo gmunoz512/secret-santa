@@ -1799,5 +1799,173 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "stocking"
     ],
     "keywords": "tracker keys finder bluetooth"
+  },
+  {
+    "asin": "B06WVZTF63",
+    "brand": "Black Diamond",
+    "name": "Apollo Lantern, 250 Lumens, Rechargeable Camp Light (Graphite)",
+    "price": 29.88,
+    "categories": [
+      "home",
+      "him"
+    ],
+    "keywords": "lantern camp light rechargeable outdoors"
+  },
+  {
+    "asin": "B01L2HYPNW",
+    "brand": "Cascade Mountain Tech",
+    "name": "Aluminum Trekking Poles, Cork Grip",
+    "price": 29.99,
+    "categories": [
+      "him",
+      "home"
+    ],
+    "keywords": "trekking poles hiking cork grip"
+  },
+  {
+    "asin": "B0CG7TJN1W",
+    "brand": "Nite Ize",
+    "name": "Radiant RH2 PowerSwitch Rechargeable Headlamp (Black/Grey)",
+    "price": 59,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "headlamp rechargeable hiking outdoors",
+    "brandImage": "https://niteize.com/media/.renditions/wysiwyg/RH2-xx-R8_A_0001.jpg"
+  },
+  {
+    "asin": "B09578H58R",
+    "brand": "Smartwool",
+    "name": "Hike Classic Edition Full Cushion Crew Socks (Black, XL)",
+    "price": 26,
+    "categories": [
+      "stocking",
+      "him",
+      "her"
+    ],
+    "keywords": "hiking socks merino wool crew"
+  },
+  {
+    "asin": "B0C42948MY",
+    "brand": "Tamagotchi",
+    "name": "Tamagotchi Original \u2013 Starry Shower",
+    "price": 21.36,
+    "categories": [
+      "trending",
+      "tech"
+    ],
+    "keywords": "tamagotchi virtual pet 90s nostalgia"
+  },
+  {
+    "asin": "B08HB9TCVG",
+    "brand": "Nintendo",
+    "name": "Game & Watch: Super Mario Bros",
+    "price": 49.99,
+    "categories": [
+      "trending",
+      "tech"
+    ],
+    "keywords": "game watch super mario handheld 90s nostalgia"
+  },
+  {
+    "asin": "B0BVNMQ2XL",
+    "brand": "Polaroid",
+    "name": "Now 2nd Generation Instant Camera, Black (camera only)",
+    "price": 109,
+    "categories": [
+      "tech",
+      "trending",
+      "her"
+    ],
+    "keywords": "instant camera polaroid film photography"
+  },
+  {
+    "asin": "B07GHQZDBG",
+    "brand": "Gift Republic",
+    "name": "Totally 90s Trivia, GR490047",
+    "price": 8.7,
+    "categories": [
+      "treats",
+      "trending"
+    ],
+    "keywords": "90s trivia quiz game night pop culture"
+  },
+  {
+    "asin": "B07V5WZB1C",
+    "brand": "isotoner",
+    "name": "Men's Water Repellent Woven Stretch Chevron Touchscreen Gloves",
+    "price": 25,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "gloves touchscreen winter water repellent"
+  },
+  {
+    "asin": "B07Z39TJZS",
+    "brand": "Harssidanzar",
+    "name": "Men's Winter Leather Gloves, Sheepskin, Cashmere Lined (Tan, L)",
+    "price": 29.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "leather gloves sheepskin cashmere lined winter",
+    "brandImage": "https://d21c2e47i8ld40.cloudfront.net/images/13-October-2026/d84d8bba54eba6d44b91f8cb2951f92a4680446c9feea746acffdb284eae60c5"
+  },
+  {
+    "asin": "B07H2N6F3B",
+    "brand": "isotoner",
+    "name": "Women's Water Repellent Touchscreen Spandex Shortie Gloves",
+    "price": 24.22,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "gloves touchscreen shortie winter water repellent"
+  },
+  {
+    "asin": "B009QZ9SNU",
+    "brand": "Aesop",
+    "name": "Geranium Leaf Body Balm, 3.4 oz",
+    "price": 51,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "body balm geranium skincare luxury"
+  },
+  {
+    "asin": "B0BFQJ1T75",
+    "brand": "FOREO",
+    "name": "LUNA 4 Facial Cleansing Brush & Firming Massager (Combination Skin)",
+    "price": 109,
+    "categories": [
+      "her",
+      "tech"
+    ],
+    "keywords": "facial cleansing brush skincare device firming"
+  },
+  {
+    "asin": "B0H4S1P27V",
+    "brand": "Charlotte Tilbury",
+    "name": "Magic Hydration Revival Routine (4 minis: cleanser, toner, serum, water cream)",
+    "price": 66,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "skincare set hydration mini routine"
+  },
+  {
+    "asin": "B0GFW5R3J4",
+    "brand": "Charlotte Tilbury",
+    "name": "Hydrate, Plump & Glow Set (full-size Magic Cream + travel serum & water cream)",
+    "price": 94,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "magic cream skincare set hydration glow"
   }
 ];
