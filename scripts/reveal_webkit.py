@@ -38,6 +38,9 @@ with sync_playwright() as p:
     view["giftee"]["photo"]=PROFILE
     assert PORTRAIT != PROFILE
     page.goto(BASE+"/p/"+TOKEN+"/match")
+    assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
     gift=page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
@@ -79,6 +82,10 @@ with sync_playwright() as p:
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
     print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
+    page.locator(".unwrap__nav .unwrap__brand").click()
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#F5EFE4")
+    assert not page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(245, 239, 228)'")
     context.close()
     browser.close()
 print("WebKit mobile: full-screen gift, tap and final stationery verified")

@@ -1775,3 +1775,31 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 @media(prefers-reduced-motion:reduce){
   .unwrap__tap-gift::after,.unwrap__scene.is-opening .unwrap__scene-art {animation:none;}
 }
+
+/* The browser samples the root canvas, not just the reveal panel. Paint the
+   mobile safe areas pine green from first load; do not add inset space twice.
+   Browser-owned controls remain visible and their tint is OS/user controlled. */
+@media(max-width:959px) {
+  html.match-chrome,html.match-chrome body {
+    background-color:#08251c;
+  }
+  .app--bare:has(.match-fullscreen .unwrap--peeling) {
+    padding:0;
+    background:#08251c;
+  }
+  .app--bare:has(.match-fullscreen .unwrap--peeling) .app__main,
+  .app--bare:has(.match-fullscreen .unwrap--peeling) .content {
+    padding:0!important;max-width:none;
+  }
+  .match-fullscreen:has(.unwrap--peeling) {max-width:none;}
+  .match-fullscreen .unwrap.unwrap--peeling {
+    border-radius:0;padding-top:0;
+  }
+  .unwrap--peeling .unwrap__nav {
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+    background-color:#08251c;
+    background-image:linear-gradient(#08251c 55%,#041b13);
+  }
+}

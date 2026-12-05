@@ -612,6 +612,9 @@ def run(browser, label, size):
     expect(page.locator(".profile-photo__button img")).to_have_attribute("src", state["photo"])
     state["drawn"] = True
     page.goto(BASE + "/p/" + TOKEN + "/match")
+    assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
     gift = page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
