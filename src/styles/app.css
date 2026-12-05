@@ -1581,3 +1581,7 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 .unwrap--revealed {background:linear-gradient(180deg,#102a22 0%,#153327 77%,#cdbb9c 100%);}
 @media(max-width:767px) and (max-height:740px){.unwrap__heading{margin-top:80px}.unwrap__parcel{width:min(96%,calc(53svh * 338 / 414))}.unwrap--peeling .unwrap__parcel{margin-top:82px}.unwrap__result{margin-top:80px}}
 @media(prefers-reduced-motion:reduce){.unwrap__gesture,.unwrap__result{animation:none}}
+
+/* Keep the gesture cue on the torn gift while the recipient becomes visible. */
+.unwrap__gesture {right:13%;bottom:17%;width:58px;height:68px;}
+.unwrap__paper .unwrap__art {-webkit-mask-image:radial-gradient(ellipse 70% 68% at 50% 47%,#000 65%,transparent 100%);mask-image:radial-gradient(ellipse 70% 68% at 50% 47%,#000 65%,transparent 100%);}

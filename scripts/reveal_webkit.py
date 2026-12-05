@@ -1,5 +1,5 @@
 """Isolated WebKit mobile reveal regression. No production writes or reads."""
-import base64
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -8,7 +8,8 @@ from browser_smoke import VIEW, BASE, TOKEN, TODAY
 
 OUT=Path("browser-smoke-screens")
 OUT.mkdir(exist_ok=True)
-PORTRAIT="data:image/svg+xml;base64,"+base64.b64encode(b'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#a5262d"/></svg>').decode()
+PORTRAIT=None
+REVISION=hashlib.sha256(b"webkit-reveal").hexdigest()
 view={**VIEW,"exchange":{**VIEW["exchange"],"status":"drawn","drawn_at":TODAY+"T12:00:00Z","name":"Christmas 2026"},"giftee":{"name":"Jordan","photo":None,"wishlist":[],"thread":[]},"santa":{"thread":[]}}
 reads=[]
 def route_handler(route):
@@ -17,7 +18,9 @@ def route_handler(route):
     headers={"access-control-allow-origin":BASE,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"*"}
     if route.request.method=="OPTIONS":return route.fulfill(status=204,headers=headers)
     fn=url.path.rsplit("/",1)[-1]
-    if fn=="get_my_view_snapshot":return route.fulfill(headers=headers,json={"kind":"full","revision":"webkit-reveal","view":view})
+    if fn=="get_my_view_snapshot":
+        if route.request.post_data_json.get("p_revision")==REVISION:return route.fulfill(headers=headers,json={"kind":"unchanged","revision":REVISION})
+        return route.fulfill(headers=headers,json={"kind":"full","revision":REVISION,"view":view})
     if fn=="get_my_view":return route.fulfill(headers=headers,json=view)
     if fn=="get_participant_reveal_photo":
         reads.append(fn)
@@ -28,6 +31,8 @@ with sync_playwright() as p:
     context=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,device_scale_factor=2,reduced_motion="reduce",service_workers="block")
     context.route("**/*",route_handler)
     page=context.new_page()
+    page.goto(BASE)
+    PORTRAIT=page.evaluate("""() => {const c=document.createElement("canvas");c.width=c.height=120;const ctx=c.getContext("2d");ctx.fillStyle="#a5262d";ctx.fillRect(0,0,120,120);return c.toDataURL("image/jpeg");}""")
     page.goto(BASE+"/p/"+TOKEN+"/match")
     expect(page.get_by_role("button",name="Unwrap My Match")).to_be_visible()
     gift=page.locator("img.unwrap__art")
@@ -49,19 +54,24 @@ with sync_playwright() as p:
     page.mouse.up()
     expect(parcel.locator(".unwrap__tear")).to_be_visible()
     expect(parcel.locator(".unwrap__peek-name")).to_have_text("Jordan")
+    expect(parcel.locator(".unwrap__peek-portrait img")).to_have_attribute("src",PORTRAIT)
     assert len(reads)==1
     assert 0.3<float(parcel.get_attribute("data-progress"))<0.8
     page.screenshot(path=str(OUT/"webkit-03-partial-tear.png"))
+    import base64
+    print("WEBKIT_REVIEW_TEAR:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
     page.mouse.move(b["x"]+b["width"]*.10,b["y"]+b["height"]*.7)
     page.mouse.down()
     page.mouse.move(b["x"]+b["width"]*.85,b["y"]+b["height"]*.7,steps=24)
     page.mouse.up()
     expect(page.locator(".unwrap__result .tag__name")).to_have_text("Jordan")
     expect(page.locator(".unwrap__frame")).to_be_visible()
+    expect(page.locator(".unwrap__portrait img")).to_have_attribute("src",PORTRAIT)
     expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()
     assert len(reads)==1
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
+    print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
     context.close()
     browser.close()
 print("WebKit mobile: intact gift, partial tear and final stationery verified")

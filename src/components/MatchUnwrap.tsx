@@ -82,7 +82,7 @@ export function MatchUnwrap({exchange,name,token,portrait,ready,opening,previewR
         </div>
         <div className="unwrap__paper" style={{clipPath:paperClip}}><img className="unwrap__art" src="/img/unwrap-gift.webp" alt="" draggable={false}/></div>
         {tearing && <TearGlow points={points}/>}
-        {started && progress===0 && !opening && <svg className="unwrap__gesture" viewBox="0 0 80 92" fill="none" aria-hidden="true"><circle cx="29" cy="21" r="17" stroke="#fff3ca" strokeWidth="2"/><circle cx="29" cy="21" r="10" stroke="#fff3ca" strokeWidth="2"/><path d="M23 52 V24 Q23 16 29 16 Q35 16 35 24 V42 L38 34 Q41 31 46 35 L49 40 Q56 34 61 43 Q69 41 71 51 L72 63 Q71 77 61 84 L44 88 Q37 86 31 79 L15 60 Q11 53 17 49 Q21 48 23 52Z" fill="#f7d8a9" stroke="#fff3d9" strokeWidth="2.6" strokeLinejoin="round"/></svg>}
+        {started && progress<.72 && !opening && <svg className="unwrap__gesture" viewBox="0 0 80 92" fill="none" aria-hidden="true"><circle cx="29" cy="21" r="17" stroke="#fff3ca" strokeWidth="2"/><circle cx="29" cy="21" r="10" stroke="#fff3ca" strokeWidth="2"/><path d="M23 52 V24 Q23 16 29 16 Q35 16 35 24 V42 L38 34 Q41 31 46 35 L49 40 Q56 34 61 43 Q69 41 71 51 L72 63 Q71 77 61 84 L44 88 Q37 86 31 79 L15 60 Q11 53 17 49 Q21 48 23 52Z" fill="#f7d8a9" stroke="#fff3d9" strokeWidth="2.6" strokeLinejoin="round"/></svg>}
       </div>
       {!started&&!opening ? <button type="button" className="unwrap__start" onClick={()=>setStarted(true)}><Icon name="gift" size={23}/>Unwrap My Match</button> : <p className="unwrap__instruction" role="status">{opening?"Opening your gift…":"‹  Drag to unwrap  ›"}</p>}
       <button className="unwrap__skip" type="button" disabled={opening} onClick={finish}>Reveal without dragging</button>
