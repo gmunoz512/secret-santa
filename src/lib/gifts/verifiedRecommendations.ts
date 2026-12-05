@@ -2117,5 +2117,311 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "home"
     ],
     "keywords": "hand warmers winter heat"
+  },
+  {
+    "asin": "B0F43Q5B9K",
+    "brand": "HOMPOW",
+    "name": "Mini Projector, 1080P Supported Portable Bluetooth projector (Orange)",
+    "price": 32.91,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "projector mini portable bluetooth movie night",
+    "brandImage": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/13327671/13327671_sa.jpg"
+  },
+  {
+    "asin": "B0HJB76H2V",
+    "brand": "Apple",
+    "name": "AirPods 5 with Wireless Charging Case",
+    "price": 149,
+    "categories": [
+      "tech",
+      "trending"
+    ],
+    "keywords": "airpods earbuds wireless apple audio"
+  },
+  {
+    "asin": "B0FKBDT8FR",
+    "brand": "KODAK",
+    "name": "CHARMERA Keychain Digital Camera Blind Box Single Box (1PC)",
+    "price": 34.99,
+    "categories": [
+      "tech",
+      "trending"
+    ],
+    "keywords": "camera keychain digital blind box retro",
+    "brandImage": "https://www.kodak.com/content/images/_1120x1120_crop_center-center_61_line/kodak-charmera-keychain-digital-camera-yellow.jpg"
+  },
+  {
+    "asin": "B0G4QN2YKY",
+    "brand": "Lindt",
+    "name": "LINDOR Pistachio Milk Chocolate Candy Truffles, 8.5 oz Bag",
+    "price": 11.69,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "chocolate truffles pistachio candy holiday"
+  },
+  {
+    "asin": "B0FPTGQZFN",
+    "brand": "Salt & Stone",
+    "name": "Body Wash Mini Discovery Set, 3.4 fl oz (Pack of 4)",
+    "price": 44,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "body wash mini discovery set skincare",
+    "brandImage": "https://cdn.shopify.com/s/files/1/1916/1271/files/BodyWashDiscoverySet-CollectionThumbnail-jan30.webp?v=1779928539"
+  },
+  {
+    "asin": "B0DY2K7PMW",
+    "brand": "OREO",
+    "name": "Rudolph Red Creme Chocolate Sandwich Holiday Cookies, 45 Snack Packs Limited Edition",
+    "price": 9.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "cookies oreo holiday christmas snacks"
+  },
+  {
+    "asin": "B07H349CVV",
+    "brand": "amika",
+    "name": "Perk Up Dry Shampoo, 5.3 oz (Pack of 1)",
+    "price": 29,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "dry shampoo hair amika"
+  },
+  {
+    "asin": "B08D3FXF64",
+    "brand": "Tatcha",
+    "name": "Kissu Lip Mask, 9.0 g / 0.32 oz",
+    "price": 29,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "lip mask overnight tatcha skincare"
+  },
+  {
+    "asin": "B0F9FPHH7C",
+    "brand": "Ulta Beauty",
+    "name": "Physical Gift Card - $100",
+    "price": 100,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "gift card ulta beauty"
+  },
+  {
+    "asin": "B0BCF9T8QJ",
+    "brand": "Roblox",
+    "name": "Physical Gift Card [Includes Free Virtual Item] - $50",
+    "price": 50,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "gift card roblox gaming"
+  },
+  {
+    "asin": "B0BJ6FDMD8",
+    "brand": "MOTEERLLU",
+    "name": "Personalized Hand Embroidered Corner Bookmark, Felt Triangle, Summer-m (green, daisy, letter M)",
+    "price": 5.95,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "bookmark embroidered personalized reader"
+  },
+  {
+    "asin": "B0GYQS1PVG",
+    "brand": "Insta360",
+    "name": "GO Ultra x Hello Kitty Edition Small 4K Wearable Vlogging Camera",
+    "price": 479.99,
+    "categories": [
+      "tech",
+      "trending"
+    ],
+    "keywords": "camera 4k wearable vlogging hello kitty insta360",
+    "brandImage": "https://wassets.insta360.com/store/864c805212ca4c15968aae912ba46f77/7339_6e342153-6b81-4278-bf33-4d82cfc2cbac.jpg"
+  },
+  {
+    "asin": "B0GNWNL359",
+    "brand": "Summer Fridays",
+    "name": "Jet Lag Hydrating Eye Patches, 15 Pairs",
+    "price": 50,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "eye patches hydrating summer fridays skincare",
+    "brandImage": "https://cdn.shopify.com/s/files/1/2382/2877/files/Jet-Lag-Eye-Patches-15-Main.jpg?v=1774904338"
+  },
+  {
+    "asin": "B0G8SYD5B6",
+    "brand": "Tower 28",
+    "name": "SOS Skincare Minis Travel Size Gift Set (3 ct)",
+    "price": 24,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "skincare minis travel gift set tower 28",
+    "brandImage": "https://www.tower28beauty.com/cdn/shop/files/SOSMINISKIT_1.webp?v=1757027694&width=1200"
+  },
+  {
+    "asin": "B0877RBXT4",
+    "brand": "Jack Black",
+    "name": "Intense Therapy Lip Balm, 0.25-Oz. Trio Tin - SPF 25",
+    "price": 18.70,
+    "categories": [
+      "him",
+      "treats"
+    ],
+    "keywords": "lip balm spf trio tin jack black"
+  },
+  {
+    "asin": "B0BRFB9BP7",
+    "brand": "Cremo",
+    "name": "5 Blade Razors for Men, 1 Tortoise Shell Handle & 2 Razor Refills",
+    "price": 14.99,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "razor shave men cremo"
+  },
+  {
+    "asin": "B07XYKSNXL",
+    "brand": "Funko",
+    "name": "POP! Games: Pokemon - Pikachu (Waving) #553",
+    "price": 15.19,
+    "categories": [
+      "treats",
+      "kids",
+      "trending"
+    ],
+    "keywords": "funko pop pikachu pokemon vinyl figure"
+  },
+  {
+    "asin": "B0FLF3FRC4",
+    "brand": "Maison Margiela",
+    "name": "Replica - 4-Piece Fragrance Discovery Set, 0.24 Fl Oz Each",
+    "price": 49.30,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "fragrance discovery set replica maison margiela",
+    "brandImage": "https://dimg.dillards.com/is/image/DillardsZoom/main/maison-margiela-replica-4-piece-mini-discovery-fragrance-gift-set/00000000_zi_20700140.jpg"
+  },
+  {
+    "asin": "B0DGVN8S1L",
+    "brand": "e.l.f.",
+    "name": "Glow Reviver Quad Goals Lip Oil Kit, 4 Glosses",
+    "price": 32,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "lip oil gloss kit elf"
+  },
+  {
+    "asin": "B0FB9MMG75",
+    "brand": "PlayMonster",
+    "name": "Marshmallow Madness Board Game, Ages 8+",
+    "price": 9.69,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board game family marshmallow"
+  },
+  {
+    "asin": "B0BSRJKB2G",
+    "brand": "Salt & Stone",
+    "name": "Hand Cream, Bergamot & Hinoki, 2 fl oz",
+    "price": 20,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "hand cream bergamot hinoki salt stone",
+    "brandImage": "https://cdn.shopify.com/s/files/1/1916/1271/files/HandCream-BergamoHinoki-BaseImage.webp?v=1788301680"
+  },
+  {
+    "asin": "B0GL3V5BTF",
+    "brand": "Hydrapeak",
+    "name": "NBA Officially Licensed New York Knicks 32oz Insulated Water Bottle, Straw Lid & Handle (Blue)",
+    "price": 27.95,
+    "categories": [
+      "him",
+      "home"
+    ],
+    "keywords": "water bottle insulated knicks nba hydrapeak",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0649/8490/7966/files/NYK_Nomad_32.png?v=1744214367"
+  },
+  {
+    "asin": "B0DCZLNX94",
+    "brand": "Amazon",
+    "name": "Physical Gift Card in Mini Envelope - Candy Canes | Christmas",
+    "price": 25,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "gift card amazon christmas"
+  },
+  {
+    "asin": "B0FWK13FTL",
+    "brand": "Maldon",
+    "name": "Salt Gift Pack - 4.4oz Sea Salt Flakes, 3.5oz Chili Salt & 3.5oz Garlic Salt (11.4 oz total)",
+    "price": 24.99,
+    "categories": [
+      "treats",
+      "home"
+    ],
+    "keywords": "salt gift pack maldon flakes chili garlic",
+    "brandImage": "https://maldonsalt.com/wp-content/uploads/2026/10/MALDON_XMAS25_5884-UK-1024x683.jpg"
+  },
+  {
+    "asin": "B0FZWK5S64",
+    "brand": "Marc Jacobs",
+    "name": "Daisy Eau de Toilette Discovery 4-Piece Trial Set, 0.14 Fl Oz each ($74 value)",
+    "price": 58,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "perfume daisy marc jacobs trial set"
+  },
+  {
+    "asin": "B0DFRL3GHB",
+    "brand": "EADEM",
+    "name": "Le Chouchou Tinted Lip Softening Balm, Butter Mochi, 0.5 oz",
+    "price": 24,
+    "categories": [
+      "her",
+      "treats"
+    ],
+    "keywords": "lip balm tinted eadem butter mochi",
+    "brandImage": "https://cdn.shopify.com/s/files/1/0512/1661/3529/files/PDP_LCC_ButterMochi_01_Hero.jpg?v=1789597883"
+  },
+  {
+    "asin": "B0D635QLDY",
+    "brand": "Life360",
+    "name": "Tile by Life360 Mate Bluetooth Tracker, 1-Pack (Green Surf)",
+    "price": 14.99,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "tile tracker bluetooth keys finder life360"
   }
 ];
