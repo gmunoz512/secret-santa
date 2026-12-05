@@ -205,7 +205,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 key={r}
                 icon={META[r].icon}
                 label={META[r].label}
-                href={`${base}/${r}`}
+                href={`${base}/${r}${r === "match" ? "?view=match" : ""}`}
                 active={asked === r}
                 sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
                 trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}

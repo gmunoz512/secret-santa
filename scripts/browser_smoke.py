@@ -97,6 +97,9 @@ def run(browser, label, size):
                 if data["p_id"] is None:
                     assert state["drawn"], "Secret picture requested before draw"
                     state["reveal_reads"] += 1
+                    if state.get("hold_reveal"):
+                        state["held_reveal"] = (route, headers)
+                        return
                 else:
                     assert data["p_id"] == "test-member"
                 return route.fulfill(headers=headers, body=__import__("json").dumps(state["secret"]), content_type="application/json")
@@ -675,6 +678,39 @@ def run(browser, label, size):
     expect(page.get_by_text("Synthetic PO Box 456",exact=True)).to_have_count(0)
     page.get_by_role("button", name="Mark Blue mug as not purchased").click()
     expect(page.get_by_role("button", name="Mark Blue mug as purchased")).to_be_visible()
+    # View My Match must open the recipient card without replaying or flashing
+    # the sealed gift, even after a full page load and during a slow photo read.
+    page.goto(BASE + "/p/" + TOKEN)
+    state["hold_reveal"] = True
+    page.evaluate("""() => {
+      window.giftFlashed=false;
+      window.revealObserver=new MutationObserver(records=>{
+        for(const r of records) for(const n of r.addedNodes)
+          if(n.nodeType===1 && (n.matches('[data-testid="match-gift"]') || n.querySelector('[data-testid="match-gift"]')))
+            window.giftFlashed=true;
+      });
+      window.revealObserver.observe(document.body,{childList:true,subtree:true});
+    }""")
+    page.get_by_role("link",name="View My Match",exact=True).click()
+    expect(page).to_have_url(BASE+"/p/"+TOKEN+"/match?view=match")
+    expect(page.locator(".unwrap__result .tag__name")).to_have_text("Secret Recipient")
+    expect(page.get_by_test_id("match-gift")).to_have_count(0)
+    expect(page.locator(".unwrap__portrait img")).to_have_count(0)
+    for _ in range(100):
+        if state.get("held_reveal"): break
+        page.wait_for_timeout(50)
+    assert state.get("held_reveal"), "Direct view did not request the chosen portrait"
+    held, headers = state.pop("held_reveal")
+    state["hold_reveal"] = False
+    held.fulfill(headers=headers,body=json.dumps(state["secret"]),content_type="application/json")
+    expect(page.locator(".unwrap__portrait img")).to_have_attribute("src",state["secret"])
+    assert not page.evaluate("window.giftFlashed"), "Gift flashed during direct match navigation"
+    page.evaluate("window.revealObserver.disconnect()")
+    page.reload()
+    expect(page.locator(".unwrap__result .tag__name")).to_have_text("Secret Recipient")
+    expect(page.locator(".unwrap__portrait img")).to_have_attribute("src",state["secret"])
+    expect(page.get_by_test_id("match-gift")).to_have_count(0)
+    fit(); shot("direct-match")
     state["sender_ready"] = False
     page.goto(BASE + "/p/" + TOKEN + "/details")
     expect(page.get_by_text("Email sending is not configured yet.", exact=False)).to_be_visible()
