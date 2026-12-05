@@ -926,6 +926,28 @@ def run(browser, label, size):
     # Signed-in landing (the screenshot-reported variant).
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Open Home")).to_be_visible()
+    if size["width"] < 960:
+        for width,height in [(375,667),(390,700),(390,844),(430,932)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.wait_for_function("""() => {
+              const screen=document.querySelector('.entry-screen--continuous');
+              if (!screen) return false;
+              const brand=screen.querySelector('.entry-screen__brand img');
+              const body=screen.querySelector('.entry-screen__body');
+              const gifts=screen.querySelector('.entry-screen__gifts');
+              const a=brand.getBoundingClientRect(), b=body.getBoundingClientRect(), c=gifts.getBoundingClientRect();
+              const outer=screen.getBoundingClientRect();
+              return brand.complete && gifts.complete && outer.top<=1 && outer.bottom>=innerHeight-1
+                && Math.abs(b.top-a.bottom)<=2 && Math.abs(c.top-b.bottom)<=2
+                && getComputedStyle(brand).maskImage.includes('gradient')
+                && getComputedStyle(gifts).maskImage.includes('gradient')
+                && Math.abs(a.width/a.height-780/484)<.03
+                && [...screen.querySelectorAll('.entry-screen__actions a,.entry-screen__links button')].every(el=>el.getBoundingClientRect().bottom<=innerHeight+1);
+            }""", timeout=5000)
+            fit(); shot(f"signed-in-splash-{width}x{height}")
+        page.set_viewport_size(size)
+        page.evaluate("window.scrollTo(0,0)")
+        print("SIGNED_IN_LANDING_REVIEW:"+base64.b64encode(page.screenshot(type="jpeg",quality=70,scale="css")).decode())
     if size["width"] >= 960:
         for width, height in [(1440, 900), (1366, 600), (1024, 500), (800, 450)]:
             page.set_viewport_size({"width": width, "height": height})

@@ -23,7 +23,7 @@ export function Splash() {
   }, []);
   const exact = !wide && !signedIn && !artFailed;
   return (
-    <main className={`entry-screen entry-screen--welcome${exact ? " entry-screen--exact" : wide ? " desktop-entry" : ""}`}>
+    <main className={`entry-screen entry-screen--welcome${exact ? " entry-screen--exact" : wide ? " desktop-entry" : " entry-screen--continuous"}`}>
       {exact ? (
         <div className="welcome-reference">
           <h1 className="welcome-reference__art"><img src="/img/welcome-exact.webp" width={780} height={1170} alt="Santacló. Secret Santa" fetchPriority="high" onError={() => setArtFailed(true)} /></h1>
