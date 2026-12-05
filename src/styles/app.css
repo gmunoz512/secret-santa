@@ -1856,3 +1856,65 @@ button.menu__item { width: 100%; border: 0; background: none; font: inherit; tex
 @media(max-width:767px) and (max-height:740px) {
   .unwrap--revealed .unwrap__result {margin-top:clamp(72px,12svh,98px);padding-bottom:10.5%;}
 }
+
+/* Fit the revealed stationery to the usable phone viewport, not just its
+   width. Reserve space for browser chrome and keep links at least 44px tall.
+   If a long name or accessibility text size requires more space, scroll
+   naturally instead of clipping content. The sealed gift screen is unchanged. */
+@media(max-width:959px) {
+  .app--bare:has(.match-fullscreen .unwrap--revealed) {
+    padding:0;background:#08251c;
+  }
+  .app--bare:has(.match-fullscreen .unwrap--revealed) .app__main,
+  .app--bare:has(.match-fullscreen .unwrap--revealed) .content {
+    padding:0!important;max-width:none;
+  }
+  .match-fullscreen:has(.unwrap--revealed) {max-width:none;}
+  .match-fullscreen .unwrap.unwrap--revealed {
+    min-height:100svh;height:auto;border-radius:0;padding:0 0 max(20px,env(safe-area-inset-bottom,0px));
+    gap:0;
+  }
+  .unwrap--revealed .unwrap__nav {
+    flex:none;min-height:56px;
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+  }
+  .unwrap--revealed .unwrap__landscape {
+    top:calc(56px + env(safe-area-inset-top,0px));
+  }
+  .unwrap--revealed .unwrap__result {
+    flex:none;width:min(91%,390px);max-width:none;
+    margin:clamp(20px,calc(100svh * .065 - 17px),52px) auto 0;
+    padding:clamp(12px,3.6vw,16px) clamp(15px,4.7vw,21px) 20px;
+    gap:0;
+  }
+  .unwrap--revealed .unwrap__result-holly {
+    width:72%;max-width:260px;margin:0 auto 4px;flex:none;
+  }
+  .unwrap--revealed .unwrap__portrait .initial {
+    --portrait-diameter:min(72cqw,clamp(96px,calc(100svh - 405px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),242px));
+    width:var(--portrait-diameter);height:var(--portrait-diameter);
+    max-width:none;max-height:none;font-size:clamp(2.4rem,18cqw,4rem);
+  }
+  .unwrap--revealed .unwrap__portrait img {image-rendering:auto;}
+  .unwrap--revealed .unwrap__result .unwrap__name {
+    font-size:clamp(1.75rem,12.5cqw,2.65rem);line-height:1.08;
+    margin:5px 0 2px;
+  }
+  .unwrap--revealed .unwrap__divider {height:clamp(20px,8cqw,27px);margin:0 0 4px;}
+  .unwrap--revealed .unwrap__divider svg {width:19cqw;height:100%;}
+  .unwrap--revealed .unwrap__line {
+    font-size:clamp(1rem,5.6cqw,1.25rem);line-height:1.22;margin:0 0 9px;
+  }
+  .unwrap--revealed .unwrap__action {
+    min-height:44px;padding:7px 12px;gap:8px;
+    grid-template-columns:24px minmax(0,1fr) 18px;
+    font-size:clamp(.875rem,4.8cqw,1rem);
+  }
+  .unwrap--revealed .unwrap__action:last-child {margin-top:7px;}
+  .unwrap--revealed .unwrap__result-sprig {
+    bottom:0;max-width:125px;width:28%;z-index:-1;
+  }
+  .match-fullscreen .match > :not(.unwrap) {margin-inline:18px;}
+}
