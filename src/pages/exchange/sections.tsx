@@ -26,6 +26,7 @@ import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { matchRevealKey } from "../../lib/revealKey";
+import { useLocation } from "../../lib/router";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView } from "../../lib/types";
@@ -347,11 +348,20 @@ export function LinkSection({ token, view, reload }: Props) {
 export function MatchSection({ token, view }: Props) {
   const { giftee, exchange } = view;
   const revealKey = matchRevealKey(token,view);
+  const { search } = useLocation();
+  // The exchange's View My Match action requests the result directly.
+  // The unadorned notification link still has the intentional gift opening.
+  const direct = search.get("view") === "match";
   const [openedKey, setOpenedKey] = useState(() => isRevealed(token, revealKey) ? revealKey : "");
-  const revealed = !!revealKey && openedKey === revealKey;
+  const revealed = !!revealKey && (direct || openedKey === revealKey);
+  useEffect(() => {
+    if (!direct || !revealKey) return;
+    if (!isRevealed(token, revealKey)) markRevealed(token, revealKey);
+  }, [direct, token, revealKey]);
   const [secret, setSecret] = useState<{ key: string; photo: string | null } | null>(null);
   const [revealError, setRevealError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [wishlistKey, setWishlistKey] = useState("");
   const canFetchPortrait = revealed;
   useEffect(() => {
     if (!canFetchPortrait || !revealKey) return;
@@ -375,16 +385,13 @@ export function MatchSection({ token, view }: Props) {
   const first = giftee.name.split(" ")[0];
   return (
     <div className="match">
-      <MatchUnwrap key={revealKey} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : giftee.photo} />} ready={ready} opening={revealed && !ready} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
+      <MatchUnwrap key={revealKey} name={giftee.name} token={token} portrait={<Initial name={giftee.name} photo={secret?.key === revealKey ? secret.photo ?? giftee.photo : undefined} />} ready={revealed} opening={false} onWishlist={() => setWishlistKey(revealKey)} onOpen={() => { markRevealed(token, revealKey); setOpenedKey(revealKey); }}/>
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
-      {ready && (
-        <section className="section-stack" id="recipient-wishlist">
-          <h3 className="subhead">{first}'s wishlist</h3>
-          {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
-        </section>
-      )}
+      <Sheet open={revealed && wishlistKey === revealKey} onClose={() => setWishlistKey("")} title={`${first}'s wishlist`}>
+        {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+      </Sheet>
     </div>
   );
 }

@@ -41,6 +41,14 @@ with sync_playwright() as p:
     assert page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#08251c")
     assert page.evaluate("getComputedStyle(document.body).backgroundColor === 'rgb(8, 37, 28)'") if page.evaluate("innerWidth < 960") else True
+    back=page.get_by_role("link",name="Back to exchange")
+    expect(back).to_have_attribute("href","/p/"+TOKEN)
+    expect(page.locator(".unwrap__nav a")).to_have_count(2)
+    expect(page.locator(".unwrap__nav").get_by_role("link",name="My exchanges")).to_have_count(0)
+    assert page.locator(".unwrap__brand").evaluate("""e=>{
+      const a=e.getBoundingClientRect(), b=e.closest('.unwrap__nav').getBoundingClientRect();
+      return Math.abs((a.left+a.right-b.left-b.right)/2)<2;
+    }"""), "Brand must stay centered with one navigation icon"
     gift=page.get_by_test_id("match-gift")
     expect(gift).to_be_visible()
     expect(page.get_by_role("button",name="Unwrap My Match")).to_have_count(1)
@@ -113,11 +121,54 @@ with sync_playwright() as p:
     page.evaluate("window.scrollTo(0,0)")
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
     expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
-    expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()
+    wishlist=page.get_by_role("button",name="View Jordan's Wishlist")
+    expect(wishlist).to_be_visible()
+    expect(page.get_by_text("Jordan hasn't added anything yet.",exact=False)).to_have_count(0)
+    wishlist.tap()
+    expect(page.get_by_role("dialog",name="Jordan's wishlist")).to_be_visible()
+    expect(page.get_by_text("Jordan hasn't added anything yet.",exact=False)).to_be_visible()
+    page.get_by_role("dialog",name="Jordan's wishlist").get_by_role("button",name="Close",exact=True).tap()
+    expect(page.get_by_role("dialog",name="Jordan's wishlist")).to_have_count(0)
+    expect(page.get_by_text("Jordan hasn't added anything yet.",exact=False)).to_have_count(0)
     assert len(reads)==1
     page.evaluate("window.scrollTo(0,0)")
     page.screenshot(path=str(OUT/"webkit-04-result.png"))
     print("WEBKIT_REVIEW_RESULT:"+base64.b64encode(page.screenshot(type="jpeg",quality=65,scale="css")).decode())
+    page.get_by_role("link",name="Back to exchange").tap()
+    expect(page).to_have_url(BASE+"/p/"+TOKEN)
+    expect(page.locator(".xcard")).to_be_visible()
+    # Long exchange titles and the rounded header must not clip organizer
+    # actions. Check real pointer hit testing, not merely DOM visibility.
+    more=page.get_by_role("button",name="More options")
+    expect(more).to_be_visible()
+    for width,height in [(320,568),(375,667),(390,700),(430,932)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("""() => {
+          document.querySelector('.xcard__title').textContent='Santaclo Email Delivery Test 2026';
+          window.scrollTo(0,0);
+        }""")
+        more.tap()
+        panel=page.locator(".xcard__more .popover__panel")
+        expect(panel).to_be_visible()
+        expect(panel.locator(".menu__item")).to_have_count(4)
+        assert page.locator(".xcard__banner").evaluate("(e)=>getComputedStyle(e).overflow==='hidden'")
+        for item in panel.locator(".menu__item").all():
+            item.scroll_into_view_if_needed()
+            assert item.evaluate("""e=>{
+              const r=e.getBoundingClientRect();
+              const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return r.height>=44 && (hit===e||e.contains(hit));
+            }"""), "Menu action must be physically tappable, not clipped by its parent"
+        page.screenshot(path=str(OUT/f"webkit-exchange-menu-{width}x{height}.png"))
+        if width==390:
+            print("WEBKIT_EXCHANGE_MENU_REVIEW:"+base64.b64encode(page.screenshot(type="jpeg",quality=70,scale="css")).decode())
+        page.keyboard.press("Escape")
+        expect(panel).to_have_count(0)
+    page.set_viewport_size({"width":390,"height":844})
+    page.get_by_role("link",name="View My Match",exact=True).tap()
+    expect(page.locator(".unwrap__result .tag__name")).to_have_text("Jordan")
+    expect(page.get_by_test_id("match-gift")).to_have_count(0)
+    expect(page.locator(".unwrap__nav a")).to_have_count(2)
     page.locator(".unwrap__nav .unwrap__brand").click()
     expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content","#F5EFE4")
     assert not page.locator("html").evaluate("(e)=>e.classList.contains('match-chrome')")
