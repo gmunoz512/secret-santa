@@ -87,7 +87,7 @@ async function portrait(file: File, highResolution = false): Promise<string> {
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, size, size);
         ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-        for (const quality of highResolution ? [.85, .72, .6] : [.85, .6]) {
+        for (const quality of highResolution ? [.88, .80, .72, .64] : [.85, .6]) {
           const result = await encodePortrait(canvas, quality);
           if (result) return result;
         }
@@ -97,7 +97,9 @@ async function portrait(file: File, highResolution = false): Promise<string> {
           const { encode } = await import("jpeg-js");
           const pixels = ctx.getImageData(0, 0, size, size);
           const frame = { width: size, height: size, data: Uint8Array.from(pixels.data) };
-          for (const quality of [80, 60, 40, 25]) {
+          // Do not accept heavily blocky encodes of large portraits simply
+          // to keep pixel dimensions. Prefer the next smaller, sharper image.
+          for (const quality of highResolution && size > 192 ? [85, 75, 65, 55] : [80, 60, 40, 25]) {
             const result = compactJpeg(encode(frame, quality).data);
             if (result) return result;
           }
@@ -179,7 +181,7 @@ function SecretPhotoEditor({ token, person }: { token: string; person: { id: str
   };
   return <section className="secret-photo section-stack">
     <h3 className="subhead">Secret reveal picture</h3>
-    <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag.</p>
+    <p className="muted">Organizer only. The person who draws {person.name} will see this picture instead of their regular photo when they open their gift tag. For the clearest reveal, choose the original photo rather than a screenshot or a previously compressed image. Replace older secret pictures to use the improved upload quality.</p>
     {photo && <Initial name={person.name} photo={photo} tone="gold" />}
     {photo === undefined ? <>{error ? <button type="button" className="btn btn--outline btn--pill" onClick={() => { setError(""); setAttempt(a => a + 1); }}>Try again</button> : <p className="muted">Loading secret picture…</p>}</> : <>
       <PhotoPicker label={`Upload secret picture for ${person.name}`} action={photo ? "Replace secret picture" : "Add secret picture"} busy={busy} onSelect={file => void save(file)} />

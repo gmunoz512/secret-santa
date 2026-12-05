@@ -82,9 +82,24 @@ with sync_playwright() as p:
       return a.some((v,i)=>i%4===3 && v===0) && a.some((v,i)=>i%4===3 && v===255);
     }"""), "High-resolution holly must have real transparency"
     assert page.locator(".unwrap__landscape").evaluate("(e)=>getComputedStyle(e).backgroundImage.includes('result-approved-landscape.webp')")
-    assert page.locator(".unwrap__result .unwrap__portrait .initial").evaluate("(e)=>{const b=e.getBoundingClientRect();return b.width>=innerWidth*.63 && Math.abs(b.width-b.height)<1;}"), "Larger circular portrait must retain its aspect ratio"
-    assert page.locator(".unwrap__result").evaluate("(e)=>Math.abs(e.getBoundingClientRect().width/innerWidth-.94)<.02")
-    assert page.locator(".unwrap__result").evaluate("(e)=>e.getBoundingClientRect().top>=innerWidth*.40")
+    # Test the actual full card and both touch targets against short usable
+    # viewport heights, not merely Playwright visibility (which permits scrolling).
+    for width,height in [(320,568),(375,667),(390,700),(390,844),(430,932)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_function("""() => {
+          const card=document.querySelector('.unwrap__result');
+          const photo=document.querySelector('.unwrap__portrait .initial');
+          const links=[...card.querySelectorAll('.unwrap__action')];
+          const b=card.getBoundingClientRect(), p=photo.getBoundingClientRect();
+          const vh=window.visualViewport?.height || innerHeight;
+          return b.top>=0 && b.left>=0 && b.right<=innerWidth+1 && b.bottom<=vh-12
+            && p.width>=96 && Math.abs(p.width-p.height)<1 && links.length===2
+            && links.every(a=>{const r=a.getBoundingClientRect();return r.height>=44 && r.bottom<=vh-12;});
+        }""", timeout=5000)
+        page.screenshot(path=str(OUT/f"webkit-fit-{width}x{height}.png"))
+    page.set_viewport_size({"width":390,"height":844})
+    page.evaluate("window.scrollTo(0,0)")
     assert page.locator(".unwrap__result-sprig").evaluate("(e)=>e.naturalWidth>100")
     expect(page.get_by_role("link",name="Message Jordan")).to_have_attribute("href","/p/"+TOKEN+"/chat")
     expect(page.get_by_role("link",name="View Jordan's Wishlist")).to_be_visible()

@@ -646,7 +646,15 @@ def run(browser, label, size):
     expect(page.locator(".tag__portrait img")).to_be_visible()
     expect(page.locator(".tag__portrait img")).to_have_attribute("src", state["secret"])
     assert state["reveal_reads"] == 1
-    fit(); shot("photo-match")
+    fit()
+    if label == "phone":
+        page.wait_for_function("""() => {
+          const card=document.querySelector('.unwrap__result');
+          const r=card.getBoundingClientRect();
+          return r.bottom <= (window.visualViewport?.height || innerHeight)-12
+            && [...card.querySelectorAll('.unwrap__action')].every(a=>a.getBoundingClientRect().height>=44);
+        }""")
+    shot("photo-match")
     if label == "phone":
         page.locator(".unwrap").scroll_into_view_if_needed()
         page.evaluate("window.scrollTo(0,0)")
