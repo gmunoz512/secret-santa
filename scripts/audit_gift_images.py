@@ -13,7 +13,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 catalog = (ROOT / "src/lib/gifts/catalog.ts").read_text()
 extra = (ROOT / "src/lib/gifts/verifiedRecommendations.ts").read_text()
-products = json.loads(extra[extra.index("= [")+2:extra.rindex("];")+1])
+raw = extra[extra.index("= [")+2:extra.rindex("];")+1]
+raw = "\n".join(line for line in raw.splitlines() if not line.lstrip().startswith("//"))
+products = json.loads(raw)
 for line in catalog.splitlines():
     asin = re.search(r'\basin: "([A-Z0-9]{10})"', line)
     if not asin:
