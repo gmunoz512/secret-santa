@@ -4,6 +4,7 @@ import { signedInAccountId, subscribeToSession } from "../auth/session";
 import { createExchangeReader } from "./exchangeReads";
 import { mapConcurrent } from "./mapConcurrent";
 import { getSeen, listSaved, onDeviceChange, remember, type Saved } from "./saved";
+import { prioritizeSavedGroups, type SavedGroup } from "./savedGroups";
 import type { MyView } from "./types";
 
 /** ok: loaded. gone: the saved link no longer works. offline: couldn't reach the server. */
@@ -109,3 +110,43 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
 }
 
 export const useGroups = () => useContext(GroupsContext);
+
+/** The organizer's saved groups, fetched once per exchange they organize. */
+export function useSavedGroups() {
+  const { groups } = useGroups();
+  const [fetched, setFetched] = useState<SavedGroup[] | null>(null);
+  const [error, setError] = useState("");
+
+  const tokens = (groups ?? [])
+    .filter((g) => g.state === "ok" && g.view?.me.is_organizer)
+    .map((g) => g.saved.token);
+  // Null while the exchanges are still loading, so the section can show a loader.
+  const key = groups === null ? null : tokens.slice().sort().join(",");
+
+  // All state writes happen after an await, never synchronously in the effect.
+  const fetchGroups = useCallback(async () => {
+    if (key === null || !key) return;
+    try {
+      const lists = await Promise.all(tokens.map((t) => api.mySavedGroups(t).catch((): SavedGroup[] => [])));
+      const byId = new Map<string, SavedGroup>();
+      for (const list of lists) for (const g of list) if (!byId.has(g.id)) byId.set(g.id, g);
+      setFetched(prioritizeSavedGroups([...byId.values()]));
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+      setFetched([]);
+    }
+    // Tokens are derived from the exchange list; the joined key is the dep.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  useEffect(() => {
+    // Deferred like GroupsProvider: the fetch runs after this render, not in it.
+    const id = setTimeout(() => { void fetchGroups(); }, 0);
+    return () => clearTimeout(id);
+  }, [fetchGroups]);
+
+  // Null while loading, [] when the organizer has no groups, the list otherwise.
+  const savedGroups = groups === null || (key !== null && key !== "" && fetched === null) ? null : key === "" ? [] : fetched ?? [];
+  return { savedGroups, error, reload: fetchGroups };
+}

@@ -66,6 +66,7 @@ begin
 end; $$;
 create function app.enqueue(uuid, text) returns boolean language sql as $$ select false $$;
 \ir ../../supabase/migrations/20261206080000_saved_groups.sql
+\ir ../../supabase/migrations/20261206090000_saved_group_roster.sql
 create temp table test_groups(label text primary key, group_id uuid, group_token text);
 insert into app.exchanges(id, status, exchange_date, name, budget, theme, occasion, message, invite_code) values
   ('00000000-0000-4000-8000-000000000001', 'drawn', current_date - 365, 'Christmas 2025', '$50', 'snow', 'christmas', 'old message', 'OLDCODE'),
@@ -115,6 +116,8 @@ begin
   then raise exception 'Internal saved group helper exposed'; end if;
   if not has_function_privilege('anon', 'public.create_saved_group(text,text)', 'execute')
     or not has_function_privilege('anon', 'public.my_saved_groups(text)', 'execute')
+    or not has_function_privilege('anon', 'public.get_saved_group(text)', 'execute')
+    or not has_function_privilege('anon', 'public.exchange_group(text)', 'execute')
     or not has_function_privilege('anon', 'public.update_saved_group(text,text,text,boolean)', 'execute')
     or not has_function_privilege('anon', 'public.set_saved_group_member(text,uuid,text,text,text,boolean,uuid[])', 'execute')
     or not has_function_privilege('anon', 'public.remove_saved_group_member(text,uuid)', 'execute')
@@ -528,5 +531,56 @@ begin
     raise exception 'Non organizer draw schedule accepted';
   exception when raise_exception then if sqlerrm <> 'Only the organizer can do that.' then raise; end if; end;
   raise notice 'PASS: saved groups invisibility, copy, listing, update, roster, start refusals, successful start, and Fix 7 draw schedule';
+end; $$;
+-- 10. Roster read and group-started check.
+do $$
+declare
+  v_result jsonb;
+  v_token text;
+  v_group uuid;
+  v_detail jsonb;
+  v_member jsonb;
+  v_new_token text;
+begin
+  update app.participants set token_enc = app.seal('org-src-token') where id = '00000000-0000-4000-8000-000000000011';
+  v_result := public.create_saved_group('org-src', 'Roster Group');
+  v_token := v_result ->> 'token';
+  v_group := (v_result ->> 'id')::uuid;
+  v_detail := public.get_saved_group(v_token);
+  if (v_detail ->> 'name') <> 'Roster Group'
+    or (v_detail ->> 'budget') <> '$50'
+    or (v_detail ->> 'theme') <> 'snow'
+    or (v_detail ->> 'occasion') <> 'christmas'
+    or not (v_detail ->> 'avoid_previous')::boolean
+    or (v_detail ->> 'last_exchange_id')::uuid <> '00000000-0000-4000-8000-000000000001'
+    or (v_detail ->> 'last_exchange_token') <> 'org-src-token'
+    or (v_detail ->> 'last_exchange_date')::date <> current_date - 365
+    or jsonb_array_length(v_detail -> 'members') <> 5
+    or jsonb_array_length(v_detail -> 'exclusions') <> 3
+    or (v_detail ->> 'blocked_pair_count')::int <> 5
+  then raise exception 'Get saved group detail wrong: %', v_detail; end if;
+  select m into v_member from jsonb_array_elements(v_detail -> 'members') m where m ->> 'name' = 'Organizer';
+  if v_member is null or not (v_member ->> 'is_organizer')::boolean
+    or (v_member ->> 'source_participant_id')::uuid <> '00000000-0000-4000-8000-000000000011'
+    or not (v_member ->> 'takes_part')::boolean
+  then raise exception 'Get saved group organizer member wrong: %', v_member; end if;
+  if not exists(select 1 from jsonb_array_elements(public.my_saved_groups('org-src')) e
+    where (e ->> 'id')::uuid = v_group and e ->> 'last_exchange_token' = 'org-src-token')
+  then raise exception 'My saved groups missing last exchange token'; end if;
+  select group_token into v_new_token from test_groups where label = 'new_exchange';
+  if (public.exchange_group(v_new_token) ->> 'name') <> 'Renamed Group'
+    or (public.exchange_group(v_new_token) ->> 'id')::uuid <> (select group_id from test_groups where label = 'main')
+  then raise exception 'Exchange group missed the started exchange'; end if;
+  if public.exchange_group('org-fix7') is not null or public.exchange_group('org-nodate') is not null
+  then raise exception 'Exchange group matched an exchange with no group'; end if;
+  begin
+    perform public.exchange_group('a-src');
+    raise exception 'Non organizer exchange group accepted';
+  exception when raise_exception then if sqlerrm <> 'Only the organizer can do that.' then raise; end if; end;
+  begin
+    perform public.get_saved_group('bad-group-token');
+    raise exception 'Bad group token read accepted';
+  exception when no_data_found then if sqlerrm <> 'This group link doesn''t match a saved group. Check you copied the whole link.' then raise; end if; end;
+  raise notice 'PASS: saved group roster read and group-started check';
 end; $$;
 rollback;

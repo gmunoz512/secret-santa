@@ -56,6 +56,10 @@ const Quick = lazy<typeof import("./pages/Quick").Quick>(() =>
   import("./pages/Quick").then(m => ({ default: m.Quick }), () => ({ default: RouteLoadError })),
 );
 
+const SavedGroups = lazy<typeof import("./pages/SavedGroups").SavedGroups>(() =>
+  import("./pages/SavedGroups").then(m => ({ default: m.SavedGroups }), () => ({ default: RouteLoadError })),
+);
+
 function RouteLoading() {
   const { path } = useLocation();
   if (path.startsWith("/p/")) return <EntryLoading label="Opening your exchange…" />;
@@ -65,6 +69,7 @@ function RouteLoading() {
 const TITLES: Record<string, string> = {
   "/home": "Santaclo: Secret Santa",
   "/exchanges": "My exchanges | Santaclo",
+  "/saved-groups": "My saved groups | Santaclo",
   "/wishes": "My Wishlist | Santaclo",
   "/gifts": "Gift Guide | Santaclo",
   "/people": "People | Santaclo",
@@ -96,6 +101,7 @@ function Routes() {
   if (path === "/name") return <NameStep />;
   if (path === "/welcome") return <Welcome />;
   if (path === "/exchanges") return <Exchanges />;
+  if (path === "/saved-groups") return <SavedGroups />;
   if (path === "/wishes") return <Wishes initialTab={search.get("tab")} startAdding={search.get("add") === "1"} />;
   if (path === "/gifts") return <GiftGuide search={search} />;
   if (path === "/people") return <People />;

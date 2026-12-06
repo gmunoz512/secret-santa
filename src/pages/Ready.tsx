@@ -6,13 +6,28 @@ import { api } from "../lib/api";
 import { dateTimeLabel, formatShortDate } from "../lib/format";
 import { Link } from "../lib/router";
 import { remember } from "../lib/saved";
+import { GROUP_STARTED_KEY, type GroupStartedSummary } from "../lib/savedGroups";
 import type { MyView } from "../lib/types";
+
+/** The wizard leaves the carried-over summary here, read once. */
+function readGroupStarted(token: string): GroupStartedSummary | null {
+  try {
+    const raw = sessionStorage.getItem(GROUP_STARTED_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(GROUP_STARTED_KEY);
+    const parsed = JSON.parse(raw) as GroupStartedSummary;
+    return parsed.token === token ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Screen 12: the exchange exists. Invite people or open it. */
 export function Ready({ token }: { token: string }) {
   const [view, setView] = useState<MyView | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "gone" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [groupStarted] = useState(() => readGroupStarted(token));
   useEffect(() => {
     let live = true;
     document.title = "Exchange confirmation | Santaclo";
@@ -76,6 +91,21 @@ export function Ready({ token }: { token: string }) {
           </ul>
         </div>
 
+        {groupStarted && (
+          <div className="ready__card">
+            <div className="ready__card-head">
+              <span className="ready__card-icon"><Icon name="users" size={26} /></span>
+              <h2>Carried over from {groupStarted.groupName}</h2>
+            </div>
+            <ul className="ready__facts">
+              <li><Icon name="users" size={18} /> {groupStarted.membersImported} {groupStarted.membersImported === 1 ? "person" : "people"} imported from last year</li>
+              <li><Icon name="pair" size={18} /> {groupStarted.exclusionsCopied} {groupStarted.exclusionsCopied === 1 ? "restriction" : "restrictions"} copied</li>
+              {groupStarted.avoidPrevious && <li><Icon name="shuffle" size={18} /> {groupStarted.blockedPairs} of last year's pairings blocked</li>}
+              <li><Icon name="check" size={18} /> Your group is saved for next year.</li>
+            </ul>
+          </div>
+        )}
+
         <div className="ready__actions">
           {!drawn && (
             <button type="button" className="btn btn--red btn--large btn--pill btn--block" onClick={invite} disabled={!url}>
@@ -83,6 +113,7 @@ export function Ready({ token }: { token: string }) {
             </button>
           )}
           {!drawn && view.me.is_organizer && <Link href={`/p/${token}/manage`} className="btn btn--ghost-light btn--large btn--pill btn--block">Manage People &amp; Restrictions</Link>}
+          {groupStarted && <Link href="/saved-groups" className="btn btn--ghost-light btn--large btn--pill btn--block">Manage your group</Link>}
           <Link href={`/p/${token}`} className="btn btn--ghost-light btn--large btn--pill btn--block">
             View Exchange
           </Link>

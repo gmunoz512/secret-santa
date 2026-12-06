@@ -484,6 +484,7 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .x-card__role { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .x-card__unread { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.78rem; font-weight: 700; }
 .x-card__chev { color: var(--muted); flex: none; }
+.x-card__actions { flex: none; display: grid; gap: 6px; justify-items: end; align-content: center; }
 @media (min-width: 960px) {
   .x-list { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
 }

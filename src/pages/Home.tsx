@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { OpenLink } from "../components/OpenLink";
+import { SavedGroupsSection } from "../components/SavedGroups";
 import { Sheet } from "../components/flow";
 import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
@@ -43,6 +44,8 @@ export function Home() {
           {groups === null ? <div className="home__notice" role="status">Loading your exchanges…</div> : <HomeExchanges groups={rows} limit={3} />}
           {offline && <div className="home__notice" role="status"><span>Some exchanges couldn't load.</span><button type="button" className="btn btn--outline btn--small" disabled={retrying} onClick={async () => { setRetrying(true); try { await reload(); } finally { setRetrying(false); } }}>{retrying ? "Retrying…" : "Try again"}</button></div>}
         </section>}
+
+        <SavedGroupsSection />
 
         <section className="home__start" aria-labelledby="home-start-title">
           <div className="festive-heading"><h2 id="home-start-title" className="section-head__title section-head__title--sm">{rows.length ? "Start another exchange" : "Start an exchange"}</h2><span className="festive-heading__rule" aria-hidden="true" /></div>
