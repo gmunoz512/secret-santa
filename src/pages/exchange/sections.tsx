@@ -7,6 +7,7 @@ import { DeliveryPill, MyContact, PersonContact, SendingBanner, useSendingStatus
 import { GiftPreparation } from "../../components/ExchangeProgress";
 import { LateParticipants } from "../../components/LateParticipants";
 import { RepeatExchangePanel } from "../../components/RepeatExchangePanel";
+import { SaveAsGroupPanel } from "../../components/SaveAsGroupPanel";
 import { ReminderSettings } from "../../components/ReminderSettings";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { GiftTag } from "../../components/GiftTag";
@@ -501,6 +502,7 @@ export function DetailsSection({ token, view, reload }: Props) {
         <MyContact token={token} me={view.me} onSaved={reload} />
         {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{const owner=signedInAccountId();if(!owner)throw new Error("Sign in again.");await accountRpc(owner,"attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges(true)) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>
+      {me.is_organizer && exchange.status === "drawn" && <SaveAsGroupPanel token={token} view={view} />}
       {view.santa && exchange.status === "drawn" && exchange.drawn_at && <MyShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <ReminderSettings key={token} token={token} organizer={me.is_organizer} />
       {me.is_organizer && exchange.status === "drawn" && (

@@ -185,5 +185,35 @@ export function carriedOver(detail: SavedGroupDetail): Omit<GroupStartedSummary,
   };
 }
 
+/** What "Save as a group" copies from a drawn exchange: the whole roster, sitting-out members included, and every restriction. */
+export type SaveGroupCarryover = { memberCount: number; takesPartCount: number; sittingOutCount: number; exclusionCount: number };
+export function saveGroupCarryover(
+  participants: readonly { takes_part: boolean }[],
+  exclusions: readonly unknown[] | null,
+): SaveGroupCarryover {
+  const takesPartCount = participants.filter((p) => p.takes_part).length;
+  return {
+    memberCount: participants.length,
+    takesPartCount,
+    sittingOutCount: participants.length - takesPartCount,
+    exclusionCount: exclusions?.length ?? 0,
+  };
+}
+
+/** The name the save form starts with: the exchange name, trimmed to the 80-character group limit. */
+export function defaultSaveGroupName(exchangeName: string): string {
+  return exchangeName.trim().slice(0, 80);
+}
+
+/**
+ * create_saved_group copies the exchange's avoid_previous rule, which is off
+ * when the exchange never set repeat avoidance. The save turns it on after
+ * creation unless it is already on, so a saved group always blocks last
+ * year's pairings.
+ */
+export function needsAvoidPreviousOn(avoidPrevious: boolean | null): boolean {
+  return avoidPrevious !== true;
+}
+
 export const groupThemeImage = (group: Pick<SavedGroup, "theme">) => themeImage(group.theme, "sm");
 export const groupOccasionLabel = (group: Pick<SavedGroup, "occasion">) => occasionLabel(group.occasion);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  carriedOver, copiedExclusions, droppedExclusions, groupStartDefaults, importedCount,
-  nextGroupYear, rollGroupName, startBlockers, takesPartCount,
+  carriedOver, copiedExclusions, defaultSaveGroupName, droppedExclusions, groupStartDefaults, importedCount,
+  needsAvoidPreviousOn, nextGroupYear, rollGroupName, saveGroupCarryover, startBlockers, takesPartCount,
   type SavedGroupDetail, type SavedGroupMember,
 } from "../src/lib/savedGroups";
 
@@ -118,5 +118,35 @@ describe("carried over", () => {
     const off = detail({ avoid_previous: false });
     expect(carriedOver(off).blockedPairs).toBe(0);
     expect(carriedOver(off).avoidPrevious).toBe(false);
+  });
+});
+
+describe("save as a group", () => {
+  it("starts the group name from the exchange name, trimmed to 80 characters", () => {
+    expect(defaultSaveGroupName("Family Christmas 2025")).toBe("Family Christmas 2025");
+    expect(defaultSaveGroupName("  Family Christmas  ")).toBe("Family Christmas");
+    expect(defaultSaveGroupName("x".repeat(90))).toHaveLength(80);
+    expect(defaultSaveGroupName("   ")).toBe("");
+  });
+
+  it("copies the whole roster, sitting-out members included, and every restriction", () => {
+    const participants = [{ takes_part: true }, { takes_part: true }, { takes_part: false }];
+    expect(saveGroupCarryover(participants, [{ id: "x1", a_id: "a", b_id: "b" }])).toEqual({
+      memberCount: 3, takesPartCount: 2, sittingOutCount: 1, exclusionCount: 1,
+    });
+    expect(saveGroupCarryover(participants, null)).toEqual({
+      memberCount: 3, takesPartCount: 2, sittingOutCount: 1, exclusionCount: 0,
+    });
+    expect(saveGroupCarryover([], [])).toEqual({
+      memberCount: 0, takesPartCount: 0, sittingOutCount: 0, exclusionCount: 0,
+    });
+  });
+
+  it("always ends with last year's pairings blocked", () => {
+    // The exchange's repeat rule is off when it never set repeat avoidance,
+    // and unknown when it cannot be read: the save turns it on in both cases.
+    expect(needsAvoidPreviousOn(false)).toBe(true);
+    expect(needsAvoidPreviousOn(null)).toBe(true);
+    expect(needsAvoidPreviousOn(true)).toBe(false);
   });
 });
