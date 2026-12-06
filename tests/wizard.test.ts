@@ -1,8 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { defaultDate, defaultExchangeName } from "../src/lib/catalog";
-import { canOpen, finishPlan, initialState, NOTE_MAX, reducer, STEPS, validate } from "../src/lib/wizard";
+import { canOpen, finishPlan, groupInitialState, GROUP_STEPS, initialState, NOTE_MAX, reducer, STEPS, validate, validateCreation } from "../src/lib/wizard";
+import type { SavedGroupDetail, SavedGroupMember } from "../src/lib/savedGroups";
 
 const today = new Date(2026, 10, 30, 10, 0); // Nov 30, 2026 10:00 local
+
+const member = (id: string, name: string, takes = true, source: string | null = `p-${id}`, org = false): SavedGroupMember =>
+  ({ id, name, contact_kind: null, contact: null, source_participant_id: source, takes_part: takes, is_organizer: org });
+
+function groupDetail(over: Partial<SavedGroupDetail> = {}): SavedGroupDetail {
+  return {
+    id: "g1", token: "gtok", name: "Family Christmas 2025", budget: "$50", theme: "snow", occasion: "christmas",
+    avoid_previous: true, last_exchange_id: "e1", last_exchange_name: "Family Christmas 2025",
+    last_exchange_status: "drawn", last_exchange_date: "2025-12-25", last_exchange_token: "tok1",
+    last_started_at: "2025-11-01T00:00:00Z", created_at: "2025-11-01T00:00:00Z",
+    members: [
+      member("m1", "Organizer", true, "p-m1", true),
+      member("m2", "A"), member("m3", "B"), member("m4", "C"), member("m5", "D"),
+    ],
+    exclusions: [{ a_member_id: "m2", b_member_id: "m3" }],
+    blocked_pair_count: 5,
+    ...over,
+  };
+}
+
+function loadedGroup(over: Partial<SavedGroupDetail> = {}) {
+  return reducer(groupInitialState("gtok", today), { type: "groupLoaded", group: groupDetail(over), today });
+}
 
 describe("wizard defaults", () => {
   it("starts on Christmas with a ready-made name, date and budget", () => {
@@ -81,5 +105,51 @@ describe("wizard validation", () => {
     const s = initialState(today, "G");
     expect(finishPlan(s)).toBe("manual");
     expect(finishPlan({ ...s, drawMode: "schedule" })).toBe("schedule");
+  });
+});
+
+describe("wizard group start", () => {
+  it("keeps the normal steps and adds a roster step first for groups", () => {
+    expect(STEPS).toEqual(["details", "draw", "note", "theme"]);
+    expect(GROUP_STEPS).toEqual(["roster", "details", "draw", "note", "theme"]);
+    const s = groupInitialState("gtok", today);
+    expect(s.groupToken).toBe("gtok");
+    expect(s.group).toBeNull();
+    expect(s.groupReady).toBe(false);
+  });
+
+  it("applies the group defaults once, then refreshes only the roster", () => {
+    const loaded = loadedGroup();
+    expect(loaded.name).toBe("Family Christmas 2026");
+    expect(loaded.date).toBe("2026-12-25");
+    expect(loaded.budget).toBe("$50");
+    expect(loaded.theme).toBe("snow");
+    expect(loaded.organizerName).toBe("Organizer");
+    expect(loaded.groupReady).toBe(true);
+    const edited = { ...loaded, name: "Our Christmas 2026" };
+    const refreshed = reducer(edited, { type: "groupLoaded", group: groupDetail(), today });
+    expect(refreshed.name).toBe("Our Christmas 2026");
+    expect(refreshed.group?.name).toBe("Family Christmas 2025");
+  });
+
+  it("opens the roster step only with a group source, and blocks starting below three", () => {
+    const pending = groupInitialState("gtok", today);
+    expect(validate("roster", pending, today)).toMatch(/Loading your group/);
+    expect(validate("roster", initialState(today), today)).toMatch(/Choose a saved group/);
+    expect(canOpen("details", pending, today)).toBe(false);
+    const loaded = loadedGroup();
+    expect(validate("roster", loaded, today)).toBe("");
+    expect(canOpen("details", loaded, today)).toBe(true);
+    const few = loadedGroup({ members: [member("m1", "Organizer", true, "p-m1", true), member("m2", "A")] });
+    expect(validate("roster", few, today)).toMatch(/three people/);
+    expect(validateCreation(few, today)).toMatch(/three people/);
+    expect(canOpen("details", few, today)).toBe(false);
+  });
+
+  it("does not ask a group start for a contact, and needs a date", () => {
+    const loaded = loadedGroup();
+    expect(validate("details", loaded, today)).toBe("");
+    expect(validate("details", { ...loaded, date: "" }, today)).toMatch(/Pick an exchange date/);
+    expect(canOpen("draw", loaded, today)).toBe(true);
   });
 });

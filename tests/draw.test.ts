@@ -175,4 +175,51 @@ describe("previous-match prevention", () => {
     const previous: Exclusion[] = [["a","missing"],["missing","b"]];
     expect(isValidDraw(ids, [], drawNames(ids, [], seeded(7), previous), previous)).toBe(true);
   });
+  it("blocks accumulated pairs across two years", () => {
+    const ids = ["a", "b", "c", "d", "e"];
+    const year1: Exclusion[] = [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "a"]];
+    const year2: Exclusion[] = [["a", "c"], ["c", "e"], ["e", "b"], ["b", "d"], ["d", "a"]];
+    const previous = [...year1, ...year2];
+    for (let seed = 0; seed < 20; seed++) {
+      const pairs = drawNames(ids, [], seeded(seed), previous);
+      expect(isValidDraw(ids, [], pairs, previous)).toBe(true);
+      for (const p of pairs) {
+        expect(previous).not.toContainEqual([p.giver, p.receiver]);
+      }
+    }
+  });
+  it("frees the pairs of a member who left, and still avoids last year for the rest", () => {
+    const ids = ["a", "b", "c", "d"];
+    // Last year's cycle ran through "e", who left. Their pairs drop out;
+    // the pairs among the four who stayed still stay blocked.
+    const previous: Exclusion[] = [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "a"]];
+    for (let seed = 0; seed < 20; seed++) {
+      const pairs = drawNames(ids, [], seeded(seed), previous);
+      expect(isValidDraw(ids, [], pairs, previous)).toBe(true);
+      for (const p of pairs) {
+        expect([p.giver, p.receiver]).not.toEqual(["a", "b"]);
+        expect([p.giver, p.receiver]).not.toEqual(["b", "c"]);
+        expect([p.giver, p.receiver]).not.toEqual(["c", "d"]);
+      }
+    }
+  });
+  it("draws the reverse cycle when a group shrinks to three with a full prior cycle", () => {
+    const ids = ["a", "b", "c"];
+    const previous: Exclusion[] = [["a", "b"], ["b", "c"], ["c", "a"]];
+    for (let seed = 0; seed < 20; seed++) {
+      const pairs = drawNames(ids, [], seeded(seed), previous);
+      expect(isValidDraw(ids, [], pairs, previous)).toBe(true);
+      expect(pairs).toEqual(expect.arrayContaining([
+        { giver: "a", receiver: "c" },
+        { giver: "c", receiver: "b" },
+        { giver: "b", receiver: "a" },
+      ]));
+    }
+  });
+  it("says the previous-match rule leaves no valid draw when one person has nobody left", () => {
+    const ids = ["a", "b", "c"];
+    const previous: Exclusion[] = [["a", "b"], ["a", "c"]];
+    const error = expectDrawError(() => drawNames(ids, [], seeded(1), previous), "impossible");
+    expect(error.message).toMatch(/previous-match rule/);
+  });
 });

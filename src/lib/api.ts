@@ -2,6 +2,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "../config";
 import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
+import type { SavedGroup, SavedGroupDetail } from "./savedGroups";
 import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
 
 export class ApiError extends Error {
@@ -184,6 +185,43 @@ export const api = {
       p_theme: e.theme,
     }),
   repeatExchangeInfo: (token: string) => readRpc<{ imported: boolean; avoid_previous: boolean }>("repeat_exchange_info", { p_token: token }),
+  /** Saved groups: the organizer's groups, one group in full, and the group that started an exchange (null when none). */
+  createSavedGroup: (token: string, name: string) =>
+    rpc<{ id: string; token: string }>("create_saved_group", { p_token: token, p_name: name }),
+  mySavedGroups: (token: string) => readRpc<SavedGroup[]>("my_saved_groups", { p_token: token }),
+  getSavedGroup: (groupToken: string) => readRpc<SavedGroupDetail>("get_saved_group", { p_group_token: groupToken }),
+  exchangeGroup: (token: string) => readRpc<{ id: string; name: string; token: string } | null>("exchange_group", { p_token: token }),
+  updateSavedGroup: (groupToken: string, patch: { name?: string | null; budget?: string | null; avoidPrevious?: boolean | null }) =>
+    rpc<{ id: string; name: string; budget: string | null; avoid_previous: boolean }>("update_saved_group", {
+      p_group_token: groupToken,
+      p_name: patch.name ?? null,
+      p_budget: patch.budget ?? null,
+      p_avoid_previous: patch.avoidPrevious ?? null,
+    }),
+  /** Member id null adds a fresh member. Excluded ids null leaves exclusions alone, [] clears them. */
+  setSavedGroupMember: (groupToken: string, member: { id?: string | null; name?: string | null; takesPart?: boolean | null; excludedMemberIds?: string[] | null }) =>
+    rpc<string>("set_saved_group_member", {
+      p_group_token: groupToken,
+      p_member_id: member.id ?? null,
+      p_name: member.name ?? null,
+      p_contact_kind: null,
+      p_contact: null,
+      p_takes_part: member.takesPart ?? null,
+      p_excluded_member_ids: member.excludedMemberIds ?? null,
+    }),
+  removeSavedGroupMember: (groupToken: string, memberId: string) =>
+    rpc("remove_saved_group_member", { p_group_token: groupToken, p_member_id: memberId }),
+  startGroupExchange: (groupToken: string, fields: { name: string; date: string; budget: string; drawAt: string | null; occasion: Occasion; theme: Theme; message: string }) =>
+    rpc<{ token: string; invite_code: string; exchange_id: string; member_count: number }>("start_group_exchange", {
+      p_group_token: groupToken,
+      p_name: fields.name,
+      p_exchange_date: fields.date,
+      p_budget: fields.budget,
+      p_draw_at: fields.drawAt,
+      p_occasion: fields.occasion,
+      p_theme: fields.theme,
+      p_message: fields.message,
+    }),
   repeatExchangePeople: (token: string, sourceToken: string, people: string[], avoid: boolean) => rpc<number>("repeat_exchange_people", { p_token: token, p_source_token: sourceToken, p_people: people, p_avoid: avoid }),
   setRepeatAvoidance: (token: string, enabled: boolean) => rpc("set_repeat_avoidance", { p_token: token, p_enabled: enabled }),
   /** drawAt: ISO timestamp, or null to go back to drawing by hand. */
@@ -210,8 +248,7 @@ export const api = {
   reminderSettings: (token: string) => readRpc<{ rsvp: boolean; wishlist: boolean; opted_out: boolean; email_eligible: boolean }>("exchange_reminder_settings", { p_token: token }),
   setExchangeReminders: (token: string, rsvp: boolean, wishlist: boolean) => rpc("set_exchange_reminders", { p_token: token, p_rsvp: rsvp, p_wishlist: wishlist }),
   setMyReminderPreference: (token: string, optedOut: boolean) => rpc("set_my_reminder_preference", { p_token: token, p_opt_out: optedOut }),
-  /** Organizer: re-send private links to one person, or everyone when id is omitted. */
-  organizerDeliverySummary: (token: string) => readRpc<OrganizerDeliveryRow[]>("organizer_delivery_summary", { p_token: token }),
+  /** Organizer: re-send private links to one person, or everyone when id is omitted. */  organizerDeliverySummary: (token: string) => readRpc<OrganizerDeliveryRow[]>("organizer_delivery_summary", { p_token: token }),
   retryUnsentLinks: (token: string, channels: ("email" | "sms")[]) => thenKick(rpc<{ queued: number; skipped: number; throttled: number }>("retry_unsent_links", { p_token: token, p_channels: channels })),
   resendLinks: (token: string, id?: string) =>
     thenKick(rpc<DeliveryResult>("resend_links", { p_token: token, p_id: id ?? null })),

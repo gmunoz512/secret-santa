@@ -13,6 +13,10 @@ export function RepeatExchangePanel({ token, view, reload }: { token: string; vi
   const { groups } = useGroups();
   const sources = (groups ?? []).filter(g => g.state === "ok" && g.saved.token !== token && g.view?.me.is_organizer && g.view.exchange.status === "drawn" && (daysUntil(g.view.exchange.exchange_date) ?? 0) < 0);
   const [info, setInfo] = useState<RepeatInfo | null>(null);
+  // A group-started exchange already imported its roster; the repeat panel
+  // stays out of the way (verified: imported=true only swaps the panel to
+  // its imported state, it does not hide it).
+  const [groupStarted, setGroupStarted] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [sourceToken, setSourceToken] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -26,6 +30,7 @@ export function RepeatExchangePanel({ token, view, reload }: { token: string; vi
     let live = true;
     if (view.me.is_organizer && view.exchange.status === "open") {
       void api.repeatExchangeInfo(token).then(value => { if (live) setInfo(value); }).catch(() => {});
+      void api.exchangeGroup(token).then(value => { if (live) setGroupStarted(!!value); }).catch(() => { if (live) setGroupStarted(false); });
     }
     return () => { live = false; };
   }, [token, view.me.is_organizer, view.exchange.status]);
@@ -37,6 +42,8 @@ export function RepeatExchangePanel({ token, view, reload }: { token: string; vi
     setError("");
   };
   if (!view.me.is_organizer || view.exchange.status !== "open") return null;
+  if (groupStarted === null) return null;
+  if (groupStarted) return null;
   if (!info || (!info.imported && (!sources.length || view.participants.length !== 1))) return null;
   const perform = async (fn: () => Promise<void>) => {
     if (lock.current) return;

@@ -2,10 +2,15 @@ import { checkContact, emptyContact, type ContactDraft } from "./contact";
 // The create-exchange wizard's state and rules, kept pure so they're tested
 // (tests/wizard.test.ts). The page component only renders and calls the API.
 import { defaultDate, defaultExchangeName } from "./catalog";
+import { groupStartDefaults, startBlockers, type SavedGroupDetail } from "./savedGroups";
 import type { MyView, Occasion, Theme } from "./types";
 
 export const STEPS = ["details", "draw", "note", "theme"] as const;
 export type Step = (typeof STEPS)[number];
+
+/** A group start runs the same steps with a roster review first. */
+export const GROUP_STEPS = ["roster", "details", "draw", "note", "theme"] as const;
+export type GroupStep = (typeof GROUP_STEPS)[number];
 
 export const NOTE_MAX = 250;
 
@@ -27,6 +32,11 @@ export type WizardState = {
   /** Set after final creation succeeds; retained if scheduling needs a retry. */
   token: string | null;
   inviteCode: string | null;
+  /** A group start: the group's bearer token and its roster, loaded once. */
+  groupToken: string | null;
+  group: SavedGroupDetail | null;
+  /** True once the group defaults (rolled name, date, budget, theme) are applied. */
+  groupReady: boolean;
 };
 
 export function initialState(today: Date, organizerName = ""): WizardState {
@@ -44,13 +54,23 @@ export function initialState(today: Date, organizerName = ""): WizardState {
     theme: "giftbox",
     token: null,
     inviteCode: null,
+    groupToken: null,
+    group: null,
+    groupReady: false,
   };
+}
+
+/** A fresh wizard for starting a group's next exchange. */
+export function groupInitialState(groupToken: string, today: Date): WizardState {
+  return { ...initialState(today), groupToken };
 }
 
 export type Action =
   | { type: "reset"; state: WizardState }
   | { type: "set"; patch: Partial<WizardState> }
-  | { type: "created"; token: string; inviteCode: string };
+  | { type: "created"; token: string; inviteCode: string }
+  /** The group roster arrived. Defaults apply once; later loads only refresh the roster. */
+  | { type: "groupLoaded"; group: SavedGroupDetail; today: Date };
 
 export function reducer(s: WizardState, a: Action): WizardState {
   switch (a.type) {
@@ -63,18 +83,33 @@ export function reducer(s: WizardState, a: Action): WizardState {
     }
     case "created":
       return { ...s, token: a.token, inviteCode: a.inviteCode };
+    case "groupLoaded": {
+      if (s.groupReady) return { ...s, group: a.group };
+      const d = groupStartDefaults(a.group, a.today);
+      return {
+        ...s, group: a.group, groupReady: true,
+        occasion: d.occasion, name: d.name, nameTouched: true,
+        date: d.date, budget: d.budget, theme: d.theme, organizerName: d.organizerName,
+      };
+    }
   }
 }
 
 /** Returns a message for the first thing blocking this step, or "" when it's fine to go on. */
-export function validate(step: Step, s: WizardState, now: Date): string {
+export function validate(step: Step | GroupStep, s: WizardState, now: Date): string {
+  if (step === "roster") {
+    if (!s.groupToken) return "Choose a saved group to start from.";
+    if (!s.group) return "Loading your group…";
+    return startBlockers(s.group, now)[0]?.message ?? "";
+  }
   if (step === "details") {
     if (!s.name.trim()) return "Give your exchange a name.";
     if (s.name.trim().length > 80) return "Keep the name under 80 characters.";
     if (!s.organizerName.trim()) return "Add your name so people know who's organizing.";
     if (s.organizerName.trim().length > 60) return "Keep your name under 60 characters.";
+    if (s.groupToken && !s.date) return "Pick an exchange date.";
     if (s.date && s.date < isoDay(now)) return "Pick an exchange date that hasn't passed yet.";
-    if (!s.token) {
+    if (!s.token && !s.groupToken) {
       const c = checkContact(s.contact ?? emptyContact(), true);
       if (!c.ok) return c.error;
     }
@@ -90,18 +125,23 @@ export function validate(step: Step, s: WizardState, now: Date): string {
   return "";
 }
 
-export function stepIndex(step: string | undefined): number {
-  const i = STEPS.indexOf(step as Step);
+export function stepIndex(step: string | undefined, list: readonly string[] = STEPS): number {
+  const i = list.indexOf(step as Step);
   return i < 0 ? 0 : i;
 }
 
-/** Later steps require valid details and draw plan, not an existing exchange. */
-export function canOpen(step: Step, s: WizardState, now = new Date()): boolean {
-  const index = stepIndex(step);
-  return (index === 0 || !validate("details", s, now)) && (index < 2 || !validate("draw", s, now));
+/** Later steps require a valid roster (group starts), details, and draw plan, not an existing exchange. */
+export function canOpen(step: Step | GroupStep, s: WizardState, now = new Date()): boolean {
+  const list = (s.groupToken ? GROUP_STEPS : STEPS) as readonly string[];
+  const index = list.indexOf(step);
+  if (index < 0) return false;
+  if (index > 0 && s.groupToken && validate("roster", s, now)) return false;
+  const detailsAt = list.indexOf("details");
+  const drawAt = list.indexOf("draw");
+  return (index <= detailsAt || !validate("details", s, now)) && (index <= drawAt || !validate("draw", s, now));
 }
 export function validateCreation(s: WizardState, now: Date): string {
-  return validate("details", s, now) || validate("draw", s, now) || validate("note", s, now);
+  return (s.groupToken ? validate("roster", s, now) : "") || validate("details", s, now) || validate("draw", s, now) || validate("note", s, now);
 }
 
 /**
