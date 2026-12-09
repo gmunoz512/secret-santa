@@ -87,7 +87,7 @@ export const PRODUCTS: Product[] = [
   { asin: "B00EB4ADQW", name: "Instax Mini film, twin pack (20 photos)", brand: "Fujifilm Instax", price: 18.17, categories: ["stocking"], keywords: "camera film instant photos" },
   { asin: "B07NQRM6ML", name: "Ember Mug 2, temperature control smart mug (10 oz)", brand: "Ember", price: 130, categories: ["tech", "home"], keywords: "coffee tea mug heated", brandImage: "https://ember.com/cdn/shop/files/Ember_Ortho_F_Black.png?v=1788104822&width=600" },
   { asin: "B0DV7JN7ZD", name: "Theragun Mini (3rd gen) massage gun", brand: "Therabody", price: 155, categories: ["tech", "new", "him"], keywords: "massage recovery fitness wellness", brandImage: "https://www.therabody.com/cdn/shop/files/Mini-Gen-3-Black-PLP-Thumbnail-1.png?v=1741752124&width=600" },
-  { asin: "B06ZXWVZ3X", name: "Rocketbook Core reusable smart notebook, Executive", brand: "Rocketbook", price: 26, categories: ["tech", "him"], keywords: "notebook reusable office" },
+  { asin: "B06ZXWVZ3X", name: "Rocketbook Core reusable smart notebook, Executive", brand: "Rocketbook", price: 25.99, categories: ["tech", "him"], keywords: "notebook reusable office" },
 
   // Home & kitchen
   { asin: "B00FLYWNYQ", name: "Instant Pot Duo 7-in-1 pressure cooker (6 qt)", brand: "Instant Pot", price: 60, categories: ["home", "trending"], keywords: "kitchen cooking pressure cooker" },
@@ -98,8 +98,7 @@ export const PRODUCTS: Product[] = [
   { asin: "B08HW1L75J", name: "LEGO Botanicals Flower Bouquet (10280)", brand: "LEGO", price: 60, categories: ["home", "her", "trending"], keywords: "lego flowers building adults", pitch: "Flowers that never wilt, and two relaxing evenings of building." },
 
   // Drinkware & everyday carry
-  { asin: "B0CJZMP7L1", name: "Quencher H2.0 tumbler (30 oz)", brand: "Stanley", price: 35, categories: ["her", "trending"], keywords: "tumbler water bottle cup" },
-  { asin: "B085DTZQNZ", name: "FreeSip insulated water bottle (24 oz)", brand: "Owala", price: 28, categories: ["her", "kids", "trending"], keywords: "water bottle insulated" },
+  { asin: "B085DTZQNZ", name: "FreeSip insulated water bottle (24 oz)", brand: "Owala", price: 29.97, categories: ["her", "kids", "trending"], keywords: "water bottle insulated" },
   { asin: "B073WJMKHN", name: "Rambler tumbler with MagSlider lid (20 oz)", brand: "YETI", price: 35, categories: ["him"], keywords: "tumbler coffee travel mug", brandImage: "https://cdn.shopify.com/s/files/1/0236/0328/2000/products/Drinkware_Tumbler_20oz_Black_Studio_PrimaryB.png?v=1690516364&width=600" },
   { asin: "B002G9UDYG", name: "Knit cuffed beanie (A18)", brand: "Carhartt", price: 20, categories: ["him", "stocking", "trending"], keywords: "hat beanie winter" },
   { asin: "B00004YVB2", name: "Classic SD Swiss Army pocket knife", brand: "Victorinox", price: 23, categories: ["him", "stocking"], keywords: "pocket knife tool keychain", brandImage: "https://imageengine.victorinox.com/transform/d391e6ed-e58b-4081-896e-046d554293a4/SAK_0-6223_S1?imgeng=/w_600" },
@@ -116,18 +115,16 @@ export const PRODUCTS: Product[] = [
   { asin: "0399226907", name: "The Very Hungry Caterpillar by Eric Carle (board book)", brand: "Books", price: 7, categories: ["kids", "stocking"], keywords: "book baby toddler reading" },
 
   // Kids
-  { asin: "B000CBSNKQ", name: "Magna-Tiles Classic 32-piece set", brand: "Magna-Tiles", price: 50, categories: ["kids", "trending"], keywords: "toy building magnetic tiles" },
+  { asin: "B000CBSNKQ", name: "Magna-Tiles Classic 32-piece set", brand: "Magna-Tiles", price: 49.99, categories: ["kids", "trending"], keywords: "toy building magnetic tiles" },
   { asin: "B00NHQFA1I", name: "LEGO Classic Medium Creative Brick Box (10696)", brand: "LEGO", price: 21, categories: ["kids"], keywords: "lego toy building bricks" },
-  { asin: "B00008BFZH", name: "Snap Circuits Jr. SC-100 electronics kit", brand: "Snap Circuits", price: 30, categories: ["kids"], keywords: "stem science electronics toy" },
+  { asin: "B00008BFZH", name: "Snap Circuits Jr. SC-100 electronics kit", brand: "Snap Circuits", price: 32.99, categories: ["kids"], keywords: "stem science electronics toy" },
   { asin: "B00CI6J5JQ", name: "Inspiration Art Case, 140 pieces", brand: "Crayola", price: 25, categories: ["kids"], keywords: "art crayons markers drawing" },
   { asin: "B00JM5GW10", name: "Play-Doh modeling compound, 10 pack", brand: "Play-Doh", price: 10, categories: ["kids", "stocking"], keywords: "toy clay toddler" },
 
   // Treats & game night
-  { asin: "B00U26V4VQ", name: "CATAN board game", brand: "CATAN", price: 45, categories: ["treats", "him"], keywords: "board game family strategy" },
   { asin: "B014Q1XX9S", name: "Codenames party game", brand: "Czech Games", price: 20, categories: ["treats", "trending"], keywords: "board game party word game" },
   { asin: "B010TQY7A8", name: "Exploding Kittens card game", brand: "Exploding Kittens", price: 20, categories: ["treats", "kids", "stocking"], keywords: "card game party family" },
   { asin: "B004S8F7QM", name: "Cards Against Humanity", brand: "Cards Against Humanity", price: 29, categories: ["treats"], keywords: "card game party adults" },
-  { asin: "B01MRG7T0D", name: "What Do You Meme? party game", brand: "What Do You Meme", price: 30, categories: ["treats"], keywords: "card game party adults" },
   { asin: "B00004TZY8", name: "UNO card game", brand: "Mattel Games", price: 7, categories: ["treats", "kids", "stocking"], keywords: "card game family classic" },
   { asin: "B015OBXFMO", name: "LINDOR assorted chocolate truffles (21.2 oz)", brand: "Lindt", price: 22, categories: ["treats", "stocking"], keywords: "chocolate candy sweets" },
   { asin: "B06WVJG2SR", name: "Premium assorted chocolate squares (4.85 oz)", brand: "Ghirardelli", price: 8, categories: ["treats", "stocking"], keywords: "chocolate candy sweets" },
@@ -137,7 +134,7 @@ export const PRODUCTS: Product[] = [
 ];
 
 /** "Santaclo picks": the row of favorites shown at the top of the $25 to $50 guide, in display order. */
-export const BAND_PICKS = ["B0CJZMP7L1", "B085DTZQNZ", "B00U26V4VQ", "B0CTNTGZKR", "B013XKHA4M", "B0BZSCS613", "B073WJMKHN", "B004S8F7QM"];
+export const BAND_PICKS = ["B0DHLJ6TR9", "B085DTZQNZ", "B0C29CL98P", "B0CTNTGZKR", "B013XKHA4M", "B0BZSCS613", "B073WJMKHN", "B004S8F7QM"];
 
 /** Products that take turns as Wish of the Week (one per ISO week). */
 const WISH_OF_THE_WEEK = ["B08HW1L75J", "B0D1XD1ZV3"];
@@ -151,7 +148,7 @@ export function wishOfTheWeek(date: Date = new Date(), products: Product[] = PRO
 }
 
 /** Brands shown in the "Shop by Brand" row, in display order. */
-export const FEATURED_BRANDS = ["Apple", "LEGO", "Stanley", "YETI", "Amazon Kindle", "Lindt", "Burt's Bees", "Fujifilm Instax", "Bose", "Crayola", "Instant Pot", "Carhartt"];
+export const FEATURED_BRANDS = ["Apple", "LEGO", "YETI", "Amazon Kindle", "Lindt", "Burt's Bees", "Fujifilm Instax", "Bose", "Crayola", "Instant Pot", "Carhartt"];
 
 /** The budget guide for an exchange's free-text budget ("$25", "25 USD", "$30-50"); null if there's no number. */
 export function tierForBudget(budget: string | null | undefined): TierId | null {

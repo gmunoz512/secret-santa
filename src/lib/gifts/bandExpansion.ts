@@ -50,7 +50,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B097BW8KN7",
     "name": "Mini mist gift set, 4 pieces",
     "brand": "Victoria's Secret",
-    "price": 40.0,
+    "price": 34,
     "categories": [
       "her"
     ],
@@ -603,7 +603,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B08SHT9YDF",
     "name": "SLYDE KING rechargeable work light and flashlight",
     "brand": "NEBO",
-    "price": 47.66,
+    "price": 46.99,
     "categories": [
       "him"
     ],
@@ -954,7 +954,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B0CPFK54Q7",
     "name": "Disney Christmas snow globes 1000-piece puzzle",
     "brand": "Ravensburger",
-    "price": 27.73,
+    "price": 27.67,
     "categories": [
       "treats"
     ],
@@ -995,7 +995,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B0C4YDZQMS",
     "name": "First science experiments kit",
     "brand": "Doctor Jupiter",
-    "price": 27.99,
+    "price": 24.99,
     "categories": [
       "kids"
     ],
@@ -1035,7 +1035,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B000E7WHCI",
     "name": "Vera Wang eau de parfum (3.4 oz)",
     "brand": "Vera Wang",
-    "price": 29.68,
+    "price": 29.62,
     "categories": [
       "her"
     ],
@@ -1181,7 +1181,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B003QX2JMA",
     "name": "Whisky glass set of 4",
     "brand": "Glencairn",
-    "price": 28.86,
+    "price": 28.71,
     "categories": [
       "him",
       "home"
@@ -1409,7 +1409,7 @@ export const BAND_EXPANSION: Product[] = [
     "asin": "B01LDT51ZU",
     "name": "Hawas eau de parfum for men (3.4 oz)",
     "brand": "Rasasi",
-    "price": 30.4,
+    "price": 30,
     "categories": [
       "him"
     ],

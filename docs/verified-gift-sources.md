@@ -290,3 +290,7 @@ The stored `price` is the observed listing price that day. It only places the gi
 budget guide and drives the "$25 to $35 / $35 to $50" chips and price sort. Cards no longer
 show a number; they say "Check today's price on Amazon", per the Associates rule that
 prices shown must be current.
+
+## Price audit of the $25 to $50 guide (December 9, 2026)
+
+All 216 gifts in the guide were re-checked on their Amazon.com product pages (throttled curl, retries, buy-box price). 199 were in band, 11 had moved out of band and were re-filed by their current price (9 to $50 to $100, 2 to $25 & Under), and 6 had no buy box (unavailable) and were removed. Stored prices were updated to the current price for the 45 gifts whose price had changed. Raw results: `docs/price-audit-2026-12-09.json`.
