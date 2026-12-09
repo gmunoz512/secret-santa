@@ -155,7 +155,8 @@ export const PRODUCTS: Product[] = BASE_PRODUCTS.filter((p) => !OFF.has(p.asin))
 export const BAND_PICKS = ["B0DHLJ6TR9", "B085DTZQNZ", "B0C29CL98P", "B0CTNTGZKR", "B013XKHA4M", "B0BZSCS613", "B073WJMKHN", "B004S8F7QM"];
 
 /** Products that take turns as Wish of the Week (one per ISO week). */
-const WISH_OF_THE_WEEK = ["B08HW1L75J", "B0D1XD1ZV3"];
+// Both earlier picks (LEGO Botanicals Flower Bouquet 10280, AirPods Pro 2) had no buy box at the Dec 9 refresh.
+const WISH_OF_THE_WEEK = ["B0DHLJ6TR9", "B0CTNTGZKR"];
 
 /** The product featured this week; rotates through the shortlist by week number. */
 export function wishOfTheWeek(date: Date = new Date(), products: Product[] = PRODUCTS): Product | null {
