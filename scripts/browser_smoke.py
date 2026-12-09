@@ -327,7 +327,7 @@ def run(browser, label, size):
     page.keyboard.press("Escape")
     expect(page.locator(".gg-card--idea")).to_have_count(0)
     page.locator(".gg-guide").filter(has_text="$25 to $50").click()
-    expect(page.get_by_role("heading", name="GentleSoft ribbed heated throw", exact=True)).to_be_visible()
+    expect(page.locator(".gg-results").get_by_role("heading", name="GentleSoft ribbed heated throw", exact=True)).to_be_visible()
     expect(page.locator(".gg-card--idea")).to_have_count(0)
     page.get_by_role("button", name="Clear filters").click()
     search_gifts = page.get_by_role("searchbox", name="Search gifts")
