@@ -275,3 +275,18 @@ Production screenshot confirms BAGSMART and KitchekShop fallbacks. Replaced Kitc
 Audit of PR40 first commit: 199/201 decodable images, Mr. Coffee photo loaded. BAGSMART official black variant 40608259801170, SKU BM0108075AN273, returned exact variant image from manufacturer product JSON: https://cdn.shopify.com/s/files/1/1990/3257/files/Crush_Toiletry_Bag_Destination_Organization.webp?v=1767173005. Added as candidate; visual inspection and usage permission remain pending. Bedsure cream queen ASIN B0C4GYJ4XK corresponds to model BS-400B-S per https://device.report/bedsure/bs-400b-s ; manufacturer's color label is Ivory, so discovery now matches Ivory/Queen as well as Cream/Queen. No unverified color image assigned.
 
 Final audit before this change: 200/201 loaded, only Bedsure queen failed. Image search confirmed the ASIN is cream dual-control flannel/sherpa. Manufacturer's Solid Flannel Heated Blanket gallery (https://bedsurehome.com/collections/heated-blankets/products/solid-flannel-heated-blanket?variant=40374957604966) includes the visually inspected pale neutral flannel/sherpa lifestyle image at https://bedsurehome.com/cdn/shop/files/8img3_a3b53179-f108-4742-934f-3839c595e5b1.jpg?v=1767953241&width=1946. This is a representative same-line photo, not verified as the exact queen size or controller revision. Explicit disclosure of variation added in pitch. Official image URL linked, not copied. Usage permission still unconfirmed. Final network audit pending.
+
+## $25 to $50 expansion (December 9, 2026)
+
+`src/lib/gifts/bandExpansion.ts` adds 144 gifts, taking the $25 to $50 guide from 72 to 216.
+Each ASIN came from an Amazon.com search for a gift idea and was then checked on its own
+product page (`/dp/{ASIN}?tag=emeraldglass-20`) the same day: the page loaded, showed an
+in-stock offer between $25.50 and $49.50 with an Add to Cart button, and Amazon's
+`/images/P/{ASIN}` photo returned a real image. Sponsored results, color/size variants of
+products already in the catalog (same parent ASIN), and near-duplicates of existing gifts
+were dropped. Names and brands were rewritten by hand.
+
+The stored `price` is the observed listing price that day. It only places the gift in a
+budget guide and drives the "$25 to $35 / $35 to $50" chips and price sort. Cards no longer
+show a number; they say "Check today's price on Amazon", per the Associates rule that
+prices shown must be current.

@@ -1,3 +1,4 @@
+import { BAND_EXPANSION } from "./bandExpansion";
 import { VERIFIED_RECOMMENDATIONS } from "./verifiedRecommendations";
 
 // The hand-picked Amazon gift catalog behind the Gift Guide (/gifts).
@@ -132,7 +133,11 @@ export const PRODUCTS: Product[] = [
   { asin: "B06WVJG2SR", name: "Premium assorted chocolate squares (4.85 oz)", brand: "Ghirardelli", price: 8, categories: ["treats", "stocking"], keywords: "chocolate candy sweets" },
   { asin: "B0091JKW4A", name: "Amazon.com gift card in a holiday gift box", brand: "Amazon", price: null, categories: ["treats"], keywords: "gift card voucher any amount" },
   ...VERIFIED_RECOMMENDATIONS,
+  ...BAND_EXPANSION,
 ];
+
+/** "Santaclo picks": the row of favorites shown at the top of the $25 to $50 guide, in display order. */
+export const BAND_PICKS = ["B0CJZMP7L1", "B085DTZQNZ", "B00U26V4VQ", "B0CTNTGZKR", "B013XKHA4M", "B0BZSCS613", "B073WJMKHN", "B004S8F7QM"];
 
 /** Products that take turns as Wish of the Week (one per ISO week). */
 const WISH_OF_THE_WEEK = ["B08HW1L75J", "B0D1XD1ZV3"];

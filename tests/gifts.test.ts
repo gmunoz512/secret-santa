@@ -108,12 +108,12 @@ describe("filtering", () => {
   it("searches name, brand and keywords, every word must match", () => {
     const r = filterProducts(PRODUCTS, { text: "noise cancelling" }).map((p) => p.brand);
     expect(r).toEqual(expect.arrayContaining(["Bose", "Sony", "Apple"]));
-    expect(filterProducts(PRODUCTS, { text: "lego flowers" }).map((p) => p.asin)).toEqual(["B08HW1L75J"]);
+    expect(filterProducts(PRODUCTS, { text: "lego flowers" }).map((p) => p.asin).sort()).toEqual(["B08HW1L75J", "B0DHLJ6TR9", "B0DJ1D4TYS"]);
     expect(filterProducts(PRODUCTS, { text: "zzz-not-a-gift" })).toEqual([]);
   });
   it("is case, accent and apostrophe insensitive", () => {
     expect(matchesText(PRODUCTS.find((p) => p.brand === "Burt's Bees")!, "BURTS")).toBe(true);
-    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(2);
+    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(3);
   });
   it("filters by category chip", () => {
     const kids = filterProducts(PRODUCTS, { category: "kids" });
@@ -263,4 +263,34 @@ it("keeps every recovered post-Cyber Monday price correction out of the $25–50
 
 it("does not publish the rejected can opener with a placeholder image", () => {
   expect(PRODUCTS.some(p => p.asin === "B07FVQLBL3")).toBe(false);
+});
+
+import { BAND_EXPANSION } from "../src/lib/gifts/bandExpansion";
+import { BAND_PICKS } from "../src/lib/gifts/catalog";
+import { sortProducts } from "../src/lib/gifts/filter";
+describe("$25 to $50 expansion", () => {
+  it("adds 144 unique ASINs, all inside the band, with tagged links", () => {
+    expect(BAND_EXPANSION).toHaveLength(144);
+    expect(new Set(PRODUCTS.map((p) => p.asin)).size).toBe(PRODUCTS.length);
+    for (const p of BAND_EXPANSION) {
+      expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
+      expect(tierOf(p.price)).toBe("25to50");
+      expect(p.categories.length).toBeGreaterThan(0);
+      expect(isTaggedAmazonUrl(amazonUrl(p.asin, "emeraldglass-20"))).toBe(true);
+    }
+    expect(filterProducts(PRODUCTS, { tier: "25to50" }).length).toBeGreaterThanOrEqual(210);
+  });
+  it("picks are real $25 to $50 gifts", () => {
+    for (const asin of BAND_PICKS) expect(tierOf(PRODUCTS.find((p) => p.asin === asin)?.price ?? null)).toBe("25to50");
+  });
+  it("narrows by sub-range and sorts without losing items", () => {
+    const band = filterProducts(PRODUCTS, { tier: "25to50" });
+    const lo = filterProducts(PRODUCTS, { tier: "25to50", range: "25to35" });
+    const hi = filterProducts(PRODUCTS, { tier: "25to50", range: "35to50" });
+    expect(lo.length + hi.length).toBe(band.length);
+    const asc = sortProducts(band, "low");
+    expect(asc).toHaveLength(band.length);
+    for (let i = 1; i < asc.length; i++) expect(asc[i].price!).toBeGreaterThanOrEqual(asc[i - 1].price!);
+    expect(sortProducts(band, "featured")).toEqual(band);
+  });
 });

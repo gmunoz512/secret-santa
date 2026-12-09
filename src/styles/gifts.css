@@ -206,3 +206,45 @@
 .gg-idea-art { display: grid; justify-items: center; gap: 9px; color: var(--tone); }
 .gg-idea-art > svg { width: clamp(42px, 12vw, 64px); height: auto; }
 .gg-idea-art > span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+
+/* $25 to $50 browsing: Santaclo picks, in-guide chips, sort and "Show 24 more". */
+.gg-band-picks {
+  gap: 10px; padding: 14px 0 4px; margin: 0 -20px;
+  background: linear-gradient(180deg, #f4ead6, rgb(244 234 214 / 0));
+  border-top: 1px solid var(--gold-soft);
+}
+.gg-band-picks__head { padding: 0 20px; }
+.gg-band-picks__head { display: grid; gap: 2px; }
+.gg-band-picks__head .gg-h2 { display: inline-flex; align-items: center; gap: 6px; }
+.gg-band-picks__head .gg-h2 svg { color: var(--gold); }
+.gg-band-picks__row { list-style: none; gap: 12px; padding-bottom: 10px; }
+.gg-band-picks__row > .gg-card { width: 172px; padding: 10px; }
+.gg-band-picks__row .gg-card__media { margin: -10px -10px 4px; }
+.gg-band-picks__row .gg-card__name { font-size: 0.95rem; -webkit-line-clamp: 2; }
+.gg-band-picks__row .gg-card__brand { font-size: 0.72rem; }
+
+.gg-tools { display: grid; gap: 10px; }
+.gg-tools__chips { gap: 6px; }
+.gg-chip--small { min-height: 36px; padding: 0 12px; font-size: 0.84rem; box-shadow: none; }
+.gg-chip__n { font-weight: 500; font-size: 0.78rem; color: var(--muted); }
+.gg-chip[aria-pressed="true"] .gg-chip__n { color: var(--gold-soft); }
+.gg-chip--range { border-style: dashed; }
+.gg-chip--range[aria-pressed="true"] { border-style: solid; }
+.gg-sort { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.gg-sort select { width: auto; min-height: 40px; padding: 6px 34px 6px 14px; border-radius: 999px; background-color: var(--card); font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+
+.gg-card__price--check span { font-size: 0.8rem; font-weight: 600; color: var(--green-2); }
+.gg-spot .gg-card__price--check span { color: var(--gold-soft); }
+
+.gg-more { display: grid; justify-items: center; gap: 8px; padding: 8px 0 4px; }
+.gg-more .btn { min-width: 200px; }
+
+@media (min-width: 960px) {
+  .gg-band-picks { margin: 0; padding: 16px 0 6px; border-radius: var(--r-l); border: 1px solid var(--gold-soft); }
+  .gg-band-picks__head { padding: 0 18px; }
+  .gg-band-picks__row.gg-scroll { flex-wrap: nowrap; overflow-x: auto; padding: 2px 18px 12px; scroll-padding: 0 18px; scrollbar-width: thin; }
+  .gg-band-picks__row > .gg-card { width: 200px; }
+  .gg-band-picks__row .gg-card__media { margin: -10px -10px 4px; }
+  .gg-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .gg-sort { justify-self: end; }
+}
