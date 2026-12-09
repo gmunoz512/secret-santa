@@ -85,10 +85,18 @@ def run(browser, label, viewport):
         for asin in corrected:
             expect(page.locator(f'.gg-card a[href*="/dp/{asin}"]')).to_have_count(0)
         page.goto(BASE + "/gifts?budget=50to100")
-        for asin, price in corrected.items():
+        expect(page.locator(".gg-results .gg-card").first).to_be_visible()
+        # Results come 24 at a time; open them all before looking for each card.
+        show_more = page.get_by_role("button", name="Show 24 more")
+        for _ in range(20):
+            if show_more.count() == 0:
+                break
+            show_more.click()
+        for asin in corrected:
             card=page.locator(".gg-results .gg-card").filter(has=page.locator(f'a.gg-card__buy[href*="/dp/{asin}"]'))
             expect(card).to_have_count(1)
-            expect(card.locator(".gg-card__price strong")).to_have_text(price)
+            # Cards no longer print a typed-in price (Amazon Associates policy).
+            expect(card.locator(".gg-card__price")).to_have_text("Check today's price on Amazon")
         shot("corrected-gift-prices")
         page.goto(BASE + "/wishes")
         expect(page.get_by_role("radio", name="Personal")).to_be_visible()
