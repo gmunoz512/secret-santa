@@ -16,6 +16,8 @@ extra = (ROOT / "src/lib/gifts/verifiedRecommendations.ts").read_text()
 raw = extra[extra.index("= [")+2:extra.rindex("];")+1]
 raw = "\n".join(line for line in raw.splitlines() if not line.lstrip().startswith("//"))
 products = json.loads(raw)
+band = (ROOT / "src/lib/gifts/bandExpansion.ts").read_text()
+products += json.loads(band[band.index("= [")+2:band.rindex("];")+1])
 for line in catalog.splitlines():
     asin = re.search(r'\basin: "([A-Z0-9]{10})"', line)
     if not asin:

@@ -327,11 +327,18 @@ def run(browser, label, size):
     page.keyboard.press("Escape")
     expect(page.locator(".gg-card--idea")).to_have_count(0)
     page.locator(".gg-guide").filter(has_text="$25 to $50").click()
-    expect(page.get_by_role("heading", name="GentleSoft ribbed heated throw", exact=True)).to_be_visible()
+    expect(page.locator(".gg-results").get_by_role("heading", name="GentleSoft ribbed heated throw", exact=True)).to_be_visible()
     expect(page.locator(".gg-card--idea")).to_have_count(0)
     page.get_by_role("button", name="Clear filters").click()
     search_gifts = page.get_by_role("searchbox", name="Search gifts")
     search_gifts.fill("kitchenware")
+    expect(page.locator(".gg-results .gg-grid > li").first).to_be_visible()
+    # Results now come 24 at a time; open the rest before looking for a later match.
+    show_more = page.get_by_role("button", name="Show 24 more")
+    for _ in range(20):
+        if show_more.count() == 0:
+            break
+        show_more.click()
     expect(page.get_by_role("heading", name="CREAMi 7-in-1 ice cream maker, NC299AMZ", exact=True)).to_be_visible()
     page.get_by_role("button", name="Clear filters").click()
     fit(); shot("gift-guide")

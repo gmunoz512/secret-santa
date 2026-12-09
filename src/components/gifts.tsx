@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../lib/api";
-import { CATEGORIES, GUIDES, type Product, type TierId } from "../lib/gifts/catalog";
-import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, approxPrice, productImages } from "../lib/gifts/amazon";
+import { CATEGORIES, GUIDES, tierOf, type Product, type TierId } from "../lib/gifts/catalog";
+import { AFFILIATE_REL, amazonSearchUrl, amazonUrl, productImages } from "../lib/gifts/amazon";
 import { RECOMMENDED_BUDGETS } from "../lib/gifts/recommended";
 import { useGroups, type Group } from "../lib/groups";
 import { wishSignature, type WishDraft } from "../lib/personal";
@@ -33,7 +33,7 @@ export function DisclosureSheet({ open, onClose }: { open: boolean; onClose: () 
       <div className="gg-sheet-copy">
         <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
         <p>Santaclo is free to use. When you buy something through a "View on Amazon" link, Amazon may pay us a small commission. You pay the same price either way.</p>
-        <p>We pick these gifts by hand. Prices are approximate and come from Amazon when we chose them, so the price on Amazon may be different. Amazon has the final say on price and availability.</p>
+        <p>We pick these gifts by hand and sort them into budget guides. We don't list prices here, because Amazon's prices change often: tap "View on Amazon" to check today's price. Amazon has the final say on price and availability.</p>
         <p>We don't share your exchanges, wishlists or name with Amazon. Amazon's own privacy notice applies once you're on their site.</p>
       </div>
       <button type="button" className="btn btn--green btn--block btn--pill" onClick={onClose}>Got it</button>
@@ -53,7 +53,7 @@ function onList(g: Group, item: WishDraft, asin?: string) {
 
 /** One-tap "Add to my wishlist": straight in with one exchange, a picker with several. */
 export function AddToWishlist({ product, compact }: { product: Product; compact?: boolean }) {
-  const item = { title: product.name, url: amazonUrl(product.asin), price: approxPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
+  const item = { title: product.name, url: amazonUrl(product.asin), price: budgetLabel(product), notes: product.brand, image_url: productImages(product)[0] };
   return <WishlistAction item={item} asin={product.asin} compact={compact} exchangeNotes={`${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`} />;
 }
 
@@ -152,6 +152,22 @@ function ProductImageSources({ product, sources, eager }: { product: Product; so
   );
 }
 
+/** The budget guide a gift sits in ("$25 to $50"), or "Any amount" for gift cards. Never a typed-in price. */
+export function budgetLabel(product: Product): string {
+  const tier = tierOf(product.price);
+  return tier ? GUIDES.find((g) => g.id === tier)?.label ?? "" : "Any amount";
+}
+
+/**
+ * Where a price would go. Amazon only lets affiliates show prices it serves live,
+ * so cards point to Amazon for today's price instead of showing a stored number.
+ */
+export function PriceNote({ product }: { product: Product }) {
+  return product.price === null
+    ? <p className="gg-card__price"><strong>Any amount</strong><span>you choose</span></p>
+    : <p className="gg-card__price gg-card__price--check"><span>Check today's price on Amazon</span></p>;
+}
+
 /** Product tile: photo, the facts, and two actions. */
 export function ProductCard({ product }: { product: Product }) {
   const cat = mainCategory(product);
@@ -165,10 +181,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span className="gg-card__brand">{product.brand}</span>
       </div>
       <h3 className="gg-card__name">{product.name}</h3>
-      <p className="gg-card__price">
-        <strong>{approxPrice(product.price)}</strong>
-        <span>{product.price === null ? "you choose" : "price may change"}</span>
-      </p>
+      <PriceNote product={product} />
       <div className="gg-card__actions">
         <a className="btn btn--green btn--small gg-card__buy" href={amazonUrl(product.asin)} target="_blank" rel={AFFILIATE_REL}>
           View on Amazon <Icon name="external" size={14} />
