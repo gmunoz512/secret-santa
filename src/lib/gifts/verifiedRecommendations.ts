@@ -2423,5 +2423,18 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "stocking"
     ],
     "keywords": "tile tracker bluetooth keys finder life360"
+  },
+  {
+    "asin": "B0CJY9LHK4",
+    "brand": "LOVEVOOK",
+    "name": "40L Travel Backpack, airline approved carry on with 3 packing cubes",
+    "price": 33.23,
+    "categories": [
+      "trending",
+      "her",
+      "him"
+    ],
+    "keywords": "travel backpack carry on packing cubes lovevook",
+    "brandImage": "https://www.lovevook.com/cdn/shop/files/lovevookTravelBackpackBag40L_50L_5518_P2M.jpg?v=1795685367&width=640"
   }
 ];
