@@ -21,7 +21,7 @@ If more than 30% can't be read the run aborts without touching any file.
 Needs: python3 (3.9+, stdlib only), curl, outbound HTTPS to www.amazon.com. No env vars, no keys.
 Options: --workers N (default 3)  --delay SECONDS (default 3)  --only ASIN[,ASIN]  --dry-run
 """
-import argparse, concurrent.futures as cf, datetime, html, json, random, re, subprocess, sys, time
+import argparse, tempfile, threading, concurrent.futures as cf, datetime, html, json, random, re, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,8 +61,17 @@ def load_previous():
     u = re.search(r"UNAVAILABLE: string\[\] = (\[.*?\]);", s, re.S)
     return prices, (json.loads(u.group(1)) if u else [])
 
+_local = threading.local()
+
+def jar():
+    """One cookie jar per worker thread: a browser-like session gets far fewer captchas."""
+    if not hasattr(_local, "jar"):
+        _local.jar = tempfile.NamedTemporaryFile(prefix="amz-jar-", suffix=".txt", delete=False).name
+        _local.ua = random.choice(UAS)  # same browser identity for the whole session
+    return _local.jar
+
 def fetch(asin, attempt):
-    r = subprocess.run(["curl", "-s", "--compressed", "-m", "40", "-L", "-A", UAS[(attempt + hash(asin)) % len(UAS)],
+    r = subprocess.run(["curl", "-s", "--compressed", "-m", "40", "-L", "-c", jar(), "-b", jar(), "-A", (jar() and _local.ua),
                         "-H", "Accept-Language: en-US,en;q=0.9", "-w", "\n%{http_code}", f"https://www.amazon.com/dp/{asin}"],
                        capture_output=True)
     b = r.stdout
@@ -103,8 +112,10 @@ def check(asin, delay):
     """Read one page. Unreadable (captcha/blocked): back off and retry. 'Unavailable' is only
     believed after 3 separate fetches agree, because Amazon sometimes serves a stripped page."""
     res = None; unavailable_seen = 0
+    t0 = time.time()
     for k in range(7):
         res = parse(*fetch(asin, k))
+        print(f"    {asin} try {k + 1}: {res['status']} {res.get('note', '')} ({time.time() - t0:.0f}s)", flush=True)
         if res["status"] == "ok": break
         if res["status"] == "unavailable":
             unavailable_seen += 1
