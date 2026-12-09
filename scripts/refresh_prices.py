@@ -79,25 +79,39 @@ def parse(code, t):
     price = money(core.group(1)) if core else None
     av = re.search(r'id="availability".*?<span[^>]*>\s*([^<]+?)\s*<', t, re.S)
     avail = av.group(1) if av else ""
-    buyable = 'id="add-to-cart-button"' in t or bool(re.match(r"(In Stock|Only \d+ left|Usually ships)", avail, re.I))
+    buyable = 'id="add-to-cart-button' in t or bool(re.match(r"(In Stock|Only \d+ left|Usually ships)", avail, re.I))
     if price is None or not buyable:
         return {"status": "unavailable", "note": "no buy box" if price is None else (avail or "no add-to-cart")}
     lst = re.search(r'apex-basisprice-value[^>]*data-a-strike="true"[^>]*>\s*<span class="a-offscreen">\$([0-9,]+\.\d\d)', t)
     list_price = money(lst.group(1)) if lst else None
+    # Only a "List Price" / "Was" strikethrough is a real markdown. "Typical price" and
+    # similar labels are not, so they never count.
+    block = re.sub(r"<style.*?</style>|<script.*?</script>", "", t[t.find('id="corePriceDisplay_desktop_feature_div"'):][:12000], flags=re.S)
+    if list_price is not None and not re.search(r"\b(List Price|Was)\s*:", re.sub(r"<[^>]+>", " ", block)): list_price = None
     sv = re.search(r'savingsPercentage[^>]*>\s*-?(\d+)%', t)
     deal = re.search(r'id="dealBadge_feature_div"[^>]*>(.*?)</div>\s*<div id=', t, re.S)
-    deal_text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", deal.group(1)))).strip() if deal else ""
-    deal_text = deal_text if re.search(r"deal", deal_text, re.I) else ""
+    deal_text = ""
+    if deal:
+        txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<style.*?</style>|<script.*?</script>", "", deal.group(1), flags=re.S)))).strip()
+        m = re.search(r"[A-Z][A-Za-z\-]*(?: [A-Za-z\-]+){0,3}? [Dd]eal(?: selling fast)?", txt)
+        deal_text = m.group(0) if m else ""
     discounted = list_price is not None and list_price > price and int(list_price) > int(price) and price <= list_price * (1 - SALE_MIN_DISCOUNT)
     return {"status": "ok", "price": price, "listPrice": list_price, "savingsPct": int(sv.group(1)) if sv else None,
             "dealBadge": deal_text or None, "onSale": bool(discounted or deal_text), "avail": avail}
 
 def check(asin, delay):
-    res = None
-    for k in range(4):
+    """Read one page. Unreadable (captcha/blocked): back off and retry. 'Unavailable' is only
+    believed after 3 separate fetches agree, because Amazon sometimes serves a stripped page."""
+    res = None; unavailable_seen = 0
+    for k in range(7):
         res = parse(*fetch(asin, k))
-        if res["status"] != "couldnt_read": break
-        time.sleep(8 * (k + 1))
+        if res["status"] == "ok": break
+        if res["status"] == "unavailable":
+            unavailable_seen += 1
+            if unavailable_seen >= 3: break
+            time.sleep(5)
+        else:
+            time.sleep(8 * (k + 1))
     time.sleep(random.uniform(delay, delay + 2))
     return asin, res
 
