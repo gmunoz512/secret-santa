@@ -131,7 +131,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0H46TCXCN",
     "name": "Sonicare 4100 electric toothbrush",
     "brand": "Philips",
-    "price": 29.96,
+    "price": 39.96,
     "categories": [
       "her",
       "him"
@@ -142,7 +142,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0G991SSP8",
     "name": "24 oz wide-mouth insulated water bottle",
     "brand": "Hydro Flask",
-    "price": 29.96,
+    "price": 29.99,
     "categories": [
       "home",
       "him",
@@ -154,7 +154,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CCY6VG8Z",
     "name": "HM311 humidifier",
     "brand": "Dreo",
-    "price": 41.99,
+    "price": 35.92,
     "categories": [
       "home"
     ],
@@ -164,7 +164,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CTNTGZKR",
     "name": "Go 4 portable Bluetooth speaker",
     "brand": "JBL",
-    "price": 31.95,
+    "price": 34.95,
     "categories": [
       "tech"
     ],
@@ -174,7 +174,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0DSPVDYQ9",
     "name": "Nexode 20,000mAh 45W power bank with built-in cable",
     "brand": "UGREEN",
-    "price": 34.99,
+    "price": 34.98,
     "categories": [
       "tech"
     ],
@@ -184,7 +184,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B083L8RNJR",
     "name": "EM26 percussion massage gun",
     "brand": "TOLOCO",
-    "price": 37.98,
+    "price": 39.99,
     "categories": [
       "him",
       "her"
@@ -195,7 +195,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B01N4B6VY4",
     "name": "Cordless handheld back massager EM-2016C",
     "brand": "RENPHO",
-    "price": 37.99,
+    "price": 39.99,
     "categories": [
       "her",
       "him"
@@ -237,7 +237,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0BZSCS613",
     "name": "GentleSoft ribbed heated throw",
     "brand": "Bedsure",
-    "price": 37.97,
+    "price": 39.99,
     "categories": [
       "home"
     ],
@@ -394,7 +394,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FLMBHN7J",
     "name": "1.7 L digital glass electric kettle, green",
     "brand": "Gourmia",
-    "price": 39.89,
+    "price": 73.79,
     "categories": [
       "home"
     ],
@@ -404,7 +404,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0DPNL8XYQ",
     "name": "Fits-Anywhere 6-quart slim air fryer, Surf",
     "brand": "bella",
-    "price": 47.99,
+    "price": 59.99,
     "categories": [
       "home"
     ],
@@ -414,7 +414,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0DPNKGT13",
     "name": "Fits-Anywhere SAUTE electric skillet, Seaglass",
     "brand": "bella",
-    "price": 25.49,
+    "price": 37.99,
     "categories": [
       "home"
     ],
@@ -424,7 +424,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0GDSMFTVR",
     "name": "SAVOR 6-quart programmable slow cooker, Slate",
     "brand": "bella",
-    "price": 29.99,
+    "price": 39.99,
     "categories": [
       "home"
     ],
@@ -716,7 +716,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B07VP3XY58",
     "name": "14-piece face and eye makeup brush set T329",
     "brand": "Jessup",
-    "price": 26.99,
+    "price": 32.85,
     "categories": [
       "her"
     ],
@@ -1015,7 +1015,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B01FYIAQA6",
     "name": "Four-slice Belgian waffle maker",
     "brand": "KRUPS",
-    "price": 46.54,
+    "price": 89.95,
     "categories": [
       "home"
     ],
@@ -1025,7 +1025,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B008F18LGQ",
     "name": "Two-slice toaster KMT2115, red",
     "brand": "KitchenAid",
-    "price": 47.99,
+    "price": 69.99,
     "categories": [
       "home"
     ],
@@ -1035,7 +1035,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B07BKLQR7R",
     "name": "Smart Stick two-speed immersion blender",
     "brand": "Cuisinart",
-    "price": 35.99,
+    "price": 59.95,
     "categories": [
       "home"
     ],
@@ -1045,7 +1045,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0B9ZTPCNZ",
     "name": "Anolon X hybrid skillet set, 10 and 12-inch",
     "brand": "Anolon",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "home"
     ],
@@ -1055,7 +1055,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0HHG5XSZ6",
     "name": "Six-quart ceramic electric skillet",
     "brand": "Dash",
-    "price": 29.99,
+    "price": 39.99,
     "categories": [
       "home"
     ],
@@ -1065,7 +1065,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0H2GBYBCZ",
     "name": "Cordless immersion blender, gray",
     "brand": "Dash",
-    "price": 47.99,
+    "price": 79.99,
     "categories": [
       "home"
     ],
@@ -1075,7 +1075,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0H2FZYRL4",
     "name": "Cordless hand mixer, gray",
     "brand": "Dash",
-    "price": 47.99,
+    "price": 67.99,
     "categories": [
       "home"
     ],
@@ -1085,7 +1085,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0H2G2LCCV",
     "name": "Cordless personal blender, 17-ounce",
     "brand": "Dash",
-    "price": 47.99,
+    "price": 37.77,
     "categories": [
       "home"
     ],
@@ -1317,21 +1317,10 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "headphones bluetooth music"
   },
   {
-    "asin": "B085VQVPJK",
-    "name": "eero 6 mesh Wi-Fi extender (requires eero system)",
-    "brand": "Amazon eero",
-    "price": 49.99,
-    "categories": [
-      "tech",
-      "home"
-    ],
-    "keywords": "wifi router network smart home"
-  },
-  {
     "asin": "B0HHP37Y2W",
     "name": "SABRE v2 PRO wireless gaming mouse, lilac",
     "brand": "Corsair",
-    "price": 49.99,
+    "price": 99.99,
     "categories": [
       "tech"
     ],
@@ -1352,7 +1341,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B01MTB55WH",
     "name": "Soundcore 2 waterproof Bluetooth speaker",
     "brand": "Anker",
-    "price": 29.99,
+    "price": 28.48,
     "categories": [
       "tech"
     ],
@@ -1616,7 +1605,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0BQZBMXD4",
     "brand": "Twelve South",
     "name": "AirFly SE Bluetooth audio transmitter, white",
-    "price": 33.83,
+    "price": 33.33,
     "categories": [
       "tech"
     ],
@@ -1636,7 +1625,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0DJGDC3BD",
     "brand": "Amazon Fire TV",
     "name": "Fire TV Stick HD with Alexa Voice Remote",
-    "price": 39.99,
+    "price": 17.99,
     "categories": [
       "tech"
     ],
@@ -1669,7 +1658,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0047BIWSK",
     "brand": "AeroPress",
     "name": "AeroPress Original Coffee Maker",
-    "price": 31,
+    "price": 31.95,
     "categories": [
       "home",
       "treats"
@@ -1681,7 +1670,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B01L6OCXAS",
     "brand": "Hario",
     "name": "Hario V60 Ceramic Pour Over Coffee Set, Size 02, White",
-    "price": 49,
+    "price": 35,
     "categories": [
       "home",
       "treats"
@@ -1761,7 +1750,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B077MZ2MPW",
     "brand": "Asmodee",
     "name": "Azul Board Game",
-    "price": 31,
+    "price": 31.99,
     "categories": [
       "treats",
       "trending"
@@ -1838,7 +1827,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B09578H58R",
     "brand": "Smartwool",
     "name": "Hike Classic Edition Full Cushion Crew Socks (Black, XL)",
-    "price": 26,
+    "price": 25.76,
     "categories": [
       "stocking",
       "him",
@@ -1856,17 +1845,6 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "tech"
     ],
     "keywords": "tamagotchi virtual pet 90s nostalgia"
-  },
-  {
-    "asin": "B08HB9TCVG",
-    "brand": "Nintendo",
-    "name": "Game & Watch: Super Mario Bros",
-    "price": 49.99,
-    "categories": [
-      "trending",
-      "tech"
-    ],
-    "keywords": "game watch super mario handheld 90s nostalgia"
   },
   {
     "asin": "B0BVNMQ2XL",
@@ -1906,7 +1884,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B07Z39TJZS",
     "brand": "Harssidanzar",
     "name": "Men's Winter Leather Gloves, Sheepskin, Cashmere Lined (Tan, L)",
-    "price": 29.99,
+    "price": 34.99,
     "categories": [
       "him"
     ],
@@ -2009,7 +1987,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0002ZQB4M",
     "brand": "Fisher Space Pen",
     "name": "Fisher Space Pen Bullet, Matte Black",
-    "price": 36,
+    "price": 37.9,
     "categories": [
       "stocking",
       "him",
@@ -2021,7 +1999,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B077BHV22W",
     "brand": "Streamlight",
     "name": "Streamlight MicroStream USB 250-Lumen Flashlight, Black 66601",
-    "price": 37,
+    "price": 37.52,
     "categories": [
       "stocking",
       "him",
@@ -2119,18 +2097,6 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "keywords": "hand warmers winter heat"
   },
   {
-    "asin": "B0F43Q5B9K",
-    "brand": "HOMPOW",
-    "name": "Mini Projector, 1080P Supported Portable Bluetooth projector (Orange)",
-    "price": 32.91,
-    "categories": [
-      "tech",
-      "home"
-    ],
-    "keywords": "projector mini portable bluetooth movie night",
-    "brandImage": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/13327671/13327671_sa.jpg"
-  },
-  {
     "asin": "B0HJB76H2V",
     "brand": "Apple",
     "name": "AirPods 5 with Wireless Charging Case",
@@ -2167,7 +2133,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0FPTGQZFN",
     "brand": "Salt & Stone",
     "name": "Body Wash Mini Discovery Set, 3.4 fl oz (Pack of 4)",
-    "price": 44,
+    "price": 49,
     "categories": [
       "her",
       "treats"
@@ -2428,7 +2394,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
     "asin": "B0CJY9LHK4",
     "brand": "LOVEVOOK",
     "name": "40L Travel Backpack, airline approved carry on with 3 packing cubes",
-    "price": 33.23,
+    "price": 45.98,
     "categories": [
       "trending",
       "her",
