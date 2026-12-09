@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { UNAVAILABLE } from "../src/lib/gifts/priceData";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
-import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
+import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, floorPrice, shortDate, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
 import { RECOMMENDED, RECOMMENDED_BY_TIER, RECOMMENDED_BUDGETS, recommendedGroups, searchRecommendationGroups } from "../src/lib/gifts/recommended";
 import { curatedSource } from "../src/lib/gifts/productSource";
@@ -49,7 +50,7 @@ describe("product images", () => {
   });
   it("uses the brand photo only where the catalog sets one", () => {
     const withBrand = PRODUCTS.filter((p) => p.brandImage);
-    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Ember", "Therabody", "Victorinox", "YETI"]);
+    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Therabody", "Victorinox", "YETI"]); // Ember Mug 2 had no buy box at the Dec 9 refresh
     expect(withBrand.length).toBeGreaterThanOrEqual(5);
     for (const p of withBrand) {
       expect(productImages(p)).toEqual([p.brandImage]);
@@ -107,8 +108,8 @@ describe("catalog", () => {
 describe("filtering", () => {
   it("searches name, brand and keywords, every word must match", () => {
     const r = filterProducts(PRODUCTS, { text: "noise cancelling" }).map((p) => p.brand);
-    expect(r).toEqual(expect.arrayContaining(["Bose", "Sony", "Apple"]));
-    expect(filterProducts(PRODUCTS, { text: "lego flowers" }).map((p) => p.asin).sort()).toEqual(["B08HW1L75J", "B0DHLJ6TR9", "B0DJ1D4TYS"]);
+    expect(r).toEqual(expect.arrayContaining(["Bose", "Sony"])); // the Apple noise-cancelling AirPods had no buy box at the Dec 9 refresh
+    expect(filterProducts(PRODUCTS, { text: "lego flowers" }).map((p) => p.asin).sort()).toEqual(["B0DHLJ6TR9", "B0DJ1D4TYS"]);
     expect(filterProducts(PRODUCTS, { text: "zzz-not-a-gift" })).toEqual([]);
   });
   it("is case, accent and apostrophe insensitive", () => {
@@ -130,7 +131,7 @@ describe("filtering", () => {
     const r = filterProducts(PRODUCTS, { text: "game", category: "kids", tier: "under25" });
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((p) => p.categories.includes("kids") && p.price! <= 25)).toBe(true);
-    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0D1XD1ZV3", "B0DGHMNQ5Z", "B0HJB76H2V"].sort());
+    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0HJB76H2V"]);
   });
   it("Wish of the Week chip shows exactly the featured product", () => {
     const day = new Date(2026, 10, 30);
@@ -236,7 +237,8 @@ import { VERIFIED_RECOMMENDATIONS } from "../src/lib/gifts/verifiedRecommendatio
 it("uses individual ASINs, observed prices and actual-product image sources for the new listings", () => {
   expect(VERIFIED_RECOMMENDATIONS.length).toBeGreaterThanOrEqual(154);
   for (const p of VERIFIED_RECOMMENDATIONS) {
-    expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(1);
+    // Gifts with no buy box at the last price refresh are hidden from the guide on purpose.
+    expect(PRODUCTS.filter(item => item.asin === p.asin)).toHaveLength(UNAVAILABLE.includes(p.asin) ? 0 : 1);
     expect(p.price).toBeGreaterThan(0);
     expect(productImages(p)).toContain(p.brandImage ?? amazonCdnImage(p.asin));
     expect(amazonUrl(p.asin)).toContain(p.asin);
@@ -251,13 +253,15 @@ it("maintains budget coverage without publishing a rejected replacement", () => 
 });
 
 
-it("keeps every recovered post-Cyber Monday price correction out of the $25–50 tier", () => {
-  for (const [asin, price] of [["B00HFQQ0VU", 99.99], ["B0FJ3VXF3Q", 69.99], ["B0FXN2JWST", 99.99], ["B09B8V1LZ3", 79.99], ["B0BP9SNVH9", 84.99], ["B0D2DQTHLD", 59.87]] as const) {
+it("files every recovered post-Cyber Monday price correction by its latest Amazon price", () => {
+  // Dec 9 refresh: the Echo Dot (graphite), Echo Dot (5th gen) and Fire TV Stick 4K Max dropped back to $39.99-$49.99 on Amazon.
+  for (const [asin, price, tier] of [["B00HFQQ0VU", 99.99, "50to100"], ["B0FJ3VXF3Q", 69.99, "50to100"], ["B0FXN2JWST", 49.99, "25to50"], ["B09B8V1LZ3", 39.99, "25to50"], ["B0BP9SNVH9", 49.99, "25to50"], ["B0D2DQTHLD", 59.87, "50to100"]] as const) {
     const product = PRODUCTS.find(p => p.asin === asin)!;
     expect(product.price).toBe(price);
-    expect(tierOf(product.price)).toBe("50to100");
-    expect(filterProducts(PRODUCTS, { tier: "25to50" }).some(p => p.asin === asin)).toBe(false);
-    expect(filterProducts(PRODUCTS, { tier: "50to100" }).some(p => p.asin === asin)).toBe(true);
+    expect(tierOf(product.price)).toBe(tier);
+    const other = tier === "50to100" ? "25to50" : "50to100";
+    expect(filterProducts(PRODUCTS, { tier: other }).some(p => p.asin === asin)).toBe(false);
+    expect(filterProducts(PRODUCTS, { tier }).some(p => p.asin === asin)).toBe(true);
   }
 });
 
@@ -293,5 +297,57 @@ describe("$25 to $50 expansion", () => {
     expect(asc).toHaveLength(band.length);
     for (let i = 1; i < asc.length; i++) expect(asc[i].price!).toBeGreaterThanOrEqual(asc[i - 1].price!);
     expect(sortProducts(band, "featured")).toEqual(band);
+  });
+});
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { PriceNote } from "../src/components/gifts";
+import { PRICE_DATA } from "../src/lib/gifts/priceData";
+describe("price display", () => {
+  it("floors to the whole dollar with a tilde", () => {
+    expect(floorPrice(25.45)).toBe("$25~");
+    expect(floorPrice(39.28)).toBe("$39~");
+    expect(floorPrice(39.99)).toBe("$39~");
+    expect(floorPrice(40)).toBe("$40~");
+    expect(floorPrice(49.5)).toBe("$49~");
+    expect(floorPrice(null)).toBe("Any amount");
+  });
+  it("formats the check date without time zone drift", () => {
+    expect(shortDate("2026-12-09")).toBe("Dec 9");
+    expect(shortDate("2026-01-31")).toBe("Jan 31");
+    expect(shortDate(undefined)).toBe("");
+    expect(shortDate("nonsense")).toBe("");
+  });
+  const base = { asin: "B000000000", name: "x", brand: "y", categories: ["home"] as ["home"], keywords: "" };
+  const html = (p: object) => renderToStaticMarkup(createElement(PriceNote, { product: { ...base, ...p } as never }));
+  it("renders the floored price and the as-of date, never the old check-price line", () => {
+    const h = html({ price: 39.28, priceCheckedAt: "2026-12-09" });
+    expect(h).toContain("<strong>$39~</strong>");
+    expect(h).toContain("as of Dec 9");
+    expect(h).not.toContain("Sale");
+    expect(h).not.toMatch(/Check today/);
+  });
+  it("shows a Sale pill and the struck list price only when onSale", () => {
+    const h = html({ price: 37.77, onSale: true, listPrice: 79.99, priceCheckedAt: "2026-12-09" });
+    expect(h).toContain("Sale");
+    expect(h).toMatch(/<s class="gg-card__was">.*\$79~<\/s>/);
+    expect(html({ price: 37.77, listPrice: 79.99 })).not.toContain("Sale");
+    // a list price that floors to the same dollar is not a visible markdown
+    expect(html({ price: 37.77, onSale: true, listPrice: 37.99 })).not.toContain("gg-card__was");
+  });
+  it("keeps the any-amount label for gift cards", () => {
+    expect(html({ price: null })).toContain("Any amount");
+  });
+  it("only has sensible refreshed data", () => {
+    for (const [asin, d] of Object.entries(PRICE_DATA)) {
+      expect(asin).toMatch(/^[A-Z0-9]{10}$/);
+      expect(d.price).toBeGreaterThan(0);
+      expect(d.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (d.onSale && d.listPrice) expect(d.listPrice).toBeGreaterThan(d.price);
+      if (!d.onSale) expect(d.listPrice).toBeUndefined();
+      expect(UNAVAILABLE).not.toContain(asin);
+    }
+    for (const asin of UNAVAILABLE) expect(PRODUCTS.find((p) => p.asin === asin)).toBeUndefined();
   });
 });

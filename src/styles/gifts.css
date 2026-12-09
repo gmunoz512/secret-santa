@@ -233,8 +233,13 @@
 .gg-sort { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .gg-sort select { width: auto; min-height: 40px; padding: 6px 34px 6px 14px; border-radius: 999px; background-color: var(--card); font-size: 0.88rem; font-weight: 600; color: var(--ink); }
 
-.gg-card__price--check span { font-size: 0.8rem; font-weight: 600; color: var(--green-2); }
-.gg-spot .gg-card__price--check span { color: var(--gold-soft); }
+/* Price slot: "$39~", an optional struck list price and "Sale" pill, then the check date. */
+/* position: relative keeps the "was " screen-reader text inside horizontal scrollers (otherwise it widens the page). */
+.gg-card__price .gg-card__was { position: relative; font-size: 0.85rem; color: var(--muted); text-decoration: line-through; }
+.gg-card__price .gg-sale { display: inline-flex; align-items: center; padding: 1px 9px; border-radius: 999px; background: var(--red); color: #fbf4e6; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5; }
+.gg-card__price .gg-card__asof { flex-basis: 100%; font-size: 0.72rem; }
+.gg-spot .gg-card__price .gg-card__was { color: var(--gold-soft); }
+.gg-spot .gg-card__price .gg-sale { background: var(--gold-soft); color: var(--green-deep); }
 
 .gg-more { display: grid; justify-items: center; gap: 8px; padding: 8px 0 4px; }
 .gg-more .btn { min-width: 200px; }

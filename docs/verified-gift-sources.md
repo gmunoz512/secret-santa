@@ -288,9 +288,18 @@ were dropped. Names and brands were rewritten by hand.
 
 The stored `price` is the observed listing price that day. It only places the gift in a
 budget guide and drives the "$25 to $35 / $35 to $50" chips and price sort. Cards no longer
-show a number; they say "Check today's price on Amazon", per the Associates rule that
+show a number (superseded Dec 9, 2026: see "Daily price refresh" below), per the Associates rule that
 prices shown must be current.
 
 ## Price audit of the $25 to $50 guide (December 9, 2026)
 
 All 216 gifts in the guide were re-checked on their Amazon.com product pages (throttled curl, retries, buy-box price). 199 were in band, 11 had moved out of band and were re-filed by their current price (9 to $50 to $100, 2 to $25 & Under), and 6 had no buy box (unavailable) and were removed. Stored prices were updated to the current price for the 45 gifts whose price had changed. Raw results: `docs/price-audit-2026-12-09.json`.
+
+## Daily price refresh (December 9, 2026)
+
+Cards show Amazon's last checked price floored to the dollar with a tilde ($39.28 shows "$39~"),
+an "as of" date, and a "Sale" pill with the struck-through list price when Amazon showed a deal
+badge or a list price at least 10% above the price. `npm run prices:refresh` (from the repo root;
+python3 and curl only) re-reads every gift, rewrites `src/lib/gifts/priceData.ts` (prices, sale
+flags, unavailable gifts) and `docs/price-audit-latest.json`. Gifts re-file into the right budget
+guide automatically because the guide is chosen from the refreshed price.

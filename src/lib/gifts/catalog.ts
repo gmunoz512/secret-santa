@@ -1,3 +1,4 @@
+import { PRICE_DATA, UNAVAILABLE } from "./priceData";
 import { BAND_EXPANSION } from "./bandExpansion";
 import { VERIFIED_RECOMMENDATIONS } from "./verifiedRecommendations";
 
@@ -36,6 +37,12 @@ export type Product = {
   categories: Exclude<CategoryId, "wish-of-the-week">[];
   /** Extra search words (what it is, who it's for). */
   keywords: string;
+  /** Set by the price refresh: Amazon is showing a discount (its struck-through list price, or a deal badge). */
+  onSale?: boolean;
+  /** Amazon's struck-through list price; only present when onSale. */
+  listPrice?: number;
+  /** Date (YYYY-MM-DD) the price was last read from Amazon. */
+  priceCheckedAt?: string;
   /** One line used when the product is the Wish of the Week. */
   pitch?: string;
   /** The brand's official product photo, used when Amazon's image for this ASIN doesn't work. */
@@ -71,7 +78,7 @@ export function tierOf(price: number | null): TierId | null {
   return "over100";
 }
 
-export const PRODUCTS: Product[] = [
+const BASE_PRODUCTS: Product[] = [
   // Tech
   { asin: "B0D1XD1ZV3", name: "AirPods Pro 2 with noise cancellation", brand: "Apple", price: 249, categories: ["tech", "trending"], keywords: "earbuds headphones wireless music noise cancelling", pitch: "The upgrade everyone mentions and nobody buys for themselves." },
   { asin: "B0DGHMNQ5Z", name: "AirPods 4", brand: "Apple", price: 129, categories: ["tech", "new"], keywords: "earbuds headphones wireless music" },
@@ -133,11 +140,23 @@ export const PRODUCTS: Product[] = [
   ...BAND_EXPANSION,
 ];
 
+/**
+ * The catalog the app uses: the hand-written entries above with Amazon's latest checked price
+ * (and sale flag) laid over them, minus anything with no buy box at the last check.
+ */
+const OFF = new Set(UNAVAILABLE);
+export const PRODUCTS: Product[] = BASE_PRODUCTS.filter((p) => !OFF.has(p.asin)).map((p) => {
+  const d = PRICE_DATA[p.asin];
+  if (!d || p.price === null) return p;
+  return { ...p, price: d.price, ...(d.onSale ? { onSale: true, listPrice: d.listPrice } : {}), priceCheckedAt: d.checkedAt };
+});
+
 /** "Santaclo picks": the row of favorites shown at the top of the $25 to $50 guide, in display order. */
 export const BAND_PICKS = ["B0DHLJ6TR9", "B085DTZQNZ", "B0C29CL98P", "B0CTNTGZKR", "B013XKHA4M", "B0BZSCS613", "B073WJMKHN", "B004S8F7QM"];
 
 /** Products that take turns as Wish of the Week (one per ISO week). */
-const WISH_OF_THE_WEEK = ["B08HW1L75J", "B0D1XD1ZV3"];
+// Both earlier picks (LEGO Botanicals Flower Bouquet 10280, AirPods Pro 2) had no buy box at the Dec 9 refresh.
+const WISH_OF_THE_WEEK = ["B0DHLJ6TR9", "B0CTNTGZKR"];
 
 /** The product featured this week; rotates through the shortlist by week number. */
 export function wishOfTheWeek(date: Date = new Date(), products: Product[] = PRODUCTS): Product | null {

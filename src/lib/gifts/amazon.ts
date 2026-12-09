@@ -79,6 +79,18 @@ export function approxPrice(price: number | null): string {
   return price === null ? "Any amount" : `~$${Math.round(price)}`;
 }
 
+/** "$39~" for $39.28 (rounded down to the whole dollar, with a tilde), or "Any amount" when the buyer picks the value. */
+export function floorPrice(price: number | null): string {
+  return price === null ? "Any amount" : `$${Math.floor(price + 1e-9)}~`;
+}
+
+/** "Dec 9" for "2026-12-09" (a plain calendar date, so no time zone shifts it); "" if it isn't one. */
+export function shortDate(iso?: string): string {
+  const m = iso?.match(/^\d{4}-(\d{2})-(\d{2})$/);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return m && Number(m[1]) >= 1 && Number(m[1]) <= 12 ? `${months[Number(m[1]) - 1]} ${Number(m[2])}` : "";
+}
+
 /**
  * The ASIN from an amazon.com product link (…/dp/{ASIN}, /gp/product/{ASIN}, /gp/aw/d/{ASIN})
  * or a bare ASIN; null for anything else (other sites, amzn.to short links, search pages).
