@@ -2,7 +2,7 @@
 // the same day: the product page loaded with an in-stock offer between $25.50 and $49.50,
 // and Amazon's /images/P/{ASIN} photo returned a real image (not the 1x1 placeholder).
 // `price` is that day's observed listing price. It is used only to place the gift in a
-// budget guide and for sorting; cards never show it (they say "Check today's price on Amazon").
+// budget guide and for sorting; the price shown on cards comes from the daily refresh (priceData.ts).
 import type { Product } from "./catalog";
 export const BAND_EXPANSION: Product[] = [
   {

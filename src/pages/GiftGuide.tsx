@@ -283,7 +283,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
         </section>
 
         <p className="gg-foot muted">
-          As an Amazon Associate I earn from qualifying purchases. Amazon sets prices and availability, so check today's price on Amazon.{" "}
+          As an Amazon Associate I earn from qualifying purchases. Prices are rounded down and may have changed. Amazon sets prices and availability.{" "}
           <button type="button" className="link-btn" onClick={() => setAbout(true)}>How this works</button>
         </p>
         <DisclosureSheet open={about} onClose={() => setAbout(false)} />

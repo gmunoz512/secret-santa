@@ -16,7 +16,8 @@
     "e2e": "python3 scripts/e2e_flow.py",
     "smoke:api": "bash scripts/api-smoke.sh",
     "screens": "python3 scripts/screens.py",
-    "screens:msg": "python3 scripts/msg_shots.py"
+    "screens:msg": "python3 scripts/msg_shots.py",
+    "prices:refresh": "python3 scripts/refresh_prices.py"
   },
   "dependencies": {
     "jpeg-js": "0.4.4",

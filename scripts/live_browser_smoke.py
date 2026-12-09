@@ -4,6 +4,7 @@ Usage: python scripts/live_browser_smoke.py BASE_URL [SCREENSHOT_DIR]
 Real Supabase reads only. No exchanges, accounts, notifications or contacts are
 created. The personal wishlist is stored only in a fresh browser context.
 """
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -75,28 +76,15 @@ def run(browser, label, viewport):
         shot("gifts")
         page.wait_for_function("() => performance.getEntriesByType('resource').some(e => e.name.endsWith('/rpc/guide_gifts'))")
 
-        # The original December 3 price corrections must be present in the
-        # actual rendered guide, not just a draft branch or preview.
-        corrected = {"B09B8V1LZ3": "~$80", "B0FXN2JWST": "~$100",
-                     "B0BP9SNVH9": "~$85", "B00HFQQ0VU": "~$100",
-                     "B0FJ3VXF3Q": "~$70", "B0D2DQTHLD": "~$60"}
-        page.goto(BASE + "/gifts?budget=25to50")
-        expect(page.locator(".gg-results .gg-card").first).to_be_visible()
-        for asin in corrected:
-            expect(page.locator(f'.gg-card a[href*="/dp/{asin}"]')).to_have_count(0)
-        page.goto(BASE + "/gifts?budget=50to100")
-        expect(page.locator(".gg-results .gg-card").first).to_be_visible()
-        # Results come 24 at a time; open them all before looking for each card.
-        show_more = page.get_by_role("button", name="Show 24 more")
-        for _ in range(20):
-            if show_more.count() == 0:
-                break
-            show_more.click()
-        for asin in corrected:
-            card=page.locator(".gg-results .gg-card").filter(has=page.locator(f'a.gg-card__buy[href*="/dp/{asin}"]'))
-            expect(card).to_have_count(1)
-            # Cards no longer print a typed-in price (Amazon Associates policy).
-            expect(card.locator(".gg-card__price")).to_have_text("Check today's price on Amazon")
+        # Every priced card shows the whole-dollar floor with a tilde ("$39~"), never cents
+        # and never the old "Check today's price" line. (Prices move daily with
+        # `npm run prices:refresh`, so this checks the format, not particular values.)
+        for budget in ("25to50", "50to100"):
+            page.goto(BASE + "/gifts?budget=" + budget)
+            expect(page.locator(".gg-results .gg-card").first).to_be_visible()
+            prices = page.locator(".gg-results .gg-card .gg-card__price > strong").all_inner_texts()
+            assert prices and all(re.fullmatch(r"\$\d+~", t) for t in prices), f"Bad price format in {budget}: {prices[:5]}"
+            expect(page.get_by_text("Check today's price")).to_have_count(0)
         shot("corrected-gift-prices")
         page.goto(BASE + "/wishes")
         expect(page.get_by_role("radio", name="Personal")).to_be_visible()

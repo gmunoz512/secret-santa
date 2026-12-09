@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfTheWeek } from "../src/lib/gifts/catalog";
-import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
+import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, floorPrice, shortDate, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
 import { RECOMMENDED, RECOMMENDED_BY_TIER, RECOMMENDED_BUDGETS, recommendedGroups, searchRecommendationGroups } from "../src/lib/gifts/recommended";
 import { curatedSource } from "../src/lib/gifts/productSource";
@@ -293,5 +293,57 @@ describe("$25 to $50 expansion", () => {
     expect(asc).toHaveLength(band.length);
     for (let i = 1; i < asc.length; i++) expect(asc[i].price!).toBeGreaterThanOrEqual(asc[i - 1].price!);
     expect(sortProducts(band, "featured")).toEqual(band);
+  });
+});
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { PriceNote } from "../src/components/gifts";
+import { PRICE_DATA, UNAVAILABLE } from "../src/lib/gifts/priceData";
+describe("price display", () => {
+  it("floors to the whole dollar with a tilde", () => {
+    expect(floorPrice(25.45)).toBe("$25~");
+    expect(floorPrice(39.28)).toBe("$39~");
+    expect(floorPrice(39.99)).toBe("$39~");
+    expect(floorPrice(40)).toBe("$40~");
+    expect(floorPrice(49.5)).toBe("$49~");
+    expect(floorPrice(null)).toBe("Any amount");
+  });
+  it("formats the check date without time zone drift", () => {
+    expect(shortDate("2026-12-09")).toBe("Dec 9");
+    expect(shortDate("2026-01-31")).toBe("Jan 31");
+    expect(shortDate(undefined)).toBe("");
+    expect(shortDate("nonsense")).toBe("");
+  });
+  const base = { asin: "B000000000", name: "x", brand: "y", categories: ["home"] as ["home"], keywords: "" };
+  const html = (p: object) => renderToStaticMarkup(createElement(PriceNote, { product: { ...base, ...p } as never }));
+  it("renders the floored price and the as-of date, never the old check-price line", () => {
+    const h = html({ price: 39.28, priceCheckedAt: "2026-12-09" });
+    expect(h).toContain("<strong>$39~</strong>");
+    expect(h).toContain("as of Dec 9");
+    expect(h).not.toContain("Sale");
+    expect(h).not.toMatch(/Check today/);
+  });
+  it("shows a Sale pill and the struck list price only when onSale", () => {
+    const h = html({ price: 37.77, onSale: true, listPrice: 79.99, priceCheckedAt: "2026-12-09" });
+    expect(h).toContain("Sale");
+    expect(h).toMatch(/<s class="gg-card__was">.*\$79~<\/s>/);
+    expect(html({ price: 37.77, listPrice: 79.99 })).not.toContain("Sale");
+    // a list price that floors to the same dollar is not a visible markdown
+    expect(html({ price: 37.77, onSale: true, listPrice: 37.99 })).not.toContain("gg-card__was");
+  });
+  it("keeps the any-amount label for gift cards", () => {
+    expect(html({ price: null })).toContain("Any amount");
+  });
+  it("only has sensible refreshed data", () => {
+    for (const [asin, d] of Object.entries(PRICE_DATA)) {
+      expect(asin).toMatch(/^[A-Z0-9]{10}$/);
+      expect(d.price).toBeGreaterThan(0);
+      expect(d.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (d.onSale && d.listPrice) expect(d.listPrice).toBeGreaterThan(d.price);
+      if (!d.onSale) expect(d.listPrice).toBeUndefined();
+      expect(UNAVAILABLE).not.toContain(asin);
+    }
+    for (const asin of UNAVAILABLE) expect(PRODUCTS.find((p) => p.asin === asin)).toBeUndefined();
   });
 });
