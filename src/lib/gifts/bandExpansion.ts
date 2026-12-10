@@ -2038,16 +2038,6 @@ export const BAND_EXPANSION: Product[] = [
     "keywords": "slippers house shoes mens"
   },
   {
-    "asin": "B0FRJ5TJR6",
-    "name": "Euphoria Elixir eau de parfum trio gift set",
-    "brand": "Calvin Klein",
-    "price": 50.0,
-    "categories": [
-      "her"
-    ],
-    "keywords": "fragrance perfume gift set"
-  },
-  {
     "asin": "B08XJZ9HZV",
     "name": "Daisy Eau So Intense eau de parfum",
     "brand": "Marc Jacobs",

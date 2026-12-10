@@ -2105,10 +2105,6 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 49.0,
   "checkedAt": "2026-12-09"
  },
- "B0FRJ5TJR6": {
-  "price": 50.0,
-  "checkedAt": "2026-12-10"
- },
  "B0FTBR3MR5": {
   "price": 99.98,
   "checkedAt": "2026-12-09",

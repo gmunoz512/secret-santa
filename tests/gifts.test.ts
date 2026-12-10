@@ -273,8 +273,8 @@ import { BAND_EXPANSION } from "../src/lib/gifts/bandExpansion";
 import { BAND_PICKS } from "../src/lib/gifts/catalog";
 import { sortProducts } from "../src/lib/gifts/filter";
 describe("$25 to $50 expansion", () => {
-  it("adds 268 unique ASINs (144 for $25 to $50, 124 for $50 to $100), with tagged links", () => {
-    expect(BAND_EXPANSION).toHaveLength(268);
+  it("adds 267 unique ASINs (144 for $25 to $50, 123 for $50 to $100), with tagged links", () => {
+    expect(BAND_EXPANSION).toHaveLength(267);
     expect(new Set(PRODUCTS.map((p) => p.asin)).size).toBe(PRODUCTS.length);
     for (const p of BAND_EXPANSION) {
       expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
