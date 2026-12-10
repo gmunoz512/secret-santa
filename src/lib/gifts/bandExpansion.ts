@@ -3060,16 +3060,6 @@ export const BAND_EXPANSION: Product[] = [
     "keywords": "binoculars steiner marine binoculars for adults and kids 7x50 binoculars for bird watching"
   },
   {
-    "asin": "B01EXQ0ZV0",
-    "name": "DW2166 45-piece screwdriving set",
-    "brand": "DEWALT",
-    "price": 113.99,
-    "categories": [
-      "him"
-    ],
-    "keywords": "cordless drill set dewalt dw2166 45 piece screwdriving set with tough case and dewalt dcd7"
-  },
-  {
     "asin": "B07YB2RZ6M",
     "name": "20V MAX cordless drill/driver kit",
     "brand": "DEWALT",
@@ -3100,16 +3090,6 @@ export const BAND_EXPANSION: Product[] = [
     "keywords": "pocket knife premium victorinox rescue tool swiss army knife  13 functions  fluorescent ye"
   },
   {
-    "asin": "B00K3LH4OQ",
-    "name": "Ranger 55 Wood Swiss Army knife",
-    "brand": "Victorinox",
-    "price": 108.11,
-    "categories": [
-      "him"
-    ],
-    "keywords": "pocket knife premium victorinox ranger 55 wood swiss army knife 10function pocket knife"
-  },
-  {
     "asin": "B00FKE67V2",
     "name": "Smokey Mountain 14-inch charcoal smoker",
     "brand": "Weber",
@@ -3128,16 +3108,6 @@ export const BAND_EXPANSION: Product[] = [
       "him"
     ],
     "keywords": "grill smoker chargriller akorn 20inch kamado charcoal grill and smoker triplewall insulate"
-  },
-  {
-    "asin": "B07TBPJ4PJ",
-    "name": "Dual-Function 2-burner gas and charcoal grill",
-    "brand": "Char-Griller",
-    "price": 378.99,
-    "categories": [
-      "him"
-    ],
-    "keywords": "grill smoker chargriller dualfunction 2burner 24000 btu propane gas and charcoal combinati"
   },
   {
     "asin": "B00FWKVGQ0",
@@ -3282,28 +3252,6 @@ export const BAND_EXPANSION: Product[] = [
     "keywords": "electric toothbrush philips sonicare 6700 rechargeable electric toothbrush 3 brush head wh"
   },
   {
-    "asin": "B084TM4XKG",
-    "name": "5300 rechargeable electric toothbrush",
-    "brand": "Philips Sonicare",
-    "price": 109.96,
-    "categories": [
-      "tech",
-      "her",
-      "him"
-    ],
-    "keywords": "electric toothbrush philips sonicare 5300 rechargeable electric toothbrush 3 brush head bl"
-  },
-  {
-    "asin": "B0FL3F6C8T",
-    "name": "Neoprene dumbbell pairs and sets",
-    "brand": "CAP",
-    "price": 139.99,
-    "categories": [
-      "him"
-    ],
-    "keywords": "dumbbell adjustable cap neoprene dumbbell pairs  sets color series nonslip grip hex design"
-  },
-  {
     "asin": "B0D54NY3NP",
     "name": "Rubber-coated dumbbell weights",
     "brand": "CAP",
@@ -3322,16 +3270,6 @@ export const BAND_EXPANSION: Product[] = [
       "him"
     ],
     "keywords": "rowing machine sunny health  fitness smart magnetic rowing machine fullbody workout"
-  },
-  {
-    "asin": "B07TKNGM3J",
-    "name": "ERG220 magnetic rower",
-    "brand": "Xterra",
-    "price": 254.0,
-    "categories": [
-      "him"
-    ],
-    "keywords": "rowing machine xterra fitness erg220 magnetic rower"
   },
   {
     "asin": "B0G2T4HQ1L",
@@ -3579,5 +3517,844 @@ export const BAND_EXPANSION: Product[] = [
       "home"
     ],
     "keywords": "air fryer ninja dualzone air fryer 8 qt 6in1 grey dz801"
+  },
+  {
+    "asin": "B0CCS2TH8Q",
+    "name": "Dual 9-qt air fryer",
+    "brand": "Cosori",
+    "price": 169.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "air fryer cosori dual air fryer 9qt 10in1sync cook  finish max 450f"
+  },
+  {
+    "asin": "B0GWFWHPC8",
+    "name": "French Door Premier air fry oven",
+    "brand": "Ninja",
+    "price": 299.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "air fryer ninja french door premier air fry oven 10in1 cyberspace fo101bl"
+  },
+  {
+    "asin": "B09VJJX2MF",
+    "name": "Sicilia 8-piece nonstick cookware set",
+    "brand": "Tramontina",
+    "price": 134.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "cookware set tramontina sicilia 8pc non stick pots and pans set with glass lids"
+  },
+  {
+    "asin": "B0FKQNJKLX",
+    "name": "NL-EAC10WA micom rice cooker, 5.5 cups",
+    "brand": "Zojirushi",
+    "price": 199.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "rice cooker zojirushi nleac10wa micom rice cooker  warmer 55 cups white"
+  },
+  {
+    "asin": "B00KDNKTJG",
+    "name": "JBV-A10U micom rice cooker, 5.5 cups",
+    "brand": "Tiger",
+    "price": 134.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "rice cooker tiger jbva10u 55cup micom rice cooker with tacook food steamer tray"
+  },
+  {
+    "asin": "B0924GVJTS",
+    "name": "20-in-1 2-lb bread machine",
+    "brand": "Neretva",
+    "price": 119.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "bread machine neretva 20in1 2lb bread maker metal bread machine with dual heater green"
+  },
+  {
+    "asin": "B0DWTFBFWT",
+    "name": "Artisan pizza oven",
+    "brand": "Ninja",
+    "price": 229.95,
+    "categories": [
+      "home"
+    ],
+    "keywords": "pizza oven ninja artisan pizza oven 12in pizza in 3min 700f 5in1 gray mo201"
+  },
+  {
+    "asin": "B08J518CXD",
+    "name": "Food dehydrator with 6 stainless trays",
+    "brand": "Cosori",
+    "price": 154.98,
+    "categories": [
+      "home"
+    ],
+    "keywords": "food dehydrator cosori food dehydrator machine50 recipes 6 stainless steel trays with digi"
+  },
+  {
+    "asin": "B00QSJRSM0",
+    "name": "6-bottle glass-door wine cooler",
+    "brand": "Koolatron",
+    "price": 149.0,
+    "categories": [
+      "home"
+    ],
+    "keywords": "wine fridge koolatron 6 bottle wine cooler fridge refrigerator glass door black"
+  },
+  {
+    "asin": "B07ZQHCPNX",
+    "name": "12-bottle stainless slim wine fridge",
+    "brand": "Nutrichef",
+    "price": 197.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "wine fridge nutrichef 12 bottle stainless steel slim wine fridge"
+  },
+  {
+    "asin": "B0D1DYB15R",
+    "name": "Deluxe 19-piece cocktail set",
+    "brand": "Barfly",
+    "price": 204.6,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "cocktail kit barfly deluxe cocktail set 19piece antique gold"
+  },
+  {
+    "asin": "B01M9CK9H2",
+    "name": "Professional barware set by Charles Joly",
+    "brand": "Crafthouse by Fortessa",
+    "price": 139.95,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "cocktail kit crafthouse by fortessa professional barwarebar tools by charles joly boston s"
+  },
+  {
+    "asin": "B07CB7L6NZ",
+    "name": "Vivian 21-inch carry-on spinner luggage",
+    "brand": "Juicy Couture",
+    "price": 127.4,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "suitcase vivian 21 spinner carryon luggage marble web"
+  },
+  {
+    "asin": "B082HJ224S",
+    "name": "Ansley slippers (women's)",
+    "brand": "UGG",
+    "price": 119.95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "slippers premium womens ansley slipper chestnut 07"
+  },
+  {
+    "asin": "B007206FW8",
+    "name": "Tayla rectangular sunglasses (women's)",
+    "brand": "kate spade",
+    "price": 104.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "sunglasses womens ks tayla 2s rectangular sunglasses"
+  },
+  {
+    "asin": "B00346VLGE",
+    "name": "Clubmaster RB3016 sunglasses",
+    "brand": "Ray-Ban",
+    "price": 191.0,
+    "categories": [
+      "her",
+      "him"
+    ],
+    "keywords": "sunglasses rb3016 clubmaster w0366 51mm tortoise on goldcrystal lens g15 green square sung"
+  },
+  {
+    "asin": "B0F9J7YTT6",
+    "name": "Una Angelic crystal necklace",
+    "brand": "Swarovski",
+    "price": 307.2,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens swarovski necklace una angelic allaround crystal necklace collection"
+  },
+  {
+    "asin": "B0DQ54X5XM",
+    "name": "Ariana Grande heart tennis-style crystal necklace",
+    "brand": "Swarovski",
+    "price": 350.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens swarovski necklace ariana grande heart allaround tennis style crystal necklace in r"
+  },
+  {
+    "asin": "B0C7VG2K2L",
+    "name": "Small Town bucket bag",
+    "brand": "Coach",
+    "price": 250.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens coach purse womens small town bucket"
+  },
+  {
+    "asin": "B004D4S7AY",
+    "name": "Riley multifunction women's watch",
+    "brand": "Fossil",
+    "price": 122.5,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens fossil watch womens watch riley quartz stainless steel multifunction watch for wome"
+  },
+  {
+    "asin": "B0DPQ1M9Z6",
+    "name": "Jet Ski snow jacket (women's)",
+    "brand": "Roxy",
+    "price": 109.98,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens north face jacket womens jet ski jacket"
+  },
+  {
+    "asin": "B00TQ0A316",
+    "name": "Nano Titanium digital flat iron",
+    "brand": "BaBylissPRO",
+    "price": 109.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens dyson hair nano titanium flat iron hair straightener digital flat iron for pro salo"
+  },
+  {
+    "asin": "B0FDT1WVVK",
+    "name": "FlexStyle air multi-styler and dryer",
+    "brand": "Shark",
+    "price": 269.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens dyson hair flexstyle air multistyler  drying system black cherry hd457cr"
+  },
+  {
+    "asin": "B0H2C5F2MX",
+    "name": "FlexStyle IonCurl 5-in-1 hair styler",
+    "brand": "Shark",
+    "price": 249.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens dyson hair flexstyle nextgen ioncurl 5in1 hair styler curler  dryer hd840pu"
+  },
+  {
+    "asin": "B016CPCJBO",
+    "name": "Daisy Dream eau de toilette",
+    "brand": "Marc Jacobs",
+    "price": 112.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens marc jacobs perfume daisy dream eau de toilette  floral womens perfume  with notes"
+  },
+  {
+    "asin": "B0BQ8LLVL4",
+    "name": "GeoSafari Talking Space Explorer",
+    "brand": "Educational Insights",
+    "price": 105.29,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids microscope telescope set educational insights geosafari talking space explorer"
+  },
+  {
+    "asin": "B0CHX74NJX",
+    "name": "Watch SE (2nd gen), GPS 44 mm",
+    "brand": "Apple",
+    "price": 279.0,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "smart watch apple watch se 2nd gen gps 44mm smartwatch with midnight aluminum case with mi"
+  },
+  {
+    "asin": "B0HJ9ZXCSD",
+    "name": "Watch Series 12, GPS 42 mm",
+    "brand": "Apple",
+    "price": 299.0,
+    "categories": [
+      "tech",
+      "her",
+      "trending"
+    ],
+    "keywords": "womens fitbit watch series 12 gps 42mm smartwatch"
+  },
+  {
+    "asin": "B0CT3SGHXL",
+    "name": "Forerunner 165 running smartwatch",
+    "brand": "Garmin",
+    "price": 191.99,
+    "categories": [
+      "tech",
+      "him",
+      "her"
+    ],
+    "keywords": "womens fitbit forerunner 165 running smartwatch 43mm black"
+  },
+  {
+    "asin": "B0DVYY4D37",
+    "name": "Powerbeats Pro 2 wireless earbuds",
+    "brand": "Beats",
+    "price": 268.0,
+    "categories": [
+      "tech",
+      "him",
+      "her"
+    ],
+    "keywords": "wireless earbuds premium beats powerbeats pro 2 wireless bluetooth earbuds with applecare"
+  },
+  {
+    "asin": "B07N3W8B5M",
+    "name": "AT-LP120XUSB direct-drive turntable",
+    "brand": "Audio-Technica",
+    "price": 399.0,
+    "categories": [
+      "tech",
+      "him",
+      "treats"
+    ],
+    "keywords": "turntable record player audiotechnica atlp120xusbsv directdrive turntable analog  usb full"
+  },
+  {
+    "asin": "B0H83NBSJJ",
+    "name": "Smart air purifier, washable pre-filter",
+    "brand": "DREO",
+    "price": 189.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "air purifier dreo smart air purifier for home washable prefilter large rooms air cleaner w"
+  },
+  {
+    "asin": "B09NCLRZ4J",
+    "name": "Lennox three-hand watch",
+    "brand": "Michael Kors",
+    "price": 295.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens watch mk7278  lennox 3hand watch"
+  },
+  {
+    "asin": "B099TB1QPL",
+    "name": "Eco-Drive Mickey & Minnie watch, 35 mm",
+    "brand": "Citizen",
+    "price": 450.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens watch ladies ecodrive mickey  minnie 35mm stainless steel em075459w"
+  },
+  {
+    "asin": "B0B787ZD53",
+    "name": "HD112 HyperAIR fast-drying hair dryer",
+    "brand": "Shark",
+    "price": 247.97,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair dryer professional shark hd112brn hair blow dryer hyperair fastdrying stone  hd100sah"
+  },
+  {
+    "asin": "B01N3P2WI0",
+    "name": "Style+ 1-inch ceramic flat iron",
+    "brand": "Paul Mitchell",
+    "price": 130.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair straightener premium paul mitchell style 1 ceramic flat iron adjustable heat settings"
+  },
+  {
+    "asin": "B018NBXEK0",
+    "name": "The Tress Press straightening iron",
+    "brand": "Drybar",
+    "price": 143.65,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair straightener premium drybar the tress press straightening iron  ionic technology for"
+  },
+  {
+    "asin": "B07P4GWRKY",
+    "name": "Eco-Drive Marvel Spider-Man watch (men's)",
+    "brand": "Citizen",
+    "price": 475.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens watch mens ecodrive marvel spider man watch in stainless steel spider man art blue an"
+  },
+  {
+    "asin": "B0CDDSMPKR",
+    "name": "Tsuyosa automatic sport luxury watch (men's)",
+    "brand": "Citizen",
+    "price": 495.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens automatic watch mens automatic tsuyosa sport luxury watch"
+  },
+  {
+    "asin": "B07B3QV54Q",
+    "name": "1 Million Lucky eau de toilette",
+    "brand": "Rabanne",
+    "price": 126.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens cologne luxury rabanne 1 million lucky eau de toilette for men  34 oz"
+  },
+  {
+    "asin": "B08V326Y72",
+    "name": "Uomo Born in Roma Yellow Dream",
+    "brand": "Valentino",
+    "price": 117.3,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens cologne luxury valentino uomo born in roma yellow dream for men  34 fl oz edt spray"
+  },
+  {
+    "asin": "B07W5SV5P8",
+    "name": "ARC5 5-blade electric razor",
+    "brand": "Panasonic",
+    "price": 189.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens electric razor panasonic arc5 electric razor for men 5blade electric foil shaver wet"
+  },
+  {
+    "asin": "B0FGQQ9X2R",
+    "name": "Series 9 PRO+ electric shaver",
+    "brand": "Braun",
+    "price": 349.94,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens electric razor braun series 9 pro electric shaver for men wet  dry foil razor 6in1 sm"
+  },
+  {
+    "asin": "B07VWXK823",
+    "name": "L.U.X.E. hydration backpack (women's)",
+    "brand": "CamelBak",
+    "price": 115.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hiking backpack camelbak womens luxe mountain bike hydration backpack 100oz"
+  },
+  {
+    "asin": "B005GT0IWK",
+    "name": "12V Max cordless 2-tool combo kit",
+    "brand": "BOSCH",
+    "price": 169.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cordless drill set bosch 12v max cordless 2tool combo kit drilldriver  impact driver"
+  },
+  {
+    "asin": "B0GQ6SBPN1",
+    "name": "20V MAX drill driver and circular saw combo kit",
+    "brand": "DEWALT",
+    "price": 249.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cordless drill set dewalt 20v max cordless drill driver and circular saw combo kit with 2"
+  },
+  {
+    "asin": "B07TBH736Z",
+    "name": "3/8-inch drive 6-point socket and ratchet set",
+    "brand": "TEKTON",
+    "price": 186.66,
+    "categories": [
+      "him"
+    ],
+    "keywords": "tool set mechanics tekton 38 inch drive 6point socket and ratchet set 73piece 141 in 624 m"
+  },
+  {
+    "asin": "B07QDPW14H",
+    "name": "Mechanics tool set",
+    "brand": "CRAFTSMAN",
+    "price": 169.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "tool set mechanics craftsman mechanics tool set saemetric 14inch drive 83piece cmmt12021"
+  },
+  {
+    "asin": "B0F67LZRY3",
+    "name": "22-inch kettle charcoal grill and smoker",
+    "brand": "Char-Griller",
+    "price": 134.93,
+    "categories": [
+      "him"
+    ],
+    "keywords": "grill smoker chargriller cg30040725 22inch kettle charcoal grill and smoker  steel black"
+  },
+  {
+    "asin": "B0C8RR4WN3",
+    "name": "Kindle Paperwhite Signature Edition, 32 GB",
+    "brand": "Amazon",
+    "price": 249.99,
+    "categories": [
+      "tech",
+      "her"
+    ],
+    "keywords": "ereader amazon kindle paperwhite signature edition 32gb 2024 model  autoadjusting front li"
+  },
+  {
+    "asin": "B0DGZLHN8G",
+    "name": "Apex Pro TKL Gen 3 gaming keyboard",
+    "brand": "SteelSeries",
+    "price": 211.99,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "mechanical gaming keyboard steelseries apex pro tkl gen 3 gaming keyboard  black"
+  },
+  {
+    "asin": "B0CVRGCGWJ",
+    "name": "Viper V3 Pro wireless gaming mouse",
+    "brand": "Razer",
+    "price": 122.96,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "gaming mouse razer viper v3 pro wireless esports gaming mouse 54g lightweight black"
+  },
+  {
+    "asin": "B09HRZZWR7",
+    "name": "G Pro Flight Yoke System with rudder pedals",
+    "brand": "Logitech",
+    "price": 274.98,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "gaming controller logitech g pro flight yoke system  pro flight rudder pedals bundle"
+  },
+  {
+    "asin": "B0H42MNX67",
+    "name": "AT40 air purifier with 2 years of filters",
+    "brand": "Winix",
+    "price": 184.09,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "air purifier winix at40 air purifier with 2 years of filters for extra large room up to 19"
+  },
+  {
+    "asin": "B0BLV8BM5J",
+    "name": "OasisMist 1000S smart humidifier",
+    "brand": "LEVOIT",
+    "price": 134.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "humidifier levoit oasismist 1000s 10l smart humidifier for home large room bedroom"
+  },
+  {
+    "asin": "B075KHQ7KT",
+    "name": "Cool mist humidifier",
+    "brand": "Pure Guardian",
+    "price": 109.6,
+    "categories": [
+      "home"
+    ],
+    "keywords": "humidifier pure guardian ultrasonic cool mist humidifier 100 hour run time 15 gallon tank"
+  },
+  {
+    "asin": "B01N3CEUDH",
+    "name": "Sensi Touch smart thermostat",
+    "brand": "Sensi",
+    "price": 169.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "smart thermostat sensi touch smart thermostat by emerson with touchscreen color display pr"
+  },
+  {
+    "asin": "B0G67KHJ47",
+    "name": "7300 rechargeable electric toothbrush",
+    "brand": "Philips Sonicare",
+    "price": 199.99,
+    "categories": [
+      "tech",
+      "her",
+      "him"
+    ],
+    "keywords": "electric toothbrush philips sonicare 7300 rechargeable electric toothbrush 3 brush head wh"
+  },
+  {
+    "asin": "B0DJCFXWRJ",
+    "name": "ADJUSTABELL adjustable dumbbell set",
+    "brand": "CAP",
+    "price": 169.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "dumbbell adjustable cap adjustabell adjustable dumbbell set premium quick select adjustabl"
+  },
+  {
+    "asin": "B082MK23WG",
+    "name": "Sport 24 adjustable dumbbells",
+    "brand": "PowerBlock",
+    "price": 219.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "dumbbell adjustable 24 lb sport dumbbell by powerblock"
+  },
+  {
+    "asin": "B01DY3OTHO",
+    "name": "mBot Ranger 3-in-1 coding robot kit",
+    "brand": "Makeblock",
+    "price": 144.49,
+    "categories": [
+      "kids",
+      "tech"
+    ],
+    "keywords": "stem robot kit makeblock mbot ranger 3 in 1 coding robot building kit for kids ages 10"
+  },
+  {
+    "asin": "B07CGH8NZ7",
+    "name": "Codey Rocky coding robot",
+    "brand": "Makeblock",
+    "price": 118.99,
+    "categories": [
+      "kids",
+      "tech"
+    ],
+    "keywords": "stem robot kit makeblock codey rocky interactive coding robot for kids 612"
+  },
+  {
+    "asin": "B00592BOAO",
+    "name": "Uptown Espresso wooden play kitchen",
+    "brand": "KidKraft",
+    "price": 179.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "play kitchen kidkraft uptown espresso wooden play kitchen with play phone chalkboard  towe"
+  },
+  {
+    "asin": "B079947CTP",
+    "name": "World Lift & Load warehouse set",
+    "brand": "BRIO",
+    "price": 139.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "train set brio world lift  load warehouse set  32piece wood train set  works with all wood"
+  },
+  {
+    "asin": "B085LQZJTH",
+    "name": "CT-S200 61-key keyboard package",
+    "brand": "Casio",
+    "price": 209.99,
+    "categories": [
+      "tech",
+      "treats"
+    ],
+    "keywords": "keyboard piano casio cts200bk epa 61key premium keyboard package with headphones stand pow"
+  },
+  {
+    "asin": "B0D1CVCDN2",
+    "name": "PSR-EW320 76-key portable keyboard",
+    "brand": "Yamaha",
+    "price": 199.0,
+    "categories": [
+      "tech",
+      "treats"
+    ],
+    "keywords": "keyboard piano yamaha psrew320 76 touch sensitive key portable keyboard for beginners with"
+  },
+  {
+    "asin": "B0DJRNWLXF",
+    "name": "XL single-serve coffee maker",
+    "brand": "Ninja",
+    "price": 109.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "espresso machine ninja xl single serve coffee maker  combo machine kcup pods and grounds"
+  },
+  {
+    "asin": "B07QMY8GLX",
+    "name": "Virtuoso+ conical burr grinder",
+    "brand": "Baratza",
+    "price": 224.96,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee grinder burr baratza virtuoso coffee grinder zcg587blk black"
+  },
+  {
+    "asin": "B0H278D54S",
+    "name": "Crispi DualZone glass countertop air fryer",
+    "brand": "Ninja",
+    "price": 349.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "air fryer ninja crispi dualzone glass countertop air fryer cyberspace dd101bl1"
+  },
+  {
+    "asin": "B0FJ9DY1RV",
+    "name": "HyperHeat 9-in-1 pressure cooker",
+    "brand": "Ninja",
+    "price": 129.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "pressure cooker ninja hyperheat 9in1 pressure cooker 65qt stone purple pc201sp"
+  },
+  {
+    "asin": "B07Y2JWY3H",
+    "name": "Ultimate hard-anodized nonstick 12-piece cookware set",
+    "brand": "T-Fal",
+    "price": 190.3,
+    "categories": [
+      "home"
+    ],
+    "keywords": "cookware set tfal ultimate hard anodized nonstick cookware set 12 piece oven broiler safe"
+  },
+  {
+    "asin": "B01I18VC90",
+    "name": "Symbolica evil eye pendant necklace",
+    "brand": "Swarovski",
+    "price": 119.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens swarovski necklace womens symbolica evil eye pendant necklace blue mixed metal fini"
+  },
+  {
+    "asin": "B07NS3Z5MJ",
+    "name": "Dazzling Swan crystal jewelry collection",
+    "brand": "Swarovski",
+    "price": 179.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens swarovski necklace dazzling swan jewelry collection blue crystals pink crystals cle"
+  },
+  {
+    "asin": "B0GHZMFY9W",
+    "name": "Supersonic travel hair dryer",
+    "brand": "Dyson",
+    "price": 249.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens dyson hair supersonic travel hair dryer"
+  },
+  {
+    "asin": "B0F6427CJ2",
+    "name": "Dry+ folding travel hair dryer",
+    "brand": "Neuro by Paul Mitchell",
+    "price": 220.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens dyson hair by paul mitchell dry folding professional travel hair dryer with auto du"
+  },
+  {
+    "asin": "B0H7WN9N17",
+    "name": "Pixel Watch 5, 45 mm",
+    "brand": "Google",
+    "price": 329.99,
+    "categories": [
+      "tech",
+      "her",
+      "him"
+    ],
+    "keywords": "womens fitbit pixel watch 5 45mm  android smartwatch  obsidian  wifi"
+  },
+  {
+    "asin": "B0BNW95ZT1",
+    "name": "Technic Peugeot 9X8 24H Le Mans Hybrid Hypercar",
+    "brand": "LEGO",
+    "price": 199.99,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego technic technic peugeot 9x8 24h le mans hybrid hypercar 42156"
+  },
+  {
+    "asin": "B09LKNW9PK",
+    "name": "HeroQuest game system",
+    "brand": "Avalon Hill",
+    "price": 134.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board game strategy avalon hill heroquest game system fantasy miniature dungeon crawler ta"
+  },
+  {
+    "asin": "B0HV9NJW66",
+    "name": "Deluxe Maui dollhouse",
+    "brand": "Delta Children",
+    "price": 179.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "dollhouse delta children deluxe maui dollhouse large playset with elevator  slide"
+  },
+  {
+    "asin": "B0C1Q9PSP5",
+    "name": "Red Roof Country Home",
+    "brand": "Calico Critters",
+    "price": 119.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "dollhouse calico critters  red roof home  country home  2025 secret attic playroom"
+  },
+  {
+    "asin": "B000ULHE08",
+    "name": "Sophie's large wooden dolls' house",
+    "brand": "Le Toy Van",
+    "price": 249.95,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "dollhouse le toy van iconic sophies large wooden doll house"
   }
 ];
