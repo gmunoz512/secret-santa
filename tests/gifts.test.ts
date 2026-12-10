@@ -131,7 +131,7 @@ describe("filtering", () => {
     const r = filterProducts(PRODUCTS, { text: "game", category: "kids", tier: "under25" });
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((p) => p.categories.includes("kids") && p.price! <= 25)).toBe(true);
-    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0HJB76H2V"]);
+    expect(filterProducts(PRODUCTS, { brand: "Apple", tier: "over100" }).map((p) => p.asin).sort()).toEqual(["B0CHX74NJX", "B0HJ9ZXCSD", "B0HJB76H2V"]);
   });
   it("Wish of the Week chip shows exactly the featured product", () => {
     const day = new Date(2026, 10, 30);
@@ -273,8 +273,8 @@ import { BAND_EXPANSION } from "../src/lib/gifts/bandExpansion";
 import { BAND_PICKS } from "../src/lib/gifts/catalog";
 import { sortProducts } from "../src/lib/gifts/filter";
 describe("$25 to $50 expansion", () => {
-  it("adds 267 unique ASINs (144 for $25 to $50, 123 for $50 to $100), with tagged links", () => {
-    expect(BAND_EXPANSION).toHaveLength(267);
+  it("adds 420 unique ASINs (144 for $25 to $50, 123 for $50 to $100, 153 for $100 and up), with tagged links", () => {
+    expect(BAND_EXPANSION).toHaveLength(420);
     expect(new Set(PRODUCTS.map((p) => p.asin)).size).toBe(PRODUCTS.length);
     for (const p of BAND_EXPANSION) {
       expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
@@ -292,6 +292,14 @@ describe("$25 to $50 expansion", () => {
       expect(filterProducts(PRODUCTS, { tier: "50to100", category: c }).length).toBeGreaterThanOrEqual(15);
     }
     expect(band.filter((p) => p.onSale).length).toBeGreaterThan(0);
+  });
+  it("grows the $100 and up guide with a spread across categories", () => {
+    const band = filterProducts(PRODUCTS, { tier: "over100" });
+    expect(band.length).toBeGreaterThanOrEqual(200);
+    expect(band.filter((p) => p.onSale).length).toBeGreaterThan(0);
+    for (const c of ["her", "him", "home", "tech", "treats", "kids"] as const) {
+      expect(filterProducts(PRODUCTS, { tier: "over100", category: c }).length).toBeGreaterThanOrEqual(15);
+    }
   });
   it("picks are real $25 to $50 gifts", () => {
     for (const asin of BAND_PICKS) expect(tierOf(PRODUCTS.find((p) => p.asin === asin)?.price ?? null)).toBe("25to50");

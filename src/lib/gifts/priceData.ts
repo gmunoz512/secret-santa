@@ -67,6 +67,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 99.0,
   "checkedAt": "2026-12-10"
  },
+ "B00008ZPGS": {
+  "price": 321.86,
+  "checkedAt": "2026-12-10"
+ },
+ "B0002D01IQ": {
+  "price": 199.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0002ZQB4M": {
   "price": 37.9,
   "checkedAt": "2026-12-10"
@@ -79,9 +87,21 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 32.45,
   "checkedAt": "2026-12-10"
  },
+ "B000C1Z5AW": {
+  "price": 102.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 120.0
+ },
  "B000CBSNKQ": {
   "price": 49.99,
   "checkedAt": "2026-12-10"
+ },
+ "B000CCZ7ZE": {
+  "price": 136.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 160.0
  },
  "B000CO89T8": {
   "price": 20.95,
@@ -97,6 +117,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B000FIWT24": {
   "price": 79.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B000GG4AUY": {
+  "price": 104.99,
   "checkedAt": "2026-12-10"
  },
  "B000IGOXLS": {
@@ -119,8 +143,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 27.1,
   "checkedAt": "2026-12-10"
  },
+ "B000NHZW6M": {
+  "price": 109.39,
+  "checkedAt": "2026-12-10"
+ },
  "B000PRI3TS": {
   "price": 46.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B000ULHE08": {
+  "price": 249.95,
   "checkedAt": "2026-12-10"
  },
  "B000VOJOMA": {
@@ -171,6 +203,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 76.99,
   "checkedAt": "2026-12-10"
  },
+ "B00346VLGE": {
+  "price": 191.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B00384YBE6": {
+  "price": 172.0,
+  "checkedAt": "2026-12-10"
+ },
  "B003D1RU6K": {
   "price": 51.85,
   "checkedAt": "2026-12-10",
@@ -199,6 +239,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 39.95
  },
+ "B004D4S7AY": {
+  "price": 122.5,
+  "checkedAt": "2026-12-10"
+ },
  "B004D9XYWU": {
   "price": 35.31,
   "checkedAt": "2026-12-10"
@@ -225,11 +269,21 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 29.0,
   "checkedAt": "2026-12-10"
  },
+ "B00592BOAO": {
+  "price": 179.99,
+  "checkedAt": "2026-12-10"
+ },
  "B005ABX0NS": {
   "price": 115.99,
   "checkedAt": "2026-12-09",
   "onSale": true,
   "listPrice": 158.0
+ },
+ "B005GT0IWK": {
+  "price": 169.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 209.0
  },
  "B005GUA798": {
   "price": 54.95,
@@ -252,6 +306,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B006QF3TW4": {
   "price": 16.99,
   "checkedAt": "2026-12-09"
+ },
+ "B00712NXAE": {
+  "price": 129.21,
+  "checkedAt": "2026-12-10"
+ },
+ "B007206FW8": {
+  "price": 104.99,
+  "checkedAt": "2026-12-10"
  },
  "B007DGRT3K": {
   "price": 8.94,
@@ -299,6 +361,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B009YKHZ96": {
   "price": 39.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B00AM5XB5O": {
+  "price": 114.99,
   "checkedAt": "2026-12-10"
  },
  "B00AMPJAOK": {
@@ -351,14 +417,26 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 39.95,
   "checkedAt": "2026-12-10"
  },
+ "B00FKE67V2": {
+  "price": 289.0,
+  "checkedAt": "2026-12-10"
+ },
  "B00FLYWNYQ": {
   "price": 91.65,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 109.99
  },
+ "B00FWKVGQ0": {
+  "price": 214.99,
+  "checkedAt": "2026-12-10"
+ },
  "B00GDI4HX4": {
   "price": 16.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B00GJEPTJS": {
+  "price": 364.25,
   "checkedAt": "2026-12-10"
  },
  "B00GOVR1ME": {
@@ -397,6 +475,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 7.99,
   "checkedAt": "2026-12-09"
  },
+ "B00KDNKTJG": {
+  "price": 134.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B00KYAYL2E": {
+  "price": 109.65,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 129.0
+ },
  "B00LDAT9BW": {
   "price": 87.42,
   "checkedAt": "2026-12-10"
@@ -411,9 +499,19 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 139.99
  },
+ "B00NCFU988": {
+  "price": 120.0,
+  "checkedAt": "2026-12-10"
+ },
  "B00PDAV8DU": {
   "price": 34.94,
   "checkedAt": "2026-12-10"
+ },
+ "B00QSJRSM0": {
+  "price": 149.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 197.99
  },
  "B00R790CLY": {
   "price": 73.14,
@@ -435,6 +533,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 36.99,
   "checkedAt": "2026-12-10"
  },
+ "B00TNS8HMI": {
+  "price": 159.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 199.99
+ },
+ "B00TQ0A316": {
+  "price": 109.99,
+  "checkedAt": "2026-12-10"
+ },
  "B00U1OCPWQ": {
   "price": 89.9,
   "checkedAt": "2026-12-10"
@@ -442,6 +550,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B00UG0I27M": {
   "price": 60.0,
   "checkedAt": "2026-12-10"
+ },
+ "B00VFH1RQS": {
+  "price": 249.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.99
  },
  "B00VK5SG46": {
   "price": 21.75,
@@ -467,6 +581,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 37.0,
   "checkedAt": "2026-12-10"
  },
+ "B00Z4HX0G0": {
+  "price": 299.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 355.0
+ },
  "B0100S716C": {
   "price": 28.31,
   "checkedAt": "2026-12-10"
@@ -477,6 +597,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B010TQY7A8": {
   "price": 19.82,
+  "checkedAt": "2026-12-10"
+ },
+ "B01367UHU6": {
+  "price": 101.95,
   "checkedAt": "2026-12-10"
  },
  "B013XKHA4M": {
@@ -499,6 +623,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 153.0
  },
+ "B016CPCJBO": {
+  "price": 112.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B016R92L9K": {
+  "price": 325.0,
+  "checkedAt": "2026-12-10"
+ },
  "B017LJYF5S": {
   "price": 31.5,
   "checkedAt": "2026-12-10"
@@ -512,6 +644,24 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 65.0
+ },
+ "B018NBXEK0": {
+  "price": 143.65,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 169.0
+ },
+ "B01B1V4FVQ": {
+  "price": 139.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 254.99
+ },
+ "B01BHJE0J4": {
+  "price": 159.98,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 289.99
  },
  "B01C3B5UK8": {
   "price": 69.99,
@@ -535,6 +685,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 37.89,
   "checkedAt": "2026-12-10"
  },
+ "B01DY3OTHO": {
+  "price": 144.49,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 169.99
+ },
  "B01E78U9S8": {
   "price": 31.98,
   "checkedAt": "2026-12-10"
@@ -548,6 +704,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 319.95
+ },
+ "B01I18VC90": {
+  "price": 119.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B01IPT25BY": {
+  "price": 321.03,
+  "checkedAt": "2026-12-10"
  },
  "B01KJENN0U": {
   "price": 39.95,
@@ -569,6 +733,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 30.2,
   "checkedAt": "2026-12-10"
  },
+ "B01LQ95MAG": {
+  "price": 148.41,
+  "checkedAt": "2026-12-10"
+ },
  "B01LSUQSB0": {
   "price": 34.99,
   "checkedAt": "2026-12-10",
@@ -580,6 +748,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 95.0
+ },
+ "B01M68FHZ4": {
+  "price": 349.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B01M9CK9H2": {
+  "price": 139.95,
+  "checkedAt": "2026-12-10"
  },
  "B01MA5AJY9": {
   "price": 67.4,
@@ -623,6 +799,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 24.99
  },
+ "B01N3CEUDH": {
+  "price": 169.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B01N3P2WI0": {
+  "price": 130.0,
+  "checkedAt": "2026-12-10"
+ },
  "B01N4B6VY4": {
   "price": 39.99,
   "checkedAt": "2026-12-09",
@@ -655,9 +839,19 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 91.6,
   "checkedAt": "2026-12-10"
  },
+ "B06XFQG2GN": {
+  "price": 229.99,
+  "checkedAt": "2026-12-10"
+ },
  "B06ZXWVZ3X": {
   "price": 25.99,
   "checkedAt": "2026-12-10"
+ },
+ "B06ZYSM2GR": {
+  "price": 162.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 189.0
  },
  "B07146ZQPP": {
   "price": 29.99,
@@ -693,6 +887,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B075CVZ4KY": {
   "price": 29.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B075KHQ7KT": {
+  "price": 109.6,
   "checkedAt": "2026-12-10"
  },
  "B075LQYFNB": {
@@ -759,6 +957,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 77.82,
   "checkedAt": "2026-12-10"
  },
+ "B07964J5BG": {
+  "price": 104.08,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 144.0
+ },
+ "B079947CTP": {
+  "price": 139.99,
+  "checkedAt": "2026-12-10"
+ },
  "B079HQBJ1J": {
   "price": 88.5,
   "checkedAt": "2026-12-10"
@@ -771,6 +979,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B079TY8G28": {
   "price": 85.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B07B3QV54Q": {
+  "price": 126.0,
   "checkedAt": "2026-12-10"
  },
  "B07B421VFF": {
@@ -788,6 +1000,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B07BKLQR7R": {
   "price": 59.95,
   "checkedAt": "2026-12-10"
+ },
+ "B07CB7L6NZ": {
+  "price": 127.4,
+  "checkedAt": "2026-12-10"
+ },
+ "B07CGH8NZ7": {
+  "price": 118.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 139.99
  },
  "B07CGJ7K8Q": {
   "price": 29.99,
@@ -831,6 +1053,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 39.97,
   "checkedAt": "2026-12-10"
  },
+ "B07G32BZNZ": {
+  "price": 199.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.99
+ },
  "B07GHQZDBG": {
   "price": 8.7,
   "checkedAt": "2026-12-10"
@@ -871,6 +1099,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 38.49,
   "checkedAt": "2026-12-10"
  },
+ "B07N3W8B5M": {
+  "price": 399.0,
+  "checkedAt": "2026-12-10"
+ },
  "B07N61M2X5": {
   "price": 39.99,
   "checkedAt": "2026-12-10"
@@ -885,6 +1117,29 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 68.99,
   "checkedAt": "2026-12-10"
  },
+ "B07NS3Z5MJ": {
+  "price": 179.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B07P4GWRKY": {
+  "price": 475.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true
+ },
+ "B07P5XLPZ1": {
+  "price": 155.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B07PGHH1JM": {
+  "price": 675.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B07PRC3959": {
+  "price": 152.15,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 179.0
+ },
  "B07PV5ZZV2": {
   "price": 55.99,
   "checkedAt": "2026-12-10"
@@ -895,6 +1150,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B07Q2WB3D3": {
   "price": 52.74,
+  "checkedAt": "2026-12-10"
+ },
+ "B07QDPW14H": {
+  "price": 169.99,
   "checkedAt": "2026-12-10"
  },
  "B07QFHZZZL": {
@@ -908,6 +1167,20 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 99.95
+ },
+ "B07QMY8GLX": {
+  "price": 224.96,
+  "checkedAt": "2026-12-10"
+ },
+ "B07QXM2V9Y": {
+  "price": 105.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 175.99
+ },
+ "B07QYWDPVC": {
+  "price": 189.95,
+  "checkedAt": "2026-12-10"
  },
  "B07QYWXCCT": {
   "price": 24.0,
@@ -941,6 +1214,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 39.99
  },
+ "B07TBH736Z": {
+  "price": 186.66,
+  "checkedAt": "2026-12-10"
+ },
  "B07TS96J7Q": {
   "price": 19.99,
   "checkedAt": "2026-12-10",
@@ -969,6 +1246,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 99.99
  },
+ "B07VWXK823": {
+  "price": 115.0,
+  "checkedAt": "2026-12-10"
+ },
  "B07VYMWG4C": {
   "price": 44.99,
   "checkedAt": "2026-12-10"
@@ -976,6 +1257,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B07W5JN2PL": {
   "price": 51.33,
   "checkedAt": "2026-12-10"
+ },
+ "B07W5SV5P8": {
+  "price": 189.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 239.99
  },
  "B07XFQVN57": {
   "price": 14.24,
@@ -1001,8 +1288,24 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 15.19,
   "checkedAt": "2026-12-10"
  },
+ "B07XYQXKGS": {
+  "price": 139.95,
+  "checkedAt": "2026-12-10"
+ },
  "B07XZT24B8": {
   "price": 29.98,
+  "checkedAt": "2026-12-10"
+ },
+ "B07Y2JWY3H": {
+  "price": 190.3,
+  "checkedAt": "2026-12-10"
+ },
+ "B07Y94W69D": {
+  "price": 127.86,
+  "checkedAt": "2026-12-10"
+ },
+ "B07YB2RZ6M": {
+  "price": 165.66,
   "checkedAt": "2026-12-10"
  },
  "B07YQ641NQ": {
@@ -1027,6 +1330,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 54.99
  },
+ "B07ZQHCPNX": {
+  "price": 197.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 219.99
+ },
  "B081415GCS": {
   "price": 79.96,
   "checkedAt": "2026-12-10",
@@ -1035,6 +1344,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B08141XQPP": {
   "price": 24.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B082HJ224S": {
+  "price": 119.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B082MK23WG": {
+  "price": 219.0,
   "checkedAt": "2026-12-10"
  },
  "B083L8RNJR": {
@@ -1080,8 +1397,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 29.97,
   "checkedAt": "2026-12-10"
  },
+ "B085LQZJTH": {
+  "price": 209.99,
+  "checkedAt": "2026-12-10"
+ },
  "B085SPRRQ7": {
   "price": 92.84,
+  "checkedAt": "2026-12-10"
+ },
+ "B086192LQD": {
+  "price": 149.99,
   "checkedAt": "2026-12-10"
  },
  "B086JQQHPK": {
@@ -1098,6 +1423,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B087V7SGTX": {
   "price": 39.5,
+  "checkedAt": "2026-12-10"
+ },
+ "B088X3MJHF": {
+  "price": 299.99,
   "checkedAt": "2026-12-10"
  },
  "B089655HQV": {
@@ -1142,6 +1471,20 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 59.99,
   "checkedAt": "2026-12-10"
  },
+ "B08F9ZQ52X": {
+  "price": 133.45,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 157.0
+ },
+ "B08FQTGFT5": {
+  "price": 139.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B08FYFFH5Q": {
+  "price": 104.99,
+  "checkedAt": "2026-12-10"
+ },
  "B08G1ZBKGP": {
   "price": 89.24,
   "checkedAt": "2026-12-10",
@@ -1163,6 +1506,22 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B08J4H5LCV": {
   "price": 39.97,
+  "checkedAt": "2026-12-10"
+ },
+ "B08J518CXD": {
+  "price": 154.98,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 174.98
+ },
+ "B08JH6K5PY": {
+  "price": 139.95,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 199.99
+ },
+ "B08KFK3QWM": {
+  "price": 209.99,
   "checkedAt": "2026-12-10"
  },
  "B08KFNKHRD": {
@@ -1197,6 +1556,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 179.99,
   "checkedAt": "2026-12-10"
  },
+ "B08QSL1PJJ": {
+  "price": 249.99,
+  "checkedAt": "2026-12-10"
+ },
  "B08QXJ31WR": {
   "price": 74.99,
   "checkedAt": "2026-12-10",
@@ -1221,6 +1584,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 34.99
  },
+ "B08V326Y72": {
+  "price": 117.3,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 138.0
+ },
  "B08V8G1FW3": {
   "price": 39.97,
   "checkedAt": "2026-12-10",
@@ -1237,6 +1606,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 99.95
  },
+ "B08XB2HDPK": {
+  "price": 169.99,
+  "checkedAt": "2026-12-10"
+ },
  "B08XJZ9HZV": {
   "price": 68.6,
   "checkedAt": "2026-12-10",
@@ -1249,6 +1622,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B0915FGYVT": {
   "price": 32.42,
+  "checkedAt": "2026-12-10"
+ },
+ "B0916BH873": {
+  "price": 139.99,
   "checkedAt": "2026-12-10"
  },
  "B0916H4ZSS": {
@@ -1264,6 +1641,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B091FXLMS8": {
   "price": 29.84,
   "checkedAt": "2026-12-10"
+ },
+ "B0924GVJTS": {
+  "price": 119.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 139.99
  },
  "B092GTV77K": {
   "price": 54.99,
@@ -1281,12 +1664,28 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 27.0,
   "checkedAt": "2026-12-10"
  },
+ "B095J6MLZM": {
+  "price": 159.99,
+  "checkedAt": "2026-12-10"
+ },
  "B096KP6KPZ": {
   "price": 82.35,
   "checkedAt": "2026-12-10"
  },
+ "B0972G9GL9": {
+  "price": 129.99,
+  "checkedAt": "2026-12-10"
+ },
  "B097BW8KN7": {
   "price": 40.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B098RD17LG": {
+  "price": 109.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B099TB1QPL": {
+  "price": 450.0,
   "checkedAt": "2026-12-10"
  },
  "B09B2QTGFY": {
@@ -1350,13 +1749,33 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 37.98,
   "checkedAt": "2026-12-10"
  },
+ "B09HRZZWR7": {
+  "price": 274.98,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 359.98
+ },
  "B09HTT121P": {
   "price": 91.44,
+  "checkedAt": "2026-12-10"
+ },
+ "B09LKNW9PK": {
+  "price": 134.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B09NCLRZ4J": {
+  "price": 295.0,
   "checkedAt": "2026-12-10"
  },
  "B09NR6PR37": {
   "price": 27.99,
   "checkedAt": "2026-12-10"
+ },
+ "B09NY7FDTT": {
+  "price": 101.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 119.99
  },
  "B09Q4JP1XL": {
   "price": 89.99,
@@ -1378,6 +1797,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B09T4YZGQR": {
   "price": 269.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B09VJJX2MF": {
+  "price": 134.95,
   "checkedAt": "2026-12-10"
  },
  "B09W21XFS5": {
@@ -1428,6 +1851,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 249.99
  },
+ "B0B1X7G9J2": {
+  "price": 319.98,
+  "checkedAt": "2026-12-10"
+ },
  "B0B23SG32Q": {
   "price": 139.99,
   "checkedAt": "2026-12-10"
@@ -1448,6 +1875,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B0B5ZS4XD9": {
   "price": 34.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B0B787ZD53": {
+  "price": 247.97,
   "checkedAt": "2026-12-10"
  },
  "B0B89NC4SK": {
@@ -1510,11 +1941,33 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 62.0,
   "checkedAt": "2026-12-10"
  },
+ "B0BLV8BM5J": {
+  "price": 134.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 149.99
+ },
+ "B0BNDM2RNG": {
+  "price": 119.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 139.99
+ },
+ "B0BNW95ZT1": {
+  "price": 199.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0BP9SNVH9": {
   "price": 49.99,
   "checkedAt": "2026-12-09",
   "onSale": true,
   "listPrice": 84.99
+ },
+ "B0BQ8LLVL4": {
+  "price": 105.29,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 116.99
  },
  "B0BQPNMXQV": {
   "price": 29.95,
@@ -1582,6 +2035,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 39.99
  },
+ "B0BYF321BQ": {
+  "price": 128.73,
+  "checkedAt": "2026-12-10"
+ },
  "B0BZJVFFNM": {
   "price": 42.0,
   "checkedAt": "2026-12-10"
@@ -1597,6 +2054,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 70.99
+ },
+ "B0C1Q9PSP5": {
+  "price": 119.99,
+  "checkedAt": "2026-12-10"
  },
  "B0C1QNRGHC": {
   "price": 39.95,
@@ -1653,11 +2114,19 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 89.0,
   "checkedAt": "2026-12-10"
  },
+ "B0C7VG2K2L": {
+  "price": 250.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0C8C17MCT": {
   "price": 28.49,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 34.99
+ },
+ "B0C8RR4WN3": {
+  "price": 249.99,
+  "checkedAt": "2026-12-10"
  },
  "B0C8WBS1FP": {
   "price": 93.98,
@@ -1673,11 +2142,19 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 59.0,
   "checkedAt": "2026-12-10"
  },
+ "B0CCS2TH8Q": {
+  "price": 169.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0CCY6VG8Z": {
   "price": 35.92,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 39.99
+ },
+ "B0CDDSMPKR": {
+  "price": 495.0,
+  "checkedAt": "2026-12-10"
  },
  "B0CF3MVMKH": {
   "price": 59.95,
@@ -1709,6 +2186,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 46.99
  },
+ "B0CHN4NB83": {
+  "price": 109.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B0CHX74NJX": {
+  "price": 279.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0CJXNW71N": {
   "price": 55.0,
   "checkedAt": "2026-12-10",
@@ -1729,10 +2214,20 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 36.99
  },
+ "B0CLSG62N7": {
+  "price": 145.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0CLX1573H": {
   "price": 73.49,
   "checkedAt": "2026-12-10",
   "onSale": true
+ },
+ "B0CMRCCGXB": {
+  "price": 399.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 479.99
  },
  "B0CN9S4BD6": {
   "price": 55.95,
@@ -1748,6 +2243,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 28.27,
   "checkedAt": "2026-12-10"
  },
+ "B0CNTJRC18": {
+  "price": 124.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0CNV9F72P": {
   "price": 149.99,
   "checkedAt": "2026-12-10"
@@ -1760,6 +2259,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 35.0,
   "checkedAt": "2026-12-10"
  },
+ "B0CS9CHZX3": {
+  "price": 161.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 199.99
+ },
  "B0CSQLHFW9": {
   "price": 56.99,
   "checkedAt": "2026-12-10"
@@ -1769,6 +2274,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 499.95
+ },
+ "B0CT3SGHXL": {
+  "price": 191.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 249.99
  },
  "B0CT43RWPQ": {
   "price": 29.99,
@@ -1794,9 +2305,19 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 79.95
  },
+ "B0CV9JWD39": {
+  "price": 119.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0CVDZ7WYW": {
   "price": 129.99,
   "checkedAt": "2026-12-10"
+ },
+ "B0CVRGCGWJ": {
+  "price": 122.96,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 159.99
  },
  "B0CX2LWHLL": {
   "price": 37.49,
@@ -1828,6 +2349,14 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 199.95
  },
+ "B0D1CVCDN2": {
+  "price": 199.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B0D1DYB15R": {
+  "price": 204.6,
+  "checkedAt": "2026-12-10"
+ },
  "B0D2DQTHLD": {
   "price": 59.87,
   "checkedAt": "2026-12-09"
@@ -1857,6 +2386,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B0D54JZTHY": {
   "price": 94.97,
   "checkedAt": "2026-12-09"
+ },
+ "B0D54NY3NP": {
+  "price": 134.99,
+  "checkedAt": "2026-12-10"
  },
  "B0D5RLR2Y6": {
   "price": 197.0,
@@ -1888,6 +2421,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 32.99
  },
+ "B0DB5SGHX2": {
+  "price": 159.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 179.99
+ },
+ "B0DC7RR5PB": {
+  "price": 350.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0DCPX2M8N": {
   "price": 379.99,
   "checkedAt": "2026-12-10"
@@ -1918,6 +2461,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 32.0,
   "checkedAt": "2026-12-10"
  },
+ "B0DGZLHN8G": {
+  "price": 211.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 239.99
+ },
  "B0DH649NSP": {
   "price": 30.0,
   "checkedAt": "2026-12-10"
@@ -1940,11 +2489,21 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 29.99
  },
+ "B0DJCFXWRJ": {
+  "price": 169.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0DJGDC3BD": {
   "price": 17.99,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 39.99
+ },
+ "B0DJRNWLXF": {
+  "price": 109.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 139.99
  },
  "B0DN5FGZLP": {
   "price": 35.97,
@@ -1975,9 +2534,23 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 79.99
  },
+ "B0DPQ1M9Z6": {
+  "price": 109.98,
+  "checkedAt": "2026-12-10"
+ },
+ "B0DQ54X5XM": {
+  "price": 350.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0DQ5FK5T5": {
   "price": 60.32,
   "checkedAt": "2026-12-10"
+ },
+ "B0DQYH3NF4": {
+  "price": 109.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 159.0
  },
  "B0DRW6KZKF": {
   "price": 51.99,
@@ -1991,6 +2564,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 49.99
  },
+ "B0DT46SDQ4": {
+  "price": 119.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0DV7JN7ZD": {
   "price": 159.99,
   "checkedAt": "2026-12-10",
@@ -2000,6 +2577,22 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B0DVH22M8S": {
   "price": 27.0,
   "checkedAt": "2026-12-10"
+ },
+ "B0DVYY4D37": {
+  "price": 268.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B0DWNJM337": {
+  "price": 237.49,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.99
+ },
+ "B0DWTFBFWT": {
+  "price": 229.95,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.99
  },
  "B0DX1DQKMD": {
   "price": 849.99,
@@ -2035,6 +2628,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 90.0
  },
+ "B0F6427CJ2": {
+  "price": 220.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B0F67LZRY3": {
+  "price": 134.93,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 149.99
+ },
  "B0F8PKN4B7": {
   "price": 39.99,
   "checkedAt": "2026-12-10"
@@ -2047,15 +2650,35 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 100.0,
   "checkedAt": "2026-12-10"
  },
+ "B0F9J7YTT6": {
+  "price": 307.2,
+  "checkedAt": "2026-12-10"
+ },
+ "B0F9W583J5": {
+  "price": 101.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 119.99
+ },
  "B0FB9MMG75": {
   "price": 9.69,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 19.99
  },
+ "B0FDT1WVVK": {
+  "price": 269.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0FGQLH62M": {
   "price": 58.03,
   "checkedAt": "2026-12-10"
+ },
+ "B0FGQQ9X2R": {
+  "price": 349.94,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 429.99
  },
  "B0FGYBCXYD": {
   "price": 40.0,
@@ -2073,6 +2696,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 99.99
  },
+ "B0FJ9DY1RV": {
+  "price": 129.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 169.99
+ },
  "B0FKBDT8FR": {
   "price": 34.99,
   "checkedAt": "2026-12-10"
@@ -2082,6 +2711,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 399.99
+ },
+ "B0FKQNJKLX": {
+  "price": 199.99,
+  "checkedAt": "2026-12-10"
  },
  "B0FLF3FRC4": {
   "price": 49.3,
@@ -2100,6 +2733,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 44.99
+ },
+ "B0FPPWKMGK": {
+  "price": 249.99,
+  "checkedAt": "2026-12-10"
  },
  "B0FPTGQZFN": {
   "price": 49.0,
@@ -2139,12 +2776,24 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 149.95
  },
+ "B0G2T2G6GW": {
+  "price": 109.95,
+  "checkedAt": "2026-12-10"
+ },
+ "B0G2T4HQ1L": {
+  "price": 129.95,
+  "checkedAt": "2026-12-10"
+ },
  "B0G366F33N": {
   "price": 899.99,
   "checkedAt": "2026-12-10"
  },
  "B0G3QR9292": {
   "price": 89.99,
+  "checkedAt": "2026-12-10"
+ },
+ "B0G3QTSV56": {
+  "price": 169.99,
   "checkedAt": "2026-12-10"
  },
  "B0G3W6T2HB": {
@@ -2167,6 +2816,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B0G4V9M3MZ": {
   "price": 25.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B0G67KHJ47": {
+  "price": 199.99,
   "checkedAt": "2026-12-10"
  },
  "B0G7LPJC7G": {
@@ -2227,6 +2880,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 54.95
  },
+ "B0GHZMFY9W": {
+  "price": 249.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.99
+ },
  "B0GJG8NZRZ": {
   "price": 89.99,
   "checkedAt": "2026-12-10",
@@ -2253,6 +2912,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 229.95
  },
+ "B0GM29C6PW": {
+  "price": 169.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0GMNZ4YF3": {
   "price": 45.0,
   "checkedAt": "2026-12-10"
@@ -2272,6 +2935,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B0GNWNL359": {
   "price": 50.0,
   "checkedAt": "2026-12-10"
+ },
+ "B0GQ6SBPN1": {
+  "price": 249.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 299.0
  },
  "B0GQJLR58S": {
   "price": 69.99,
@@ -2295,6 +2964,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 139.95,
   "checkedAt": "2026-12-10"
  },
+ "B0GWFWHPC8": {
+  "price": 299.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0GXH3N61Z": {
   "price": 119.99,
   "checkedAt": "2026-12-10",
@@ -2313,15 +2986,31 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 569.99
  },
+ "B0H12TP6SQ": {
+  "price": 129.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 219.99
+ },
  "B0H1N4F5L9": {
   "price": 19.95,
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 39.95
  },
+ "B0H278D54S": {
+  "price": 349.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0H2BYJX1Q": {
   "price": 48.74,
   "checkedAt": "2026-12-10"
+ },
+ "B0H2C5F2MX": {
+  "price": 249.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 349.99
  },
  "B0H2FZYRL4": {
   "price": 67.99,
@@ -2347,6 +3036,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 249.95,
   "checkedAt": "2026-12-10"
  },
+ "B0H42MNX67": {
+  "price": 184.09,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 209.99
+ },
  "B0H46TCXCN": {
   "price": 39.96,
   "checkedAt": "2026-12-10",
@@ -2355,6 +3050,16 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  },
  "B0H4S1P27V": {
   "price": 66.0,
+  "checkedAt": "2026-12-10"
+ },
+ "B0H7WN9N17": {
+  "price": 329.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 429.99
+ },
+ "B0H83NBSJJ": {
+  "price": 189.99,
   "checkedAt": "2026-12-10"
  },
  "B0H85G74MP": {
@@ -2425,6 +3130,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 129.95
  },
+ "B0HJ9ZXCSD": {
+  "price": 299.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 399.0
+ },
  "B0HJB76H2V": {
   "price": 144.99,
   "checkedAt": "2026-12-10"
@@ -2440,6 +3151,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 219.98
+ },
+ "B0HV9NJW66": {
+  "price": 179.99,
+  "checkedAt": "2026-12-10"
  }
 };
 /** Gifts with no Amazon buy box at the last check. Hidden from the guide until they return. */
