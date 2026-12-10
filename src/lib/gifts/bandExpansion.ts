@@ -3,6 +3,10 @@
 // and Amazon's /images/P/{ASIN} photo returned a real image (not the 1x1 placeholder).
 // `price` is that day's observed listing price. It is used only to place the gift in a
 // budget guide and for sorting; the price shown on cards comes from the daily refresh (priceData.ts).
+// $50 to $100 expansion (Dec 10, 2026). Same method as the $25 to $50 batch above: each ASIN came from an
+// Amazon.com search (sponsored results dropped), then its own /dp/{ASIN} page was fetched the same day with
+// scripts/refresh_prices.py's reader: in-stock buy box between $50 and $99.99, and Amazon's /images/P/{ASIN}
+// photo returns a real image (not the 1x1 placeholder). `price` is that day's observed price.
 import type { Product } from "./catalog";
 export const BAND_EXPANSION: Product[] = [
   {
@@ -1487,5 +1491,1287 @@ export const BAND_EXPANSION: Product[] = [
       "treats"
     ],
     "keywords": "coffee pods vertuo flavored caramel vanilla"
+  },
+  {
+    "asin": "B086JQQHPK",
+    "name": "Start+ 3D pen for kids",
+    "brand": "3Doodler",
+    "price": 58.84,
+    "categories": [
+      "kids",
+      "tech"
+    ],
+    "keywords": "3d pen drawing stem creative"
+  },
+  {
+    "asin": "B0F194QFT2",
+    "name": "Ultimate 2 Bluetooth controller",
+    "brand": "8BitDo",
+    "price": 69.99,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "gamepad switch pc gaming controller"
+  },
+  {
+    "asin": "B0C2JYLPBW",
+    "name": "Women's VL Court 3.0 sneakers",
+    "brand": "adidas",
+    "price": 80.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "shoes casual sneakers womens"
+  },
+  {
+    "asin": "B09BW4HTM9",
+    "name": "DreamCamper playset with slide",
+    "brand": "Barbie",
+    "price": 65.0,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "doll camper toy playset camping"
+  },
+  {
+    "asin": "B0BLTC97QG",
+    "name": "Eau de Parfum for women",
+    "brand": "Billie Eilish",
+    "price": 62.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "fragrance perfume women"
+  },
+  {
+    "asin": "B09Q4JP1XL",
+    "name": "XL House playset with lights and sounds",
+    "brand": "Bluey",
+    "price": 89.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "toy playhouse dolls interactive"
+  },
+  {
+    "asin": "B0013NDBS6",
+    "name": "SD-1 Super Overdrive pedal",
+    "brand": "BOSS",
+    "price": 69.99,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "guitar pedal overdrive music"
+  },
+  {
+    "asin": "B002G9UD8C",
+    "name": "Men's Iconic K288 logo sweatshirt",
+    "brand": "Carhartt",
+    "price": 59.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "sweatshirt hoodie clothing mens"
+  },
+  {
+    "asin": "B01C3B5UK8",
+    "name": "Men's Paxton quarter-zip sweatshirt",
+    "brand": "Carhartt",
+    "price": 69.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "sweatshirt pullover clothing mens"
+  },
+  {
+    "asin": "B00R790CLY",
+    "name": "Vitrelle 18-piece dinnerware set",
+    "brand": "Corelle",
+    "price": 74.34,
+    "categories": [
+      "home"
+    ],
+    "keywords": "dishes plates bowls dinnerware kitchen"
+  },
+  {
+    "asin": "B07T1CH2HH",
+    "name": "Gooseneck electric kettle with temperature control",
+    "brand": "Cosori",
+    "price": 62.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kettle tea coffee pour over"
+  },
+  {
+    "asin": "B0C33CHG99",
+    "name": "TurboBlaze 6-quart air fryer",
+    "brand": "Cosori",
+    "price": 89.98,
+    "categories": [
+      "home",
+      "trending"
+    ],
+    "keywords": "air fryer kitchen cooking appliance"
+  },
+  {
+    "asin": "B00IYN6Z6S",
+    "name": "American Pale Ale beer making kit",
+    "brand": "Craft A Brew",
+    "price": 54.95,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "homebrew beer kit craft diy"
+  },
+  {
+    "asin": "B07DFVY29X",
+    "name": "Programmable 8-quart slow cooker",
+    "brand": "Crock-Pot",
+    "price": 69.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "slow cooker kitchen cooking family"
+  },
+  {
+    "asin": "B09CVBQ4WN",
+    "name": "Cruiser Plus record player",
+    "brand": "Crosley",
+    "price": 58.45,
+    "categories": [
+      "home",
+      "her"
+    ],
+    "keywords": "vinyl turntable bluetooth music"
+  },
+  {
+    "asin": "B0BWNYPCT1",
+    "name": "Instax Mini 12 instant camera, Lilac Purple",
+    "brand": "Fujifilm Instax",
+    "price": 82.25,
+    "categories": [
+      "tech",
+      "her",
+      "kids"
+    ],
+    "keywords": "camera photos instant polaroid"
+  },
+  {
+    "asin": "B07QK2SPP7",
+    "name": "Flip 5 waterproof Bluetooth speaker",
+    "brand": "JBL",
+    "price": 79.95,
+    "categories": [
+      "tech",
+      "him",
+      "trending"
+    ],
+    "keywords": "speaker music portable outdoor"
+  },
+  {
+    "asin": "B00DW10WMK",
+    "name": "Viva La Juicy eau de parfum",
+    "brand": "Juicy Couture",
+    "price": 76.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "fragrance perfume women"
+  },
+  {
+    "asin": "B005GUA798",
+    "name": "Champagne crown sealer",
+    "brand": "Le Creuset",
+    "price": 51.1,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "champagne wine stopper bar"
+  },
+  {
+    "asin": "B07PXR5J2D",
+    "name": "Magic Adventures interactive globe",
+    "brand": "LeapFrog",
+    "price": 84.97,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "globe geography learning toy"
+  },
+  {
+    "asin": "B0DF81PBXK",
+    "name": "Fortnite Battle Bus 77073",
+    "brand": "LEGO",
+    "price": 99.99,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego fortnite building set"
+  },
+  {
+    "asin": "B01C967BQS",
+    "name": "Fairy Cozy Coupe ride-on",
+    "brand": "Little Tikes",
+    "price": 66.95,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "ride on car toy toddler"
+  },
+  {
+    "asin": "B000LEXR0K",
+    "name": "Cast iron double Dutch oven, 5 qt",
+    "brand": "Lodge",
+    "price": 59.9,
+    "categories": [
+      "home",
+      "him"
+    ],
+    "keywords": "cast iron skillet camping cooking"
+  },
+  {
+    "asin": "B00U1OCPWQ",
+    "name": "Enamel cast iron Dutch oven, 6 qt",
+    "brand": "Lodge",
+    "price": 89.9,
+    "categories": [
+      "home",
+      "her"
+    ],
+    "keywords": "dutch oven pot cooking baking"
+  },
+  {
+    "asin": "B00N1YPXW2",
+    "name": "Yeti USB microphone",
+    "brand": "Logitech for Creators",
+    "price": 69.99,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "microphone podcast streaming recording"
+  },
+  {
+    "asin": "B001BCFUBU",
+    "name": "Craft beer making kit, 2 gallon",
+    "brand": "Mr. Beer",
+    "price": 54.95,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "homebrew beer kit diy"
+  },
+  {
+    "asin": "B07B421VFF",
+    "name": "Men's 608 v5 cross trainer",
+    "brand": "New Balance",
+    "price": 79.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "shoes sneakers gym mens"
+  },
+  {
+    "asin": "B07S98411N",
+    "name": "Fresh Brew 12-cup coffee maker",
+    "brand": "Ninja",
+    "price": 89.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "coffee maker brew kitchen"
+  },
+  {
+    "asin": "B08QXJ31WR",
+    "name": "Nutri-Blender Pro, 1100 watts",
+    "brand": "Ninja",
+    "price": 74.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "blender smoothie kitchen"
+  },
+  {
+    "asin": "B0C7F58QFT",
+    "name": "Joy-Con pair, pastel purple and green",
+    "brand": "Nintendo",
+    "price": 89.0,
+    "categories": [
+      "tech",
+      "kids"
+    ],
+    "keywords": "switch controller gaming"
+  },
+  {
+    "asin": "B01NAWKYZ0",
+    "name": "Switch Pro Controller",
+    "brand": "Nintendo",
+    "price": 77.0,
+    "categories": [
+      "tech",
+      "him",
+      "trending"
+    ],
+    "keywords": "controller gaming switch"
+  },
+  {
+    "asin": "B0DF44RTTP",
+    "name": "Roku Ultra 4K streaming player",
+    "brand": "Roku",
+    "price": 88.5,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "streaming tv 4k device"
+  },
+  {
+    "asin": "B09XK1KFYV",
+    "name": "Annual Edition ornament 2026",
+    "brand": "Swarovski",
+    "price": 56.99,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "crystal christmas ornament tree decoration"
+  },
+  {
+    "asin": "B00EXLOVU2",
+    "name": "Ultimate hard anodized 12-inch fry pan with lid",
+    "brand": "T-fal",
+    "price": 50.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "skillet pan nonstick cooking"
+  },
+  {
+    "asin": "B0CN9S4BD6",
+    "name": "Vault everyday laptop backpack",
+    "brand": "The North Face",
+    "price": 61.4,
+    "categories": [
+      "him",
+      "her"
+    ],
+    "keywords": "backpack bag school work laptop"
+  },
+  {
+    "asin": "B0BR5ZLMFP",
+    "name": "16-inch pizza steel",
+    "brand": "ThermiChef",
+    "price": 83.99,
+    "categories": [
+      "home",
+      "him"
+    ],
+    "keywords": "pizza baking steel oven grill"
+  },
+  {
+    "asin": "B0DPN7QZ9R",
+    "name": "Pro V1 golf balls",
+    "brand": "Titleist",
+    "price": 52.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "golf balls dozen sports"
+  },
+  {
+    "asin": "B08F5FMLCQ",
+    "name": "Eros eau de parfum for men",
+    "brand": "Versace",
+    "price": 73.37,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cologne fragrance men"
+  },
+  {
+    "asin": "B07CVVM115",
+    "name": "Journey Bluetooth suitcase record player",
+    "brand": "Victrola",
+    "price": 65.09,
+    "categories": [
+      "tech",
+      "home",
+      "her"
+    ],
+    "keywords": "vinyl turntable music retro"
+  },
+  {
+    "asin": "B000VOJOMA",
+    "name": "Laila eau de parfum for women",
+    "brand": "Geir Ness",
+    "price": 98.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "fragrance perfume women norway"
+  },
+  {
+    "asin": "B09YDJL8TW",
+    "name": "Acne skin care set with cleanser and retinol serum",
+    "brand": "CeraVe",
+    "price": 76.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "skincare cleanser serum face"
+  },
+  {
+    "asin": "B00MCSW8X0",
+    "name": "S5525 PRO ceramic flat iron",
+    "brand": "Remington",
+    "price": 58.93,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair straightener styling"
+  },
+  {
+    "asin": "B07PV5ZZV2",
+    "name": "Illuminating warm mist facial steamer",
+    "brand": "Revlon",
+    "price": 55.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "facial steamer skincare spa"
+  },
+  {
+    "asin": "B0CB94HBBB",
+    "name": "Ultimate 17-piece makeup brush set with travel roll",
+    "brand": "e.l.f.",
+    "price": 59.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup brushes beauty cosmetics"
+  },
+  {
+    "asin": "B009BEOAGQ",
+    "name": "Riley multifunction stainless steel watch",
+    "brand": "Fossil",
+    "price": 87.68,
+    "categories": [
+      "her"
+    ],
+    "keywords": "watch womens jewelry accessory"
+  },
+  {
+    "asin": "B093LQZM8L",
+    "name": "Maxima crossbody handbag",
+    "brand": "Steve Madden",
+    "price": 75.35,
+    "categories": [
+      "her"
+    ],
+    "keywords": "purse bag handbag womens"
+  },
+  {
+    "asin": "B0D6MP75SF",
+    "name": "Scented candles gift set",
+    "brand": "Yankee Candle",
+    "price": 53.29,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "candles gift set home fragrance"
+  },
+  {
+    "asin": "B000KVF12G",
+    "name": "Body collection skin care set",
+    "brand": "Jack Black",
+    "price": 56.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "grooming skincare mens set"
+  },
+  {
+    "asin": "B008Y4W6Q0",
+    "name": "Escape bath salts variety pack, 4 pack",
+    "brand": "Relax Spa & Bath",
+    "price": 69.95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "bath salts spa relax self care"
+  },
+  {
+    "asin": "B085SPRRQ7",
+    "name": "Women's 840 v4 running shoes",
+    "brand": "New Balance",
+    "price": 92.82,
+    "categories": [
+      "her"
+    ],
+    "keywords": "shoes running sneakers womens"
+  },
+  {
+    "asin": "B096KP6KPZ",
+    "name": "Women's Uno 2 Floating Love sneakers",
+    "brand": "Skechers",
+    "price": 82.87,
+    "categories": [
+      "her"
+    ],
+    "keywords": "shoes sneakers womens"
+  },
+  {
+    "asin": "B000FIWT24",
+    "name": "Men's Aristocrat scuff slippers",
+    "brand": "L.B. Evans",
+    "price": 79.95,
+    "categories": [
+      "him"
+    ],
+    "keywords": "slippers house shoes mens"
+  },
+  {
+    "asin": "B08XJZ9HZV",
+    "name": "Daisy Eau So Intense eau de parfum",
+    "brand": "Marc Jacobs",
+    "price": 68.6,
+    "categories": [
+      "her"
+    ],
+    "keywords": "fragrance perfume women"
+  },
+  {
+    "asin": "B003D1RU6K",
+    "name": "Redness Solutions regimen skin care set",
+    "brand": "Clinique",
+    "price": 51.85,
+    "categories": [
+      "her"
+    ],
+    "keywords": "skincare set face"
+  },
+  {
+    "asin": "B07XHYBZ97",
+    "name": "1875 Series ionic compact hair dryer",
+    "brand": "CHI",
+    "price": 89.95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair dryer styling"
+  },
+  {
+    "asin": "B015ZPKJW8",
+    "name": "G2 ceramic flat iron",
+    "brand": "CHI",
+    "price": 90.17,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair straightener styling"
+  },
+  {
+    "asin": "B004Q1GCFG",
+    "name": "Basic eye brush set, 7 pieces",
+    "brand": "Sigma Beauty",
+    "price": 54.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "makeup brushes eyes beauty"
+  },
+  {
+    "asin": "B07JPFJL8F",
+    "name": "Treasure Within secret puzzle box",
+    "brand": "Walnut Treasure",
+    "price": 69.9,
+    "categories": [
+      "treats",
+      "her"
+    ],
+    "keywords": "puzzle box jewelry gift wooden"
+  },
+  {
+    "asin": "B0DQ5FK5T5",
+    "name": "Play It Cool luxury perfume gift set for men",
+    "brand": "Cristiano Ronaldo",
+    "price": 60.32,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cologne fragrance gift set mens"
+  },
+  {
+    "asin": "B07RD81XJS",
+    "name": "Men's Pro Diver quartz watch",
+    "brand": "Invicta",
+    "price": 75.95,
+    "categories": [
+      "him"
+    ],
+    "keywords": "watch mens accessory dive"
+  },
+  {
+    "asin": "B00X0W9O0W",
+    "name": "Johnson leather wallet with card holder",
+    "brand": "Tommy Hilfiger",
+    "price": 76.12,
+    "categories": [
+      "him"
+    ],
+    "keywords": "wallet leather mens"
+  },
+  {
+    "asin": "B00UG0I27M",
+    "name": "Men's floral embossed leather belt",
+    "brand": "Ariat",
+    "price": 60.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "belt leather western mens"
+  },
+  {
+    "asin": "B0040QZU64",
+    "name": "Pour Homme eau de toilette, 6.7 oz",
+    "brand": "Versace",
+    "price": 92.29,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cologne fragrance mens"
+  },
+  {
+    "asin": "B0CLX1573H",
+    "name": "3900 electric shaver, Storm Blue",
+    "brand": "Philips Norelco",
+    "price": 73.49,
+    "categories": [
+      "him"
+    ],
+    "keywords": "shaver grooming electric mens"
+  },
+  {
+    "asin": "B0C8WBS1FP",
+    "name": "Cotton medium travel duffle bag",
+    "brand": "Vera Bradley",
+    "price": 93.98,
+    "categories": [
+      "her"
+    ],
+    "keywords": "travel bag duffle weekender"
+  },
+  {
+    "asin": "B001CEEKZ4",
+    "name": "135-piece household tool set",
+    "brand": "Apollo Tools",
+    "price": 54.58,
+    "categories": [
+      "him",
+      "home"
+    ],
+    "keywords": "tools toolkit diy repair"
+  },
+  {
+    "asin": "B00VYNEEZO",
+    "name": "M12 cordless 1/4 in. hex screwdriver",
+    "brand": "Milwaukee",
+    "price": 84.49,
+    "categories": [
+      "him"
+    ],
+    "keywords": "tools cordless screwdriver diy"
+  },
+  {
+    "asin": "B08M3F6G89",
+    "name": "Precision BBQ tool set",
+    "brand": "Weber",
+    "price": 75.41,
+    "categories": [
+      "him",
+      "home"
+    ],
+    "keywords": "grill bbq tools barbecue"
+  },
+  {
+    "asin": "B092GTV77K",
+    "name": "Mount Everest old fashioned whiskey glasses, set of 4",
+    "brand": "LIITON",
+    "price": 54.99,
+    "categories": [
+      "him",
+      "treats"
+    ],
+    "keywords": "whiskey glasses rocks bar"
+  },
+  {
+    "asin": "B00AMPJAOK",
+    "name": "PowerView 10x50 binoculars",
+    "brand": "Bushnell",
+    "price": 77.62,
+    "categories": [
+      "him"
+    ],
+    "keywords": "binoculars outdoors hunting bird watching"
+  },
+  {
+    "asin": "B06WD29DZ8",
+    "name": "ProTac 2L-X rechargeable flashlight",
+    "brand": "Streamlight",
+    "price": 63.59,
+    "categories": [
+      "him"
+    ],
+    "keywords": "flashlight edc tactical"
+  },
+  {
+    "asin": "B08SS2ZMC1",
+    "name": "Maritime Triumph eau de cologne",
+    "brand": "Tommy Bahama",
+    "price": 84.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cologne fragrance mens"
+  },
+  {
+    "asin": "B00GOVR1ME",
+    "name": "Men's rodeo wallet in oil tan leather",
+    "brand": "Ariat",
+    "price": 53.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "wallet leather western mens"
+  },
+  {
+    "asin": "B00LDAT9BW",
+    "name": "Mankind eau de toilette for men",
+    "brand": "Kenneth Cole",
+    "price": 87.42,
+    "categories": [
+      "him"
+    ],
+    "keywords": "cologne fragrance mens"
+  },
+  {
+    "asin": "B0G3QR9292",
+    "name": "Sonicare 5900 rechargeable electric toothbrush",
+    "brand": "Philips",
+    "price": 89.99,
+    "categories": [
+      "home",
+      "her",
+      "him"
+    ],
+    "keywords": "toothbrush oral care electric"
+  },
+  {
+    "asin": "B00EKK1X1Q",
+    "name": "Aeroccino3 milk frother",
+    "brand": "Nespresso",
+    "price": 69.99,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "milk frother coffee latte"
+  },
+  {
+    "asin": "B01KQKG7NW",
+    "name": "Java 12 oz French press",
+    "brand": "Bodum",
+    "price": 83.6,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee french press brew"
+  },
+  {
+    "asin": "B0CSQLHFW9",
+    "name": "Pour-over brewer and carafe set",
+    "brand": "Melitta",
+    "price": 56.99,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee pour over brew carafe"
+  },
+  {
+    "asin": "B0HBNLGVCP",
+    "name": "Bistro electric blade coffee grinder",
+    "brand": "Bodum",
+    "price": 70.0,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "coffee grinder beans kitchen"
+  },
+  {
+    "asin": "B000IGOXLS",
+    "name": "V60 Buono stovetop gooseneck kettle",
+    "brand": "Hario",
+    "price": 53.95,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "kettle pour over coffee tea"
+  },
+  {
+    "asin": "B0758BQPY8",
+    "name": "4-quart electric stand mixer",
+    "brand": "Hamilton Beach",
+    "price": 96.06,
+    "categories": [
+      "home"
+    ],
+    "keywords": "mixer baking kitchen"
+  },
+  {
+    "asin": "B01N8RAZB1",
+    "name": "Professional Plus 20-cup rice cooker",
+    "brand": "Aroma",
+    "price": 54.4,
+    "categories": [
+      "home"
+    ],
+    "keywords": "rice cooker steamer kitchen"
+  },
+  {
+    "asin": "B00008GKDW",
+    "name": "Deep camp Dutch oven, 8 qt",
+    "brand": "Lodge",
+    "price": 99.0,
+    "categories": [
+      "home",
+      "him"
+    ],
+    "keywords": "cast iron dutch oven camping"
+  },
+  {
+    "asin": "B07W5JN2PL",
+    "name": "Everyday 3-piece cutting board set",
+    "brand": "OXO Good Grips",
+    "price": 51.42,
+    "categories": [
+      "home"
+    ],
+    "keywords": "cutting board kitchen prep"
+  },
+  {
+    "asin": "B08DFGPTSK",
+    "name": "Inspire 2 health and fitness tracker",
+    "brand": "Fitbit",
+    "price": 82.99,
+    "categories": [
+      "tech",
+      "her",
+      "him"
+    ],
+    "keywords": "fitness tracker activity sleep"
+  },
+  {
+    "asin": "B07RQLTFZ2",
+    "name": "OpenRun open-ear Bluetooth headphones (formerly Aeropex)",
+    "brand": "Shokz",
+    "price": 89.0,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "headphones bone conduction running"
+  },
+  {
+    "asin": "B084TSLMC6",
+    "name": "Ditoo retro pixel art Bluetooth speaker",
+    "brand": "Divoom",
+    "price": 79.99,
+    "categories": [
+      "tech",
+      "her"
+    ],
+    "keywords": "speaker pixel art desk retro"
+  },
+  {
+    "asin": "B08G1ZBKGP",
+    "name": "Hesh ANC wireless noise cancelling headphones",
+    "brand": "Skullcandy",
+    "price": 89.24,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones wireless noise cancelling"
+  },
+  {
+    "asin": "B0HM2KR5HN",
+    "name": "Echo Spot smart alarm clock",
+    "brand": "Amazon Echo",
+    "price": 89.98,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "alexa speaker alarm clock nightstand"
+  },
+  {
+    "asin": "B00SAYCXWG",
+    "name": "Cloud II wired gaming headset",
+    "brand": "HyperX",
+    "price": 59.95,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "gaming headset headphones pc ps5"
+  },
+  {
+    "asin": "B08BFF4C7J",
+    "name": "Huntsman Mini 60% gaming keyboard",
+    "brand": "Razer",
+    "price": 67.0,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "keyboard gaming optical"
+  },
+  {
+    "asin": "B084W6W9WB",
+    "name": "Viper Mini ultralight gaming mouse",
+    "brand": "Razer",
+    "price": 65.95,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "gaming mouse pc"
+  },
+  {
+    "asin": "B006JH8T3S",
+    "name": "HD Pro Webcam C920",
+    "brand": "Logitech",
+    "price": 59.8,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "webcam video calls streaming"
+  },
+  {
+    "asin": "B07TYKS8SF",
+    "name": "V50X 4K WiFi action camera",
+    "brand": "Akaso",
+    "price": 84.99,
+    "categories": [
+      "tech",
+      "him"
+    ],
+    "keywords": "action camera 4k waterproof"
+  },
+  {
+    "asin": "B06WWLJ7KY",
+    "name": "Instax Mini 9 instant camera, Smokey White",
+    "brand": "Fujifilm Instax",
+    "price": 91.6,
+    "categories": [
+      "tech",
+      "her",
+      "kids"
+    ],
+    "keywords": "camera instant photos"
+  },
+  {
+    "asin": "B07FYYQDWH",
+    "name": "Thomas Kinkade Disney Dreams jigsaw puzzle",
+    "brand": "Schmidt",
+    "price": 52.9,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle disney family"
+  },
+  {
+    "asin": "B084HCHVYR",
+    "name": "Garden of Delights 2000-piece jigsaw puzzle",
+    "brand": "Educa",
+    "price": 78.2,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle 2000 piece"
+  },
+  {
+    "asin": "B01MTG2QY2",
+    "name": "Sagrada board game",
+    "brand": "Floodgate Games",
+    "price": 61.49,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board game dice strategy"
+  },
+  {
+    "asin": "B09HTT121P",
+    "name": "Music Shop and Holiday Jitters jigsaw puzzle set",
+    "brand": "Jumbo",
+    "price": 91.44,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle jan van haasteren"
+  },
+  {
+    "asin": "B085878WLK",
+    "name": "Super Mario Adventures with Mario starter course",
+    "brand": "LEGO",
+    "price": 59.99,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego mario building set"
+  },
+  {
+    "asin": "B07Q2WB3D3",
+    "name": "Star Wars AT-ST Raider 75254",
+    "brand": "LEGO",
+    "price": 60.95,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego star wars building set"
+  },
+  {
+    "asin": "B09BNXY2T3",
+    "name": "Technic Monster Jam Megalodon 42134",
+    "brand": "LEGO",
+    "price": 74.49,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego technic monster truck"
+  },
+  {
+    "asin": "B0858VNX4N",
+    "name": "Harry Potter 4 Privet Drive 75968",
+    "brand": "LEGO",
+    "price": 89.89,
+    "categories": [
+      "kids",
+      "him"
+    ],
+    "keywords": "lego harry potter building set"
+  },
+  {
+    "asin": "B07BHGZRKM",
+    "name": "DUPLO Minnie's Birthday Party 10873",
+    "brand": "LEGO",
+    "price": 69.95,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "lego duplo toddler minnie"
+  },
+  {
+    "asin": "B008PEKYA4",
+    "name": "Light STEM electronics kit, 175+ projects",
+    "brand": "Snap Circuits",
+    "price": 77.47,
+    "categories": [
+      "kids",
+      "tech"
+    ],
+    "keywords": "stem electronics kit learning"
+  },
+  {
+    "asin": "B0FGQLH62M",
+    "name": "Paper flower science kit",
+    "brand": "Crayola",
+    "price": 58.03,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "science craft kit color changing"
+  },
+  {
+    "asin": "B08WNBYQC9",
+    "name": "Tune 660NC noise cancelling headphones",
+    "brand": "JBL",
+    "price": 88.75,
+    "categories": [
+      "tech"
+    ],
+    "keywords": "headphones wireless noise cancelling"
+  },
+  {
+    "asin": "B07NGX7TDN",
+    "name": "Fashionistas doll and ultimate closet playset",
+    "brand": "Barbie",
+    "price": 68.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "doll clothes playset"
+  },
+  {
+    "asin": "B074RPD49S",
+    "name": "Track Builder multi-loop box playset",
+    "brand": "Hot Wheels",
+    "price": 64.95,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "toy cars track set"
+  },
+  {
+    "asin": "B07MBK23M2",
+    "name": "Fortnite AR-L Elite dart blaster",
+    "brand": "Nerf",
+    "price": 52.95,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "blaster toy fortnite darts"
+  },
+  {
+    "asin": "B074DLBP91",
+    "name": "WellieWishers Camille 14.5-inch doll",
+    "brand": "American Girl",
+    "price": 69.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "doll toy girls"
+  },
+  {
+    "asin": "B002NGOH1W",
+    "name": "Basic 30-piece magnetic building set",
+    "brand": "Magformers",
+    "price": 76.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "magnetic tiles building stem"
+  },
+  {
+    "asin": "B01MA5AJY9",
+    "name": "Dominion Big Box, 2nd edition",
+    "brand": "Rio Grande Games",
+    "price": 67.4,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "deck building card game"
+  },
+  {
+    "asin": "B09H23M384",
+    "name": "Betrayal at House on the Hill, 3rd edition",
+    "brand": "Avalon Hill",
+    "price": 56.0,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board game cooperative horror"
+  },
+  {
+    "asin": "B001QU2B0U",
+    "name": "Map of the World from 1650, 2000-piece jigsaw puzzle",
+    "brand": "Ravensburger",
+    "price": 71.8,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle map"
+  },
+  {
+    "asin": "B078XYBX51",
+    "name": "Falcon Deluxe Village Life jigsaw puzzle",
+    "brand": "Jumbo",
+    "price": 77.82,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle falcon"
+  },
+  {
+    "asin": "B09GV8LQ4T",
+    "name": "Scented candles gift set",
+    "brand": "WoodWick",
+    "price": 71.9,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "candles gift set fragrance"
+  },
+  {
+    "asin": "B08YB7KR6M",
+    "name": "Tourmaline ceramic flat iron, 1 inch",
+    "brand": "CHI",
+    "price": 88.75,
+    "categories": [
+      "her"
+    ],
+    "keywords": "hair straightener styling"
+  },
+  {
+    "asin": "B000WZR4CU",
+    "name": "Elixir des Merveilles eau de parfum",
+    "brand": "Hermès",
+    "price": 98.01,
+    "categories": [
+      "her"
+    ],
+    "keywords": "fragrance perfume women luxury"
+  },
+  {
+    "asin": "B0F4M9VFVD",
+    "name": "Nighttime Experts 3-piece travel skin care set",
+    "brand": "Estée Lauder",
+    "price": 76.5,
+    "categories": [
+      "her"
+    ],
+    "keywords": "skincare set travel"
+  },
+  {
+    "asin": "B003OBZ5P2",
+    "name": "Women's Cozy Knit slippers",
+    "brand": "UGG",
+    "price": 94.9,
+    "categories": [
+      "her"
+    ],
+    "keywords": "slippers cozy winter"
+  },
+  {
+    "asin": "B0BG8RZDHT",
+    "name": "Sally crossbody bag, Nightmare Before Christmas",
+    "brand": "Loungefly",
+    "price": 88.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "purse bag disney christmas"
+  },
+  {
+    "asin": "B079TY8G28",
+    "name": "Women's diamond dial bracelet watch",
+    "brand": "Anne Klein",
+    "price": 85.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "watch jewelry womens"
   }
 ];

@@ -273,8 +273,8 @@ import { BAND_EXPANSION } from "../src/lib/gifts/bandExpansion";
 import { BAND_PICKS } from "../src/lib/gifts/catalog";
 import { sortProducts } from "../src/lib/gifts/filter";
 describe("$25 to $50 expansion", () => {
-  it("adds 144 unique ASINs, all inside the band, with tagged links", () => {
-    expect(BAND_EXPANSION).toHaveLength(144);
+  it("adds 267 unique ASINs (144 for $25 to $50, 123 for $50 to $100), with tagged links", () => {
+    expect(BAND_EXPANSION).toHaveLength(267);
     expect(new Set(PRODUCTS.map((p) => p.asin)).size).toBe(PRODUCTS.length);
     for (const p of BAND_EXPANSION) {
       expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
@@ -284,6 +284,14 @@ describe("$25 to $50 expansion", () => {
       expect(isTaggedAmazonUrl(amazonUrl(p.asin, "emeraldglass-20"))).toBe(true);
     }
     expect(filterProducts(PRODUCTS, { tier: "25to50" }).length).toBeGreaterThanOrEqual(195);
+  });
+  it("grows the $50 to $100 guide to well over 150 gifts with a spread across categories", () => {
+    const band = filterProducts(PRODUCTS, { tier: "50to100" });
+    expect(band.length).toBeGreaterThanOrEqual(150);
+    for (const c of ["her", "him", "home", "tech", "treats", "kids"] as const) {
+      expect(filterProducts(PRODUCTS, { tier: "50to100", category: c }).length).toBeGreaterThanOrEqual(15);
+    }
+    expect(band.filter((p) => p.onSale).length).toBeGreaterThan(0);
   });
   it("picks are real $25 to $50 gifts", () => {
     for (const asin of BAND_PICKS) expect(tierOf(PRODUCTS.find((p) => p.asin === asin)?.price ?? null)).toBe("25to50");
