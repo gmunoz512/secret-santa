@@ -135,7 +135,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   if (isForeignPrivateLink({ signedInEmail: signedInEmail(), knownOnDevice, overridden, me })) {
     return (
       <Shell>
-        <div className="empty-state panel" data-testid="foreign-private-link">
+        <div className="empty-state panel" style={{ padding: 24 }} data-testid="foreign-private-link">
           <GiftLineArt className="empty-state__art" />
           <h1 className="section-head__title">This is someone else's private link</h1>
           <p className="muted">You're signed in to Santaclo, and this link opens another person's page. Nothing from it was saved to your account or this device. If someone shared it with you by mistake, ask them for the invite link instead.</p>
