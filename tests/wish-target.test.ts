@@ -18,6 +18,10 @@ describe("wishlistTarget: adds land where Santa can see them", () => {
     expect(wishlistTarget("a", "b", ["a", "b"])).toEqual({ personal: false, token: "a" });
     expect(wishlistTarget("personal", "b", ["a", "b"])).toEqual({ personal: true });
   });
+  it("opens Personal for an explicit #personal link", () => {
+    expect(wishlistTarget(null, "personal", ["a"])).toEqual({ personal: true });
+    expect(wishlistTarget("a", "personal", ["a"])).toEqual({ personal: false, token: "a" });
+  });
   it("ignores stale tokens and falls back to an exchange", () => {
     expect(wishlistTarget("gone", "gone2", ["a"])).toEqual({ personal: false, token: "a" });
   });

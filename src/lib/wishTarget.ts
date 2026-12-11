@@ -7,11 +7,12 @@ import type { WishItem } from "./types";
  * over the private Personal list unless the person explicitly picked Personal.
  *
  * - `choice`: "personal" or an exchange token the person tapped; null when they haven't chosen.
- * - `hash`: a token from the URL (#token), e.g. from an exchange page link.
+ * - `hash`: a token from the URL (#token), e.g. from an exchange page link, or "personal"
+ *   for links that mean the private list (family profiles in Settings).
  * - `tokens`: exchanges this device takes part in, in display order.
  */
 export function wishlistTarget(choice: string | null, hash: string | null, tokens: string[]): { personal: true } | { personal: false; token: string } {
-  if (choice === "personal") return { personal: true };
+  if (choice === "personal" || (!choice && hash === "personal")) return { personal: true };
   for (const t of [choice, hash]) if (t && tokens.includes(t)) return { personal: false, token: t };
   return tokens.length ? { personal: false, token: tokens[0] } : { personal: true };
 }

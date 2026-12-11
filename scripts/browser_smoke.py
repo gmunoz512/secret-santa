@@ -1,5 +1,6 @@
 """Read-only-to-production browser regression. All external traffic is mocked/blocked."""
 from datetime import date
+import re
 import hashlib
 import base64
 import uuid
@@ -495,14 +496,20 @@ def run(browser, label, size):
     fit(); shot("07-home-returning")
     expect(page.locator(".hx-countdown")).to_have_text("Exchange today")
     spa("/wishes")
-    expect(page.get_by_role("button", name="Copy items to an exchange")).to_be_enabled()
-    page.get_by_role("button", name="Copy items to an exchange").click()
+    # With an exchange, My Wishlist opens on the list Santa sees, never the private one.
+    expect(page.get_by_role("radio", name="Mock Christmas")).to_have_attribute("aria-checked", "true")
+    expect(page.get_by_text("Your Secret Santa in", exact=False)).to_be_visible()
+    page.get_by_role("radio", name="Personal (private)").click()
+    expect(page.get_by_text("Your Secret Santa can't see this list.", exact=False)).to_be_visible()
+    # Items saved privately earlier can be shared with Santa in one go (preselected).
+    page.get_by_role("button", name="Share 1 item with your Santa").click()
     expect(page.get_by_role("dialog", name="Copy to an exchange")).to_be_visible()
-    page.get_by_role("checkbox", name="Test wool scarf").check()
+    expect(page.get_by_role("checkbox", name="Test wool scarf")).to_be_checked()
     expect(page.get_by_role("button", name="Copy selected items")).to_be_enabled()
     page.get_by_role("button", name="Copy selected items").click()
     expect(page.get_by_role("dialog", name="Copy to an exchange")).to_have_count(0)
     assert len(state["wishes"]) == 1 and state["wishes"][0]["title"] == "Test wool scarf"
+    expect(page.get_by_role("button", name=re.compile(r"^Share \d+ items? with your Santa"))).to_have_count(0)
     page.get_by_role("radio", name="Mock Christmas").click()
     expect(page.get_by_role("button", name="Edit Test wool scarf")).to_be_visible()
     spa("/p/" + TOKEN)
@@ -873,6 +880,7 @@ def run(browser, label, size):
 
     # The authenticated wishlist is retrieved from the account, not browser storage.
     page.goto(BASE + "/wishes")
+    page.get_by_role("radio", name="Personal (private)").click()
     expect(page.get_by_text("Your private list syncs across devices when signed in.", exact=False)).to_be_visible()
     page.get_by_role("button", name="Add an item", exact=True).first.click()
     page.get_by_label("What would you like?").fill("Cloud wishlist gift")
@@ -881,6 +889,7 @@ def run(browser, label, size):
     assert state["cloud_personal"]["items"][0]["title"] == "Cloud wishlist gift"
     page.evaluate("() => { for (const k of Object.keys(localStorage)) if (k.startsWith('santaclo:personal:account:')) localStorage.removeItem(k); }")
     page.reload()
+    page.get_by_role("radio", name="Personal (private)").click()
     expect(page.get_by_role("button", name="Edit Cloud wishlist gift")).to_be_visible()
     # Simulate a second device modifying the server revision while the editor is open.
     page.get_by_role("button", name="Edit Cloud wishlist gift").click()
@@ -919,7 +928,7 @@ def run(browser, label, size):
     page.goto(BASE + "/exchanges")
     expect(page.locator(".x-card")).to_be_visible()
     # Household profile create/edit/delete uses verified account RPCs, not exchange membership.
-    page.goto(BASE + "/wishes")
+    page.goto(BASE + "/wishes#personal")
     page.get_by_role("button",name="Open family profiles").click()
     page.get_by_role("button",name="Add profile",exact=True).click()
     page.get_by_label("Name or nickname",exact=True).fill("Synthetic family")
