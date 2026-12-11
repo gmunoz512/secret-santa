@@ -701,6 +701,22 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .wishlist-page__add { grid-column: 3; justify-self: end; color: var(--ink); }
 .wishlist-page__body { display: grid; gap: 14px; }
 .wishlist-page__note { font-size: 0.9rem; }
+/* Carry-over prompt (private items Santa can't see yet): its long red button wraps instead of
+   stretching the grid wider than the phone, which pushed My Wishlist and the exchange page sideways.
+   One stacked column at every width: the generic .empty-card turns into 3 columns on desktop. */
+.carry-over { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.carry-over > * { min-width: 0; max-width: 100%; }
+.carry-over .btn { white-space: normal; text-align: center; line-height: 1.25; padding-block: 10px; }
+.carry-over .btn svg { flex: none; }
+.carry-over__list { overflow-wrap: anywhere; }
+/* Personal list: the "Open my <exchange> list" button is one nowrap line too; let it wrap on narrow phones. */
+@media (width < 960px) {
+  .personal-list, .personal-list__private { min-width: 0; }
+  .personal-list__private > * { min-width: 0; max-width: 100%; }
+  .personal-list .btn { max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; }
+  .personal-list .btn svg { flex: none; }
+}
+
 .pick-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .pick { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: 0.88rem; cursor: pointer; }
 .pick[aria-checked="true"] { border-color: var(--green); background: var(--green); color: var(--on-green); }
@@ -1110,4 +1126,14 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
   .wish-prompt { grid-template-columns: auto minmax(0, 1fr) auto; padding: 18px 24px; border-radius: 26px; gap: 8px 20px; }
   .wish-prompt__go { grid-column: 3; grid-row: 1; width: auto; padding-inline: 26px; }
   .wish-prompt__later { grid-column: 3; grid-row: 2; }
+}
+
+/* Wishlist on phones: tap targets at least 44px tall (tabs, list chips, back arrow, "Not now", copy-sheet rows). */
+@media (width < 960px) {
+  .wishlist-page .seg__tab { min-height: 44px; }
+  .wishlist-page .pick { min-height: 44px; }
+  .wishlist-page .backbar__btn, .section-stack .backbar__btn, .xpage .backbar__btn { min-width: 44px; min-height: 44px; justify-content: center; }
+  .carry-over .link-button { min-height: 44px; padding: 0 6px; margin-left: -6px; }
+  .sheet .check { min-height: 44px; align-items: center; }
+  .sheet .check input { margin-top: 0; }
 }

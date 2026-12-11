@@ -253,3 +253,10 @@
   .gg-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .gg-sort { justify-self: end; }
 }
+
+/* Gift Guide on phones: card buttons and chips at least 44px tall. */
+@media (width < 960px) {
+  .gg-card__actions .btn--small { min-height: 44px; }
+  .gg-chip, .gg-brand, .gg-sort select, .gg-head__wish, .gg-head--festive .gg-head__wish { min-height: 44px; }
+  .gg-clear, .gg-page .link-btn, .ideas-tab .link-btn, .gg-disclosure .link-btn, .gg-foot .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+}
