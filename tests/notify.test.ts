@@ -169,10 +169,10 @@ describe("reminder messages", () => {
   it("links the empty-wishlist nudges (marks 9, 7, 5) straight to the add-wish sheet, and leaves the organizer reminder link alone", () => {
     for (const mark of [9, 7, 5]) {
       const nudge: Delivery = { ...base, kind: "wishlist_reminder", reminder_mark: mark };
-      expect(linkFor(nudge, SITE)).toBe(`${SITE}/wishes?add=1#${base.token}`);
+      expect(linkFor(nudge, SITE)).toBe(`${SITE}/p/${base.token}/wishlist?add=1`);
       const msg = composeMessage(nudge, linkFor(nudge, SITE)!);
       expect(msg.subject).toBe(`Your wishlist for ${base.exchange_name}`);
-      expect(msg.html).toContain(`href="${SITE}/wishes?add=1#${base.token}"`);
+      expect(msg.html).toContain(`href="${SITE}/p/${base.token}/wishlist?add=1"`);
     }
     expect(linkFor({ ...base, kind: "wishlist_reminder", reminder_mark: null }, SITE)).toBe(`${SITE}/p/${base.token}`);
   });

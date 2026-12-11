@@ -399,7 +399,8 @@ export function MatchSection({ token, view }: Props) {
 }
 
 export function WishlistSection({ token, view, reload }: Props) {
-  const [adding, setAdding] = useState(false);
+  // ?add=1 (wishlist nudge emails) opens the add sheet straight away.
+  const [adding, setAdding] = useState(() => new URLSearchParams(location.search).get("add") === "1");
   return (
     <div className="section-stack">
       <div className="section-bar">
