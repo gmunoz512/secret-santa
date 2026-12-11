@@ -37,7 +37,7 @@ def run(pw, label, browser_type, size):
     st = make_state(drawn=True)
     b = browser_type.launch()
     c = b.new_context(**size, service_workers="block")
-    c.add_init_script("localStorage.setItem('santaclaude:name','Robin Test');localStorage.setItem('santaclaude:onboarded','1');")
+    c.add_init_script("localStorage.setItem('santaclaude:name','Robin Test');localStorage.setItem('santaclaude:onboarded','1');if(!localStorage.getItem('santaclo:personal:guest'))localStorage.setItem('santaclo:personal:guest',JSON.stringify([{id:'seed1',title:'Stranded scarf',url:null,price:'$20',notes:null,image_url:null}]));")
     def handle(route):
         req = route.request; fn = req.url.split("/rpc/")[-1].split("?")[0] if "/rpc/" in req.url else None
         if fn in ("get_my_view_snapshot", "get_my_view"):
@@ -86,6 +86,18 @@ def run(pw, label, browser_type, size):
     p.locator("a[href='/wishes']:visible").first.click(); p.wait_for_timeout(1500)
     p.screenshot(path=str(OUT / f"{label}-5-reopened.png"), full_page=True)
     res["reopened_text"] = p.locator(".wishlist-page").inner_text()[:600]
+    # 6. Items stranded on the private list: can the guest get them to Santa?
+    before = st["saves"]
+    p.get_by_role("radio", name=re.compile("^Personal")).click(); p.wait_for_timeout(500)
+    share = p.get_by_role("button", name=re.compile(r"^Share \d+ items? with your Santa"))
+    res["share_button"] = share.count() > 0
+    p.screenshot(path=str(OUT / f"{label}-6-personal-banner.png"), full_page=True)
+    if share.count():
+        share.click(); p.get_by_role("button", name="Copy selected items").click(); p.wait_for_timeout(1500)
+    res["stranded_shared"] = st["saves"] - before
+    res["server_exchange_items_final"] = [w["title"] for w in st["wishes"]]
+    # 7. Santa's view after the draw: the giftee's list as the server returns it to Santa
+    res["santa_sees"] = res["server_exchange_items_final"]
     b.close()
     return res
 
