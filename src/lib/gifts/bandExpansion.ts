@@ -11,6 +11,10 @@
 // search (sponsored results dropped), then its own /dp/{ASIN} page was fetched the same day with
 // scripts/refresh_prices.py's reader: in-stock buy box at $100 or more, sold by Amazon.com or the brand itself
 // (not a reseller), and Amazon's /images/P/{ASIN} photo returns a real image. `price` is that day's observed price.
+// Under $25 expansion (Dec 10, 2026). Same method as the batches above: each ASIN came from an Amazon.com
+// search (sponsored results dropped), then its own /dp/{ASIN} page was fetched the same day with
+// scripts/refresh_prices.py's reader: in-stock buy box between $5 and $24.00 (a margin under $25 so small price drifts stay in this guide), sold by Amazon.com or the brand itself
+// (not a reseller), and Amazon's /images/P/{ASIN} photo returns a real image. `price` is that day's observed price.
 import type { Product } from "./catalog";
 export const BAND_EXPANSION: Product[] = [
   {
@@ -4356,5 +4360,1456 @@ export const BAND_EXPANSION: Product[] = [
       "kids"
     ],
     "keywords": "dollhouse le toy van iconic sophies large wooden doll house"
+  },
+  {
+    "asin": "B0CGY9L7DV",
+    "name": "Shea Better hand cream trio",
+    "brand": "eos",
+    "price": 12.95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens hand cream gift set bundle of eos shea better hand cream  vanilla cashmere  fresh"
+  },
+  {
+    "asin": "B09ZVNM5TP",
+    "name": "Hand cream gift set, 3 products",
+    "brand": "Burt's Bees",
+    "price": 12.99,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens hand cream gift set burts bees hand cream gift set holiday gift 3 products"
+  },
+  {
+    "asin": "B0B7KMPHJ4",
+    "name": "Brazilian Touch Hand Cream",
+    "brand": "Sol de Janeiro",
+    "price": 16.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens hand cream gift set sol de janeiro brazilian touch hand cream"
+  },
+  {
+    "asin": "B071D7H73R",
+    "name": "Bath fizzies, Lavender & Honey",
+    "brand": "Calgon",
+    "price": 10.58,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens bath bombs gift set calgon bath fizzies lavender  honey 8 pcs"
+  },
+  {
+    "asin": "B0HHKKNNH1",
+    "name": "100% natural lip balm, 4-pack",
+    "brand": "eos",
+    "price": 10.78,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens lip balm set eos 100 natural lip balm assorted fruit flavors 014 oz 4pack"
+  },
+  {
+    "asin": "B0D442G15L",
+    "name": "Squeeze Me More lip balm duo",
+    "brand": "e.l.f.",
+    "price": 9.0,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens lip balm set elf squeeze me more lip balm duo mango watermelon"
+  },
+  {
+    "asin": "B00GNA9KKM",
+    "name": "Enhancing eye brush set",
+    "brand": "EcoTools",
+    "price": 7.58,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens makeup brush set ecotools enhancing eye brush set eye makeup brushes 2 piece"
+  },
+  {
+    "asin": "B08BX1V7CS",
+    "name": "Everyday Eye Essentials 8-piece brush set",
+    "brand": "Real Techniques",
+    "price": 17.18,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens makeup brush set real techniques everyday eye essentials eye makeup brushes 8piece"
+  },
+  {
+    "asin": "B07V3N78F7",
+    "name": "5-piece Artist Essentials brush set",
+    "brand": "Real Techniques",
+    "price": 20.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens makeup brush set real techniques 5 piece artist essentials face eye  lip makeup bru"
+  },
+  {
+    "asin": "B08J7JQT8W",
+    "name": "Pamper & Party Face Mask Gift Set",
+    "brand": "7th Heaven",
+    "price": 12.29,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens face mask skincare sheet 7th heaven pamper  party face mask gift set with a glam co"
+  },
+  {
+    "asin": "B00CU3LKK4",
+    "name": "Gerbera Daisies insulated tumbler",
+    "brand": "Tervis",
+    "price": 13.49,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "womens tumbler insulated tervis gerbera daisies made in usa double walled insulated tumble"
+  },
+  {
+    "asin": "B0FGDQY4NY",
+    "name": "Body care skincare travel minis, 6 pieces",
+    "brand": "BYOMA",
+    "price": 18.57,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens body lotion gift byoma body care collection skincare travel minis 100ml x 6"
+  },
+  {
+    "asin": "B01HD7X6XA",
+    "name": "Sterling silver round birthstone stud earrings",
+    "brand": "Amazon Essentials",
+    "price": 19.7,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens earrings simple sterling silver round birthstone stud earrings"
+  },
+  {
+    "asin": "B076K7QN1Y",
+    "name": "Extra-thick exercise yoga mat",
+    "brand": "Fitvids",
+    "price": 23.41,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens yoga mat fitvids allpurpose 25inch 10mm extra thick high density antislip exercise"
+  },
+  {
+    "asin": "B07B3DW3ZS",
+    "name": "Dance exercise band",
+    "brand": "Bloch",
+    "price": 13.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens fitness resistance bands bloch bloch dance a0925 exercise band"
+  },
+  {
+    "asin": "B01NATF1CF",
+    "name": "Beard serum",
+    "brand": "American Crew",
+    "price": 14.69,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil american crew mens beard serum lightweight conditioning oil 17 fl oz"
+  },
+  {
+    "asin": "B075YWTSRP",
+    "name": "Beard wash and conditioner",
+    "brand": "Jack Black",
+    "price": 19.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil jack black beard wash and conditioner for men 6 fl oz"
+  },
+  {
+    "asin": "B07B4MZHJZ",
+    "name": "Beard Balm",
+    "brand": "Billy Jealousy",
+    "price": 16.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil billy jealousy beard balm with light hold  low shine everyday beard styling"
+  },
+  {
+    "asin": "B074SQBPZQ",
+    "name": "Original shave gel",
+    "brand": "Bulldog",
+    "price": 8.99,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens shaving cream set bulldog original shave gel 59 fl oz"
+  },
+  {
+    "asin": "B08Z3Y3LJT",
+    "name": "SLIM mini rechargeable pocket light",
+    "brand": "NEBO",
+    "price": 16.49,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "mens flashlight nebo slim mini rechargeable pocket light"
+  },
+  {
+    "asin": "B00143JZ08",
+    "name": "MicroStream pocket flashlight",
+    "brand": "Streamlight",
+    "price": 22.49,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight streamlight 66318 microstream pocket flashlight black"
+  },
+  {
+    "asin": "B0015UC17E",
+    "name": "Stylus Pro penlight",
+    "brand": "Streamlight",
+    "price": 19.45,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight streamlight 66118 stylus pro penlight black"
+  },
+  {
+    "asin": "B077PL2Z5C",
+    "name": "Aluminum 100-lumen penlight with clip",
+    "brand": "Milwaukee",
+    "price": 17.97,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight milwaukee 2105 aluminum 100lumen pen light with clip"
+  },
+  {
+    "asin": "B0001P15JY",
+    "name": "Waiter Swiss Army knife",
+    "brand": "Victorinox",
+    "price": 19.39,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens multitool victorinox waiter swiss army knife 9 function swiss made pocket knife with"
+  },
+  {
+    "asin": "B01HHZRGQG",
+    "name": "Stoneware Mug",
+    "brand": "Our Name is Mud",
+    "price": 18.91,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens coffee mug our name is mud stoneware mug 16 oz"
+  },
+  {
+    "asin": "B00093GENU",
+    "name": "Bottle opener",
+    "brand": "Klein Tools",
+    "price": 8.68,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens bottle opener klein tools 98002bt klein bottle opener"
+  },
+  {
+    "asin": "B0BMGYWVSH",
+    "name": "Warbird golf balls",
+    "brand": "Callaway Golf",
+    "price": 21.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls callaway golf warbird golf balls"
+  },
+  {
+    "asin": "B0DG6QVKSC",
+    "name": "Distance+ golf balls",
+    "brand": "TaylorMade",
+    "price": 21.97,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls taylormade distance golf balls max distance  high speed"
+  },
+  {
+    "asin": "B07GP14BRR",
+    "name": "Glycerin 15-ball pack golf balls",
+    "brand": "NITRO",
+    "price": 22.04,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls nitro golf glycerin 15 ball pack golf balls"
+  },
+  {
+    "asin": "B08KTVGGR6",
+    "name": "Retractable tape measure, 16 ft",
+    "brand": "Amazon Basics",
+    "price": 5.97,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens tape measure amazon basics retractable tape measure with metric and sae measurements"
+  },
+  {
+    "asin": "B01EOY7LTA",
+    "name": "4-in-1 electronics screwdriver set",
+    "brand": "Klein Tools",
+    "price": 11.97,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "mens screwdriver set klein tools 32581 4in1 electronics screwdriver set"
+  },
+  {
+    "asin": "B07S8YTC8K",
+    "name": "Acetate screwdriver, 5-piece set",
+    "brand": "CRAFTSMAN",
+    "price": 13.98,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set craftsman cmht65050 acetate screwdriver  5pc set"
+  },
+  {
+    "asin": "B01L46TEN2",
+    "name": "Mini precision screwdriver set, 7 pieces",
+    "brand": "Wiha",
+    "price": 19.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set wiha 26197 mini precision screwdriver set slotted and phillips 7 piec"
+  },
+  {
+    "asin": "B0CH3YQD5H",
+    "name": "6-in-1 multi-bit screwdriver",
+    "brand": "CRAFTSMAN",
+    "price": 11.98,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set craftsman screwdriver multibit set 6 in 1 acetate handle cmht66052"
+  },
+  {
+    "asin": "B08R6FMMD2",
+    "name": "Outdoor grilling turner and tongs set",
+    "brand": "OXO",
+    "price": 17.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens gift grill tools oxo outdoor grilling turner and tongs set"
+  },
+  {
+    "asin": "B08JZHXQDN",
+    "name": "Silver Star Wars Edition playing cards",
+    "brand": "theory11",
+    "price": 12.92,
+    "categories": [
+      "him",
+      "treats",
+      "trending"
+    ],
+    "keywords": "mens playing cards silver star wars edition by theory11"
+  },
+  {
+    "asin": "B07C9W7W9W",
+    "name": "Unicorn playing cards",
+    "brand": "Bicycle",
+    "price": 10.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "mens playing cards bicycle unicorn playing cards standard index 1 deck themed design"
+  },
+  {
+    "asin": "B01MFD676H",
+    "name": "Neil Patrick Harris playing cards",
+    "brand": "theory11",
+    "price": 12.92,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "mens playing cards theory11 neil patrick harris playing cards"
+  },
+  {
+    "asin": "B0C6MMDCT2",
+    "name": "Elizabat bat kitchen scissors",
+    "brand": "OTOTO",
+    "price": 12.95,
+    "categories": [
+      "home",
+      "trending"
+    ],
+    "keywords": "kitchen gadgets gift ototo elizabat kitchen scissors for food bat scissors  kitchen shears"
+  },
+  {
+    "asin": "B07YN9HFF7",
+    "name": "Magic Mushroom collapsible funnels",
+    "brand": "OTOTO",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "kitchen gadgets gift ototo magic mushroom collapsible funnels for kitchen use filling bott"
+  },
+  {
+    "asin": "B0C2T5CNXR",
+    "name": "That's HOT oven mitt set",
+    "brand": "Paris Hilton",
+    "price": 18.14,
+    "categories": [
+      "home",
+      "her"
+    ],
+    "keywords": "oven mitts set paris hilton oven mitt set with iconic thats hot design heat resistant pot"
+  },
+  {
+    "asin": "B07D19RWYP",
+    "name": "5-piece measuring cup set with coffee scoop",
+    "brand": "FARBERWARE",
+    "price": 5.77,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set farberware 5piece measuring cup set with coffee scoop durable plastic n"
+  },
+  {
+    "asin": "B00KH9PR48",
+    "name": "Stainless measuring cups and spoons set",
+    "brand": "New Star",
+    "price": 13.49,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set new star foodservice 42917 stainless steel measuring cups  spoons set"
+  },
+  {
+    "asin": "B0888TC1S7",
+    "name": "4-piece measuring cups, Aqua Sky",
+    "brand": "KitchenAid",
+    "price": 8.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set kitchenaid measuring cups 4piece aqua sky"
+  },
+  {
+    "asin": "B087MVH63X",
+    "name": "Non-stick silicone spatula set",
+    "brand": "Amazon Basics",
+    "price": 12.2,
+    "categories": [
+      "home"
+    ],
+    "keywords": "spatula set silicone amazon basics nonstick heat resistant silicone spatula set dishwasher"
+  },
+  {
+    "asin": "B079SJ1JQY",
+    "name": "8-oz white ceramic candle holder",
+    "brand": "Pavilion",
+    "price": 18.93,
+    "categories": [
+      "home"
+    ],
+    "keywords": "scented candle pavilion  8 oz candle holder  white ceramic candle jar with 100 soy wax can"
+  },
+  {
+    "asin": "B0G2TFFMBZ",
+    "name": "2in1 scented candle, 3-count",
+    "brand": "Glade",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "scented candle glade 2in1 scented candle hawaiian breeze  vanilla passion fruit 3 count"
+  },
+  {
+    "asin": "B0118QC1BA",
+    "name": "500 mL essential oil diffuser humidifier",
+    "brand": "URPOWER",
+    "price": 19.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "essential oil diffuser urpower 500ml essential oil diffuser humidifier for home  large roo"
+  },
+  {
+    "asin": "B00P19M3XC",
+    "name": "Sutter Gold 8x10 picture frame",
+    "brand": "Lawrence Frames",
+    "price": 16.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "picture frame lawrence frames 536280 sutter gold 8x10 picture frame"
+  },
+  {
+    "asin": "B0034A8HKI",
+    "name": "Brie cheese board and knife set",
+    "brand": "PICNIC TIME",
+    "price": 17.95,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "cheese knife set picnic time brie cheese board and knife set novelty charcuterie board set"
+  },
+  {
+    "asin": "B08MBCQ1NG",
+    "name": "Skull ice molds, 2-count",
+    "brand": "Tovolo",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "ice cube trays tovolo set ice molds skull 2 count"
+  },
+  {
+    "asin": "B09CXYFYYS",
+    "name": "Salt and peppercorn grinder set",
+    "brand": "Himalayan Chef",
+    "price": 17.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "salt and pepper grinder himalayan chef pink salt and black peppercorn square plastic grind"
+  },
+  {
+    "asin": "B002HM78TA",
+    "name": "Twin dual salt and pepper grinder",
+    "brand": "Bodum",
+    "price": 18.85,
+    "categories": [
+      "home"
+    ],
+    "keywords": "salt and pepper grinder bodum twin dual salt and pepper grinder stainless steel wsilicone"
+  },
+  {
+    "asin": "B004K4GBCI",
+    "name": "Digital timer",
+    "brand": "Learning Resources",
+    "price": 13.09,
+    "categories": [
+      "home",
+      "kids"
+    ],
+    "keywords": "kitchen timer learning resources digital timer"
+  },
+  {
+    "asin": "B08DJS9644",
+    "name": "20-second handwashing timer",
+    "brand": "Learning Resources",
+    "price": 12.59,
+    "categories": [
+      "home",
+      "kids"
+    ],
+    "keywords": "kitchen timer learning resources 20 second handwashing timer"
+  },
+  {
+    "asin": "B004QCCQN2",
+    "name": "3-Minute Glass Hourglass Sand Timer",
+    "brand": "Norpro",
+    "price": 8.2,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchen timer norpro 3minute glass hourglass sand timer with natural wood base"
+  },
+  {
+    "asin": "B000KILLXM",
+    "name": "Good Grips Multi-Purpose Kitchen Shears and Herb Scissors",
+    "brand": "OXO",
+    "price": 20.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "herb scissors oxo good grips multipurpose kitchen shears and herb scissors"
+  },
+  {
+    "asin": "B07KKZQBLL",
+    "name": "PowerGrip kitchen shears",
+    "brand": "Joseph Joseph",
+    "price": 17.0,
+    "categories": [
+      "home"
+    ],
+    "keywords": "herb scissors joseph joseph powergrip kitchen shears scissors with thumb grip and herb str"
+  },
+  {
+    "asin": "B0000CF3IA",
+    "name": "Twin L kitchen shears",
+    "brand": "Zwilling",
+    "price": 19.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "herb scissors zwilling twin l kitchen shears"
+  },
+  {
+    "asin": "B0851MK3ZD",
+    "name": "Coffee and tea cup cookie cutters, set of 3",
+    "brand": "Ann Clark",
+    "price": 12.99,
+    "categories": [
+      "home",
+      "treats",
+      "stocking"
+    ],
+    "keywords": "cookie cutters set ann clark coffeetea cup cookie cutters set of 3 made in usa"
+  },
+  {
+    "asin": "B079FDR4HK",
+    "name": "Kids heritage classic lunch box",
+    "brand": "LEGO",
+    "price": 22.49,
+    "categories": [
+      "kids",
+      "home"
+    ],
+    "keywords": "lunch box lego kids heritage classic lunch box insulated soft reusable lunch bag meal cont"
+  },
+  {
+    "asin": "B07ZPL3LWM",
+    "name": "Pusheen gaming mouse pad, 31.5 x 13.8 in",
+    "brand": "Grupo Erik",
+    "price": 22.99,
+    "categories": [
+      "tech",
+      "trending"
+    ],
+    "keywords": "mouse pad grupo erik pusheen mouse pad gaming 315x138in pusheen gifts"
+  },
+  {
+    "asin": "B07B8W2KHZ",
+    "name": "Smart plug HS103P2, 2-pack",
+    "brand": "Kasa",
+    "price": 19.21,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "smart plug kasa smart plug hs103p2 wifi outlet works with alexa 2pack"
+  },
+  {
+    "asin": "B0CVN3CNCD",
+    "name": "Matter outdoor smart plug, 2-pack",
+    "brand": "Tapo",
+    "price": 23.39,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "smart plug tapo matter outdoor smart plug 2 individual outlets p400m"
+  },
+  {
+    "asin": "B0948L7Z5W",
+    "name": "CYNC smart plug",
+    "brand": "GE",
+    "price": 14.99,
+    "categories": [
+      "tech",
+      "home"
+    ],
+    "keywords": "smart plug ge cync smart plug indoor bluetooth  wifi outlet socket works with alexa  googl"
+  },
+  {
+    "asin": "B0919R2BTS",
+    "name": "Screen cleaner kit with microfiber cloth",
+    "brand": "Monster",
+    "price": 20.9,
+    "categories": [
+      "tech",
+      "stocking"
+    ],
+    "keywords": "screen cleaning kit monster screen cleaner kit with microfiber cloth 67 oz 200 ml monitor"
+  },
+  {
+    "asin": "B09T92NK4J",
+    "name": "MT-44 auto-open phone tripod",
+    "brand": "ULANZI",
+    "price": 21.99,
+    "categories": [
+      "tech",
+      "trending"
+    ],
+    "keywords": "selfie stick tripod ulanzi mt44 auto open phone tripod 59 extendable selfie stick vlog sta"
+  },
+  {
+    "asin": "B000WH2HCA",
+    "name": "Rocher chocolate",
+    "brand": "Ferrero",
+    "price": 7.62,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "chocolate gift box ferrero rocher chocolate hazelnut milk chocolates 12 ct 53 oz"
+  },
+  {
+    "asin": "B01HVA66Y0",
+    "name": "Sweet & Salty kettle corn popcorn",
+    "brand": "Angie's BOOMCHICKAPOP",
+    "price": 22.52,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "gourmet popcorn angies boomchickapop sweet  salty kettle corn popcorn 1 oz bags 24pk"
+  },
+  {
+    "asin": "B00819SSGK",
+    "name": "Gourmet popcorn kernels",
+    "brand": "Orville Redenbacher's",
+    "price": 13.28,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "gourmet popcorn orville redenbachers gourmet popcorn kernels original yellow 8 lb"
+  },
+  {
+    "asin": "B0DD35MHDX",
+    "name": "Classic hot cocoa mix",
+    "brand": "Ghirardelli",
+    "price": 8.49,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "hot cocoa gift set ghirardelli classic hot cocoa mix 8 singleserve 1 oz packets"
+  },
+  {
+    "asin": "B0C26G9MXG",
+    "name": "Hot cocoa mix packets",
+    "brand": "Tim Hortons",
+    "price": 7.7,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "hot cocoa gift set tim hortons hot cocoa mix packets smooth  creamy 8 count"
+  },
+  {
+    "asin": "B005Q8BIAC",
+    "name": "Black tea variety pack",
+    "brand": "Stash",
+    "price": 18.13,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "tea sampler gift stash black tea variety pack  caffeinated 6 boxes of 1820 tea bags each"
+  },
+  {
+    "asin": "B002BQ9340",
+    "name": "Milk chocolate squares",
+    "brand": "Ghirardelli",
+    "price": 6.88,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "candy gift ghirardelli milk chocolate squares with caramel filling 53 ounce"
+  },
+  {
+    "asin": "B07M71DHGK",
+    "name": "Kinder Joy eggs",
+    "brand": "Kinder",
+    "price": 8.76,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "candy gift kinder joy eggs assorted variety pack treat  toy 6 ct 42 oz"
+  },
+  {
+    "asin": "B01CT6FLAQ",
+    "name": "Original beef jerky",
+    "brand": "Jack Link's",
+    "price": 6.99,
+    "categories": [
+      "treats",
+      "him",
+      "stocking"
+    ],
+    "keywords": "beef jerky gift jack links beef jerky sweet  hot flavor 285 oz  flavorful meat snack 9g of"
+  },
+  {
+    "asin": "B08HT9NBLL",
+    "name": "Chocolate sandwich cookies",
+    "brand": "Oreo",
+    "price": 19.85,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "cookies gift tin oreo chocolate sandwich cookies holiday cookies 124 oz stocking stuffer p"
+  },
+  {
+    "asin": "B0D7N8GP8H",
+    "name": "Danish butter cookies",
+    "brand": "Royal Dansk",
+    "price": 20.6,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "cookies gift tin royal dansk danish butter cookies christmas cookie gift tin 4 pack 452oz"
+  },
+  {
+    "asin": "B000VDR1KS",
+    "name": "Original hot sauce",
+    "brand": "Cholula",
+    "price": 7.83,
+    "categories": [
+      "treats",
+      "him",
+      "stocking"
+    ],
+    "keywords": "hot sauce gift set cholula hot sauce original product of mexico 12 fl oz"
+  },
+  {
+    "asin": "B07R81SF9L",
+    "name": "Creamy-style ghost pepper wing sauce",
+    "brand": "Melinda's",
+    "price": 5.22,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "hot sauce gift set melindas creamy style ghost pepper wing sauce  extra hot sauce 12oz 1pk"
+  },
+  {
+    "asin": "B07ZRT5QTT",
+    "name": "Family Reserve pepper sauce",
+    "brand": "Tabasco",
+    "price": 9.98,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "hot sauce gift set tabasco brand family reserve pepper sauce hot 5 oz glass bottle 1pack"
+  },
+  {
+    "asin": "B086JDZY46",
+    "name": "Salsagheti watermelon sweet & hot candy strips",
+    "brand": "Lucas",
+    "price": 5.37,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "gummy candy bulk lucas salsagheti watermelon flavored sweet  hot candy strips and tamarind"
+  },
+  {
+    "asin": "B00000IV35",
+    "name": "Five Crowns rummy-style card game",
+    "brand": "SET Enterprises",
+    "price": 9.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "card game five crowns rummy style card game for kids and adults family game night"
+  },
+  {
+    "asin": "B0009XBY3A",
+    "name": "Sleeping Queens card game",
+    "brand": "Gamewright",
+    "price": 11.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "card game gamewright sleeping queens card game card games for adults 25 players"
+  },
+  {
+    "asin": "B00CK1EJG8",
+    "name": "Skull King trick-taking card game",
+    "brand": "Grandpa Beck's Games",
+    "price": 19.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "card game grandpa becks games skull king tricktaking card game"
+  },
+  {
+    "asin": "B000K8FYAS",
+    "name": "Ticket to Ride USA 1910 expansion",
+    "brand": "Asmodee",
+    "price": 19.8,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "board game family asmodee ticket to ride usa 1910 board game expansion  train routebuildin"
+  },
+  {
+    "asin": "B00000DMF5",
+    "name": "Candy Land Kingdom of Sweet Adventures",
+    "brand": "Hasbro Gaming",
+    "price": 14.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board game family hasbro gaming candy land kingdom of sweet adventures board game for kids"
+  },
+  {
+    "asin": "B076HK9H7Z",
+    "name": "Sorry! board game",
+    "brand": "Hasbro Gaming",
+    "price": 8.98,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board game family sorry board game for kids ages 6 and up classic hasbro board game each p"
+  },
+  {
+    "asin": "B06XY881H4",
+    "name": "Connect 4 strategy game",
+    "brand": "Hasbro Gaming",
+    "price": 11.9,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "board game family hasbro gaming connect 4 strategy board game for ages 6 and up amazon exc"
+  },
+  {
+    "asin": "B0HFTM4GR2",
+    "name": "Churchyard Christmas 500-piece jigsaw puzzle",
+    "brand": "Buffalo Games",
+    "price": 13.35,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "puzzle 500 pieces buffalo games  churchyard christmas charles wysocki 500 pc jigsaw puzzle"
+  },
+  {
+    "asin": "B07Q7LTRDW",
+    "name": "Pokémon Eevee Evolutions jigsaw puzzle",
+    "brand": "Buffalo Games",
+    "price": 11.52,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "puzzle 500 pieces buffalo games  pokmon eevee evolutions  500 piece puzzle for adults"
+  },
+  {
+    "asin": "B00005JG3Y",
+    "name": "Pass the Pigs dice game",
+    "brand": "Winning Moves",
+    "price": 16.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "dice game pass the pigs hilarious pig dice game by winning moves games usa"
+  },
+  {
+    "asin": "B000NA0HP0",
+    "name": "Farkle dice game",
+    "brand": "Pressman",
+    "price": 10.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "dice game farkle dice games for kids family game night dice set dont farkle"
+  },
+  {
+    "asin": "B00B28GVLG",
+    "name": "Classic Yahtzee",
+    "brand": "Winning Moves",
+    "price": 19.99,
+    "categories": [
+      "treats",
+      "kids"
+    ],
+    "keywords": "dice game winning moves classic yahtzee with retro art and dice cup"
+  },
+  {
+    "asin": "B000H236VQ",
+    "name": "The Original Little Hands playing card holder",
+    "brand": "Gamewright",
+    "price": 5.95,
+    "categories": [
+      "treats",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "travel game gamewright the original little hands playing card holder for kids ages 3"
+  },
+  {
+    "asin": "B0007Y4DLG",
+    "name": "See & Spell wooden toy",
+    "brand": "Melissa & Doug",
+    "price": 21.49,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "travel game melissa  doug see  spell wooden montessori toys"
+  },
+  {
+    "asin": "B08WRGVGJX",
+    "name": "Top Trumps Bugs Classics card game",
+    "brand": "Top Trumps",
+    "price": 9.99,
+    "categories": [
+      "treats",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "trivia game top trumps bugs classics card game  educational gift for kids ages 6 learn fac"
+  },
+  {
+    "asin": "B0778X7GNL",
+    "name": "The Hygge Game",
+    "brand": "Hygge",
+    "price": 20.0,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "trivia game the hygge game  cozy conversation in pleasant company multicolored white14 yea"
+  },
+  {
+    "asin": "B089DTQDLR",
+    "name": "Poetry for Neanderthals",
+    "brand": "Exploding Kittens",
+    "price": 19.99,
+    "categories": [
+      "treats",
+      "trending"
+    ],
+    "keywords": "party game adults poetry for neanderthals by exploding kittens ages 7"
+  },
+  {
+    "asin": "B00HS7GG5G",
+    "name": "One Night Ultimate Werewolf",
+    "brand": "Bezier Games",
+    "price": 23.71,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "party game adults bezier games one night ultimate werewolf fastpaced bluffing party game"
+  },
+  {
+    "asin": "B085JYYWJV",
+    "name": "Here to Slay base card game",
+    "brand": "Unstable Games",
+    "price": 13.99,
+    "categories": [
+      "treats",
+      "trending"
+    ],
+    "keywords": "party game adults unstable games here to slay base card game"
+  },
+  {
+    "asin": "B00SOYXJ1Q",
+    "name": "Things I Ate As A Kid collage puzzle",
+    "brand": "White Mountain Puzzles",
+    "price": 19.34,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle 1000 pieces white mountain puzzles things i ate as a kid collage puzzle  100"
+  },
+  {
+    "asin": "B008DVR2F4",
+    "name": "1000-piece jigsaw puzzle",
+    "brand": "White Mountain Puzzles",
+    "price": 21.99,
+    "categories": [
+      "treats"
+    ],
+    "keywords": "jigsaw puzzle 1000 pieces white mountain 1000 piece jigsaw puzzle the games we played"
+  },
+  {
+    "asin": "B00CPHX6YI",
+    "name": "Stainless steel pots & pans play set",
+    "brand": "Melissa & Doug",
+    "price": 15.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids toys gift melissa  doug stainless steel pots  pans 8 piece play kitchen set premium p"
+  },
+  {
+    "asin": "B0858X3VDM",
+    "name": "Stacking cups toy",
+    "brand": "mushie",
+    "price": 14.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids toys gift mushie stacking cups toy"
+  },
+  {
+    "asin": "B00MYL7L9G",
+    "name": "Stir & Serve 7-piece cooking utensils set",
+    "brand": "Melissa & Doug",
+    "price": 15.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids toys gift melissa  doug stir  serve 7piece cooking utensils set"
+  },
+  {
+    "asin": "B00B2AZV2O",
+    "name": "New Sprouts healthy lunch basket",
+    "brand": "Learning Resources",
+    "price": 16.49,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids toys gift learning resources new sprouts healthy lunch basket"
+  },
+  {
+    "asin": "B0FMS779RQ",
+    "name": "Friends Axolotl Adventure Boat 42681",
+    "brand": "LEGO",
+    "price": 8.83,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "lego small set friends axolotl adventure boat 42681"
+  },
+  {
+    "asin": "B0FMPN7YP1",
+    "name": "Altar of the Dead 40811",
+    "brand": "LEGO",
+    "price": 14.99,
+    "categories": [
+      "kids",
+      "trending"
+    ],
+    "keywords": "lego small set altar of the dead 40811"
+  },
+  {
+    "asin": "B00TPMDLOG",
+    "name": "Fun Tub set",
+    "brand": "Play-Doh",
+    "price": 16.73,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "playdoh set fun tub set 19 accessories  reusable storage container preschool toys kids art"
+  },
+  {
+    "asin": "B099ZYXV8H",
+    "name": "Kitchen Creations pizza oven playset",
+    "brand": "Play-Doh",
+    "price": 21.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "playdoh set kitchen creations pizza oven playset with 6 cans  8 accessories back to school"
+  },
+  {
+    "asin": "B0DB49GCXL",
+    "name": "Formula 1 toy cars, 5-pack",
+    "brand": "Hot Wheels",
+    "price": 14.86,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "hot wheels cars pack toy cars formula 1 5pack"
+  },
+  {
+    "asin": "B0CB6NGRGS",
+    "name": "Mermaid doll",
+    "brand": "Barbie",
+    "price": 8.97,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "barbie doll mermaid doll with pink and lilac fantasy hair and accessory"
+  },
+  {
+    "asin": "B0D7PTC6Y8",
+    "name": "Fun & Fancy doll with accessories",
+    "brand": "Barbie",
+    "price": 19.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "barbie doll barbie fun  fancy doll  accessories blonde fashion doll"
+  },
+  {
+    "asin": "B0CJZFB8YQ",
+    "name": "Minecraft Firebrand dart-blasting axe",
+    "brand": "Nerf",
+    "price": 18.99,
+    "categories": [
+      "kids",
+      "trending"
+    ],
+    "keywords": "nerf blaster minecraft firebrand dartblasting axe 6 elite foam darts pull down priming min"
+  },
+  {
+    "asin": "B0GVG3R6HW",
+    "name": "FreeSip Tritan water bottle, 25 oz",
+    "brand": "Owala",
+    "price": 21.99,
+    "categories": [
+      "kids",
+      "her"
+    ],
+    "keywords": "kids water bottle owala freesip tritan water bottle 25 oz open air"
+  },
+  {
+    "asin": "B08G1WCP44",
+    "name": "Official Kellytoy 12-inch Ilene the Pink Unicorn plush",
+    "brand": "Squishmallows",
+    "price": 16.99,
+    "categories": [
+      "kids",
+      "stocking",
+      "trending"
+    ],
+    "keywords": "stuffed animal plush squishmallows official kellytoy plush 12 ilene the pink unicorn ultra"
+  },
+  {
+    "asin": "B0BQ5HMM83",
+    "name": "Original Harry Potter 10-Inch Ravenclaw Raven Plush",
+    "brand": "Squishmallows",
+    "price": 19.81,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "stuffed animal plush squishmallows original harry potter 10inch ravenclaw raven plush  med"
+  },
+  {
+    "asin": "B00AHAJDQU",
+    "name": "Pip-Squeaks washable markers, 65 ct",
+    "brand": "Crayola",
+    "price": 10.99,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "kids art kit crayola pipsqueaks washable markers 65ct coloring art supplies for kids"
+  },
+  {
+    "asin": "B00KIN1JKE",
+    "name": "One-Step tie-dye kit",
+    "brand": "Tulip",
+    "price": 20.0,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids art kit tulip onestep tiedye kit party for 6 18 bottles"
+  },
+  {
+    "asin": "B0FKP4SWML",
+    "name": "MicroMAGS Winter Wonder travel set, 26 pieces",
+    "brand": "Magna-Tiles",
+    "price": 19.99,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "building blocks magnatiles micromags winter wonder travel set 26piece magnetic constructio"
+  },
+  {
+    "asin": "B01ITGGS5C",
+    "name": "Bristle Blocks Big Value case",
+    "brand": "Battat",
+    "price": 17.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "building blocks battat bristle blocks big value case 80piece stem building toy playset"
+  },
+  {
+    "asin": "B00122TLGO",
+    "name": "Horse Dreams glitter jigsaw puzzle",
+    "brand": "Ravensburger",
+    "price": 16.99,
+    "categories": [
+      "kids",
+      "treats"
+    ],
+    "keywords": "kids puzzle ravensburger horse dreams glitter jigsaw puzzle  100 unique pieces"
+  },
+  {
+    "asin": "B07B4MTWTX",
+    "name": "Slime and Putty Lab sensory kit",
+    "brand": "National Geographic",
+    "price": 23.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "slime kit national geographic slime and putty lab sensory kit for boys and girls"
+  },
+  {
+    "asin": "B082ZLM39R",
+    "name": "Earth Science Kit",
+    "brand": "National Geographic",
+    "price": 20.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "science kit kids national geographic earth science kit with 100 activities for kids 812"
+  },
+  {
+    "asin": "B088GQ1H5Y",
+    "name": "The Bounty Collection Series 2 The Child collectible",
+    "brand": "Star Wars",
+    "price": 14.99,
+    "categories": [
+      "kids",
+      "trending",
+      "stocking"
+    ],
+    "keywords": "stocking stuffers star wars the bounty collection series 2 the child collectible toys 22in"
+  },
+  {
+    "asin": "B0DK7XSBK9",
+    "name": "Original Harry Potter 10-inch Draco Malfoy plush",
+    "brand": "Squishmallows",
+    "price": 16.99,
+    "categories": [
+      "kids",
+      "stocking",
+      "trending"
+    ],
+    "keywords": "stocking stuffers squishmallows original harry potter 10in draco malfoy plush  ultrasoft o"
+  },
+  {
+    "asin": "B0CS7VH7HM",
+    "name": "Monopoly: Harry Potter Edition",
+    "brand": "Hasbro Gaming",
+    "price": 17.64,
+    "categories": [
+      "trending",
+      "treats",
+      "kids"
+    ],
+    "keywords": "trending gifts hasbro gaming monopoly harry potter edition board game"
+  },
+  {
+    "asin": "B07H48YNJ2",
+    "name": "Reversible Octopus 4-inch flip plush",
+    "brand": "TeeTurtle",
+    "price": 12.0,
+    "categories": [
+      "trending",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "viral gifts teeturtle reversible octopus pink  aqua 4 inch flip plush"
+  },
+  {
+    "asin": "B084JBZM7T",
+    "name": "Reversible Ghost 4-inch flip plushie",
+    "brand": "TeeTurtle",
+    "price": 5.89,
+    "categories": [
+      "trending",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "viral gifts teeturtle reversible ghost black  white 4 inch flip plushie"
+  },
+  {
+    "asin": "B0DC6FG4XX",
+    "name": "Sir Peels A-Lot knight vegetable peeler",
+    "brand": "OTOTO",
+    "price": 12.95,
+    "categories": [
+      "home",
+      "trending",
+      "stocking"
+    ],
+    "keywords": "viral gifts new ototo sir peels alot medieval knight vegetable peeler  swivel vegetable pe"
+  },
+  {
+    "asin": "B09F4VM13M",
+    "name": "Harry Potter Stacked Books Keepsake ornament",
+    "brand": "Hallmark",
+    "price": 11.95,
+    "categories": [
+      "stocking",
+      "trending"
+    ],
+    "keywords": "christmas ornament hallmark harry potter stacked books with wand christmas ornamentresin 2"
+  },
+  {
+    "asin": "B0CF7CJ27M",
+    "name": "Scooby-Doo Rappy Rolidays jigsaw puzzle",
+    "brand": "Buffalo Games",
+    "price": 11.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "gift wrap set silver buffalo scoobydoo rappy rolidays wrapping paper 12ct"
+  },
+  {
+    "asin": "B07CY7X9Y3",
+    "name": "Christmas wrapping paper rolls",
+    "brand": "American Greetings",
+    "price": 21.99,
+    "categories": [
+      "stocking"
+    ],
+    "keywords": "gift wrap set american greetings christmas wrapping paper red and black buffalo plaid holi"
+  },
+  {
+    "asin": "B0F259D7MF",
+    "name": "Lip Balm Gift Set",
+    "brand": "Burt's Bees",
+    "price": 8.77,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens lip balm set burts bees lip balm gift set holiday gift cozy season 3 ct"
+  },
+  {
+    "asin": "B0DXRKW3KY",
+    "name": "Flavor Lab Secret Menu Lip Balm Gift Set",
+    "brand": "eos",
+    "price": 11.5,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens lip balm set eos flavor lab secret menu lip balm gift set  nilla milkshake limitede"
   }
 ];
