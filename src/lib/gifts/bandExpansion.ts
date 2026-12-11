@@ -5583,39 +5583,6 @@ export const BAND_EXPANSION: Product[] = [
     "keywords": "nerf blaster minecraft firebrand dartblasting axe 6 elite foam darts pull down priming min"
   },
   {
-    "asin": "B0DWNLQR7V",
-    "name": "Sketch & activity book",
-    "brand": "Horizon Group USA",
-    "price": 7.18,
-    "categories": [
-      "kids",
-      "stocking"
-    ],
-    "keywords": "coloring book set horizon group usa sketch  activity book squishmallows 15 pages"
-  },
-  {
-    "asin": "B08DYZBJ67",
-    "name": "I Love Fashion sketch portfolio",
-    "brand": "Fashion Angels",
-    "price": 9.99,
-    "categories": [
-      "kids",
-      "stocking"
-    ],
-    "keywords": "coloring book set fashion angels i love fashion sketch portfolio"
-  },
-  {
-    "asin": "B0C6N2C9MG",
-    "name": "Silly Scents mini inspiration art case",
-    "brand": "Crayola",
-    "price": 14.83,
-    "categories": [
-      "kids",
-      "stocking"
-    ],
-    "keywords": "crayons markers set crayola silly scents mini inspiration art case scented crayons  marker"
-  },
-  {
     "asin": "B0GVG3R6HW",
     "name": "FreeSip Tritan water bottle, 25 oz",
     "brand": "Owala",
@@ -5625,17 +5592,6 @@ export const BAND_EXPANSION: Product[] = [
       "her"
     ],
     "keywords": "kids water bottle owala freesip tritan water bottle 25 oz open air"
-  },
-  {
-    "asin": "B0C3NKW6F1",
-    "name": "FUNTAINER water bottle",
-    "brand": "Thermos",
-    "price": 15.99,
-    "categories": [
-      "kids",
-      "stocking"
-    ],
-    "keywords": "kids water bottle thermos funtainer water bottle with straw 12oz bluey"
   },
   {
     "asin": "B08G1WCP44",
@@ -5658,5 +5614,202 @@ export const BAND_EXPANSION: Product[] = [
       "kids"
     ],
     "keywords": "stuffed animal plush squishmallows original harry potter 10inch ravenclaw raven plush  med"
+  },
+  {
+    "asin": "B00AHAJDQU",
+    "name": "Pip-Squeaks washable markers, 65 ct",
+    "brand": "Crayola",
+    "price": 10.99,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "kids art kit crayola pipsqueaks washable markers 65ct coloring art supplies for kids"
+  },
+  {
+    "asin": "B00KIN1JKE",
+    "name": "One-Step tie-dye kit",
+    "brand": "Tulip",
+    "price": 20.0,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "kids art kit tulip onestep tiedye kit party for 6 18 bottles"
+  },
+  {
+    "asin": "B0FKP4SWML",
+    "name": "MicroMAGS Winter Wonder travel set, 26 pieces",
+    "brand": "Magna-Tiles",
+    "price": 19.99,
+    "categories": [
+      "kids",
+      "stocking"
+    ],
+    "keywords": "building blocks magnatiles micromags winter wonder travel set 26piece magnetic constructio"
+  },
+  {
+    "asin": "B01ITGGS5C",
+    "name": "Bristle Blocks Big Value case",
+    "brand": "Battat",
+    "price": 17.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "building blocks battat bristle blocks big value case 80piece stem building toy playset"
+  },
+  {
+    "asin": "B00122TLGO",
+    "name": "Horse Dreams glitter jigsaw puzzle",
+    "brand": "Ravensburger",
+    "price": 16.99,
+    "categories": [
+      "kids",
+      "treats"
+    ],
+    "keywords": "kids puzzle ravensburger horse dreams glitter jigsaw puzzle  100 unique pieces"
+  },
+  {
+    "asin": "B07B4MTWTX",
+    "name": "Slime and Putty Lab sensory kit",
+    "brand": "National Geographic",
+    "price": 23.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "slime kit national geographic slime and putty lab sensory kit for boys and girls"
+  },
+  {
+    "asin": "B082ZLM39R",
+    "name": "Earth Science Kit",
+    "brand": "National Geographic",
+    "price": 20.99,
+    "categories": [
+      "kids"
+    ],
+    "keywords": "science kit kids national geographic earth science kit with 100 activities for kids 812"
+  },
+  {
+    "asin": "B088GQ1H5Y",
+    "name": "The Bounty Collection Series 2 The Child collectible",
+    "brand": "Star Wars",
+    "price": 14.99,
+    "categories": [
+      "kids",
+      "trending",
+      "stocking"
+    ],
+    "keywords": "stocking stuffers star wars the bounty collection series 2 the child collectible toys 22in"
+  },
+  {
+    "asin": "B0DK7XSBK9",
+    "name": "Original Harry Potter 10-inch Draco Malfoy plush",
+    "brand": "Squishmallows",
+    "price": 16.99,
+    "categories": [
+      "kids",
+      "stocking",
+      "trending"
+    ],
+    "keywords": "stocking stuffers squishmallows original harry potter 10in draco malfoy plush  ultrasoft o"
+  },
+  {
+    "asin": "B0CS7VH7HM",
+    "name": "Monopoly: Harry Potter Edition",
+    "brand": "Hasbro Gaming",
+    "price": 17.64,
+    "categories": [
+      "trending",
+      "treats",
+      "kids"
+    ],
+    "keywords": "trending gifts hasbro gaming monopoly harry potter edition board game"
+  },
+  {
+    "asin": "B07H48YNJ2",
+    "name": "Reversible Octopus 4-inch flip plush",
+    "brand": "TeeTurtle",
+    "price": 12.0,
+    "categories": [
+      "trending",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "viral gifts teeturtle reversible octopus pink  aqua 4 inch flip plush"
+  },
+  {
+    "asin": "B084JBZM7T",
+    "name": "Reversible Ghost 4-inch flip plushie",
+    "brand": "TeeTurtle",
+    "price": 5.89,
+    "categories": [
+      "trending",
+      "kids",
+      "stocking"
+    ],
+    "keywords": "viral gifts teeturtle reversible ghost black  white 4 inch flip plushie"
+  },
+  {
+    "asin": "B0DC6FG4XX",
+    "name": "Sir Peels A-Lot knight vegetable peeler",
+    "brand": "OTOTO",
+    "price": 12.95,
+    "categories": [
+      "home",
+      "trending",
+      "stocking"
+    ],
+    "keywords": "viral gifts new ototo sir peels alot medieval knight vegetable peeler  swivel vegetable pe"
+  },
+  {
+    "asin": "B09F4VM13M",
+    "name": "Harry Potter Stacked Books Keepsake ornament",
+    "brand": "Hallmark",
+    "price": 11.95,
+    "categories": [
+      "stocking",
+      "trending"
+    ],
+    "keywords": "christmas ornament hallmark harry potter stacked books with wand christmas ornamentresin 2"
+  },
+  {
+    "asin": "B0CF7CJ27M",
+    "name": "Scooby-Doo Rappy Rolidays jigsaw puzzle",
+    "brand": "Buffalo Games",
+    "price": 11.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "gift wrap set silver buffalo scoobydoo rappy rolidays wrapping paper 12ct"
+  },
+  {
+    "asin": "B07CY7X9Y3",
+    "name": "Christmas wrapping paper rolls",
+    "brand": "American Greetings",
+    "price": 21.99,
+    "categories": [
+      "stocking"
+    ],
+    "keywords": "gift wrap set american greetings christmas wrapping paper red and black buffalo plaid holi"
+  },
+  {
+    "asin": "B0F259D7MF",
+    "name": "Lip Balm Gift Set",
+    "brand": "Burt's Bees",
+    "price": 8.77,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens lip balm set burts bees lip balm gift set holiday gift cozy season 3 ct"
+  },
+  {
+    "asin": "B0DXRKW3KY",
+    "name": "Flavor Lab Secret Menu Lip Balm Gift Set",
+    "brand": "eos",
+    "price": 11.5,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens lip balm set eos flavor lab secret menu lip balm gift set  nilla milkshake limitede"
   }
 ];
