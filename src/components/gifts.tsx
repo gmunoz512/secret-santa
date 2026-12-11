@@ -6,6 +6,7 @@ import { RECOMMENDED_BUDGETS } from "../lib/gifts/recommended";
 import { useGroups, type Group } from "../lib/groups";
 import { wishSignature, type WishDraft } from "../lib/personal";
 import { saveMyPersonal, usePersonalList } from "../lib/cloudPersonal";
+import { pickerOrder } from "../lib/wishTarget";
 import { Sheet } from "./flow";
 import { Icon, type IconName } from "./Icon";
 import { toast } from "./Toast";
@@ -86,7 +87,7 @@ function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraf
   };
 
   const onClick = () => setPicking(true);
-  const addPersonal = async () => { setBusy(true); try { if (!alreadyPersonal) await saveMyPersonal(item); setAdded(true); setPicking(false); toast(alreadyPersonal ? "Already on your personal list" : "Added to your personal wishlist"); } catch (e) { toast((e as Error).message); } finally { setBusy(false); } };
+  const addPersonal = async () => { setBusy(true); try { if (!alreadyPersonal) await saveMyPersonal(item); setAdded(true); setPicking(false); toast(alreadyPersonal ? "Already on your personal list" : lists.length ? "Saved to your private list. Your Santa can't see it." : "Added to your personal wishlist"); } catch (e) { toast((e as Error).message); } finally { setBusy(false); } };
   const label = added ? "On your wishlist" : busy ? "Adding…" : compact ? "Wishlist" : "Add to my wishlist";
 
   return (
@@ -98,16 +99,19 @@ function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraf
       <Sheet open={picking} onClose={() => setPicking(false)} title="Add to which wishlist?">
         <p className="muted gg-sheet-lead">{item.title}</p>
         <div className="gg-pick">
-          <button type="button" className="gg-pick__row" disabled={busy} onClick={() => void addPersonal()}>
-            <span className="group-card__icon"><Icon name="heart" size={20} /></span>
-            <span className="gg-pick__text"><strong>Personal wishlist</strong><small>{alreadyPersonal ? "Already on this list" : account ? "Private · synced to your account" : "Private · saved in this browser"}</small></span>
-            <Icon name={alreadyPersonal ? "check" : "plus"} size={18} />
-          </button>
-          {lists.map(g => <button key={g.saved.token} type="button" className="gg-pick__row" onClick={() => void add(g)}>
-            <span className="group-card__icon"><Icon name="gift" size={20} /></span>
-            <span className="gg-pick__text"><strong>{g.view!.exchange.name}</strong><small>{onList(g, item, asin) ? "Already on this list" : `${g.view!.my_wishlist.length} items so far`}</small></span>
-            <Icon name={onList(g, item, asin) ? "check" : "plus"} size={18} />
-          </button>)}
+          {pickerOrder(lists).map((row) => row.kind === "personal" ? (
+            <button key="personal" type="button" className="gg-pick__row" disabled={busy} onClick={() => void addPersonal()}>
+              <span className="group-card__icon"><Icon name="heart" size={20} /></span>
+              <span className="gg-pick__text"><strong>{lists.length ? "Personal list (private)" : "Personal wishlist"}</strong><small>{alreadyPersonal ? "Already on this list" : lists.length ? "Only you see it · your Santa won't" : account ? "Private · synced to your account" : "Private · saved in this browser"}</small></span>
+              <Icon name={alreadyPersonal ? "check" : "plus"} size={18} />
+            </button>
+          ) : (
+            <button key={row.group.saved.token} type="button" className="gg-pick__row" onClick={() => void add(row.group)}>
+              <span className="group-card__icon"><Icon name="gift" size={20} /></span>
+              <span className="gg-pick__text"><strong>{row.group.view!.exchange.name}</strong><small>{onList(row.group, item, asin) ? "Already on this list" : `Your Santa sees this · ${row.group.view!.my_wishlist.length} so far`}</small></span>
+              <Icon name={onList(row.group, item, asin) ? "check" : "plus"} size={18} />
+            </button>
+          ))}
         </div>
       </Sheet>
     </>

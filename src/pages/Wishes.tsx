@@ -13,6 +13,7 @@ import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
 import type { MyView } from "../lib/types";
+import { wishlistTarget } from "../lib/wishTarget";
 
 /** Screen 15: My Wishlist, with Gift Ideas for the person you're buying for. */
 export function Wishes({ initialTab, startAdding = false }: { initialTab: string | null; startAdding?: boolean }) {
@@ -22,11 +23,20 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
   const missing = (groups ?? []).some((g) => g.state === "gone");
   const mine = (groups ?? []).filter((g) => g.view && g.view.me.takes_part);
   const [tab, setTab] = useState<"list" | "ideas">(initialTab === "ideas" ? "ideas" : "list");
-  const [picked, setPicked] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
+  const [hash] = useState<string | null>(() => (location.hash ? location.hash.slice(1) : null));
+  // null until the person taps a list; "personal" or an exchange token after that.
+  const [choice, setChoice] = useState<string | null>(null);
   const [adding, setAdding] = useState(startAdding);
-  const [personal, setPersonal] = useState(() => !location.hash);
-  const showingPersonal = personal || !mine.length;
-  const current = picked ? mine.find((g) => g.saved.token === picked) : mine.length === 1 ? mine[0] : undefined;
+  // Adds must land where the person's Santa can see them: an exchange list wins over the
+  // private Personal list unless they explicitly picked Personal.
+  const target = wishlistTarget(choice, hash, mine.map((g) => g.saved.token));
+  const showingPersonal = target.personal;
+  const current = target.personal ? undefined : mine.find((g) => g.saved.token === target.token);
+  // Gift Ideas always follow an exchange, even while the Personal list is showing.
+  const ideasTarget = wishlistTarget(choice === "personal" ? null : choice, hash, mine.map((g) => g.saved.token));
+  const ideasCurrent = ideasTarget.personal ? undefined : mine.find((g) => g.saved.token === ideasTarget.token);
+  const loading = groups === null;
+  const pick = (next: string) => { setChoice(next); setAdding(false); };
 
   return (
     <Shell chrome="back">
@@ -34,7 +44,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
           <h1 className="flow-title">My Wishlist</h1>
-          {tab === "list" && (showingPersonal || current) && (
+          {tab === "list" && !loading && (showingPersonal || current) && (
             <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>
               <Icon name="plus" size={24} />
             </button>
@@ -52,34 +62,32 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         {offline && <button type="button" className="btn btn--outline btn--pill" onClick={() => void reload()}>Try again</button>}
         <Link href="/exchanges" className="see-all">Manage saved exchanges</Link>
       </div>}
-        {tab === "list" && <div className="pick-row" role="radiogroup" aria-label="Wishlist type">
-          <button type="button" role="radio" aria-checked={showingPersonal} className="pick" onClick={() => { setPersonal(true); setAdding(false); }}>Personal</button>
-          {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!showingPersonal && current === g} className="pick" onClick={() => { setPersonal(false); setPicked(g.saved.token); setAdding(false); }}>{g.view!.exchange.name}</button>)}
+        {tab === "list" && !loading && <div className="pick-row" role="radiogroup" aria-label="Wishlist type">
+          {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!showingPersonal && current === g} className="pick" onClick={() => pick(g.saved.token)}>{g.view!.exchange.name}</button>)}
+          <button type="button" role="radio" aria-checked={showingPersonal} className="pick" onClick={() => pick("personal")}>{mine.length ? "Personal (private)" : "Personal"}</button>
         </div>}
-        {tab === "list" && showingPersonal && <><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} /><FamilyProfiles/></>}
+        {tab === "list" && !loading && showingPersonal && <><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} onShowExchange={(token) => pick(token)} /><FamilyProfiles/></>}
         {tab === "ideas" && mine.length > 1 && (
           <div className="pick-row" role="radiogroup" aria-label="Exchange">
             {mine.map((g) => (
-              <button key={g.saved.token} type="button" role="radio" aria-checked={current === g} className="pick" onClick={() => setPicked(g.saved.token)}>
+              <button key={g.saved.token} type="button" role="radio" aria-checked={ideasCurrent === g} className="pick" onClick={() => setChoice(g.saved.token)}>
                 {g.view!.exchange.name}
               </button>
             ))}
           </div>
         )}
 
-        {tab === "list" && !showingPersonal && !current && <p className="panel muted">Choose an exchange to open its own wishlist.</p>}
         {current && tab === "list" && !showingPersonal && (
           <div className="wishlist-page__body">
-            <p className="muted wishlist-page__note">Only your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
+            <p className="muted wishlist-page__note">Your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
             <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
           </div>
         )}
 
         {tab === "ideas" && (
           <div className="wishlist-page__body ideas-tab">
-            {mine.length > 1 && !current && <p className="panel muted">Choose an exchange to see its own recipient and budget.</p>}
-            {current && <GifteeIdeas key={current.saved.token} token={current.saved.token} view={current.view!} />}
-            <GuidePicks budget={current?.view?.exchange.budget ?? null} />
+            {ideasCurrent && <GifteeIdeas key={ideasCurrent.saved.token} token={ideasCurrent.saved.token} view={ideasCurrent.view!} />}
+            <GuidePicks budget={ideasCurrent?.view?.exchange.budget ?? null} />
           </div>
         )}
       </div>

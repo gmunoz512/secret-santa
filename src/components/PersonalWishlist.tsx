@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { useGroups } from "../lib/groups";
 import { wishSignature } from "../lib/personal";
+import { Link } from "../lib/router";
+import { unsharedItems } from "../lib/wishTarget";
 import { deleteMyPersonal, saveMyPersonal, usePersonalList, refreshPersonalCloud, importLegacyPersonal } from "../lib/cloudPersonal";
 import { WishlistEditor } from "./Wishlist";
 import { Sheet } from "./flow";
@@ -9,7 +11,7 @@ import { Icon } from "./Icon";
 import { toast } from "./Toast";
 import { ErrorNote } from "./ui";
 
-export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean) => void }) {
+export function PersonalWishlist({ adding, setAdding, onShowExchange }: { adding: boolean; setAdding: (v: boolean) => void; onShowExchange?: (token: string) => void }) {
   const { items, account, legacy, phase, error: syncError } = usePersonalList();
   const [importing, setImporting] = useState(false);
   const [sort, setSort] = useState<"saved" | "name">("saved");
@@ -31,6 +33,13 @@ export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAd
   const target = lists.find((g) => g.saved.token === picked);
   const existing = new Set(target?.view?.my_wishlist.map(wishSignature));
   const eligible = items.filter((w) => !existing.has(wishSignature(w)));
+  // Items people saved here (often by mistake) that their Santa can't see on their first exchange.
+  const firstList = lists[0];
+  const unshared = firstList?.view ? unsharedItems(items, firstList.view.my_wishlist) : [];
+  const shareUnshared = () => {
+    if (!firstList) return;
+    setPicked(firstList.saved.token); setSelected(unshared.map((w) => w.id)); setError(""); setCopying(true);
+  };
   const copy = async () => {
     if (!target || lock.current) return;
     lock.current = true;
@@ -53,6 +62,18 @@ export function PersonalWishlist({ adding, setAdding }: { adding: boolean; setAd
     <div className="section-stack personal-list">
       <header className="personal-list__header"><div className="personal-list__title"><h2 className="subhead">My Personal Wishlist</h2><span className="personal-list__status" role="status"><Icon name={account && phase === "ready" ? "check" : "heart"} size={15} />{account ? phase === "ready" ? "Synced across devices" : phase === "error" ? "Sync unavailable" : "Syncing…" : "Private · on this device"}</span></div>
       <p className="muted">{account ? "Your private list syncs across devices when signed in." : "Your private list stays in this browser. Sign in to use a separate synced list."} Nothing is shared until you copy it into an exchange.</p></header>
+      {lists.length > 0 ? (
+        <div className="empty-card personal-list__private" role="note">
+          <p><strong>Your Secret Santa can't see this list.</strong> Only items on your {lists.length === 1 ? <strong>{firstList!.view!.exchange.name}</strong> : "exchange"} list reach your Santa.</p>
+          {unshared.length > 0 && <button type="button" className="btn btn--red btn--pill" onClick={shareUnshared}><Icon name="copy" size={18} /> Share {unshared.length} {unshared.length === 1 ? "item" : "items"} with your Santa</button>}
+          {onShowExchange && firstList && <button type="button" className="btn btn--outline btn--pill" onClick={() => onShowExchange(firstList.saved.token)}>Open my {firstList.view!.exchange.name} list</button>}
+        </div>
+      ) : !account && (
+        <div className="empty-card personal-list__private" role="note">
+          <p><strong>Adding for a Secret Santa?</strong> Open your private link (from your invite email or text) first, then add items there so your Santa can see them. This list stays in this browser only.</p>
+          <Link href="/exchanges" className="btn btn--outline btn--pill">Open my exchange</Link>
+        </div>
+      )}
       {account && phase === "loading" && <p className="muted" role="status">Syncing your wishlist…</p>}
       {account && phase === "error" && <div className="section-stack"><ErrorNote>{syncError}</ErrorNote><button type="button" className="btn btn--outline btn--small" onClick={() => void refreshPersonalCloud(true)}>Refresh wishlist</button></div>}
       {account && legacy.length > 0 && <button type="button" className="btn btn--outline btn--pill" disabled={importing || phase !== "ready"} onClick={async () => { setImporting(true); try { await importLegacyPersonal(); toast("Saved items imported"); } catch (e) { toast((e as Error).message); } finally { setImporting(false); } }}>{importing ? "Importing…" : "Import items saved in this browser"}</button>}
