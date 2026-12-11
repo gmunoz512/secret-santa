@@ -27,7 +27,7 @@ export type Delivery = {
   token: string | null;
   /** One-time personal invite code for people the organizer added by name. */
   claim_code: string | null;
-  /** Set (9, 7 or 5) only on the empty-wishlist nudges; their link opens the add-wish sheet on that exchange's own wishlist. */
+  /** Set (9, 7 or 5) only on the empty-wishlist nudges; their link remembers the exchange, then opens the Gift Guide. */
   reminder_mark?: number | null;
 };
 
@@ -37,7 +37,7 @@ export const SMS_OPT_OUT = "Reply STOP to opt out.";
 
 export function linkFor(d: Pick<Delivery, "token" | "claim_code"> & Partial<Pick<Delivery, "kind" | "reminder_mark">>, site: string): string | null {
   const base = site.replace(/\/+$/, "");
-  if (d.token && d.kind === "wishlist_reminder" && d.reminder_mark) return `${base}/p/${d.token}/wishlist?add=1`;
+  if (d.token && d.kind === "wishlist_reminder") return `${base}/p/${d.token}/gifts`;
   if (d.token) return `${base}/p/${d.token}${d.kind === "match" ? "/match" : ""}`;
   if (d.claim_code) return `${base}/claim/${d.claim_code}`;
   return null;
@@ -63,7 +63,7 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
     case "rsvp_reminder":
       return { subject: `Reminder: join ${exchange}`, line: `A little reminder to confirm your spot in ${exchange}. Open your private invitation when you’re ready: ${link}`, button: "Confirm my spot" };
     case "wishlist_reminder":
-      return { subject: `Your wishlist for ${exchange}`, line: `A little reminder to add a few gift ideas to your wishlist for ${exchange}: ${link}`, button: "Open my wishlist" };
+      return { subject: `Your wishlist for ${exchange}`, line: `A little reminder to add a few gift ideas to your wishlist for ${exchange}: ${link}`, button: "Find gift ideas" };
     case "lost_link":
       return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclo link for ${exchange}: ${link}`, button: "Open my exchange" };
   }

@@ -161,19 +161,21 @@ describe("reminder messages", () => {
     const rsvp = composeMessage(invite,linkFor(invite,SITE)!);
     expect(rsvp.subject).toBe("Reminder: join Office Party");
     expect(rsvp.text).toContain(SITE+"/claim/synthetic-code");
-    const wishlist = composeMessage({...base,kind:"wishlist_reminder"},linkFor(base,SITE)!);
+    const wishlistDelivery: Delivery = {...base,kind:"wishlist_reminder"};
+    const wishlist = composeMessage(wishlistDelivery,linkFor(wishlistDelivery,SITE)!);
     expect(wishlist.text).toContain("add a few gift ideas");
-    expect(wishlist.text).toContain(SITE+"/p/"+base.token);
+    expect(wishlist.text).toContain(SITE+"/p/"+base.token+"/gifts");
     expect(wishlist.text).toContain("turn off reminders");
   });
-  it("links the empty-wishlist nudges (marks 9, 7, 5) straight to the add-wish sheet, and leaves the organizer reminder link alone", () => {
+  it("links the empty-wishlist nudges (marks 9, 7, 5) to the Gift Guide through the private link, and the organizer wishlist reminder uses the same Gift Guide link", () => {
     for (const mark of [9, 7, 5]) {
       const nudge: Delivery = { ...base, kind: "wishlist_reminder", reminder_mark: mark };
-      expect(linkFor(nudge, SITE)).toBe(`${SITE}/p/${base.token}/wishlist?add=1`);
+      expect(linkFor(nudge, SITE)).toBe(`${SITE}/p/${base.token}/gifts`);
       const msg = composeMessage(nudge, linkFor(nudge, SITE)!);
       expect(msg.subject).toBe(`Your wishlist for ${base.exchange_name}`);
-      expect(msg.html).toContain(`href="${SITE}/p/${base.token}/wishlist?add=1"`);
+      expect(msg.html).toContain(`href="${SITE}/p/${base.token}/gifts"`);
     }
-    expect(linkFor({ ...base, kind: "wishlist_reminder", reminder_mark: null }, SITE)).toBe(`${SITE}/p/${base.token}`);
+    expect(linkFor({ ...base, kind: "wishlist_reminder", reminder_mark: null }, SITE)).toBe(`${SITE}/p/${base.token}/gifts`);
+    expect(composeMessage({ ...base, kind: "wishlist_reminder" }, linkFor(base, SITE)!).html).toContain(">Find gift ideas<");
   });
 });

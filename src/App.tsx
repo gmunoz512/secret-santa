@@ -13,6 +13,7 @@ import { Ready } from "./pages/Ready";
 import { Join } from "./pages/Join";
 import { Claim } from "./pages/Claim";
 import { NotFound } from "./pages/NotFound";
+import { GiftGuideLink } from "./pages/GiftGuideLink";
 import { SignIn } from "./pages/SignIn";
 
 // Keep the entry and common lightweight screens immediately available.
@@ -114,6 +115,9 @@ function Routes() {
   if (ready) return <Ready key={ready[1]} token={ready[1]} />;
   if (join) return <Join key={join[1]} code={join[1]} />;
   if (claim) return <Claim key={claim[1]} code={claim[1]} />;
+  // Wishlist reminder emails: remember the exchange from the private link, then open the Gift Guide.
+  const guideLink = path.match(/^\/p\/([A-Za-z0-9_-]{16,64})\/gifts\/?$/);
+  if (guideLink) return <GiftGuideLink key={guideLink[1]} token={guideLink[1]} />;
   if (person) {
     // ?tab= links from the first version map onto the new sections.
     const legacy = { match: "match", wishlist: "wishlist", group: "people", organize: "manage" }[search.get("tab") ?? ""];

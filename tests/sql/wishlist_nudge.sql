@@ -33,6 +33,7 @@ $$;
 \ir exchange_reminders_candidate.sql
 
 \ir ../../supabase/migrations/20261211130000_wishlist_nudge_switch.sql
+\ir ../../supabase/migrations/20261211150000_wishlist_nudge_skip_test_domains.sql
 
 -- Synthetic people only (example.invalid addresses). Nothing here can send anything.
 -- Exchange dates are moved between steps to stand in for the days passing.
@@ -43,16 +44,16 @@ insert into app.exchanges values
 insert into app.participants(id,exchange_id,name,is_organizer,takes_part,contact_kind,contact,claim_code,token_hash,token_enc,created_at)
 select id::uuid,ex::uuid,n,org,takes,kind,contact,claim,token,convert_to(token,'UTF8'),now()-interval '3 days'
 from (values
- ('00000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-0000000000b1','Organizer',true,true,'email','org@example.invalid',null,'t-org'),
- ('00000000-0000-4000-8000-000000000202','00000000-0000-4000-8000-0000000000b1','Empty',false,true,'email','empty@example.invalid',null,'t-empty'),
- ('00000000-0000-4000-8000-000000000203','00000000-0000-4000-8000-0000000000b1','Has wish',false,true,'email','wish@example.invalid',null,'t-wish'),
- ('00000000-0000-4000-8000-000000000204','00000000-0000-4000-8000-0000000000b1','Pending',false,true,'email','pending@example.invalid','code','t-pending'),
+ ('00000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-0000000000b1','Organizer',true,true,'email','org@samplemail.com',null,'t-org'),
+ ('00000000-0000-4000-8000-000000000202','00000000-0000-4000-8000-0000000000b1','Empty',false,true,'email','empty@samplemail.com',null,'t-empty'),
+ ('00000000-0000-4000-8000-000000000203','00000000-0000-4000-8000-0000000000b1','Has wish',false,true,'email','wish@samplemail.com',null,'t-wish'),
+ ('00000000-0000-4000-8000-000000000204','00000000-0000-4000-8000-0000000000b1','Pending',false,true,'email','pending@samplemail.com','code','t-pending'),
  ('00000000-0000-4000-8000-000000000205','00000000-0000-4000-8000-0000000000b1','Texter',false,true,'sms','+12025550100',null,'t-sms'),
- ('00000000-0000-4000-8000-000000000206','00000000-0000-4000-8000-0000000000b1','Opted out',false,true,'email','out@example.invalid',null,'t-out'),
- ('00000000-0000-4000-8000-000000000207','00000000-0000-4000-8000-0000000000b1','Sitting out',false,false,'email','sit@example.invalid',null,'t-sit'),
- ('00000000-0000-4000-8000-000000000208','00000000-0000-4000-8000-0000000000b2','Eight days',false,true,'email','eight@example.invalid',null,'t-eight'),
- ('00000000-0000-4000-8000-000000000209','00000000-0000-4000-8000-0000000000b3','Past member',false,true,'email','past@example.invalid',null,'t-past'),
- ('00000000-0000-4000-8000-00000000020a','00000000-0000-4000-8000-0000000000b1','Adds later',false,true,'email','adds@example.invalid',null,'t-adds')
+ ('00000000-0000-4000-8000-000000000206','00000000-0000-4000-8000-0000000000b1','Opted out',false,true,'email','out@samplemail.com',null,'t-out'),
+ ('00000000-0000-4000-8000-000000000207','00000000-0000-4000-8000-0000000000b1','Sitting out',false,false,'email','sit@samplemail.com',null,'t-sit'),
+ ('00000000-0000-4000-8000-000000000208','00000000-0000-4000-8000-0000000000b2','Eight days',false,true,'email','eight@samplemail.com',null,'t-eight'),
+ ('00000000-0000-4000-8000-000000000209','00000000-0000-4000-8000-0000000000b3','Past member',false,true,'email','past@samplemail.com',null,'t-past'),
+ ('00000000-0000-4000-8000-00000000020a','00000000-0000-4000-8000-0000000000b1','Adds later',false,true,'email','adds@samplemail.com',null,'t-adds')
 ) as v(id,ex,n,org,takes,kind,contact,claim,token);
 insert into app.wish_items(participant_id) values('00000000-0000-4000-8000-000000000203');
 insert into app.reminder_opt_out(participant_id) values('00000000-0000-4000-8000-000000000206');
@@ -94,7 +95,7 @@ reset role;
 do $$
 begin
  if (select count(*) from app.deliveries where reminder_mark=9 and status='queued')<>3 then raise exception 'Wrong 9-day rows'; end if;
- if exists(select 1 from app.deliveries where reminder_mark is null or to_contact not like '%@example.invalid') then raise exception 'Unexpected delivery rows'; end if;
+ if exists(select 1 from app.deliveries where reminder_mark is null or to_contact not like '%@samplemail.com') then raise exception 'Unexpected delivery rows'; end if;
  -- the claim output tells the sender the mark, so the link can open the add-wish sheet
  if exists(select 1 from jsonb_array_elements(public.claim_deliveries(50)) x where (x->>'reminder_mark')::int is distinct from 9) then raise exception 'Claim did not report the mark'; end if;
 end; $$;
@@ -158,7 +159,7 @@ update app.deliveries set status='sent' where reminder_mark=5;
 -- Put the exchange back on its 7-day mark is impossible now, so use a fresh exchange on day 7.
 insert into app.exchanges values ('00000000-0000-4000-8000-0000000000b4','Seven day exchange','open',current_date+7,null);
 insert into app.participants(id,exchange_id,name,is_organizer,takes_part,contact_kind,contact,token_hash,token_enc,created_at)
- values ('00000000-0000-4000-8000-000000000301','00000000-0000-4000-8000-0000000000b4','Seven',false,true,'email','seven@example.invalid','t-seven',convert_to('t-seven','UTF8'),now()-interval '3 days');
+ values ('00000000-0000-4000-8000-000000000301','00000000-0000-4000-8000-0000000000b4','Seven',false,true,'email','seven@samplemail.com','t-seven',convert_to('t-seven','UTF8'),now()-interval '3 days');
 insert into app.exchange_reminders(exchange_id,wishlist) values('00000000-0000-4000-8000-0000000000b4',true);
 set local role service_role;
 do $$
@@ -173,4 +174,30 @@ begin
  if exists(select 1 from app.wishlist_nudge_candidates(7::smallint) c where c='00000000-0000-4000-8000-000000000301') then raise exception 'Nudge still a candidate after the organizer reminder today'; end if;
  raise notice 'PASS: nudges at 9, 7 and 5 days only, off by default, skip people with wishes, opt-outs and unclaimed spots, once per mark, switch off cancels queued nudges, no double email with the organizer reminder';
 end; $$;
+-- 8. Reserved test domains are never nudged, even with the switch on.
+insert into app.exchanges values ('00000000-0000-4000-8000-0000000000b5','Test domain exchange','open',current_date+9,null);
+insert into app.participants(id,exchange_id,name,is_organizer,takes_part,contact_kind,contact,token_hash,token_enc,created_at)
+select id::uuid,'00000000-0000-4000-8000-0000000000b5',n,false,true,'email',contact,tok,convert_to(tok,'UTF8'),now()-interval '3 days'
+from (values
+ ('00000000-0000-4000-8000-000000000401','Real domain','real@samplemail.com','t-real'),
+ ('00000000-0000-4000-8000-000000000402','Example com','a@example.com','t-ex1'),
+ ('00000000-0000-4000-8000-000000000403','Example org','b@example.org','t-ex2'),
+ ('00000000-0000-4000-8000-000000000404','Example net','c@example.net','t-ex3'),
+ ('00000000-0000-4000-8000-000000000405','Dot test','d@team.test','t-ex4'),
+ ('00000000-0000-4000-8000-000000000406','Dot invalid','e@example.invalid','t-ex5'),
+ ('00000000-0000-4000-8000-000000000407','Upper case','F@EXAMPLE.COM','t-ex6'),
+ ('00000000-0000-4000-8000-000000000408','Subdomain','g@mail.example.org','t-ex7')
+) v(id,n,contact,tok);
+do $$
+declare got text;
+begin
+ if not app.feature_on('wishlist_nudge') then raise exception 'Switch should be on for this step'; end if;
+ select string_agg(p.name,',' order by p.name) into got from app.participants p
+   where p.exchange_id='00000000-0000-4000-8000-0000000000b5' and p.id in (select app.wishlist_nudge_candidates(9::smallint));
+ if got is distinct from 'Real domain' then raise exception 'Test domains were not excluded: %', got; end if;
+ if app.is_test_email('ok@example.com') is not true or app.is_test_email('ok@samplemail.com') is not false then raise exception 'Domain check wrong'; end if;
+ if has_function_privilege('anon','app.is_test_email(text)','execute') then raise exception 'Helper exposed'; end if;
+ raise notice 'PASS: reserved test domains (example.com/.org/.net, *.test, *.invalid) are excluded from nudges';
+end; $$;
+
 rollback;
