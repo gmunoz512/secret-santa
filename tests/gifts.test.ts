@@ -273,8 +273,8 @@ import { BAND_EXPANSION } from "../src/lib/gifts/bandExpansion";
 import { BAND_PICKS } from "../src/lib/gifts/catalog";
 import { sortProducts } from "../src/lib/gifts/filter";
 describe("$25 to $50 expansion", () => {
-  it("adds 420 unique ASINs (144 for $25 to $50, 123 for $50 to $100, 153 for $100 and up), with tagged links", () => {
-    expect(BAND_EXPANSION).toHaveLength(420);
+  it("adds 477 unique ASINs (144 for $25 to $50, 123 for $50 to $100, 153 for $100 and up, 57 for under $25), with tagged links", () => {
+    expect(BAND_EXPANSION).toHaveLength(477);
     expect(new Set(PRODUCTS.map((p) => p.asin)).size).toBe(PRODUCTS.length);
     for (const p of BAND_EXPANSION) {
       expect(p.asin).toMatch(/^B0[A-Z0-9]{8}$/);
@@ -300,6 +300,15 @@ describe("$25 to $50 expansion", () => {
     for (const c of ["her", "him", "home", "tech", "treats", "kids"] as const) {
       expect(filterProducts(PRODUCTS, { tier: "over100", category: c }).length).toBeGreaterThanOrEqual(15);
     }
+  });
+  it("grows the under $25 guide with a spread across categories", () => {
+    const band = filterProducts(PRODUCTS, { tier: "under25" });
+    expect(band.length).toBeGreaterThanOrEqual(100);
+    for (const c of ["her", "him", "home", "tech", "treats", "kids", "trending"] as const) {
+      expect(filterProducts(PRODUCTS, { tier: "under25", category: c }).length).toBeGreaterThanOrEqual(8);
+    }
+    expect(band.filter((p) => p.onSale).length).toBeGreaterThan(0);
+    for (const p of band) expect(p.price!).toBeLessThanOrEqual(25);
   });
   it("picks are real $25 to $50 gifts", () => {
     for (const asin of BAND_PICKS) expect(tierOf(PRODUCTS.find((p) => p.asin === asin)?.price ?? null)).toBe("25to50");

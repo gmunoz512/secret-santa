@@ -11,6 +11,10 @@
 // search (sponsored results dropped), then its own /dp/{ASIN} page was fetched the same day with
 // scripts/refresh_prices.py's reader: in-stock buy box at $100 or more, sold by Amazon.com or the brand itself
 // (not a reseller), and Amazon's /images/P/{ASIN} photo returns a real image. `price` is that day's observed price.
+// Under $25 expansion (Dec 10, 2026). Same method as the batches above: each ASIN came from an Amazon.com
+// search (sponsored results dropped), then its own /dp/{ASIN} page was fetched the same day with
+// scripts/refresh_prices.py's reader: in-stock buy box between $5 and $24.00 (a margin under $25 so small price drifts stay in this guide), sold by Amazon.com or the brand itself
+// (not a reseller), and Amazon's /images/P/{ASIN} photo returns a real image. `price` is that day's observed price.
 import type { Product } from "./catalog";
 export const BAND_EXPANSION: Product[] = [
   {
@@ -4356,5 +4360,603 @@ export const BAND_EXPANSION: Product[] = [
       "kids"
     ],
     "keywords": "dollhouse le toy van iconic sophies large wooden doll house"
+  },
+  {
+    "asin": "B0CGY9L7DV",
+    "name": "Shea Better hand cream trio",
+    "brand": "eos",
+    "price": 12.95,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens hand cream gift set bundle of eos shea better hand cream  vanilla cashmere  fresh"
+  },
+  {
+    "asin": "B09ZVNM5TP",
+    "name": "Hand cream gift set, 3 products",
+    "brand": "Burt's Bees",
+    "price": 12.99,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens hand cream gift set burts bees hand cream gift set holiday gift 3 products"
+  },
+  {
+    "asin": "B0B7KMPHJ4",
+    "name": "Brazilian Touch Hand Cream",
+    "brand": "Sol de Janeiro",
+    "price": 16.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens hand cream gift set sol de janeiro brazilian touch hand cream"
+  },
+  {
+    "asin": "B071D7H73R",
+    "name": "Bath fizzies, Lavender & Honey",
+    "brand": "Calgon",
+    "price": 10.58,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens bath bombs gift set calgon bath fizzies lavender  honey 8 pcs"
+  },
+  {
+    "asin": "B0HHKKNNH1",
+    "name": "100% natural lip balm, 4-pack",
+    "brand": "eos",
+    "price": 10.78,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens lip balm set eos 100 natural lip balm assorted fruit flavors 014 oz 4pack"
+  },
+  {
+    "asin": "B0D442G15L",
+    "name": "Squeeze Me More lip balm duo",
+    "brand": "e.l.f.",
+    "price": 9.0,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens lip balm set elf squeeze me more lip balm duo mango watermelon"
+  },
+  {
+    "asin": "B00GNA9KKM",
+    "name": "Enhancing eye brush set",
+    "brand": "EcoTools",
+    "price": 7.58,
+    "categories": [
+      "her",
+      "stocking"
+    ],
+    "keywords": "womens makeup brush set ecotools enhancing eye brush set eye makeup brushes 2 piece"
+  },
+  {
+    "asin": "B08BX1V7CS",
+    "name": "Everyday Eye Essentials 8-piece brush set",
+    "brand": "Real Techniques",
+    "price": 17.18,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens makeup brush set real techniques everyday eye essentials eye makeup brushes 8piece"
+  },
+  {
+    "asin": "B07V3N78F7",
+    "name": "5-piece Artist Essentials brush set",
+    "brand": "Real Techniques",
+    "price": 20.99,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens makeup brush set real techniques 5 piece artist essentials face eye  lip makeup bru"
+  },
+  {
+    "asin": "B08J7JQT8W",
+    "name": "Pamper & Party Face Mask Gift Set",
+    "brand": "7th Heaven",
+    "price": 12.29,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens face mask skincare sheet 7th heaven pamper  party face mask gift set with a glam co"
+  },
+  {
+    "asin": "B00CU3LKK4",
+    "name": "Gerbera Daisies insulated tumbler",
+    "brand": "Tervis",
+    "price": 13.49,
+    "categories": [
+      "her",
+      "home"
+    ],
+    "keywords": "womens tumbler insulated tervis gerbera daisies made in usa double walled insulated tumble"
+  },
+  {
+    "asin": "B0FGDQY4NY",
+    "name": "Body care skincare travel minis, 6 pieces",
+    "brand": "BYOMA",
+    "price": 18.57,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens body lotion gift byoma body care collection skincare travel minis 100ml x 6"
+  },
+  {
+    "asin": "B01HD7X6XA",
+    "name": "Sterling silver round birthstone stud earrings",
+    "brand": "Amazon Essentials",
+    "price": 19.7,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens earrings simple sterling silver round birthstone stud earrings"
+  },
+  {
+    "asin": "B076K7QN1Y",
+    "name": "Extra-thick exercise yoga mat",
+    "brand": "Fitvids",
+    "price": 23.41,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens yoga mat fitvids allpurpose 25inch 10mm extra thick high density antislip exercise"
+  },
+  {
+    "asin": "B07B3DW3ZS",
+    "name": "Dance exercise band",
+    "brand": "Bloch",
+    "price": 13.0,
+    "categories": [
+      "her"
+    ],
+    "keywords": "womens fitness resistance bands bloch bloch dance a0925 exercise band"
+  },
+  {
+    "asin": "B01NATF1CF",
+    "name": "Beard serum",
+    "brand": "American Crew",
+    "price": 14.69,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil american crew mens beard serum lightweight conditioning oil 17 fl oz"
+  },
+  {
+    "asin": "B075YWTSRP",
+    "name": "Beard wash and conditioner",
+    "brand": "Jack Black",
+    "price": 19.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil jack black beard wash and conditioner for men 6 fl oz"
+  },
+  {
+    "asin": "B07B4MZHJZ",
+    "name": "Beard Balm",
+    "brand": "Billy Jealousy",
+    "price": 16.0,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens beard oil billy jealousy beard balm with light hold  low shine everyday beard styling"
+  },
+  {
+    "asin": "B074SQBPZQ",
+    "name": "Original shave gel",
+    "brand": "Bulldog",
+    "price": 8.99,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens shaving cream set bulldog original shave gel 59 fl oz"
+  },
+  {
+    "asin": "B08Z3Y3LJT",
+    "name": "SLIM mini rechargeable pocket light",
+    "brand": "NEBO",
+    "price": 16.49,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "mens flashlight nebo slim mini rechargeable pocket light"
+  },
+  {
+    "asin": "B00143JZ08",
+    "name": "MicroStream pocket flashlight",
+    "brand": "Streamlight",
+    "price": 22.49,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight streamlight 66318 microstream pocket flashlight black"
+  },
+  {
+    "asin": "B0015UC17E",
+    "name": "Stylus Pro penlight",
+    "brand": "Streamlight",
+    "price": 19.45,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight streamlight 66118 stylus pro penlight black"
+  },
+  {
+    "asin": "B077PL2Z5C",
+    "name": "Aluminum 100-lumen penlight with clip",
+    "brand": "Milwaukee",
+    "price": 17.97,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens flashlight milwaukee 2105 aluminum 100lumen pen light with clip"
+  },
+  {
+    "asin": "B0001P15JY",
+    "name": "Waiter Swiss Army knife",
+    "brand": "Victorinox",
+    "price": 19.39,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens multitool victorinox waiter swiss army knife 9 function swiss made pocket knife with"
+  },
+  {
+    "asin": "B01HHZRGQG",
+    "name": "Stoneware Mug",
+    "brand": "Our Name is Mud",
+    "price": 18.91,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens coffee mug our name is mud stoneware mug 16 oz"
+  },
+  {
+    "asin": "B00093GENU",
+    "name": "Bottle opener",
+    "brand": "Klein Tools",
+    "price": 8.68,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens bottle opener klein tools 98002bt klein bottle opener"
+  },
+  {
+    "asin": "B0BMGYWVSH",
+    "name": "Warbird golf balls",
+    "brand": "Callaway Golf",
+    "price": 21.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls callaway golf warbird golf balls"
+  },
+  {
+    "asin": "B0DG6QVKSC",
+    "name": "Distance+ golf balls",
+    "brand": "TaylorMade",
+    "price": 21.97,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls taylormade distance golf balls max distance  high speed"
+  },
+  {
+    "asin": "B07GP14BRR",
+    "name": "Glycerin 15-ball pack golf balls",
+    "brand": "NITRO",
+    "price": 22.04,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens golf balls nitro golf glycerin 15 ball pack golf balls"
+  },
+  {
+    "asin": "B08KTVGGR6",
+    "name": "Retractable tape measure, 16 ft",
+    "brand": "Amazon Basics",
+    "price": 5.97,
+    "categories": [
+      "him",
+      "stocking"
+    ],
+    "keywords": "mens tape measure amazon basics retractable tape measure with metric and sae measurements"
+  },
+  {
+    "asin": "B01EOY7LTA",
+    "name": "4-in-1 electronics screwdriver set",
+    "brand": "Klein Tools",
+    "price": 11.97,
+    "categories": [
+      "him",
+      "tech"
+    ],
+    "keywords": "mens screwdriver set klein tools 32581 4in1 electronics screwdriver set"
+  },
+  {
+    "asin": "B07S8YTC8K",
+    "name": "Acetate screwdriver, 5-piece set",
+    "brand": "CRAFTSMAN",
+    "price": 13.98,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set craftsman cmht65050 acetate screwdriver  5pc set"
+  },
+  {
+    "asin": "B01L46TEN2",
+    "name": "Mini precision screwdriver set, 7 pieces",
+    "brand": "Wiha",
+    "price": 19.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set wiha 26197 mini precision screwdriver set slotted and phillips 7 piec"
+  },
+  {
+    "asin": "B0CH3YQD5H",
+    "name": "6-in-1 multi-bit screwdriver",
+    "brand": "CRAFTSMAN",
+    "price": 11.98,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens screwdriver set craftsman screwdriver multibit set 6 in 1 acetate handle cmht66052"
+  },
+  {
+    "asin": "B08R6FMMD2",
+    "name": "Outdoor grilling turner and tongs set",
+    "brand": "OXO",
+    "price": 17.99,
+    "categories": [
+      "him"
+    ],
+    "keywords": "mens gift grill tools oxo outdoor grilling turner and tongs set"
+  },
+  {
+    "asin": "B08JZHXQDN",
+    "name": "Silver Star Wars Edition playing cards",
+    "brand": "theory11",
+    "price": 12.92,
+    "categories": [
+      "him",
+      "treats",
+      "trending"
+    ],
+    "keywords": "mens playing cards silver star wars edition by theory11"
+  },
+  {
+    "asin": "B07C9W7W9W",
+    "name": "Unicorn playing cards",
+    "brand": "Bicycle",
+    "price": 10.99,
+    "categories": [
+      "treats",
+      "stocking"
+    ],
+    "keywords": "mens playing cards bicycle unicorn playing cards standard index 1 deck themed design"
+  },
+  {
+    "asin": "B01MFD676H",
+    "name": "Neil Patrick Harris playing cards",
+    "brand": "theory11",
+    "price": 12.92,
+    "categories": [
+      "treats",
+      "him"
+    ],
+    "keywords": "mens playing cards theory11 neil patrick harris playing cards"
+  },
+  {
+    "asin": "B0C6MMDCT2",
+    "name": "Elizabat bat kitchen scissors",
+    "brand": "OTOTO",
+    "price": 12.95,
+    "categories": [
+      "home",
+      "trending"
+    ],
+    "keywords": "kitchen gadgets gift ototo elizabat kitchen scissors for food bat scissors  kitchen shears"
+  },
+  {
+    "asin": "B07YN9HFF7",
+    "name": "Magic Mushroom collapsible funnels",
+    "brand": "OTOTO",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "kitchen gadgets gift ototo magic mushroom collapsible funnels for kitchen use filling bott"
+  },
+  {
+    "asin": "B0C2T5CNXR",
+    "name": "That's HOT oven mitt set",
+    "brand": "Paris Hilton",
+    "price": 18.14,
+    "categories": [
+      "home",
+      "her"
+    ],
+    "keywords": "oven mitts set paris hilton oven mitt set with iconic thats hot design heat resistant pot"
+  },
+  {
+    "asin": "B07D19RWYP",
+    "name": "5-piece measuring cup set with coffee scoop",
+    "brand": "FARBERWARE",
+    "price": 5.77,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set farberware 5piece measuring cup set with coffee scoop durable plastic n"
+  },
+  {
+    "asin": "B00KH9PR48",
+    "name": "Stainless measuring cups and spoons set",
+    "brand": "New Star",
+    "price": 13.49,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set new star foodservice 42917 stainless steel measuring cups  spoons set"
+  },
+  {
+    "asin": "B0888TC1S7",
+    "name": "4-piece measuring cups, Aqua Sky",
+    "brand": "KitchenAid",
+    "price": 8.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "measuring cups set kitchenaid measuring cups 4piece aqua sky"
+  },
+  {
+    "asin": "B087MVH63X",
+    "name": "Non-stick silicone spatula set",
+    "brand": "Amazon Basics",
+    "price": 12.2,
+    "categories": [
+      "home"
+    ],
+    "keywords": "spatula set silicone amazon basics nonstick heat resistant silicone spatula set dishwasher"
+  },
+  {
+    "asin": "B079SJ1JQY",
+    "name": "8-oz white ceramic candle holder",
+    "brand": "Pavilion",
+    "price": 18.93,
+    "categories": [
+      "home"
+    ],
+    "keywords": "scented candle pavilion  8 oz candle holder  white ceramic candle jar with 100 soy wax can"
+  },
+  {
+    "asin": "B0G2TFFMBZ",
+    "name": "2in1 scented candle, 3-count",
+    "brand": "Glade",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "scented candle glade 2in1 scented candle hawaiian breeze  vanilla passion fruit 3 count"
+  },
+  {
+    "asin": "B0118QC1BA",
+    "name": "500 mL essential oil diffuser humidifier",
+    "brand": "URPOWER",
+    "price": 19.99,
+    "categories": [
+      "home",
+      "tech"
+    ],
+    "keywords": "essential oil diffuser urpower 500ml essential oil diffuser humidifier for home  large roo"
+  },
+  {
+    "asin": "B00P19M3XC",
+    "name": "Sutter Gold 8x10 picture frame",
+    "brand": "Lawrence Frames",
+    "price": 16.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "picture frame lawrence frames 536280 sutter gold 8x10 picture frame"
+  },
+  {
+    "asin": "B0034A8HKI",
+    "name": "Brie cheese board and knife set",
+    "brand": "PICNIC TIME",
+    "price": 17.95,
+    "categories": [
+      "home",
+      "treats"
+    ],
+    "keywords": "cheese knife set picnic time brie cheese board and knife set novelty charcuterie board set"
+  },
+  {
+    "asin": "B08MBCQ1NG",
+    "name": "Skull ice molds, 2-count",
+    "brand": "Tovolo",
+    "price": 9.99,
+    "categories": [
+      "home",
+      "stocking"
+    ],
+    "keywords": "ice cube trays tovolo set ice molds skull 2 count"
+  },
+  {
+    "asin": "B09CXYFYYS",
+    "name": "Salt and peppercorn grinder set",
+    "brand": "Himalayan Chef",
+    "price": 17.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "salt and pepper grinder himalayan chef pink salt and black peppercorn square plastic grind"
+  },
+  {
+    "asin": "B002HM78TA",
+    "name": "Twin dual salt and pepper grinder",
+    "brand": "Bodum",
+    "price": 18.85,
+    "categories": [
+      "home"
+    ],
+    "keywords": "salt and pepper grinder bodum twin dual salt and pepper grinder stainless steel wsilicone"
+  },
+  {
+    "asin": "B004K4GBCI",
+    "name": "Digital timer",
+    "brand": "Learning Resources",
+    "price": 13.09,
+    "categories": [
+      "home",
+      "kids"
+    ],
+    "keywords": "kitchen timer learning resources digital timer"
+  },
+  {
+    "asin": "B08DJS9644",
+    "name": "20-second handwashing timer",
+    "brand": "Learning Resources",
+    "price": 12.59,
+    "categories": [
+      "home",
+      "kids"
+    ],
+    "keywords": "kitchen timer learning resources 20 second handwashing timer"
+  },
+  {
+    "asin": "B004QCCQN2",
+    "name": "3-Minute Glass Hourglass Sand Timer",
+    "brand": "Norpro",
+    "price": 8.2,
+    "categories": [
+      "home"
+    ],
+    "keywords": "kitchen timer norpro 3minute glass hourglass sand timer with natural wood base"
+  },
+  {
+    "asin": "B000KILLXM",
+    "name": "Good Grips Multi-Purpose Kitchen Shears and Herb Scissors",
+    "brand": "OXO",
+    "price": 20.99,
+    "categories": [
+      "home"
+    ],
+    "keywords": "herb scissors oxo good grips multipurpose kitchen shears and herb scissors"
   }
 ];
