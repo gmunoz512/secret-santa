@@ -5,6 +5,7 @@ import { Sheet } from "../components/flow";
 import { accountGreetingName, prioritizeHomeExchanges } from "../lib/home";
 import { HomeExchanges } from "../components/HomeExchanges";
 import { Flor } from "../components/Flor";
+import { WishlistPrompt } from "../components/WishlistPrompt";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { Link } from "../lib/router";
@@ -35,6 +36,8 @@ export function Home() {
             <p className="muted">Invite your group, draw names, and share wishlists.</p>
           </div>
         </div>
+
+        <WishlistPrompt groups={groups} />
 
         {(groups === null || rows.length > 0) && <section className="home__list" aria-labelledby="home-exchanges-title" aria-busy={groups === null}>
           <div className="section-head">

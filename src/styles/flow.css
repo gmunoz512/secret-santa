@@ -1092,3 +1092,22 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
     .entry-screen--continuous .entry-screen__gifts {height:clamp(100px,21svh,170px);}
   }
 }
+
+/* "Make a wishlist!" prompt on the home dashboard (ivory and gold, like the invitation card). */
+.wish-prompt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 14px; min-width: 0;
+  padding: 16px 16px 14px; border-radius: 22px; border: 1px solid #ded0b8;
+  background: radial-gradient(85% 60% at 18% 0%, #fffdfa 0%, transparent 80%), linear-gradient(155deg, #faf4e8 0%, #f1e7d4 68%, #e9dbc2 100%);
+  box-shadow: inset 0 0 0 1.5px #ffffffbf, inset 0 2px 0 #fffefa, 0 10px 24px -12px #947b4c55;
+}
+.wish-prompt__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: #ba8b32; background: #fffcf6; border: 1px solid #e4d9c6; }
+.wish-prompt__text { min-width: 0; display: grid; gap: 3px; }
+.wish-prompt__text h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 5.4vw, 1.6rem); line-height: 1.12; color: var(--green-deep); }
+.wish-prompt__text p { font-size: .92rem; line-height: 1.42; color: var(--green); overflow-wrap: anywhere; }
+.wish-prompt__go { grid-column: 1 / -1; width: 100%; min-height: 50px; justify-content: center; gap: 8px; }
+.wish-prompt__later { grid-column: 1 / -1; justify-self: center; min-height: 36px; font-size: .9rem; color: var(--muted); }
+@media (min-width: 960px) {
+  .wish-prompt { grid-template-columns: auto minmax(0, 1fr) auto; padding: 18px 24px; border-radius: 26px; gap: 8px 20px; }
+  .wish-prompt__go { grid-column: 3; grid-row: 1; width: auto; padding-inline: 26px; }
+  .wish-prompt__later { grid-column: 3; grid-row: 2; }
+}

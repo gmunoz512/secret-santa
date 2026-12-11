@@ -5,7 +5,7 @@ type Exchange = MyView["exchange"];
 function localDay(today: Date) {
   return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
 }
-function isPast(e: Exchange, today: Date) {
+export function isPast(e: Exchange, today: Date) {
   return !!e.exchange_date && e.exchange_date < localDay(today);
 }
 export function homeExchangeStatus(e: Exchange, today = new Date()): { label: string; tone: "active" | "drawn" | "past" | "waiting" } {

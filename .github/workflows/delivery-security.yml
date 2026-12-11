@@ -55,6 +55,9 @@ jobs:
       - name: Test email reminder eligibility in disposable PostgreSQL
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/exchange_reminders.sql
 
+      - name: Test the default-off wishlist nudge selection in disposable PostgreSQL
+        run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/wishlist_nudge.sql
+
       - name: Test isolated late participant groups
         run: psql -X --set=ON_ERROR_STOP=1 --file tests/sql/late_participants.sql
 

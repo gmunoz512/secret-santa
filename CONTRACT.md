@@ -135,7 +135,7 @@ Keep Supabase Confirm email enabled. A successful signup without a session can o
 - Late cohorts require at least three confirmed new members and preserve existing assignments and messages. Never reveal a full cohort draw; reset removes cohort state.
 - Purchase marks are visible only to the current assigned giver, scoped to the item and draw; deleting the item or assignment removes the mark.
 - Shipping addresses require recipient opt-in, are sealed at rest, and may be read only by the recipient and current assigned giver. No roster, snapshot or email includes them. Revocation, reset and expiry remove access; daily cleanup deletes expired ciphertext. Copies already made cannot be recalled.
-- Reminder emails are opt-in, deduplicated and respect participant opt-out. A dedicated hourly due-reminder cron wakes the sender even with an empty delivery queue; no automatic SMS reminders.
+- Reminder emails are opt-in (organizer toggle, or the owner-only `wishlist_nudge` switch in `app.feature_switches`, default off), deduplicated and respect participant opt-out. A dedicated hourly due-reminder cron wakes the sender even with an empty delivery queue; no automatic SMS reminders.
 - Non-Amazon retailer search links contain only user-entered terms. They are not live product, stock or price feeds.
 
 - Account verification is email-only. Phone verification and phone-based ownership recovery are not offered. Phone contact details do not establish identity. Automatic SMS is not part of the current release; share private links manually, or use email notifications. Existing phone-based organizer links may be explicitly attached to a verified account.
