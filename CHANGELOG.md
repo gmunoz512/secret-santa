@@ -3,7 +3,7 @@
 ## December 11, 2026
 
 - Home shows a "Make a wishlist!" prompt (one button to the add sheet, "Not now" for 3 days) to members of an upcoming exchange who have no wishes yet.
-- Wishlist nudge email built but OFF behind `app.feature_switches.wishlist_nudge` (migration not applied; see NOTIFICATION_SETUP.md). No push notifications.
+- Wishlist nudge email built but OFF behind `app.feature_switches.wishlist_nudge` (migration not applied; see NOTIFICATION_SETUP.md). Schedule: 9, 7 and 5 days before the exchange, only while the wishlist is empty. No push notifications.
 
 ## Phase 2 — full release candidate (unreleased)
 

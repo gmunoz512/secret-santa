@@ -36,8 +36,10 @@ Phone verification is removed; no paid SMS provider is required for the current 
 
 ## Wishlist nudge switch (built December 11, 2026, OFF)
 
-Migration `20261211130000_wishlist_nudge_switch.sql` (not applied to production until the owner chooses) adds `app.feature_switches` with one row, `wishlist_nudge`, set to false. While false, nothing changes: the reminder functions queue exactly what they did before and the hourly wake-up ignores nudges.
+Migration `20261211130000_wishlist_nudge_switch.sql` adds `app.feature_switches` with one row, `wishlist_nudge`, set to false. While false, no real member is selected; only exchanges listed in `app.wishlist_nudge_test_exchanges` (empty by default, owner-only) can receive a nudge, for an approved test.
 
-To turn the nudge on, after applying the migration and only with the owner's go-ahead (Resend is live, so this sends real email to real members who have no wishlist): `update app.feature_switches set enabled = true where name = 'wishlist_nudge';`. Turn it off with `enabled = false`; that also cancels nudges still queued. No redeploy, no new secrets. Each person gets at most one (it is the same `wishlist_reminder` email and one-per-person rule as the organizer reminder), only if they have an email, no wishes, joined 48+ hours ago, haven't opted out, and the exchange is dated within 21 days. Test the sender first with a synthetic exchange and an owner-controlled mailbox, per the verification notes above.
+Schedule: a nudge goes out 9, 7 and 5 days before the exchange date (dates are compared in UTC), only to claimed members with an email and an empty wishlist, at most once per mark. The hourly `santaclaude-due-reminders` job wakes the sender.
+
+To turn the nudge on, only with the owner's go-ahead (Resend is live, so this sends real email to real members who have no wishlist): `update app.feature_switches set enabled = true where name = 'wishlist_nudge';`. Turn it off with `enabled = false`; that also cancels nudges still queued. No redeploy, no new secrets. To preview who would be nudged: `select count(*) from app.wishlist_nudge_candidates(9::smallint);` (and 7, 5).
 
 Web push is not built: it needs VAPID keys (Edge Function secrets), a subscription table, a manifest and service worker, an opt-in button and a sender; on iPhone it only works for a site added to the Home Screen.

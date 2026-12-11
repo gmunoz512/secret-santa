@@ -27,14 +27,17 @@ export type Delivery = {
   token: string | null;
   /** One-time personal invite code for people the organizer added by name. */
   claim_code: string | null;
+  /** Set (9, 7 or 5) only on the empty-wishlist nudges; their link opens the add-wish sheet. */
+  reminder_mark?: number | null;
 };
 
 export type Message = { subject: string; text: string; html: string; link: string };
 
 export const SMS_OPT_OUT = "Reply STOP to opt out.";
 
-export function linkFor(d: Pick<Delivery, "token" | "claim_code"> & Partial<Pick<Delivery, "kind">>, site: string): string | null {
+export function linkFor(d: Pick<Delivery, "token" | "claim_code"> & Partial<Pick<Delivery, "kind" | "reminder_mark">>, site: string): string | null {
   const base = site.replace(/\/+$/, "");
+  if (d.token && d.kind === "wishlist_reminder" && d.reminder_mark) return `${base}/wishes?add=1#${d.token}`;
   if (d.token) return `${base}/p/${d.token}${d.kind === "match" ? "/match" : ""}`;
   if (d.claim_code) return `${base}/claim/${d.claim_code}`;
   return null;
