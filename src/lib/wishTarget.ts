@@ -1,4 +1,5 @@
 import { wishSignature } from "./personal";
+import { deviceKey } from "./saved";
 import type { WishItem } from "./types";
 
 /**
@@ -29,4 +30,9 @@ export function unsharedItems(personal: WishItem[], exchangeList: WishItem[]): W
  */
 export function pickerOrder<T>(exchanges: T[]): Array<{ kind: "exchange"; group: T } | { kind: "personal" }> {
   return [...exchanges.map((group) => ({ kind: "exchange" as const, group })), { kind: "personal" as const }];
+}
+
+/** Where "Not now" on the carry-over prompt is remembered: per exchange, no raw token. */
+export function carryDismissKey(token: string): string {
+  return "santaclo:carry-dismissed:" + deviceKey(token).split(":").pop();
 }

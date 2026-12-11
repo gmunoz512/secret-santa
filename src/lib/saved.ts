@@ -1,5 +1,8 @@
 import { clearPendingInvites } from "./pendingInvites";
-// Guest links exist only in the current running app; account imports are tab-scoped.
+// Guest exchanges the person explicitly opened (private link, invite, claim, or one they
+// created) are remembered on this device only, one localStorage entry per exchange, so a
+// reload or reopening the app still finds them. Never put the token in a URL, log or analytics.
+// Account imports stay tab-scoped. Sign-out and "Forget this device" clear them.
 import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 const KEY = "santaclaude:exchanges";
 const LEGACY_KEY = "twine:exchanges";
@@ -9,6 +12,55 @@ const CHANGE = "santaclaude:device-change";
 const ACCOUNT_KEY = "santaclo:account-exchanges";
 const HIDDEN_PREFIX = "santaclo:hidden-device-exchange:";
 const OLD_ACCOUNT_KEY = "santaclo:account-tokens";
+const DEVICE_PREFIX = "santaclo:device-exchange:";
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+/** Storage key for one exchange: a short non-reversible fingerprint, not the token itself. */
+export function deviceKey(token: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < token.length; i++) { h ^= token.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return DEVICE_PREFIX + h.toString(36) + token.length.toString(36);
+}
+function storage(): Storage | null {
+  try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
+}
+/** Exchanges remembered on this device; malformed entries are ignored. */
+export function deviceSaved(): Saved[] {
+  const store = storage();
+  if (!store) return [];
+  const rows: Saved[] = [];
+  try {
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i);
+      if (!key?.startsWith(DEVICE_PREFIX)) continue;
+      try {
+        const v = JSON.parse(store.getItem(key) ?? "null");
+        if (v && typeof v.token === "string" && TOKEN_RE.test(v.token) && key === deviceKey(v.token) && typeof v.name === "string" && typeof v.me === "string") {
+          rows.push({ token: v.token, name: v.name.slice(0, 200), me: v.me.slice(0, 200), savedAt: Number(v.savedAt) || 0 });
+        }
+      } catch { /* skip */ }
+    }
+  } catch { return []; }
+  return rows;
+}
+function writeDevice(entry: Saved) {
+  if (!TOKEN_RE.test(entry.token)) return;
+  try { storage()?.setItem(deviceKey(entry.token), JSON.stringify(entry)); } catch { /* private mode or full: stays in memory */ }
+}
+function removeDevice(token: string) {
+  try { storage()?.removeItem(deviceKey(token)); } catch { /* ignore */ }
+}
+/** Removes every remembered exchange from this device. */
+export function clearDeviceExchanges() {
+  const store = storage();
+  if (!store) return;
+  try {
+    for (let i = store.length - 1; i >= 0; i--) {
+      const key = store.key(i);
+      if (key?.startsWith(DEVICE_PREFIX)) store.removeItem(key);
+    }
+  } catch { /* ignore */ }
+}
+// In-memory copy, also the fallback when storage is unavailable.
 let guests: Saved[] = [];
 let visibilityRevision = 0;
 export const accountVisibilityRevision = () => visibilityRevision;
@@ -27,10 +79,16 @@ export const onDeviceChange = (fn: () => void) => {
   };
 };
 
-function guestSaved(): Saved[] { return guests; }
+function guestSaved(): Saved[] {
+  const mem = new Map(guests.map((s) => [s.token, s]));
+  for (const d of deviceSaved()) if (!mem.has(d.token)) mem.set(d.token, d);
+  return [...mem.values()];
+}
 
-export function clearGuestLinks() {
+/** Drops guest access from this app and, unless `keepDevice`, from this device too. */
+export function clearGuestLinks({ keepDevice = false }: { keepDevice?: boolean } = {}) {
   guests = [];
+  if (!keepDevice) clearDeviceExchanges();
   seen.clear();
   revealed.clear();
   notify();
@@ -117,6 +175,8 @@ export function remember(entry: Omit<Saved, "savedAt">) {
       ? list.map((s) => s.token === entry.token ? { ...s, ...entry } : s)
       : [{ ...entry, savedAt: Date.now() }, ...list];
     guests = next;
+    const saved = next.find((s) => s.token === entry.token);
+    if (saved) writeDevice(saved);
   }
   notify();
 }
@@ -137,15 +197,27 @@ export async function forget(token: string): Promise<boolean> {
   }
   seen.delete(token);
   revealed.delete(token);
-  guests = guestSaved().filter((s) => s.token !== token);
+  removeDevice(token);
+  guests = guests.filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
   notify();
   return synced;
 }
 
+/** "Forget this device" for one exchange: removes it here only, nothing on the server. */
+export function forgetOnDevice(token: string) {
+  seen.delete(token);
+  revealed.delete(token);
+  removeDevice(token);
+  guests = guests.filter((s) => s.token !== token);
+  writeAccount(accountSaved().filter((s) => s.token !== token));
+  notify();
+}
+
 export function forgetAll() {
   clearPendingInvites();
   guests = [];
+  clearDeviceExchanges();
   seen.clear();
   revealed.clear();
   localStorage.removeItem(KEY);
