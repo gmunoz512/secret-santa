@@ -16,6 +16,7 @@ import { Thread } from "../../components/Thread";
 import { MyShippingAddress, RecipientShippingAddress } from "../../components/ShippingAddress";
 import { GiftPurchaseList } from "../../components/GiftPurchaseList";
 import { WishlistEditor } from "../../components/Wishlist";
+import { CarryOverPrompt } from "../../components/CarryOverPrompt";
 import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
 import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
@@ -405,6 +406,7 @@ export function WishlistSection({ token, view, reload }: Props) {
         <p className="muted">Only the person who draws you can see this.</p>
         <button type="button" className="round-btn round-btn--red" aria-label="Add an item" onClick={() => setAdding(true)}><Icon name="plus" /></button>
       </div>
+      <CarryOverPrompt token={token} view={view} reload={reload} />
       <WishlistEditor token={token} items={view.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
     </div>
   );

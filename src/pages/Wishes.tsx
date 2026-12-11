@@ -9,6 +9,7 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { GiftPurchaseList } from "../components/GiftPurchaseList";
 import { WishlistEditor } from "../components/Wishlist";
+import { CarryOverPrompt } from "../components/CarryOverPrompt";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { isRevealed } from "../lib/saved";
@@ -79,6 +80,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
 
         {current && tab === "list" && !showingPersonal && (
           <div className="wishlist-page__body">
+            <CarryOverPrompt token={current.saved.token} view={current.view!} reload={reload} />
             <p className="muted wishlist-page__note">Your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
             <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
           </div>

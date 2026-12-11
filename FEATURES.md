@@ -65,7 +65,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 - **Participants**: everyone's name and wishlist status; you can rename yourself (a site admin with access to the exchange can rename others).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
-- `…` menu: copy private link, edit, reset the draw (organizer), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
+- `…` menu: copy private link, edit, reset the draw (organizer), forget this device (this exchange, this device only), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
 
 ## Gift Guide (`src/lib/gifts/`)
 
@@ -103,7 +103,9 @@ Opening any old address (santaclaude.vercel.app, twine-santa.vercel.app, santacl
 
 ## Stored on this device (`src/lib/saved.ts`)
 
-Guest exchange tokens, read state and turned-over tags are in memory only. Display name and onboarded flag persist. Legacy bearer-link caches are purged. Account links remain scoped to the signed-in account. Fresh public visits do not retrieve guest exchanges; reopen a private link or sign in.
+Exchanges a guest explicitly opened (private link, invite, personal invite, or one they created) are remembered on the device, one localStorage entry per exchange (`santaclo:device-exchange:<fingerprint>`), so Home, Wishlist and the Gift Guide picker still find them after a reload or reopening the app. Cleared by sign-out, Settings → "Forget this device" and the exchange `…` menu ("Forget this device", "Remove exchange"). Read state and turned-over tags stay in memory only. Display name and onboarded flag persist. Legacy bearer-link caches are purged. Account links remain scoped to the signed-in account.
+
+When an exchange loads and the private Personal list has items missing from that exchange's list, the exchange page, its My Wishlist section and the Wishlist tab show a one-tap "Add these N items to your <exchange> list so your Santa sees them" prompt (copies; Personal is untouched; "Not now" hides it until the count changes). On the Personal list with no exchange on the device, "Open my exchange" opens an inline paste-your-link field with "Lost your link?" email recovery.
 
 ## Core flows (covered by `scripts/e2e_flow.py`; every screen captured by `scripts/screens.py`)
 
