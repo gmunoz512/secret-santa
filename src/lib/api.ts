@@ -111,6 +111,11 @@ export const api = {
     if (signedInAccountId() !== owner) throw new ApiError("Account changed. Sign in to the original account to recover your exchange.");
     return result;
   },
+  /** Logs one open/join of a shared invite against the sharer's referral id. Best effort; never blocks the page. */
+  recordInvite: (code: string, ref: string, kind: "open" | "join", visitor: string, token?: string): Promise<boolean> =>
+    rpc<boolean>("record_invite_event", { p_code: code, p_ref: ref, p_kind: kind, p_visitor: visitor, p_token: token ?? null }).catch(() => false),
+  /** Organizer only: who sent the invite, with open and join counts. */
+  inviteStats: (token: string) => rpc<{ id: string; name: string; opens: number; joins: number }[]>("invite_stats", { p_token: token }),
   /** null when the invite code is unknown. */
   getInvite: (code: string) => rpc<Invite | null>("get_invite", { p_code: code }),
   join: (code: string, name: string, contact: Contact | null) =>

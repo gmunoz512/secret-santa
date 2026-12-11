@@ -20,7 +20,8 @@ import { CarryOverPrompt } from "../../components/CarryOverPrompt";
 import { EditableName, Initial, InviteActions, QrCode, Sheet } from "../../components/flow";
 import { Icon } from "../../components/Icon";
 import { copyText, toast } from "../../components/Toast";
-import { ErrorNote, ShareLink } from "../../components/ui";
+import { ErrorNote } from "../../components/ui";
+import { inviteLink } from "../../lib/shareSafe";
 import { api } from "../../lib/api";
 import { accountRpc, signedInAccountId } from "../../auth/session";
 import { syncAccountExchanges, useAccount } from "../../auth/account";
@@ -28,7 +29,7 @@ import { BUDGETS, THEMES, occasionLabel, themeImage } from "../../lib/catalog";
 import { dateTimeLabel, formatDate } from "../../lib/format";
 import { incomingCount } from "../../lib/groups";
 import { matchRevealKey } from "../../lib/revealKey";
-import { useLocation } from "../../lib/router";
+import { Link, useLocation } from "../../lib/router";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView } from "../../lib/types";
@@ -59,14 +60,17 @@ function useRun(reload: () => Promise<void>) {
 const when = (iso: string) => dateTimeLabel(iso, { weekday: true });
 
 
-export function InviteSection({ view }: Props) {
+export function InviteSection({ token, view }: Props) {
   const { exchange, participants } = view;
-  const url = `${location.origin}/join/${exchange.invite_code}`;
+  const url = inviteLink(location.origin, exchange.invite_code, view.me.ref);
   const pending = participants.filter((p) => p.pending && p.claim_code);
+  const closed = exchange.status !== "open";
   return (
     <div className="section-stack">
-      <p className="muted">Anyone with the link can join with just their name. Each person gets their own private page.</p>
-      <InviteActions url={url} exchangeName={exchange.name} organizer={exchange.organizer_name} />
+      <p className="muted">Anyone with the link can join with just their name. Each person gets their own private page. This is the only link to share: it never opens your page.</p>
+      {closed && <p className="muted" role="status">Names are already drawn, so new people can't join right now. The invite link is still the one to share.</p>}
+      {url ? <InviteActions url={url} exchangeName={exchange.name} organizer={view.me.name} /> : <p className="muted" role="status">The invite link isn't ready yet.</p>}
+      {view.me.is_organizer && <InviteStats token={token} />}
       {pending.length > 0 && (
         <div>
           <h3 className="subhead">Personal invites</h3>
@@ -323,8 +327,25 @@ export function DrawSection({ token, view, reload }: Props) {
   );
 }
 
+/** Organizer only: who sent how many invites (opens and joins by each sharer's referral id). */
+function InviteStats({ token }: { token: string }) {
+  const [rows, setRows] = useState<{ id: string; name: string; opens: number; joins: number }[] | null>(null);
+  useEffect(() => { let on = true; api.inviteStats(token).then((r) => { if (on) setRows(r); }, () => { if (on) setRows([]); }); return () => { on = false; }; }, [token]);
+  if (!rows || rows.length === 0) return rows ? <p className="muted small">Invites sent by: nobody has opened a shared invite yet.</p> : null;
+  return (
+    <div>
+      <h3 className="subhead">Invites sent by</h3>
+      <ul className="rows" data-testid="invite-stats">
+        {rows.map((r) => (
+          <li key={r.id} className="row-item"><span className="row-item__text"><span className="row-item__label">{r.name}</span><span className="row-item__sub">{r.opens} {r.opens === 1 ? "open" : "opens"} · {r.joins} {r.joins === 1 ? "joined" : "joined"}</span></span></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function LinkSection({ token, view, reload }: Props) {
-  const url = view.exchange.invite_code ? `${location.origin}/join/${view.exchange.invite_code}` : null;
+  const url = inviteLink(location.origin, view.exchange.invite_code, view.me.ref);
   return (
     <div className="section-stack">
       {url && (
@@ -332,15 +353,13 @@ export function LinkSection({ token, view, reload }: Props) {
           <QrCode text={url} size={200} label={`QR code to join ${view.exchange.name}`} />
           <div>
             <h3 className="subhead">Invite link</h3>
-            <p className="muted">Put the QR code on a screen at the party, or share the link.</p>
-            <ShareLink url={url} label="Invite link" shareText={`Join our Secret Santa: ${view.exchange.name}`} />
+            <p className="muted">Put the QR code on a screen at the party. To send the link, use <Link href={`/p/${token}/invite`}>Invite</Link>.</p>
           </div>
         </section>
       )}
       <section className="panel">
-        <h3 className="subhead">Your private link</h3>
-        <p className="muted">There's no password: this link is how you get back in. Don't share it.</p>
-        <ShareLink url={`${location.origin}/p/${token}`} label="Your private link" />
+        <h3 className="subhead">Your contact</h3>
+        <p className="muted">Your page is private to you. To open it on another device, sign in or tap “Lost your link?” on the home screen and we'll send it to the contact below.</p>
         <MyContact token={token} me={view.me} onSaved={reload} />
       </section>
     </div>
@@ -500,8 +519,8 @@ export function DetailsSection({ token, view, reload }: Props) {
         ))}
       </dl>
       <section className="panel">
-        <h3 className="subhead">Your private link</h3>
-        <ShareLink url={`${location.origin}/p/${token}`} label="Keep this to yourself" />
+        <h3 className="subhead">Your contact</h3>
+        <p className="muted">Your page is private to you. To open it on another device, sign in or tap “Lost your link?” on the home screen.</p>
         <MyContact token={token} me={view.me} onSaved={reload} />
         {me.is_organizer && signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={busy} onClick={()=>{if(confirm("Save this organizer exchange to your signed-in account?")) void run(async()=>{const owner=signedInAccountId();if(!owner)throw new Error("Sign in again.");await accountRpc(owner,"attach_organizer_exchange",{p_token:token});if(!await syncAccountExchanges(true)) throw new Error("Exchange attached. Refresh account exchanges in Settings.");},"Exchange saved to your account");}}>Save organizer exchange to my account</button>}
       </section>

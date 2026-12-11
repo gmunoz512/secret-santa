@@ -22,8 +22,25 @@ export function inviteUrlOrNull(url: string | null | undefined): string | null {
   if (!url) return null;
   const path = pathOf(url);
   if (path === null || PRIVATE_PATH.test(path) || !INVITE_PATH.test(path)) return null;
-  try { if (new URL(url, "https://santaclo.app").search.length > 0) return null; } catch { return null; }
+  try {
+    // The only query allowed is the sharer's own short referral id (?r=<ref>), never a token.
+    const u = new URL(url, "https://santaclo.app");
+    if (u.search.length > 0) {
+      const keys = [...u.searchParams.keys()];
+      if (!/^\/join\//i.test(u.pathname) || keys.length !== 1 || keys[0] !== "r" || !REF.test(u.searchParams.get("r") ?? "")) return null;
+    }
+    if (u.hash.length > 0) return null;
+  } catch { return null; }
   return url;
+}
+
+const REF = /^[a-z0-9]{6,16}$/;
+/** A sharer's referral id: short, public, never a private token. */
+export function isRef(value: string | null | undefined): value is string { return !!value && REF.test(value); }
+/** The one invite link everybody shares: /join/<code>, plus the sharer's own referral id when known. */
+export function inviteLink(origin: string, code: string | null | undefined, ref?: string | null): string | null {
+  if (!code || !/^[a-z0-9]{4,16}$/i.test(code)) return null;
+  return `${origin}/join/${code}${isRef(ref) ? `?r=${ref}` : ""}`;
 }
 
 export const PRIVATE_LINK_REFUSED = "That link is private to one person, so it wasn't shared. Share the invite link instead.";

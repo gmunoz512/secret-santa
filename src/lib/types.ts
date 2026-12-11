@@ -59,6 +59,8 @@ export type MyView = {
   exchange: ExchangeInfo;
   me: {
     id: string;
+    /** Short public referral id for this member's invite link; never the private token. */
+    ref?: string | null;
     name: string;
     photo?: string | null;
     email: string | null;

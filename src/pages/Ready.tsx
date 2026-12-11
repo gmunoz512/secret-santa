@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
 import { toast } from "../components/Toast";
-import { PRIVATE_LINK_REFUSED, copyInvite, shareInvite } from "../lib/shareSafe";
+import { PRIVATE_LINK_REFUSED, copyInvite, inviteLink, shareInvite } from "../lib/shareSafe";
 import { api } from "../lib/api";
 import { dateTimeLabel, formatShortDate } from "../lib/format";
 import { Link } from "../lib/router";
@@ -47,7 +47,7 @@ export function Ready({ token }: { token: string }) {
   const e = view.exchange;
   const others = view ? view.participants.filter((p) => !p.is_organizer).length : 0;
   const people = view ? view.participants.filter((p) => p.takes_part).length : 0;
-  const url = e?.invite_code ? `${location.origin}/join/${e.invite_code}` : "";
+  const url = inviteLink(location.origin, e?.invite_code, view?.me.ref) ?? "";
   const drawn = e?.status === "drawn";
 
   const invite = async () => {

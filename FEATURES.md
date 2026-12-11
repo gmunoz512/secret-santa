@@ -65,7 +65,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 - **Participants**: everyone's name and wishlist status; you can rename yourself (a site admin with access to the exchange can rename others).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
-- `…` menu: copy private link, edit, reset the draw (organizer), forget this device (this exchange, this device only), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
+- `…` menu: edit, reset the draw (organizer), forget this device (this exchange, this device only), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
 
 ## Gift Guide (`src/lib/gifts/`)
 
@@ -90,7 +90,7 @@ Pencil → text field with save (✓) and cancel (✕); Enter saves, Escape canc
 - **Contact picker**: Email / Text message toggle, then an email, or a country picker (US first, 36 countries) and a mobile number, normalised to E.164. Required on Join, Quick Start and the wizard's details step; optional on personal invites (shows the organizer's saved one masked, e.g. "•••• 4477") and when adding someone by name.
 - **What gets sent** (server-side, `notify` edge function): "created" to the organizer, "joined" when you join, "invite" when the organizer adds you with a contact, "match" to everyone right after the draw (manual or scheduled), "lost_link" on request. Every message is just your private link (or one-time invite link).
 - **Manage Participants** (organizer): a status pill per person (Sent by email/text · Sending… · Failed · Not sent · No contact). Tap it for the contact sheet: see the contact, change it while they're still pending, see the last message and error, resend. "Resend links to everyone" under the list. A yellow "Sending not set up yet" banner while providers have no keys.
-- **Your own contact**: under "Your private link" (View Link / QR and Exchange Details), with Change.
+- **Your own contact**: under "Your contact" (View Link / QR and Exchange Details), with Change.
 - **Lost your link?**: on the splash and under every "Have a link? Paste it" box. Same answer whether or not the contact matches.
 
 ## Optional accounts
@@ -191,3 +191,7 @@ On `/home`, under the Ho ho ho banner, someone who takes part in an upcoming exc
 ## Wishlist nudge email (built, OFF)
 
 Migration `20261211130000_wishlist_nudge_switch.sql` adds email nudges for claimed email members whose wishlist is still empty, sent 9 days, 7 days and 5 days before the exchange date: at most three per member, one per mark (`deliveries.reminder_mark`). Each is sent only if the list is still empty at send time and stops once a wish is added; participant opt-out is honored and each person gets each mark at most once. Nudges reuse the `wishlist_reminder` message, but their emails' button "Find gift ideas" opens `/p/<token>/gifts`, which checks the private link and remembers the exchange like `/p/<token>`, then continues to `/gifts` so the Gift Guide tab is highlighted (also for the organizer's wishlist reminder). Reserved test addresses (example.com/.org/.net, *.test, *.invalid) are never nudged. They are separate from the organizer's optional wishlist reminder, except that nobody gets two wishlist emails on the same day. Everything is off until `app.feature_switches.wishlist_nudge` is true; `app.wishlist_nudge_test_exchanges` lets one approved test exchange receive nudges while the switch is off. See NOTIFICATION_SETUP.md. No push notifications. Tests: `tests/sql/wishlist_nudge.sql`.
+
+
+## One share option: the group invite with your own referral id (Dec 11, 2026)
+Nothing in the UI copies, shares or shows a private `/p/<token>` link. The only link anyone shares is `/join/<code>?r=<ref>` from the **Invite** page, which every member has (before and after the draw; after the draw the join page just says the exchange is closed). `<ref>` is a short per-person id (`app.participants.ref_code`), never the private token, and grants no access: opening the link shows the normal join page. Each open (once per browser per sharer) and each join through it is logged in `app.invite_events`; the organizer sees "Invites sent by" on the Invite page (`invite_stats`), admins read `admin_invite_stats()`. Migrations `members_see_invite_code` and `invite_referrals` (tests `tests/sql/members_see_invite_code.sql`, `tests/sql/invite_referrals.sql`). All sharing goes through `src/lib/shareSafe.ts`, and `npm run guards` fails any code that builds, copies or shares a `/p/` URL or calls the share sheet / mailto / sms directly. Personal one-time `/claim/<code>` invites for people the organizer added by name are unchanged. Private-link boxes were replaced by a line pointing to sign in or "Lost your link?". A signed-in person opening someone else's `/p/` link sees "This is someone else's private link".

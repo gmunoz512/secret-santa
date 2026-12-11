@@ -8,8 +8,7 @@ import { BackBar, Chip, MenuRow } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
 import { Popover } from "../components/Popover";
 import { Shell } from "../components/Shell";
-import { copyText, toast } from "../components/Toast";
-import { ShareLink } from "../components/ui";
+import { toast } from "../components/Toast";
 import { ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
@@ -33,7 +32,7 @@ export type Section = (typeof SECTIONS)[number];
 
 const META: Record<Section, { label: string; icon: IconName; panel: ComponentType<Props> }> = {
   profile: { label: "My Profile", icon: "users", panel: ProfileSection },
-  invite: { label: "Invite Participants", icon: "send", panel: InviteSection },
+  invite: { label: "Invite People", icon: "send", panel: InviteSection },
   manage: { label: "Manage Participants", icon: "users", panel: ManageSection },
   edit: { label: "Edit Details", icon: "edit", panel: EditSection },
   draw: { label: "Draw Names", icon: "shuffle", panel: DrawSection },
@@ -48,10 +47,10 @@ const META: Record<Section, { label: string; icon: IconName; panel: ComponentTyp
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), me.is_organizer ? "manage" : "people", "details", "profile"];
+    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
   }
   if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
-  return ["match", "wishlist", "people", "details", "profile"];
+  return ["match", "wishlist", "invite", "people", "details", "profile"];
 }
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
@@ -148,7 +147,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const drawn = exchange.status === "drawn";
   const rows = rowsFor(view);
   const requested = SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : null;
-  const organizerOnly = requested !== null && (["invite", "manage", "edit", "draw", "qr"] as Section[]).includes(requested);
+  const organizerOnly = requested !== null && (["manage", "edit", "draw", "qr"] as Section[]).includes(requested);
   const asked = organizerOnly && !me.is_organizer ? "people" : requested;
   // Allow organizers to reach edit/manage/details after the draw from the … menu too.
   const active: Section = asked ?? rows[0];
@@ -181,9 +180,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 <Popover label="More options" className="xcard__more" button={<span className="round-btn"><Icon name="more" /></span>}>
                   {(close) => (
                     <div className="menu">
-                      <button type="button" className="menu__item" onClick={() => { close(); if (confirm("This link opens YOUR page, including your match. Copy it for yourself only. If you paste it into a chat, anyone who taps it gets into your page. To invite someone, use the invite link instead. Copy anyway?")) void copyText(`${location.origin}${base}`, "Copied. Keep it to yourself."); }}>
-                        <Icon name="link" /><span>Copy my private link (just for me)</span>
-                      </button>
+                      
                       {me.is_organizer && drawn && (
                         <>
                           <Link href={`${base}/edit`} className="menu__item" onClick={close}><Icon name="edit" /><span>Edit details</span></Link>
@@ -218,8 +215,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           {welcome && (
             <div className="welcome" role="status">
               <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're in."}</h2>
-              <p>This page is private to you. Keep the link somewhere safe: anyone with it can see your page.</p>
-              <ShareLink url={`${location.origin}${base}`} label="Your private link" />
+              <p>This page is private to you, so there's nothing to copy or share from it. To open it on another phone, sign in or tap “Lost your link?” on the home screen. To invite someone, use <Link href={`${base}/invite`}>Invite</Link>: it shares the group invite, never your page.</p>
             </div>
           )}
 

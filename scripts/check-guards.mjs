@@ -50,6 +50,8 @@ for (const file of walk("src")) {
   // Sharing: only src/lib/shareSafe.ts may open the share sheet or build mailto:/sms: links, so a private /p/<token> link can never be shared.
   if (!file.replaceAll("\\", "/").endsWith("src/lib/shareSafe.ts")) {
     if (/navigator\.share\s*\(/.test(text)) fail(`${file} calls navigator.share directly; use shareInvite() from src/lib/shareSafe.ts.`);
+    if (/\$\{\s*(?:window\.)?location\.origin\s*\}\s*(?:\/p\/|\/ready\/|\$\{\s*base\s*\})/.test(text)) fail(`${file} builds an absolute private /p/ URL; private links are never copied, shared or displayed.`);
+    if (/(?:copyText|writeText|shareInvite|copyInvite)\([^)]*(?:\/p\/|\/ready\/|\btoken\b)/.test(text)) fail(`${file} copies or shares a /p/ URL or a token; only /join/<code>?r=<ref> invites may be copied or shared.`);
     if (/[`"']\s*(mailto|sms):/.test(text)) fail(`${file} builds a mailto:/sms: link directly; use mailtoInvite()/smsInvite() from src/lib/shareSafe.ts.`);
   }
   // The one exception: the admin-only gift admin (src/admin/) signs German in with a magic link.

@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { useAccount } from "../auth/account";
 import { Icon } from "./Icon";
-import { ErrorNote, ShareLink } from "./ui";
+import { ErrorNote } from "./ui";
 import { api } from "../lib/api";
 import { Link } from "../lib/router";
 import {
@@ -123,7 +123,6 @@ export function SaveAsGroupPanel({ token, view }: { token: string; view: MyView 
           <li><Icon name="shuffle" size={18} /> {avoidNote ? "Last year's pairings are not blocked yet" : "Last year's pairings stay blocked"}</li>
         </ul>
         {avoidNote && <ErrorNote>{avoidNote}</ErrorNote>}
-        <ShareLink url={`${location.origin}/saved-groups`} label="Group page link" shareText={`Our saved group: ${saved.name}`} />
         <p className="muted small">
           There is no account holding this group. Keep your private exchange link safe: it is the way back to this group on a new device.
           If you lose it, use LostLink on the start page.

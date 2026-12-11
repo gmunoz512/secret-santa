@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CONFIRMATION_ROSTERS, partitionInviteRoster } from "../lib/confirmationRosters";
 import { forgetPendingInvite, listPendingInvites, rememberPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
 import { checkContact, emptyContact } from "../lib/contact";
@@ -10,6 +10,7 @@ import { ErrorNote, Field } from "../components/ui";
 import { Initial, Sheet } from "../components/flow";
 import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
+import { refFromSearch, visitorId } from "../lib/referral";
 import { useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { getDisplayName, markOnboarded, remember, setDisplayName } from "../lib/saved";
@@ -22,6 +23,8 @@ export function Join({ code }: { code: string }) {
   const { groups } = useGroups();
   const organizer = groups?.find(g => g.state === "ok" && g.view?.me.is_organizer && g.view.exchange.invite_code === code);
   useEffect(() => { if (organizer) forgetPendingInvite(code); }, [organizer, code]);
+  const memberRef = useRef(false);
+  useEffect(() => { memberRef.current = !!groups?.some(g => g.state === "ok" && g.view?.exchange.invite_code === code); }, [groups, code]);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState(getDisplayName);
@@ -45,6 +48,9 @@ export function Join({ code }: { code: string }) {
         }
         rememberPendingInvite(code, i.name, false, i.theme);
         setInvite(i);
+        // Log that someone opened a shared invite (once per browser per sharer). Members of this exchange don't count.
+        const ref = refFromSearch(location.search);
+        if (ref && !memberRef.current) void api.recordInvite(code, ref, "open", visitorId());
         document.title = `Join ${i.name} | Santaclo`;
       },
       (e) => { if (active) setLoadError((e as Error).message); },
@@ -86,6 +92,8 @@ export function Join({ code }: { code: string }) {
       } else {
         const { token } = await api.join(code, joiningName, c.contact);
         remember({ token, name: invite.name, me: joiningName });
+        const ref = refFromSearch(location.search);
+        if (ref) void api.recordInvite(code, ref, "join", visitorId(), token);
         forgetPendingInvite(code);
         markOnboarded();
         if (!localStorage.getItem("santaclaude:name")) setDisplayName(joiningName);
