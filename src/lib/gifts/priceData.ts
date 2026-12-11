@@ -189,8 +189,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-11"
  },
  "B000MDHH06": {
-  "price": 21.99,
-  "checkedAt": "2026-12-11"
+  "price": 55.75,
+  "checkedAt": "2026-12-09"
  },
  "B000NA0HP0": {
   "price": 10.99,
@@ -2031,8 +2031,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-11"
  },
  "B08WNBYQC9": {
-  "price": 31.87,
-  "checkedAt": "2026-12-11"
+  "price": 88.75,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 99.95
  },
  "B08WRGVGJX": {
   "price": 9.99,

@@ -1,11 +1,11 @@
 {
  "checkedAt": "2026-12-11",
  "summary": {
-  "ok": 764,
+  "ok": 762,
   "unavailable": 23,
-  "couldnt_read": 35,
+  "couldnt_read": 37,
   "onSale": 272,
-  "tierChanged": 14
+  "tierChanged": 12
  },
  "gifts": [
   {
@@ -2216,14 +2216,8 @@
    "asin": "B000MDHH06",
    "name": "Juice Fountain Compact BJE200XL",
    "oldPrice": 55.75,
-   "status": "ok",
-   "newPrice": 21.99,
-   "listPrice": null,
-   "savingsPct": null,
-   "dealBadge": null,
-   "onSale": false,
-   "tierBefore": "50to100",
-   "tierAfter": "under25"
+   "status": "couldnt_read",
+   "note": "manual check: page hides the price; the $21.99 read was a protection-plan price (kept previous $55.75)"
   },
   {
    "asin": "B0H85G74MP",
@@ -6499,14 +6493,8 @@
    "asin": "B08WNBYQC9",
    "name": "Tune 660NC noise cancelling headphones",
    "oldPrice": 88.75,
-   "status": "ok",
-   "newPrice": 31.87,
-   "listPrice": null,
-   "savingsPct": null,
-   "dealBadge": null,
-   "onSale": false,
-   "tierBefore": "50to100",
-   "tierAfter": "25to50"
+   "status": "couldnt_read",
+   "note": "manual check: $31.87 was a carousel recommendation; buy box is Used: Like New $49.95 sold by a reseller (kept previous $88.75)"
   },
   {
    "asin": "B07NGX7TDN",
