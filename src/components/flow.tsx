@@ -5,7 +5,8 @@ import { NAME_MAX, cleanName, nameProblem } from "../lib/names";
 import { Link, navigate } from "../lib/router";
 import { initials } from "../lib/saved";
 import { Icon, type IconName } from "./Icon";
-import { copyText, toast } from "./Toast";
+import { toast } from "./Toast";
+import { PRIVATE_LINK_REFUSED, copyInvite, inviteUrlOrNull, mailtoInvite, shareInvite, smsInvite } from "../lib/shareSafe";
 
 /** Phone: arrow + optional title/action in a slim bar. Desktop: a small text back link. */
 export function BackBar({ href, label = "Back", right, onBack }: { href?: string; label?: string; right?: ReactNode; onBack?: () => void }) {
@@ -231,31 +232,33 @@ export function canNativeShare(): boolean {
   return typeof navigator !== "undefined" && typeof navigator.share === "function";
 }
 
-/** The four invite actions from the mockup: email, copy, QR, message. */
+/** The four invite actions from the mockup: email, copy, QR, message. Public invite links only (see lib/shareSafe). */
 export function InviteActions({ url, exchangeName, organizer }: { url: string; exchangeName: string; organizer?: string | null }) {
   const [qr, setQr] = useState(false);
+  const safe = inviteUrlOrNull(url);
+  if (!safe) return <p className="muted" role="status">The invite link isn't ready yet. Private links are never shared from here.</p>;
   const text = `${organizer ? `${organizer} invited you to` : "Join"} our Secret Santa, "${exchangeName}". Add your name here:`;
-  const mail = `mailto:?subject=${encodeURIComponent(`You're invited: ${exchangeName}`)}&body=${encodeURIComponent(`${text}\n\n${url}\n\nSee you there!`)}`;
+  const mail = mailtoInvite(safe, `You're invited: ${exchangeName}`, text)!;
   const message = async () => {
-    if (canNativeShare()) {
-      try {
-        await navigator.share({ title: exchangeName, text, url });
-      } catch {
-        // dismissed
-      }
-      return;
-    }
-    location.href = `sms:?&body=${encodeURIComponent(`${text} ${url}`)}`;
+    const r = await shareInvite({ title: exchangeName, text, url: safe });
+    if (r === "unavailable") window.location.assign(smsInvite(safe, text)!);
+    if (r === "refused") toast(PRIVATE_LINK_REFUSED);
+  };
+  const copy = async () => {
+    const r = await copyInvite(safe);
+    if (r === "copied") toast("Invite link copied");
+    else if (r === "failed") window.prompt("Copy this invite link", safe);
+    else toast(PRIVATE_LINK_REFUSED);
   };
   return (
     <>
       <div className="rows">
         <MenuRow icon="mail" tone="red" label="Send Invite via Email" onClick={() => (location.href = mail)} />
-        <MenuRow icon="link" tone="red" label="Copy Invite Link" sub={url.replace(/^https?:\/\//, "")} onClick={() => copyText(url, "Invite link copied")} />
+        <MenuRow icon="link" tone="red" label="Copy Invite Link" sub={safe.replace(/^https?:\/\//, "")} onClick={copy} />
         <MenuRow icon="qr" tone="red" label="Share QR Code" onClick={() => setQr(true)} />
         <MenuRow icon="message" tone="red" label="Send via Message" onClick={message} />
       </div>
-      <QrSheet open={qr} onClose={() => setQr(false)} url={url} title="Scan to join" name={exchangeName} />
+      <QrSheet open={qr} onClose={() => setQr(false)} url={safe} title="Scan to join" name={exchangeName} />
     </>
   );
 }
@@ -279,7 +282,7 @@ function QrSheet({ open, onClose, url, title, name }: { open: boolean; onClose: 
           <button type="button" className="btn btn--outline btn--pill" onClick={download}>
             <Icon name="download" size={18} /> Save image
           </button>
-          <button type="button" className="btn btn--red btn--pill" onClick={() => copyText(url, "Link copied")}>
+          <button type="button" className="btn btn--red btn--pill" onClick={async () => { const r = await copyInvite(url); if (r === "copied") toast("Link copied"); else if (r === "failed") window.prompt("Copy this invite link", url); else toast(PRIVATE_LINK_REFUSED); }}>
             <Icon name="copy" size={18} /> Copy link
           </button>
         </div>

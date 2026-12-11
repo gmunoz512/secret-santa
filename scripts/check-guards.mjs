@@ -47,6 +47,11 @@ for (const file of walk("src")) {
   if (/service_role|sb_secret_|SERVICE_ROLE/i.test(text)) fail(`${file} references a secret/service key.`);
   if (/\/rest\/v1\/(?!rpc\/)/.test(text)) fail(`${file} reads tables directly; use an RPC in src/lib/api.ts.`);
   if (/dangerouslySetInnerHTML/.test(text)) fail(`${file} uses dangerouslySetInnerHTML.`);
+  // Sharing: only src/lib/shareSafe.ts may open the share sheet or build mailto:/sms: links, so a private /p/<token> link can never be shared.
+  if (!file.replaceAll("\\", "/").endsWith("src/lib/shareSafe.ts")) {
+    if (/navigator\.share\s*\(/.test(text)) fail(`${file} calls navigator.share directly; use shareInvite() from src/lib/shareSafe.ts.`);
+    if (/[`"']\s*(mailto|sms):/.test(text)) fail(`${file} builds a mailto:/sms: link directly; use mailtoInvite()/smsInvite() from src/lib/shareSafe.ts.`);
+  }
   // The one exception: the admin-only gift admin (src/admin/) signs German in with a magic link.
   if (/link_account|account_links/.test(text) || (/\/auth\/v1/.test(text) && !file.startsWith(join("src", "admin")) && !file.startsWith(join("src", "auth")))) {
     fail(`${file} uses accounts/auth; Supabase Auth calls belong in src/auth/ (CONTRACT.md).`);

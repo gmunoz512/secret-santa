@@ -3,7 +3,7 @@ import { EntryLoading } from "../components/EntryArtwork";
 import { ExchangeRoster } from "../components/GroupCard";
 import { OrganizerProgress } from "../components/ExchangeProgress";
 import { upcomingLabel } from "../lib/engagement";
-import { CornerRibbon } from "../components/Art";
+import { CornerRibbon, GiftLineArt } from "../components/Art";
 import { BackBar, Chip, MenuRow } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
 import { Popover } from "../components/Popover";
@@ -16,7 +16,9 @@ import { formatShortDate } from "../lib/format";
 import { groupStatus, incomingCount, useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { CarryOverPrompt } from "../components/CarryOverPrompt";
-import { forget, forgetOnDevice, getSeen, remember, restoreRemoved } from "../lib/saved";
+import { forget, forgetOnDevice, getSeen, listSaved, remember, restoreRemoved } from "../lib/saved";
+import { signedInEmail } from "../auth/session";
+import { isForeignPrivateLink } from "../lib/shareSafe";
 import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
 import {
@@ -64,6 +66,10 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const [error, setError] = useState("");
   const [connectionError, setConnectionError] = useState(false);
   const [welcome] = useState(fresh);
+  // Was this exact link already opened on this device before this visit? (decided once, on arrival)
+  const [knownOnDevice] = useState(() => listSaved().some(g => g.token === token));
+  const overrideKey = `santaclo:open-private-link-anyway:${token.length}:${token.slice(0, 4)}${token.slice(-4)}`;
+  const [overridden, setOverridden] = useState(() => { try { return sessionStorage.getItem(overrideKey) === "1"; } catch { return false; } });
 
   const load = useCallback(async (force = true) => {
     if (!mounted.current) return;
@@ -119,13 +125,26 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   useEffect(() => { void restoreRemoved(token).catch(() => {}); }, [token]);
 
   useEffect(() => {
-    if (view) remember({ token, name: view.exchange.name, me: view.me.name });
-  }, [token, view]);
+    if (view && !isForeignPrivateLink({ signedInEmail: signedInEmail(), knownOnDevice, overridden, me: view.me })) remember({ token, name: view.exchange.name, me: view.me.name });
+  }, [token, view, knownOnDevice, overridden]);
 
   if (error && !view) return <NotFound message={error} retry={connectionError ? () => { void load(); } : undefined} />;
   if (!view) return <EntryLoading label="Opening your exchange…" />;
 
   const { exchange, me } = view;
+  if (isForeignPrivateLink({ signedInEmail: signedInEmail(), knownOnDevice, overridden, me })) {
+    return (
+      <Shell>
+        <div className="empty-state" data-testid="foreign-private-link">
+          <GiftLineArt className="empty-state__art" />
+          <h1 className="section-head__title">This is someone else's private link</h1>
+          <p className="muted">You're signed in to Santaclo, and this link opens another person's page. Nothing from it was saved to your account or this device. If someone shared it with you by mistake, ask them for the invite link instead.</p>
+          <Link href="/home" className="btn btn--green btn--pill">Go to my home</Link>
+          <button type="button" className="btn btn--quiet" onClick={() => { try { sessionStorage.setItem(overrideKey, "1"); } catch { /* in-memory only */ } setOverridden(true); }}>This is my link, open it anyway</button>
+        </div>
+      </Shell>
+    );
+  }
   const drawn = exchange.status === "drawn";
   const rows = rowsFor(view);
   const requested = SECTIONS.includes(rawSection as Section) ? (rawSection as Section) : null;
@@ -162,8 +181,8 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 <Popover label="More options" className="xcard__more" button={<span className="round-btn"><Icon name="more" /></span>}>
                   {(close) => (
                     <div className="menu">
-                      <button type="button" className="menu__item" onClick={() => { close(); copyText(`${location.origin}${base}`, "Your private link is copied. Keep it to yourself."); }}>
-                        <Icon name="link" /><span>Copy my private link</span>
+                      <button type="button" className="menu__item" onClick={() => { close(); if (confirm("This link opens YOUR page, including your match. Copy it for yourself only. If you paste it into a chat, anyone who taps it gets into your page. To invite someone, use the invite link instead. Copy anyway?")) void copyText(`${location.origin}${base}`, "Copied. Keep it to yourself."); }}>
+                        <Icon name="link" /><span>Copy my private link (just for me)</span>
                       </button>
                       {me.is_organizer && drawn && (
                         <>

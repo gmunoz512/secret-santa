@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
-import { canNativeShare } from "../components/flow";
-import { copyText } from "../components/Toast";
+import { toast } from "../components/Toast";
+import { PRIVATE_LINK_REFUSED, copyInvite, shareInvite } from "../lib/shareSafe";
 import { api } from "../lib/api";
 import { dateTimeLabel, formatShortDate } from "../lib/format";
 import { Link } from "../lib/router";
@@ -52,15 +52,12 @@ export function Ready({ token }: { token: string }) {
 
   const invite = async () => {
     if (!url || !e) return;
-    if (canNativeShare()) {
-      try {
-        await navigator.share({ title: e.name, text: `Join our Secret Santa, "${e.name}":`, url });
-        return;
-      } catch {
-        // dismissed: fall through to copy
-      }
-    }
-    copyText(url, "Invite link copied. Paste it into your group chat.");
+    const r = await shareInvite({ title: e.name, text: `Join our Secret Santa, "${e.name}":`, url });
+    if (r === "shared") return;
+    const c = await copyInvite(url);
+    if (c === "copied") toast("Invite link copied. Paste it into your group chat.");
+    else if (c === "failed") window.prompt("Copy this invite link", url);
+    else toast(PRIVATE_LINK_REFUSED);
   };
 
   return (
