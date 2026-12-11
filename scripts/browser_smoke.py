@@ -457,17 +457,25 @@ def run(browser, label, size):
     expect(page.get_by_role("heading", name="All Set!")).to_be_visible()
     assert state["creates"] == 1
     shot("06-ready")
-    # Public entry is never an implicit authorization, even on the same browser.
-    page.evaluate("(token) => localStorage.setItem('santaclaude:exchanges', JSON.stringify([{token, name: 'Mock Christmas', me: 'Test Guest', savedAt: 1}]))", TOKEN)
-    before = state["views"]
+    # An exchange this device explicitly opened is remembered across a fresh visit;
+    # legacy whole-list bearer caches are still purged and never reopened.
+    page.evaluate("(token) => localStorage.setItem('santaclaude:exchanges', JSON.stringify([{token: token + 'x', name: 'Legacy', me: 'Test Guest', savedAt: 1}]))", TOKEN)
     page.goto(BASE + "/")
     expect(page.get_by_role("link", name="Sign in")).to_be_visible()
     page.get_by_role("link", name="Get Started").click()
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
-    expect(page.locator(".hx-row")).to_have_count(0)
-    assert state["views"] == before, "Public visit fetched a private exchange"
+    expect(page.locator(".hx-row")).to_have_count(1)
     assert page.evaluate("localStorage.getItem('santaclaude:exchanges')") is None
+    assert page.evaluate("(t) => Object.keys(localStorage).every(k => !k.includes(t))", TOKEN), "token used in a storage key"
+    assert page.evaluate("(t) => !location.href.includes(t)", TOKEN)
+    # Forget this device, then the exchange is only reachable through its link again.
+    page.evaluate("() => { for (const k of Object.keys(localStorage)) if (k.startsWith('santaclo:device-exchange:')) localStorage.removeItem(k); }")
+    before = state["views"]
+    page.goto(BASE + "/home")
+    expect(page.locator(".home__hello--festive")).to_be_visible()
+    expect(page.locator(".hx-row")).to_have_count(0)
+    assert state["views"] == before, "Forgotten exchange was fetched"
     state["hold_view"] = True
     page.goto(BASE + "/p/" + TOKEN, wait_until="domcontentloaded")
     expect(page.get_by_role("progressbar", name="Opening your exchange…")).to_be_visible()
@@ -827,7 +835,8 @@ def run(browser, label, size):
     page.get_by_role("button", name="Create account", exact=True).click()
     expect(page).to_have_url(BASE + "/home")
     expect(page.locator(".home__hello--festive")).to_be_visible()
-    expect(page.locator(".hx-row")).to_have_count(0)
+    # Only the exchange this device opened itself is listed; nothing imported for the email.
+    expect(page.locator(".hx-row")).to_have_count(1)
     assert state["account_imports"] == 0, "Unverified email triggered a private membership lookup"
     assert page.evaluate("!localStorage.getItem('santaclo:session') && !sessionStorage.getItem('santaclo:session')")
     page.get_by_role("button", name="Your menu").click()

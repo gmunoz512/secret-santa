@@ -50,12 +50,14 @@ export function watchAccount() {
     const nextOwner = signedInAccountId();
     if (next === email && nextOwner === owner) return;
     owner = nextOwner;
+    const leftAccount = !!email;
     if (email) clearPendingInvites();
     email = next;
     generation++;
     pending = null;
     clearAccountLinks();
-    clearGuestLinks();
+    // Signing in keeps exchanges remembered on this device; leaving an account forgets them.
+    clearGuestLinks({ keepDevice: !leftAccount });
     clearTemporaryPersonal();
     sessionStorage.removeItem("santaclaude:wizard");
     if (email) void syncAccountExchanges();

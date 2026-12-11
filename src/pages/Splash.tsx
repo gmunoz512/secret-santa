@@ -18,7 +18,8 @@ export function Splash() {
   const [signedIn] = useState(() => !!signedInEmail());
   useEffect(() => {
     document.title = "Santaclo: plan your Secret Santa";
-    clearGuestLinks();
+    // Exchanges remembered on this device survive a visit to the front page.
+    clearGuestLinks({ keepDevice: true });
     if (!signedInEmail()) sessionStorage.removeItem("santaclaude:wizard");
   }, []);
   const exact = !wide && !signedIn && !artFailed;

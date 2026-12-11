@@ -15,7 +15,8 @@ import { occasionLabel, themeImage } from "../lib/catalog";
 import { formatShortDate } from "../lib/format";
 import { groupStatus, incomingCount, useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
-import { forget, getSeen, remember, restoreRemoved } from "../lib/saved";
+import { CarryOverPrompt } from "../components/CarryOverPrompt";
+import { forget, forgetOnDevice, getSeen, remember, restoreRemoved } from "../lib/saved";
 import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
 import {
@@ -173,6 +174,9 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                       {me.is_organizer && !drawn && (
                         <Link href={`${base}/details`} className="menu__item" onClick={close}><Icon name="info" /><span>Exchange details</span></Link>
                       )}
+                      <button type="button" className="menu__item" onClick={() => { close(); if (confirm(`Forget ${exchange.name} on this device? You'll need your private link to get back in here. Nothing is deleted.`)) { forgetOnDevice(token); navigate("/exchanges", { replace: true }); toast("This device forgot the exchange"); } }}>
+                        <Icon name="close" /><span>Forget this device</span>
+                      </button>
                       <button type="button" className="menu__item menu__item--danger" onClick={async () => { close(); if (confirm(`Remove ${exchange.name} from your exchanges? If linked to your signed-in account, it stays hidden across devices. Otherwise, only this device. Reopen your private link to restore it. This does not delete the exchange.`)) { try { const synced = await forget(token); navigate("/exchanges", { replace: true }); toast(synced ? "Exchange removed from your account" : "Exchange removed from this device"); } catch { toast("Could not remove the exchange. Please try again."); } } }}>
                         <Icon name="trash" /><span>Remove exchange</span>
                       </button>
@@ -190,6 +194,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
             </div>
           </article>
 
+          {asked !== "wishlist" && <CarryOverPrompt token={token} view={view} reload={load} />}
           {me.is_organizer && <OrganizerProgress view={view} />}
           {welcome && (
             <div className="welcome" role="status">

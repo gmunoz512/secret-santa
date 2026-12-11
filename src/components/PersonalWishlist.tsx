@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { useGroups } from "../lib/groups";
 import { wishSignature } from "../lib/personal";
-import { Link } from "../lib/router";
+import { OpenLink } from "./OpenLink";
 import { unsharedItems } from "../lib/wishTarget";
 import { deleteMyPersonal, saveMyPersonal, usePersonalList, refreshPersonalCloud, importLegacyPersonal } from "../lib/cloudPersonal";
 import { WishlistEditor } from "./Wishlist";
@@ -14,6 +14,7 @@ import { ErrorNote } from "./ui";
 export function PersonalWishlist({ adding, setAdding, onShowExchange }: { adding: boolean; setAdding: (v: boolean) => void; onShowExchange?: (token: string) => void }) {
   const { items, account, legacy, phase, error: syncError } = usePersonalList();
   const [importing, setImporting] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [sort, setSort] = useState<"saved" | "name">("saved");
   const displayed = sort === "name" ? [...items].sort((a,b) => a.title.localeCompare(b.title)) : [...items].reverse();
   useEffect(() => {
@@ -70,8 +71,10 @@ export function PersonalWishlist({ adding, setAdding, onShowExchange }: { adding
         </div>
       ) : !account && (
         <div className="empty-card personal-list__private" role="note">
-          <p><strong>Adding for a Secret Santa?</strong> Open your private link (from your invite email or text) first, then add items there so your Santa can see them. This list stays in this browser only.</p>
-          <Link href="/exchanges" className="btn btn--outline btn--pill">Open my exchange</Link>
+          <p><strong>Adding for a Secret Santa?</strong> This list is private and your Santa can't see it. Open your exchange here, then your items can go on the list your Santa sees.</p>
+          {reopening
+            ? <OpenLink id="wishlist-open-link" label="Paste your private or invite link" autoFocus />
+            : <button type="button" className="btn btn--red btn--pill" onClick={() => setReopening(true)}>Open my exchange</button>}
         </div>
       )}
       {account && phase === "loading" && <p className="muted" role="status">Syncing your wishlist…</p>}

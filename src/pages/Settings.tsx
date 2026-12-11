@@ -70,9 +70,9 @@ export function Settings() {
         </section>
 
         <section className="panel">
-          <h2 className="subhead">Exchanges in this visit</h2>
+          <h2 className="subhead">Exchanges on this device</h2>
           <p className="muted">
-            {count === 0 ? "No exchanges open here." : `${count} exchange${count === 1 ? "" : "s"} open here.`} Closing them removes access from this visit, not the exchange itself. Account exchanges may return when you refresh or sign in again.
+            {count === 0 ? "No exchanges saved here." : `${count} exchange${count === 1 ? "" : "s"} saved on this device.`} Exchanges you open with your private or invite link are remembered on this device so you can get back in. On a shared phone or computer, forget them here. This doesn't delete the exchange or your wishlist. Account exchanges may return when you sign in again.
           </p>
           <button
             type="button"
@@ -81,11 +81,11 @@ export function Settings() {
             onClick={() => {
               if (confirm("Forget every exchange on this device? Keep your private links if you want to get back in.")) {
                 forgetAll();
-                toast("Forgot all exchanges on this device");
+                toast("This device forgot your exchanges");
               }
             }}
           >
-            <Icon name="trash" /> Forget all exchanges
+            <Icon name="trash" /> Forget this device
           </button>
         </section>
 

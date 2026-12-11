@@ -170,7 +170,7 @@ with sync_playwright() as p:
         more.tap()
         panel=page.locator(".xcard__more .popover__panel")
         expect(panel).to_be_visible()
-        expect(panel.locator(".menu__item")).to_have_count(4)
+        expect(panel.locator(".menu__item")).to_have_count(5)
         assert page.locator(".xcard__banner").evaluate("(e)=>getComputedStyle(e).overflow==='hidden'")
         for item in panel.locator(".menu__item").all():
             item.scroll_into_view_if_needed()
