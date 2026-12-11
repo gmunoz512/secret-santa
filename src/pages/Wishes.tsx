@@ -81,7 +81,7 @@ export function Wishes({ initialTab, startAdding = false }: { initialTab: string
         {current && tab === "list" && !showingPersonal && (
           <div className="wishlist-page__body">
             <CarryOverPrompt token={current.saved.token} view={current.view!} reload={reload} />
-            <p className="muted wishlist-page__note">Your Secret Santa in <strong>{current.view!.exchange.name}</strong> sees this list. Tap an item to edit it.</p>
+            <p className="muted wishlist-page__note">Your Santa sees this list{current.view!.my_wishlist.length > 0 && <> · tap to edit</>}</p>
             <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
           </div>
         )}

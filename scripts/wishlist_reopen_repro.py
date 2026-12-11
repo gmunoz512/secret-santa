@@ -53,7 +53,7 @@ def run(pw, label, bt, size):
     p.get_by_label("Paste your private or invite link").fill(f"{BASE}/p/{token}")
     p.get_by_role("button", name="Open", exact=True).click()
     p.wait_for_url(re.compile(r"/p/")); p.wait_for_timeout(1500)
-    prompt = p.get_by_role("button", name=re.compile(r"^Add these 4 items to your Office Santa list"))
+    prompt = p.get_by_role("button", name=re.compile(r"^Add all 4$"))
     res["prompt_on_exchange_page"] = prompt.count() > 0
     shot(p, "3-exchange-page-prompt")
     # 2. Close the app and reopen it from the home screen (new page, same device storage).
@@ -66,10 +66,10 @@ def run(pw, label, bt, size):
     res["wishlist_default"] = p.locator(".pick-row [role=radio][aria-checked=true]").first.inner_text()
     shot(p, "5-reopen-wishlist-exchange-still-there")
     # 3. One tap moves (copies) the stranded items.
-    p.get_by_role("button", name=re.compile(r"^Add these 4 items to your Office Santa list")).click()
+    p.get_by_role("button", name=re.compile(r"^Add all 4$")).click()
     p.wait_for_timeout(2500)
     res["saves"] = st["saves"]; res["santa_sees"] = [w["title"] for w in st["wishes"]]
-    res["prompt_gone"] = p.get_by_role("button", name=re.compile(r"^Add these")).count() == 0
+    res["prompt_gone"] = p.get_by_role("button", name=re.compile(r"^Add (it|both|all \d+)$")).count() == 0
     shot(p, "6-after-move-items")
     p.get_by_role("radio", name="Personal (private)").click(); p.wait_for_timeout(500)
     res["personal_still_has"] = p.locator(".wish-row__title").count()

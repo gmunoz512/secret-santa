@@ -506,7 +506,7 @@ def run(browser, label, size):
     spa("/wishes")
     # With an exchange, My Wishlist opens on the list Santa sees, never the private one.
     expect(page.get_by_role("radio", name="Mock Christmas")).to_have_attribute("aria-checked", "true")
-    expect(page.get_by_text("Your Secret Santa in", exact=False)).to_be_visible()
+    expect(page.locator(".wishlist-page__note")).to_have_text("Your Santa sees this list · tap to edit")
     page.get_by_role("radio", name="Personal (private)").click()
     expect(page.get_by_text("Your Secret Santa can't see this list.", exact=False)).to_be_visible()
     # Items saved privately earlier can be shared with Santa in one go (preselected).

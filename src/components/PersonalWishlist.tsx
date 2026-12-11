@@ -67,7 +67,7 @@ export function PersonalWishlist({ adding, setAdding, onShowExchange }: { adding
         <div className="empty-card personal-list__private" role="note">
           <p><strong>Your Secret Santa can't see this list.</strong> Only items on your {lists.length === 1 ? <strong>{firstList!.view!.exchange.name}</strong> : "exchange"} list reach your Santa.</p>
           {unshared.length > 0 && <button type="button" className="btn btn--red btn--pill" onClick={shareUnshared}><Icon name="copy" size={18} /> Share {unshared.length} {unshared.length === 1 ? "item" : "items"} with your Santa</button>}
-          {onShowExchange && firstList && <button type="button" className="btn btn--outline btn--pill" onClick={() => onShowExchange(firstList.saved.token)}>Open my {firstList.view!.exchange.name} list</button>}
+          {onShowExchange && firstList && <button type="button" className="btn btn--outline btn--pill" aria-label={`Open exchange list: ${firstList.view!.exchange.name}`} onClick={() => onShowExchange(firstList.saved.token)}>Open exchange list</button>}
         </div>
       ) : !account && (
         <div className="empty-card personal-list__private" role="note">

@@ -49,11 +49,11 @@ export function CarryOverPrompt({ token, view, reload }: { token: string; view: 
   const n = pending.length;
   return (
     <section className="empty-card carry-over" aria-label="Items your Santa can't see yet">
-      <p><strong>{n} {n === 1 ? "item" : "items"} on your private list {n === 1 ? "isn't" : "aren't"} on your {name} list yet.</strong> Your Santa can only see your {name} list.</p>
-      <ul className="carry-over__list">{pending.slice(0, 4).map((w) => <li key={w.id}>{w.title}</li>)}{n > 4 && <li>and {n - 4} more</li>}</ul>
+      <p><strong>{n} private {n === 1 ? "item" : "items"} your Santa can't see</strong></p>
+      <ul className="carry-over__list">{pending.slice(0, 3).map((w) => <li key={w.id}>{w.title}</li>)}{n > 3 && <li>+{n - 3} more</li>}</ul>
       <ErrorNote>{error}</ErrorNote>
       <button type="button" className="btn btn--red btn--pill btn--block" disabled={busy} onClick={() => void add()}>
-        <Icon name="gift" size={18} /> {busy ? "Adding…" : `Add ${n === 1 ? "this item" : `these ${n} items`} to your ${name} list so your Santa sees ${n === 1 ? "it" : "them"}`}
+        <Icon name="gift" size={18} /> {busy ? "Adding…" : n === 1 ? "Add it" : n === 2 ? "Add both" : `Add all ${n}`}
       </button>
       <button type="button" className="link-button" disabled={busy} onClick={later}>Not now</button>
     </section>
