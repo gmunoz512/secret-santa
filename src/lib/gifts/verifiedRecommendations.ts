@@ -700,7 +700,7 @@ export const VERIFIED_RECOMMENDATIONS: Product[] = [
       "her"
     ],
     "keywords": "makeup cosmetics mascara lashes gift set",
-    "brandImage": "https://www.lancome-usa.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-lancome-us-master-catalog/default/dw0a6544bf/pdp/01391-LAC/01_Packshot.webp?q=70&sfrm=jpg&sh=175&sm=cut&sw=175"
+    "brandImage": "https://media.ulta.com/i/ulta/2660442?w=600&fmt=jpg"
   },
   {
     "asin": "B0DH649NSP",

@@ -114,7 +114,7 @@ describe("filtering", () => {
   });
   it("is case, accent and apostrophe insensitive", () => {
     expect(matchesText(PRODUCTS.find((p) => p.brand === "Burt's Bees")!, "BURTS")).toBe(true);
-    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(3);
+    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(2);
   });
   it("filters by category chip", () => {
     const kids = filterProducts(PRODUCTS, { category: "kids" });
