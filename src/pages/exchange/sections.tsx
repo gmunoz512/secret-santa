@@ -410,7 +410,7 @@ export function MatchSection({ token, view }: Props) {
       {revealError && <p className="muted" role="status">{revealError} <button type="button" className="link-button" onClick={() => { setRevealError(""); setAttempt(a => a + 1); }}>Try again</button></p>}
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
-      <Sheet open={revealed && wishlistKey === revealKey} onClose={() => setWishlistKey("")} title={`${first}'s wishlist`}>
+      <Sheet open={revealed && wishlistKey === revealKey} onClose={() => setWishlistKey("")} title={`${first}'s wishlist`} className="sheet--wishlist">
         {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
       </Sheet>
     </div>

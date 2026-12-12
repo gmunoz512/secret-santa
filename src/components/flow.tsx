@@ -146,7 +146,7 @@ export function EditableName({ id, name, suffix, sub, people, canEdit, onRename,
 }
 
 /** Bottom sheet on phones, centered dialog on desktop. */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; className?: string }) {
   const sheetId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -197,7 +197,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open]);
   if (!open) return null;
   return (
-    <div className="sheet" data-sheet-id={sheetId} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={`sheet${className ? ` ${className}` : ""}`} data-sheet-id={sheetId} role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" className="sheet__scrim" tabIndex={-1} aria-label="Close dialog" onClick={onClose} />
       <div className="sheet__panel" ref={panel} tabIndex={-1}>
         <div className="sheet__head">
