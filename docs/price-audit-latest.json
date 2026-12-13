@@ -125,9 +125,16 @@
    "asin": "B0BWP15J1P",
    "name": "Instax Mini 12 instant camera, Blossom Pink",
    "oldPrice": 85.95,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 85.95,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 85.95,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B00EB4ADQW",
@@ -1093,9 +1100,17 @@
    "asin": "B0HGBLB4KR",
    "name": "TotalCrush Professional Duo IQ701SL blender",
    "oldPrice": 99.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 99.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 99.99,
+   "tierAfter": "50to100",
+   "onSale": true,
+   "listPrice": 169.99
   },
   {
    "asin": "B09R91DQNQ",
@@ -1335,9 +1350,16 @@
    "asin": "B0FGYBCXYD",
    "name": "Dream a Little Dream blush and gloss set",
    "oldPrice": 40.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "manualOverride": {
+    "keptPrice": 40.0,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 40.0,
+   "tierAfter": "25to50",
+   "onSale": false
   },
   {
    "asin": "B0HFQ6H3PW",
@@ -1499,9 +1521,16 @@
    "asin": "B08GFBZQTZ",
    "name": "KLASK magnetic tabletop game",
    "oldPrice": 80.49,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 80.49,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 80.49,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B017MLIGP0",
@@ -1616,9 +1645,16 @@
    "asin": "B089655HQV",
    "name": "Stream 4K streaming device",
    "oldPrice": 37.04,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "manualOverride": {
+    "keptPrice": 37.04,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 37.04,
+   "tierAfter": "25to50",
+   "onSale": false
   },
   {
    "asin": "B0FXN2JWST",
@@ -3031,9 +3067,16 @@
    "asin": "B0HJB76H2V",
    "name": "AirPods 5 with Wireless Charging Case",
    "oldPrice": 144.99,
-   "status": "unavailable",
-   "note": "no buy box",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "manualOverride": {
+    "keptPrice": 144.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 144.99,
+   "tierAfter": "over100",
+   "onSale": false
   },
   {
    "asin": "B0FKBDT8FR",
@@ -3135,9 +3178,16 @@
    "asin": "B0BCF9T8QJ",
    "name": "Physical Gift Card [Includes Free Virtual Item] - $50",
    "oldPrice": 50.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "manualOverride": {
+    "keptPrice": 50.0,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 50.0,
+   "tierAfter": "25to50",
+   "onSale": false
   },
   {
    "asin": "B0BJ6FDMD8",
@@ -3325,9 +3375,16 @@
    "asin": "B0FZWK5S64",
    "name": "Daisy Eau de Toilette Discovery 4-Piece Trial Set, 0.14 Fl Oz each ($74 value)",
    "oldPrice": 58.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 58.0,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 58.0,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B0DFRL3GHB",
@@ -3736,9 +3793,16 @@
    "asin": "B08H2TSBPX",
    "name": "LINDOR holiday deluxe truffles gift box (15.2 oz)",
    "oldPrice": 24.57,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "under25"
+   "status": "ok",
+   "tierBefore": "under25",
+   "manualOverride": {
+    "keptPrice": 24.57,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 24.57,
+   "tierAfter": "under25",
+   "onSale": true
   },
   {
    "asin": "B01N05APQY",
@@ -4082,9 +4146,17 @@
    "asin": "B09F6YKZ14",
    "name": "Transcend 1500 rechargeable headlamp",
    "oldPrice": 38.91,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "manualOverride": {
+    "keptPrice": 38.91,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 38.91,
+   "tierAfter": "25to50",
+   "onSale": true,
+   "listPrice": 69.99
   },
   {
    "asin": "B075LQYFNB",
@@ -4571,9 +4643,16 @@
    "asin": "B01KJENN0U",
    "name": "Architecture London (21034)",
    "oldPrice": 39.95,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "manualOverride": {
+    "keptPrice": 39.95,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 39.95,
+   "tierAfter": "25to50",
+   "onSale": false
   },
   {
    "asin": "B07Z83JK7K",
@@ -5294,9 +5373,16 @@
    "asin": "B09Q4JP1XL",
    "name": "XL House playset with lights and sounds",
    "oldPrice": 89.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 89.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 89.99,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B0013NDBS6",
@@ -5973,9 +6059,16 @@
    "asin": "B0DQ5FK5T5",
    "name": "Play It Cool luxury perfume gift set for men",
    "oldPrice": 60.32,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 60.32,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 60.32,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B07RD81XJS",
@@ -6615,9 +6708,16 @@
    "asin": "B07NGX7TDN",
    "name": "Fashionistas doll and ultimate closet playset",
    "oldPrice": 68.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 68.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 68.99,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B074RPD49S",
@@ -6657,9 +6757,16 @@
    "asin": "B002NGOH1W",
    "name": "Basic 30-piece magnetic building set",
    "oldPrice": 76.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "manualOverride": {
+    "keptPrice": 76.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 76.99,
+   "tierAfter": "50to100",
+   "onSale": false
   },
   {
    "asin": "B01MA5AJY9",
@@ -7525,8 +7632,13 @@
    "name": "Ultimate Garage track playset with 2 cars",
    "oldPrice": 127.86,
    "status": "unavailable",
-   "note": " ",
-   "tierBefore": "over100"
+   "tierBefore": "over100",
+   "manualOverride": {
+    "reason": "recheck 2026-12-13 returned a real product page: 'Currently unavailable. We don't know when or if this item will be back in stock.' No buy box confirmed; hidden."
+   },
+   "tierAfter": "over100",
+   "onSale": false,
+   "note": "currently unavailable (confirmed on recheck)"
   },
   {
    "asin": "B0916BH873",
@@ -7955,9 +8067,16 @@
    "asin": "B0C7VG2K2L",
    "name": "Small Town bucket bag",
    "oldPrice": 250.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "manualOverride": {
+    "keptPrice": 250.0,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 250.0,
+   "tierAfter": "over100",
+   "onSale": false
   },
   {
    "asin": "B004D4S7AY",
@@ -7970,9 +8089,16 @@
    "asin": "B0DPQ1M9Z6",
    "name": "Jet Ski snow jacket (women's)",
    "oldPrice": 109.98,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "manualOverride": {
+    "keptPrice": 109.98,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 109.98,
+   "tierAfter": "over100",
+   "onSale": false
   },
   {
    "asin": "B00TQ0A316",
@@ -8056,9 +8182,17 @@
    "asin": "B0HJ9ZXCSD",
    "name": "Watch Series 12, GPS 42 mm",
    "oldPrice": 299.0,
-   "status": "unavailable",
-   "note": "no buy box",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "manualOverride": {
+    "keptPrice": 299.0,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 299.0,
+   "tierAfter": "over100",
+   "onSale": true,
+   "listPrice": 399.0
   },
   {
    "asin": "B0CT3SGHXL",
@@ -10120,9 +10254,16 @@
    "asin": "B00TPMDLOG",
    "name": "Fun Tub set",
    "oldPrice": 16.73,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "under25"
+   "status": "ok",
+   "tierBefore": "under25",
+   "manualOverride": {
+    "keptPrice": 16.73,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 16.73,
+   "tierAfter": "under25",
+   "onSale": false
   },
   {
    "asin": "B099ZYXV8H",
@@ -10206,9 +10347,16 @@
    "asin": "B08G1WCP44",
    "name": "Official Kellytoy 12-inch Ilene the Pink Unicorn plush",
    "oldPrice": 16.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "under25"
+   "status": "ok",
+   "tierBefore": "under25",
+   "manualOverride": {
+    "keptPrice": 16.99,
+    "crawlStatus": "unavailable",
+    "reason": "'no buy box' not confirmed (recheck hit Amazon bot-check page); kept previous visible state and previous price"
+   },
+   "newPrice": 16.99,
+   "tierAfter": "under25",
+   "onSale": false
   },
   {
    "asin": "B0BQ5HMM83",
