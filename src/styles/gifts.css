@@ -20,6 +20,7 @@
 .gg-search input::placeholder { color: var(--muted); }
 .gg-search input::-webkit-search-cancel-button { display: none; }
 .gg-search__clear { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sand); color: var(--ink); cursor: pointer; }
+.gg-wish-row { display: flex; }
 
 .gg-disclosure { margin-top: -8px; font-size: 0.8rem; color: var(--muted); text-align: center; }
 .gg-disclosure .link-btn { font-size: inherit; }
