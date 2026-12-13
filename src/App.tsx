@@ -127,8 +127,26 @@ function Routes() {
   return <NotFound />;
 }
 
+/** Warm the lazy tab chunks and header art while idle, so switching tabs
+ * never waits on the network. Skipped on data-saver or slow connections. */
+function prefetchTabs() {
+  const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g") return;
+  const warm = () => {
+    void import("./pages/Wishes").catch(() => undefined);
+    void import("./pages/GiftGuide").catch(() => undefined);
+    for (const src of ["/img/brand-gifts.webp", "/img/roster-santa-latino.svg", "/img/exchanges-envelopes.svg"]) {
+      const img = new Image();
+      img.src = src;
+    }
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 });
+  else setTimeout(warm, 1500);
+}
+
 export function App() {
   useEffect(watchAccount, []);
+  useEffect(prefetchTabs, []);
   return (
     <GroupsProvider>
       <Suspense fallback={<RouteLoading />}>

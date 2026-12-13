@@ -64,7 +64,7 @@ export function Home() {
               </span>
             </Link>
             <Link href="/quick" className="start-card start-card--photo">
-              <img src="/img/quickstart.webp" alt="" className="start-card__bg" width={1024} height={576} />
+              <img src="/img/quickstart.webp" alt="" className="start-card__bg" width={1024} height={576} loading="lazy" decoding="async" />
               <span className="start-card__shade" />
               <span className="start-card__icon"><Icon name="santaHat" size={30} /></span>
               <span className="start-card__text">
