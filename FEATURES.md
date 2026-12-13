@@ -24,7 +24,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | 5–11 | `/new/:step` | Christmas-only wizard: `details`, `draw`, `note`, `theme` (old setup URLs redirect safely) | `src/pages/Wizard.tsx`, `src/lib/wizard.ts` |
 | 12 | `/ready/:token` | All Set: verified summary, Invite Participants (share sheet / copy), Manage People & Restrictions, View Exchange; loading and recovery on failure | `src/pages/Ready.tsx` |
 | 13–14 | `/p/:token/:section?` | Exchange page (sections below). Old `?tab=` links still work | `src/pages/PersonPage.tsx`, `src/pages/exchange/sections.tsx` |
-| 15 | `/wishes` | My Wishlist: My List / Gift Ideas tabs, exchange picker, `+` adds an item. `#<token>` preselects an exchange, `?add=1` opens the add sheet. Gift Ideas = your giftee's wishlist (once revealed) + four Gift Guide picks in the exchange's budget | `src/pages/Wishes.tsx` |
+| 15 | `/wishes` | My Wishlist: My List heading, exchange / Personal (private) picker, `+` adds an item. `#<token>` preselects an exchange, `?add=1` opens the add sheet. Gift ideas live in the Gift Guide tab | `src/pages/Wishes.tsx` |
 | | `/gifts` | Gift Guide (Amazon affiliate): search, Shop by Category chips, Top Gift Guides budget cards, Shop by Brand, Wish of the Week, product tiles with View on Amazon + Add to my wishlist, disclosure + "Read more" sheet. Filters live in the URL (`?q=&cat=&budget=&brand=`) | `src/pages/GiftGuide.tsx`, `src/components/gifts.tsx`, `src/lib/gifts/` |
 | | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
 | | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
@@ -170,7 +170,7 @@ After a draw and before the exchange ends, Manage Participants can invite a sepa
 
 ## Private gift purchase marks
 
-After opening the gift tag, the assigned giver can mark individual recipient wishlist items as purchased, or undo a mark, from either View My Match or Gift Ideas. Marks are server-side and scoped to the giver's current assignment, not exposed in recipient or organizer views. They sync through the same private link, with no account required. Stale draw timestamps or changed wishlist item content are rejected; changing an item hides its old mark and deleting an item or assignment removes its marks. This tracks self-reported purchases, not orders or payment. Existing overall preparation stages remain local.
+After opening the gift tag, the assigned giver can mark individual recipient wishlist items as purchased, or undo a mark, from View My Match. Marks are server-side and scoped to the giver's current assignment, not exposed in recipient or organizer views. They sync through the same private link, with no account required. Stale draw timestamps or changed wishlist item content are rejected; changing an item hides its old mark and deleting an item or assignment removes its marks. This tracks self-reported purchases, not orders or payment. Existing overall preparation stages remain local.
 
 ## Other retailers
 

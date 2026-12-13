@@ -699,6 +699,7 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .wishlist-page__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .wishlist-page__head .flow-title { grid-column: 2; }
 .wishlist-page__add { grid-column: 3; justify-self: end; color: var(--ink); }
+.wishlist-page__list-name { margin: 0; }
 .wishlist-page__body { display: grid; gap: 14px; }
 .wishlist-page__note { font-size: 0.9rem; }
 /* Carry-over prompt (private items Santa can't see yet): its long red button wraps instead of
