@@ -18,6 +18,15 @@ export function wishlistTarget(choice: string | null, hash: string | null, token
   return tokens.length ? { personal: false, token: tokens[0] } : { personal: true };
 }
 
+/**
+ * Destination for a new item added from the Personal list. In an exchange, it defaults
+ * to the exchange list Santa sees (the Capo case: guest adds to Personal, Santa sees
+ * nothing); Personal-only must be chosen explicitly. No exchange means Personal.
+ */
+export function defaultWishDestination(hasExchange: boolean): "exchange" | "personal" {
+  return hasExchange ? "exchange" : "personal";
+}
+
 /** Private Personal items that aren't on the given exchange list yet, i.e. that Santa can't see. */
 export function unsharedItems(personal: WishItem[], exchangeList: WishItem[]): WishItem[] {
   const shared = new Set(exchangeList.map(wishSignature));

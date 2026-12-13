@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { hostOf, safeHref } from "../lib/format";
 import { AFFILIATE_REL, isTaggedAmazonUrl } from "../lib/gifts/amazon";
 import type { WishItem } from "../lib/types";
+import { defaultWishDestination } from "../lib/wishTarget";
 import { Sheet } from "./flow";
 import { Icon } from "./Icon";
 import { ErrorNote, Field } from "./ui";
@@ -63,10 +64,13 @@ type Draft = { id?: string; title: string; url: string; price: string; notes: st
 const empty: Draft = { title: "", url: "", price: "", notes: "" };
 
 /** Your own wishlist: tap an item to edit it; the + button (or `adding`) opens the add sheet. */
-export function WishlistEditor({ token, items, onChange, adding, setAdding, personalSave, personalDelete }: {
+export function WishlistEditor({ token, items, onChange, adding, setAdding, personalSave, personalDelete, exchangeTarget }: {
   token?: string;
   personalSave?: (draft: Draft) => void | Promise<void>;
   personalDelete?: (id: string) => void | Promise<void>;
+  /** When adding from the Personal list while in an exchange, new items default to the
+   * exchange list Santa sees; Personal-only is an explicit choice in the add sheet. */
+  exchangeTarget?: { token: string; name: string };
   items: WishItem[];
   onChange: () => Promise<void>;
   adding: boolean;
@@ -76,11 +80,13 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<"" | "photo" | "save" | "delete">("");
   const [error, setError] = useState("");
+  const [destination, setDestination] = useState<"exchange" | "personal">(() => defaultWishDestination(Boolean(exchangeTarget)));
   const open = draft ?? (adding ? empty : null);
   const close = () => {
     setDraft(null);
     setAdding(false);
     setError("");
+    setDestination(defaultWishDestination(Boolean(exchangeTarget)));
   };
 
   const save = async (e: FormEvent) => {
@@ -98,7 +104,9 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
       }
       if (!open.url.trim()) image = null;
       setBusy("save");
-      if (personalSave) await personalSave({ ...open, image_url: image });
+      if (personalSave && exchangeTarget && !open.id && destination === "exchange") {
+        await api.saveWish(exchangeTarget.token, { title: open.title, url: open.url, price: open.price, notes: open.notes, image_url: image });
+      } else if (personalSave) await personalSave({ ...open, image_url: image });
       else if (token) await api.saveWish(token, { ...open, image_url: image });
       await onChange();
       close();
@@ -152,9 +160,16 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
               <Field label="Price" optional maxLength={30} value={open.price} onChange={(e) => setDraft({ ...open, price: e.target.value })} placeholder="$38.00" />
               <Field label="Notes" optional maxLength={300} value={open.notes} onChange={(e) => setDraft({ ...open, notes: e.target.value })} placeholder="Size M, any colour" />
             </div>
+            {personalSave && exchangeTarget && !open.id && (
+              <fieldset className="wish-destination">
+                <legend className="ffield__label">Add to</legend>
+                <label className="check"><input type="radio" name="wish-destination" checked={destination === "exchange"} onChange={() => setDestination("exchange")} /><span>{exchangeTarget.name}<small>Your Santa sees this list</small></span></label>
+                <label className="check"><input type="radio" name="wish-destination" checked={destination === "personal"} onChange={() => setDestination("personal")} /><span>Personal only<small>Private. Your Santa can't see it</small></span></label>
+              </fieldset>
+            )}
             <ErrorNote>{error}</ErrorNote>
             <button className="btn btn--red btn--pill btn--block btn--large" disabled={busy !== ""}>
-              {busy === "photo" ? "Finding a photo…" : busy === "save" ? "Saving…" : open.id ? "Save changes" : "Add to wishlist"}
+              {busy === "photo" ? "Finding a photo…" : busy === "save" ? "Saving…" : open.id ? "Save changes" : personalSave && exchangeTarget && destination === "exchange" ? `Add to ${exchangeTarget.name}` : "Add to wishlist"}
             </button>
             {open.id && (
               <button type="button" className="btn btn--quiet btn--danger btn--block" disabled={busy !== ""} onClick={remove}>
