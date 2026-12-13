@@ -696,12 +696,12 @@ a.x-card:hover { border-color: var(--gold-soft); }
 
 /* ---------- 15. Wishlist ---------- */
 
-.wishlist-page { display: grid; gap: 16px; max-width: 760px; }
+.wishlist-page { display: grid; gap: 18px; max-width: 760px; padding-top: 6px; }
 .wishlist-page__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .wishlist-page__head .flow-title { grid-column: 2; }
-.wishlist-page__add { grid-column: 3; justify-self: end; color: var(--ink); }
+.wishlist-page__add { flex: none; color: var(--ink); }
+.wishlist-page__note-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .wishlist-page__list-name { margin: 0; }
-.wishlist-page__santa { width: clamp(64px, 20vw, 104px); }
 .wishlist-page__body { display: grid; gap: 14px; }
 .wishlist-page__note { font-size: 0.9rem; }
 /* Carry-over prompt (private items Santa can't see yet): its long red button wraps instead of
@@ -742,11 +742,8 @@ button.wish-row__main { cursor: pointer; }
 .ideas-tab .ideas { margin-top: 4px; }
 
 @media (min-width: 960px) {
-  .wishlist-page { padding-top: 8px; margin: 0 auto; }
-  .wishlist-page__head .backbar { display: none; }
-  .wishlist-page__head { grid-template-columns: 1fr auto; }
-  .wishlist-page__head .flow-title { grid-column: 1; text-align: left; font-size: 2rem; }
-  .wishlist-page__add { grid-column: 2; background: var(--red); color: #fff8ef; width: 44px; height: 44px; }
+  .wishlist-page { margin: 0 auto; }
+  .wishlist-page__add { background: var(--red); color: #fff8ef; width: 44px; height: 44px; }
   .seg--red { max-width: 360px; }
   .wish-rows { gap: 12px; }
   .wish-row__img { width: 76px; height: 76px; }
@@ -754,7 +751,7 @@ button.wish-row__main { cursor: pointer; }
 
 /* People page */
 .people-page { display: grid; gap: 16px; }
-.people-page__festive { margin: 6px 0 22px; }
+.people-page__festive { margin: 6px 0 18px; }
 .people-page__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .people-page .people-list { padding: 0; border: 0; background: none; }
 @media (min-width: 960px) { .people-page { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; } }
