@@ -361,6 +361,8 @@ img { max-width: 100%; display: block; }
 }
 
 .menu__item:hover { background: var(--sand); }
+.menu__item--unread { background: var(--sand); }
+.menu__unread-dot { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: var(--red); }
 .menu__item span { display: grid; }
 .menu__item small { color: var(--muted); }
 .menu__item svg { flex: none; color: var(--muted); }

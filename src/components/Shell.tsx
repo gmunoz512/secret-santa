@@ -1,11 +1,9 @@
-import { type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { signOut, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
-import { daysUntil } from "../lib/format";
-import { upcomingLabel } from "../lib/engagement";
-import { matchRevealKey } from "../lib/revealKey";
-import { isRevealed, getDisplayName } from "../lib/saved";
+import { buildNotifications, markNotificationsRead, notificationReadIds, relativeTimeLabel } from "../lib/notifications";
+import { getDisplayName } from "../lib/saved";
 import { GiftLineArt } from "./Art";
 import { Flor } from "./Flor";
 import { AccountMode } from "./AccountMode";
@@ -42,40 +40,48 @@ export function Wordmark({floral=true}:{floral?:boolean}) {
 
 function Bell() {
   const { groups } = useGroups();
-  const unread = (groups ?? []).filter((g) => g.unread > 0);
-  const matches = (groups ?? []).filter(g => g.view?.giftee && !isRevealed(g.saved.token,matchRevealKey(g.saved.token,g.view)));
-  const upcoming = (groups ?? []).filter(g => { const days = daysUntil(g.view?.exchange.exchange_date); return days !== null && days >= 0 && days <= 7; });
-  const hasUpdates = unread.length + matches.length + upcoming.length > 0;
+  const [readIds, setReadIds] = useState<Set<string>>(() => notificationReadIds());
+  // Unread dots shown for this opening, captured before opening marks them read.
+  const [shownUnread, setShownUnread] = useState<Set<string>>(new Set());
+  const items = useMemo(() => buildNotifications(groups ?? [], readIds), [groups, readIds]);
+  const hasUnread = items.some((item) => item.unread);
+  const markAllRead = () => {
+    setShownUnread(new Set(items.filter((item) => item.unread).map((item) => item.id)));
+    if (!hasUnread) return;
+    markNotificationsRead(items.map((item) => item.id));
+    setReadIds(notificationReadIds());
+  };
   return (
     <Popover
       label="Notifications"
       className="bell"
+      onOpen={markAllRead}
       button={
         <span className="round-btn">
           <Icon name="bell" />
-          {hasUpdates && <span className="bell__dot" />}
+          {hasUnread && <span className="bell__dot" />}
         </span>
       }
     >
       {(close) => (
         <div className="menu">
           <p className="menu__title">Notifications</p>
-          {matches.map(g => <Link key={`match-${g.saved.token}`} href={`/p/${g.saved.token}/match`} className="menu__item" onClick={close}><Icon name="gift" /><span><strong>{g.view?.exchange.name}</strong><small>Your match is ready</small></span></Link>)}
-          {upcoming.map(g => <Link key={`date-${g.saved.token}`} href={`/p/${g.saved.token}`} className="menu__item" onClick={close}><Icon name="calendar" /><span><strong>{g.view?.exchange.name}</strong><small>{upcomingLabel(g.view?.exchange.exchange_date)}</small></span></Link>)}
-          {!hasUpdates ? (
+          {items.length === 0 ? (
             <p className="menu__empty">You’re all caught up. Matches, upcoming exchanges and messages appear here.</p>
           ) : (
-            unread.map((g) => (
-              <Link key={g.saved.token} href={`/p/${g.saved.token}/chat`} className="menu__item" onClick={close}>
-                <Icon name="message" />
-                <span>
-                  <strong>{g.view?.exchange.name}</strong>
-                  <small>
-                    {g.unread} new message{g.unread > 1 ? "s" : ""}
-                  </small>
-                </span>
-              </Link>
-            ))
+            items.map((item) => {
+              const unread = shownUnread.has(item.id);
+              return (
+                <Link key={item.id} href={item.href} className={`menu__item${unread ? " menu__item--unread" : ""}`} onClick={close}>
+                  <Icon name={item.icon} />
+                  <span>
+                    <strong>{item.title}</strong>
+                    <small>{item.body} · {relativeTimeLabel(item.at)}</small>
+                  </span>
+                  {unread && <span className="menu__unread-dot" aria-label="Unread" />}
+                </Link>
+              );
+            })
           )}
         </div>
       )}

@@ -9,7 +9,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 - Desktop (≥ 960px): green sidebar with Home, Exchanges, Gift Guide, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
 - Phone: safe-area-aware header with bow + Santacló. wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist, People. Shared red/green glass action styles apply throughout the app; the cream secondary controls remain understated.
 - `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
-- **Bell**: red dot when a saved exchange has anonymous messages you haven't read; links to that exchange's chat.
+- **Bell**: notifications for matches, exchanges due in seven days, and unread anonymous messages, newest first, each with a relative time ("3h ago", "Yesterday", "6d ago") from the event itself (draw time, start of the seven-day window, latest message). Red dot and per-item unread dot only for unread items; opening the bell marks them read on this device, so an old match never looks new again after a reload.
 - **Avatar**: initials from the name saved on this device; menu links to Exchanges and Settings.
 - Toasts (`src/components/Toast.tsx`) confirm copies, draws and saves.
 
@@ -143,7 +143,7 @@ When an exchange loads and the private Personal list has items missing from that
 ## Phase 6 engagement
 
 - Wishlist has a private Personal list and exchange-specific lists. Guest lists remain browser-local. Verified accounts use an owner-scoped server list with revision checks; legacy local account lists can be imported explicitly. Add/edit/delete personal items and copy selected items into an exchange; Gift Guide offers both destinations. Cloud edits require a connection and reject stale revisions.
-- Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows unrevealed matches and exchanges due in seven days, without revealing identities. No new push/email notifications.
+- Home and exchange pages show upcoming-day countdowns; organizers see counts of joined drawing participants and started wishlists. The notification bell also shows matches and exchanges due in seven days with relative timestamps and persistent read state, without revealing identities. No new push/email notifications.
 - After revealing a match, gift preparation is browser-only and tied to the participant ID and draw timestamp; a redraw starts fresh. Past drawn exchanges are grouped under Past exchanges; organizers can reuse settings only, with no participants, restrictions, contacts, assignments or tokens copied.
 
 ## Festive entry screens
