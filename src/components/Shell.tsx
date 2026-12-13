@@ -106,13 +106,13 @@ function Avatar() {
           <p className="menu__title">
             {email ? name || email : pendingEmail ? pendingEmail.email : "Guest · Not signed in"}
           </p>
+          <Link href="/about" className="menu__item" onClick={close}><Icon name="info" /><span>About</span></Link>
+          <Link href="/help" className="menu__item" onClick={close}><Icon name="help" /><span>Help</span></Link>
+          <Link href="/privacy" className="menu__item" onClick={close}><Icon name="link" /><span>Privacy &amp; data use</span></Link>
           <Link href="/exchanges" className="menu__item" onClick={close}>
             <Icon name="gift" />
             <span>My exchanges</span>
           </Link>
-          <Link href="/about" className="menu__item" onClick={close}><Icon name="info" /><span>About</span></Link>
-          <Link href="/help" className="menu__item" onClick={close}><Icon name="help" /><span>Help</span></Link>
-          <Link href="/privacy" className="menu__item" onClick={close}><Icon name="link" /><span>Privacy &amp; data use</span></Link>
           <Link href="/settings" className="menu__item" onClick={close}>
             <Icon name="gear" />
             <span>{getDisplayName() ? "Settings" : "Set your name"}</span>
