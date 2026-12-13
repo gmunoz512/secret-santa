@@ -46,9 +46,9 @@ export function WishlistCountLink({ person, onOpen }: { person: Person; onOpen: 
       type="button"
       className="wishlist-count-link"
       onClick={() => onOpen(person)}
-      aria-label={`View ${person.name}'s wishlist`}
+      aria-label={person.wish_count > 0 ? `View ${person.name}'s wishlist` : `View ${person.name}'s wishlist, no items yet`}
     >
-      {person.wish_count > 0 ? `${person.wish_count} on wishlist` : "no wishlist yet"}
+      {person.wish_count > 0 ? `${person.wish_count} on wishlist` : "no wishlist yet 👹"}
     </button>
   );
 }

@@ -5,7 +5,7 @@ import { Link } from "../lib/router";
 import { forget } from "../lib/saved";
 import { Icon } from "./Icon";
 import { Initial } from "./flow";
-import { CONFIRMATION_ROSTERS, partitionParticipants } from "../lib/confirmationRosters";
+import { CONFIRMATION_ROSTERS, partitionParticipants, sortNoWishlistFirst } from "../lib/confirmationRosters";
 import type { Person } from "../lib/types";
 import { useState } from "react";
 import { ParticipantWishlistSheet, WishlistCountLink } from "./ParticipantWishlist";
@@ -87,7 +87,7 @@ export function ExchangeRoster({ participants, previewLimit, href, exchangeName,
   const members = partitionParticipants(participants);
   const preview = previewLimit !== undefined;
   const groups = CONFIRMATION_ROSTERS
-    .map(group => ({ ...group, members: members[group.id] }))
+    .map(group => ({ ...group, members: preview ? members[group.id] : sortNoWishlistFirst(members[group.id]) }))
     .filter(g => !preview || g.members.length > 0);
   const hidden = preview
     ? groups.reduce((sum, g) => sum + Math.max(0, g.members.length - previewLimit), 0)
