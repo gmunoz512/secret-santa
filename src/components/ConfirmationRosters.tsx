@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import type { Person } from "../lib/types";
-import { CONFIRMATION_ROSTERS, partitionParticipants } from "../lib/confirmationRosters";
+import { CONFIRMATION_ROSTERS, partitionParticipants, sortNoWishlistFirst } from "../lib/confirmationRosters";
 
 /** Same confirmation categories as the shared invite, scoped to the current exchange.
  * People sitting out are kept separate, as they are excluded from the public roster. */
 export function ConfirmationRosters({ people, renderPerson, prefix }: { people: Person[]; renderPerson: (person: Person) => ReactNode; prefix: string }) {
   const members = partitionParticipants(people);
-  const groups = CONFIRMATION_ROSTERS.map(group => ({ ...group, people: members[group.id] }));
+  const groups = CONFIRMATION_ROSTERS.map(group => ({ ...group, people: sortNoWishlistFirst(members[group.id]) }));
   const { sittingOut } = members;
   return <>
     {groups.map(group => <section key={group.id} className="panel santa-roster" aria-labelledby={`${prefix}-${group.id}-list-title`}>

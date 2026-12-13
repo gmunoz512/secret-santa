@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIRMATION_ROSTERS, partitionInviteRoster, partitionParticipants } from "../src/lib/confirmationRosters";
+import { CONFIRMATION_ROSTERS, partitionInviteRoster, partitionParticipants, sortNoWishlistFirst } from "../src/lib/confirmationRosters";
 
 describe("shared confirmation roster rules", () => {
   it("partitions confirmed, pending and sitting-out members in server order", () => {
@@ -21,6 +21,15 @@ describe("shared confirmation roster rules", () => {
   it("does not infer public invite confirmation from names or reorder participants", () => {
     const roster = [{name: "Same name", confirmed: true}, {name: "Same name", confirmed: false}, {name: "Third", confirmed: true}];
     expect(partitionInviteRoster(roster)).toEqual({ santa: [roster[0], roster[2]], naughty: [roster[1]] });
+  });
+
+  it("puts empty wishlists first, stable within each group", () => {
+    const people = [
+      { id: "a", wish_count: 2 }, { id: "b", wish_count: 0 }, { id: "c", wish_count: 5 },
+      { id: "d", wish_count: 0 }, { id: "e", wish_count: 1 },
+    ];
+    expect(sortNoWishlistFirst(people).map(p => p.id)).toEqual(["b", "d", "a", "c", "e"]);
+    expect(sortNoWishlistFirst([])).toEqual([]);
   });
 
   it("handles empty exchanges and preserves approved artwork and labels", () => {
