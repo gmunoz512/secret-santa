@@ -998,6 +998,12 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .exchange-roster__status { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #276639; color: white; flex: none; }
 .exchange-roster__panel--naughty .exchange-roster__status { color: var(--muted); background: transparent; }
 .exchange-roster__empty { padding: 12px; margin: 0; font-size: .85rem; }
+.exchange-roster__link { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 15px; }
+.exchange-roster__link:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.exchange-roster__more { color: var(--red); font-weight: 650; }
+.exchange-roster__more-count { flex: 1; min-width: 0; }
+.exchange-roster__more-open { font-size: .85rem; white-space: nowrap; }
+.exchange-roster__link:hover .exchange-roster__more-open { text-decoration: underline; }
 @media (max-width: 520px) { .exchange-roster__open { display: none; } .exchange-roster__head img { width: 43px; height: 43px; } .exchange-roster__head { gap: 6px; padding: 8px; } .exchange-roster__count { padding: 5px 6px; font-size: .68rem; } .exchange-roster__titles h4 { font-size: 1.05rem; } }
 
 /* Match the approved illustrated roster artwork, not the old square thumbnails. */
