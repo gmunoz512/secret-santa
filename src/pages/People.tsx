@@ -18,10 +18,13 @@ export function People() {
   const current = picked ? loaded.find(g => g.saved.token === picked) : loaded.length === 1 ? loaded[0] : undefined;
   return (
     <Shell>
-      <div className="page-head">
-        <h1 className="section-head__title">People</h1>
-        <p className="muted page-head__note">Choose an exchange to see its private participant list.</p>
-      </div>
+      <header className="gg-head gg-head--festive people-page__festive">
+        <img className="gg-head__art" src="/img/roster-santa-latino.svg" width={302} height={247} alt="" />
+        <div className="gg-head__copy">
+          <div className="festive-heading"><h1 className="gg-title">People</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
+          <p className="muted gg-sub">Everyone in your exchanges, and their wishlists.</p>
+        </div>
+      </header>
       {groups === null && <p className="muted loading">Loading…</p>}
       {groups !== null && loaded.length === 0 && !offline && !missing && (
         <div className="empty-card">
@@ -46,9 +49,6 @@ export function People() {
             <section key={saved.token} className="panel">
               <div className="people-page__head">
                 <h2 className="subhead">{v.exchange.name}</h2>
-                <Link href={`/p/${saved.token}/${v.me.is_organizer ? "manage" : "people"}`} className="see-all">
-                  {v.me.is_organizer && v.exchange.status === "open" ? "Manage" : "Open"} <Icon name="chevronRight" size={16} />
-                </Link>
               </div>
               <ul className="people-list">
                 {v.participants.map((p) => (
