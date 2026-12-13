@@ -4,6 +4,8 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
+import { ParticipantWishlistSheet, ViewWishlistButton } from "../components/ParticipantWishlist";
+import type { Person } from "../lib/types";
 
 /** Show one private roster at a time, selected by its membership token. */
 export function People() {
@@ -12,6 +14,7 @@ export function People() {
   const missing = (groups ?? []).some((g) => g.state === "gone");
   const loaded = (groups ?? []).filter((g) => g.view);
   const [picked, setPicked] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<Person | null>(null);
   const current = picked ? loaded.find(g => g.saved.token === picked) : loaded.length === 1 ? loaded[0] : undefined;
   return (
     <Shell>
@@ -55,6 +58,7 @@ export function People() {
                       {p.name}{p.id === v.me.id && " (you)"}
                       <small>{[p.is_organizer && "Organizer", p.pending ? "hasn't opened their invite" : p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet"].filter(Boolean).join(" · ")}</small>
                     </span>
+                    <ViewWishlistButton person={p} onOpen={setViewing} />
                   </li>
                 ))}
               </ul>
@@ -62,6 +66,7 @@ export function People() {
           );
         }) : null}
       </div>
+      {current && <ParticipantWishlistSheet token={current.saved.token} person={viewing} onClose={() => setViewing(null)} />}
     </Shell>
   );
 }

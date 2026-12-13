@@ -28,7 +28,7 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/gifts` | Gift Guide (Amazon affiliate): search, Shop by Category chips, Top Gift Guides budget cards, Shop by Brand, Wish of the Week, product tiles with View on Amazon + Add to my wishlist, disclosure + "Read more" sheet. Filters live in the URL (`?q=&cat=&budget=&brand=`) | `src/pages/GiftGuide.tsx`, `src/components/gifts.tsx`, `src/lib/gifts/` |
 | | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
 | | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
-| | `/people` | Who's in each exchange and who still needs a wishlist | `src/pages/People.tsx` |
+| | `/people` | Who's in each exchange, who still needs a wishlist, and a Wishlist button to view each person's exchange list | `src/pages/People.tsx` |
 | | `/settings` | Your name, "On another phone or computer" (paste your private link), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |
@@ -62,7 +62,7 @@ Phone shows the card + menu, and each row opens its section full screen. Desktop
 
 - **Draw Names**: draw now (3+ people) or schedule/cancel a draw; a failed scheduled draw shows its reason.
 - **Manage**: add by name, rename, remove, keep apart (sheet), organizer in/out of the draw. After the draw only renaming is allowed.
-- **Participants**: everyone's name and wishlist status; you can rename yourself (a site admin with access to the exchange can rename others).
+- **Participants**: everyone's name and wishlist status; tap Wishlist beside a name to view their exchange list (everyone in the exchange can view everyone else's; personal private lists stay private, purchase marks stay with the assigned giver). You can rename yourself (a site admin with access to the exchange can rename others).
 - **View My Match**: tap-to-reveal gift tag, then the giftee's wishlist.
 - **Chat**: "To <giftee>" and "From your Santa" threads, anonymous, polls every 10s.
 - `…` menu: edit, reset the draw (organizer), forget this device (this exchange, this device only), remove exchange (account-wide when linked to the signed-in account; otherwise device only). Home exchange rows use the saved theme photo.
