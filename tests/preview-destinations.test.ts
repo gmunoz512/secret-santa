@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findImage, isPublicIp, isSafeUrl, publicDnsAnswers } from "../supabase/functions/_shared/preview";
+import { amazonAsinFromUrl, amazonCdnImage, findImage, isPublicIp, isSafeUrl, publicDnsAnswers } from "../supabase/functions/_shared/preview";
 
 describe("link preview destination policy", () => {
   it("accepts normal public store domains and normalizes fully qualified names", () => {
@@ -39,6 +39,17 @@ describe("link preview destination policy", () => {
     expect(publicDnsAnswers([])).toBe(false);
     expect(publicDnsAnswers(["8.8.8.8", "10.0.0.1"])).toBe(false);
     expect(publicDnsAnswers(["8.8.8.8", "2606:4700::1111"])).toBe(true);
+  });
+
+  it("extracts the ASIN from Amazon product URLs, including a.co redirect targets", () => {
+    expect(amazonAsinFromUrl("https://www.amazon.com/dp/B0DQ6BFCNG?ref=cm_sw_r_cso_cp_apin_dp_x")).toBe("B0DQ6BFCNG");
+    expect(amazonAsinFromUrl("https://www.amazon.com/Some-Bag/dp/b0dq6bfcng/ref=sr_1_1")).toBe("B0DQ6BFCNG");
+    expect(amazonAsinFromUrl("https://www.amazon.com/gp/product/B07FZ8S74R")).toBe("B07FZ8S74R");
+    expect(amazonAsinFromUrl("https://a.co/d/0dUU4iOF")).toBeNull();
+    expect(amazonAsinFromUrl("https://www.amazon.com/s?k=bag")).toBeNull();
+    expect(amazonAsinFromUrl("https://evil.example.com/dp/B0DQ6BFCNG")).toBeNull();
+    expect(amazonCdnImage("B0DQ6BFCNG")).toBe("https://m.media-amazon.com/images/P/B0DQ6BFCNG.01._SCLZZZZZZZ_SX500_.jpg");
+    expect(amazonCdnImage("nope")).toBeNull();
   });
 
   it("rejects unsafe image metadata while keeping normal HTTPS images", () => {
