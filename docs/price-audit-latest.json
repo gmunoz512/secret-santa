@@ -48,13 +48,18 @@
    "name": "WH-1000XM5 noise cancelling headphones",
    "oldPrice": 231.99,
    "status": "ok",
-   "newPrice": 14.95,
-   "listPrice": null,
+   "newPrice": 231.99,
+   "listPrice": 399.99,
    "savingsPct": null,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "over100",
-   "tierAfter": "under25"
+   "tierAfter": "over100",
+   "manualOverride": {
+    "keptPrice": 231.99,
+    "crawlPrice": 14.95,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B09GJVTRNZ",
@@ -1594,13 +1599,18 @@
    "name": "Sense Lite open-ear wireless headphones, white",
    "oldPrice": 75.99,
    "status": "ok",
-   "newPrice": 119.95,
+   "newPrice": 75.99,
    "listPrice": 149.95,
    "savingsPct": 20,
    "dealBadge": null,
    "onSale": true,
    "tierBefore": "50to100",
-   "tierAfter": "over100"
+   "tierAfter": "50to100",
+   "manualOverride": {
+    "keptPrice": 75.99,
+    "crawlPrice": 119.95,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B089655HQV",
@@ -2216,13 +2226,18 @@
    "name": "Juice Fountain Compact BJE200XL",
    "oldPrice": 55.75,
    "status": "ok",
-   "newPrice": 9.98,
+   "newPrice": 55.75,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "50to100",
-   "tierAfter": "under25"
+   "tierAfter": "50to100",
+   "manualOverride": {
+    "keptPrice": 55.75,
+    "crawlPrice": 9.98,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0H85G74MP",
@@ -2328,13 +2343,18 @@
    "name": "Qrevo CurvX robot vacuum and mop",
    "oldPrice": 849.99,
    "status": "ok",
-   "newPrice": 259.99,
+   "newPrice": 849.99,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "over100",
-   "tierAfter": "over100"
+   "tierAfter": "over100",
+   "manualOverride": {
+    "keptPrice": 849.99,
+    "crawlPrice": 259.99,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0B89NC4SK",
@@ -2484,13 +2504,18 @@
    "name": "Fire TV Stick HD with Alexa Voice Remote",
    "oldPrice": 17.99,
    "status": "ok",
-   "newPrice": 39.99,
-   "listPrice": null,
+   "newPrice": 17.99,
+   "listPrice": 39.99,
    "savingsPct": null,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "under25",
-   "tierAfter": "25to50"
+   "tierAfter": "under25",
+   "manualOverride": {
+    "keptPrice": 17.99,
+    "crawlPrice": 39.99,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0C1QNRGHC",
@@ -3015,13 +3040,18 @@
    "name": "CHARMERA Keychain Digital Camera Blind Box Single Box (1PC)",
    "oldPrice": 34.99,
    "status": "ok",
-   "newPrice": 194.95,
-   "listPrice": 209.0,
+   "newPrice": 34.99,
+   "listPrice": null,
    "savingsPct": 7,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "25to50",
-   "tierAfter": "over100"
+   "tierAfter": "25to50",
+   "manualOverride": {
+    "keptPrice": 34.99,
+    "crawlPrice": 194.95,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0G4QN2YKY",
@@ -6316,13 +6346,18 @@
    "name": "Hesh ANC wireless noise cancelling headphones",
    "oldPrice": 89.24,
    "status": "ok",
-   "newPrice": 134.99,
-   "listPrice": null,
+   "newPrice": 89.24,
+   "listPrice": 134.99,
    "savingsPct": 37,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "50to100",
-   "tierAfter": "over100"
+   "tierAfter": "50to100",
+   "manualOverride": {
+    "keptPrice": 89.24,
+    "crawlPrice": 134.99,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0HM2KR5HN",
@@ -6563,13 +6598,18 @@
    "name": "Tune 660NC noise cancelling headphones",
    "oldPrice": 88.75,
    "status": "ok",
-   "newPrice": 31.87,
-   "listPrice": null,
+   "newPrice": 88.75,
+   "listPrice": 99.95,
    "savingsPct": null,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "50to100",
-   "tierAfter": "25to50"
+   "tierAfter": "50to100",
+   "manualOverride": {
+    "keptPrice": 88.75,
+    "crawlPrice": 31.87,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B07NGX7TDN",
@@ -8709,13 +8749,18 @@
    "name": "Hand cream gift set, 3 products",
    "oldPrice": 12.99,
    "status": "ok",
-   "newPrice": 19.9,
+   "newPrice": 12.99,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "under25",
-   "tierAfter": "under25"
+   "tierAfter": "under25",
+   "manualOverride": {
+    "keptPrice": 12.99,
+    "crawlPrice": 19.9,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B0B7KMPHJ4",
@@ -9682,13 +9727,18 @@
    "name": "Creamy-style ghost pepper wing sauce",
    "oldPrice": 5.22,
    "status": "ok",
-   "newPrice": 8.55,
+   "newPrice": 5.22,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "under25",
-   "tierAfter": "under25"
+   "tierAfter": "under25",
+   "manualOverride": {
+    "keptPrice": 5.22,
+    "crawlPrice": 8.55,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B07ZRT5QTT",
@@ -9825,13 +9875,18 @@
    "name": "Pokémon Eevee Evolutions jigsaw puzzle",
    "oldPrice": 11.52,
    "status": "ok",
-   "newPrice": 19.99,
+   "newPrice": 11.52,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "under25",
-   "tierAfter": "under25"
+   "tierAfter": "under25",
+   "manualOverride": {
+    "keptPrice": 11.52,
+    "crawlPrice": 19.99,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B00005JG3Y",
@@ -10160,13 +10215,18 @@
    "name": "Original Harry Potter 10-Inch Ravenclaw Raven Plush",
    "oldPrice": 20.0,
    "status": "ok",
-   "newPrice": 5.0,
-   "listPrice": 15.99,
+   "newPrice": 20.0,
+   "listPrice": null,
    "savingsPct": 69,
    "dealBadge": "Limited time deal",
-   "onSale": true,
+   "onSale": false,
    "tierBefore": "under25",
-   "tierAfter": "under25"
+   "tierAfter": "under25",
+   "manualOverride": {
+    "keptPrice": 20.0,
+    "crawlPrice": 5.0,
+    "reason": "move >50% not confirmed (Amazon bot check); kept previous price"
+   }
   },
   {
    "asin": "B00AHAJDQU",

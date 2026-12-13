@@ -193,8 +193,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B000MDHH06": {
-  "price": 9.98,
-  "checkedAt": "2026-12-13"
+  "price": 55.75,
+  "checkedAt": "2026-12-09"
  },
  "B000NA0HP0": {
   "price": 10.99,
@@ -1451,8 +1451,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B07Q7LTRDW": {
-  "price": 19.99,
-  "checkedAt": "2026-12-13"
+  "price": 11.52,
+  "checkedAt": "2026-12-10"
  },
  "B07QDPW14H": {
   "price": 169.99,
@@ -1487,8 +1487,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B07R81SF9L": {
-  "price": 8.55,
-  "checkedAt": "2026-12-13"
+  "price": 5.22,
+  "checkedAt": "2026-12-10"
  },
  "B07RD81XJS": {
   "price": 94.95,
@@ -1862,8 +1862,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B08G1ZBKGP": {
-  "price": 134.99,
-  "checkedAt": "2026-12-13"
+  "price": 89.24,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 134.99
  },
  "B08H8X48X9": {
   "price": 59.99,
@@ -1991,8 +1993,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B08WNBYQC9": {
-  "price": 31.87,
-  "checkedAt": "2026-12-13"
+  "price": 88.75,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 99.95
  },
  "B08WRGVGJX": {
   "price": 9.99,
@@ -2244,8 +2248,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "listPrice": 90.0
  },
  "B09XS7JWHH": {
-  "price": 14.95,
-  "checkedAt": "2026-12-13"
+  "price": 231.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 399.99
  },
  "B09YDFND48": {
   "price": 49.99,
@@ -2260,8 +2266,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B09ZVNM5TP": {
-  "price": 19.9,
-  "checkedAt": "2026-12-13"
+  "price": 12.99,
+  "checkedAt": "2026-12-10"
  },
  "B09ZWQTTNR": {
   "price": 75.0,
@@ -2406,10 +2412,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "listPrice": 84.99
  },
  "B0BQ5HMM83": {
-  "price": 5.0,
-  "checkedAt": "2026-12-13",
-  "onSale": true,
-  "listPrice": 15.99
+  "price": 20.0,
+  "checkedAt": "2026-12-11"
  },
  "B0BQ8LLVL4": {
   "price": 105.29,
@@ -3027,8 +3031,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B0DJGDC3BD": {
-  "price": 39.99,
-  "checkedAt": "2026-12-13"
+  "price": 17.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 39.99
  },
  "B0DJRNWLXF": {
   "price": 109.99,
@@ -3122,8 +3128,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "listPrice": 299.99
  },
  "B0DX1DQKMD": {
-  "price": 259.99,
-  "checkedAt": "2026-12-13"
+  "price": 849.99,
+  "checkedAt": "2026-12-10"
  },
  "B0DXRKW3KY": {
   "price": 11.5,
@@ -3238,8 +3244,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "listPrice": 169.99
  },
  "B0FKBDT8FR": {
-  "price": 194.95,
-  "checkedAt": "2026-12-13"
+  "price": 34.99,
+  "checkedAt": "2026-12-10"
  },
  "B0FKMWW5Z5": {
   "price": 299.99,
@@ -3314,8 +3320,8 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "checkedAt": "2026-12-13"
  },
  "B0FZWL8VK9": {
-  "price": 119.95,
-  "checkedAt": "2026-12-13",
+  "price": 75.99,
+  "checkedAt": "2026-12-10",
   "onSale": true,
   "listPrice": 149.95
  },
