@@ -8,6 +8,7 @@ export function Popover({
   className = "",
   align = "end",
   onOpen,
+  onOpenChange,
 }: {
   label: string;
   button: ReactNode;
@@ -15,12 +16,14 @@ export function Popover({
   className?: string;
   align?: "start" | "end";
   onOpen?: () => void;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {

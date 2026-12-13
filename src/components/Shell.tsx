@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { signOut, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
@@ -40,33 +40,35 @@ function Bell() {
   const { groups } = useGroups();
   const [readIds, setReadIds] = useState<Set<string>>(() => notificationReadIds());
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => notificationDismissedIds());
-  // Unread dots shown for this opening, captured before opening marks them read.
-  const [shownUnread, setShownUnread] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState(false);
   const items = useMemo(
     () => buildNotifications(groups ?? [], readIds, new Date(), undefined, dismissedIds),
     [groups, readIds, dismissedIds],
   );
-  const hasUnread = items.some((item) => item.unread);
+  // While the bell is open everything in it counts as read, including
+  // items that finish loading after it opened.
+  const hasUnread = !open && items.some((item) => item.unread);
   const dismiss = (id: string) => {
     dismissNotification(id);
     setDismissedIds(notificationDismissedIds());
-    setShownUnread((shown) => {
-      const next = new Set(shown);
-      next.delete(id);
-      return next;
-    });
   };
-  const markAllRead = () => {
-    setShownUnread(new Set(items.filter((item) => item.unread).map((item) => item.id)));
-    if (!hasUnread) return;
-    markNotificationsRead(items.map((item) => item.id));
-    setReadIds(notificationReadIds());
+  // Opening the bell marks everything read, persistently, and the dots
+  // clear right away. The effect also covers items that only load after
+  // the bell is already open, which used to pop back up as unread.
+  const markAllRead = useCallback(() => {
+    if (items.some((item) => item.unread)) markNotificationsRead(items.map((item) => item.id));
+  }, [items]);
+  useEffect(() => { if (open) markAllRead(); }, [open, markAllRead]);
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) setReadIds(notificationReadIds());
   };
   return (
     <Popover
       label="Notifications"
       className="bell"
       onOpen={markAllRead}
+      onOpenChange={onOpenChange}
       button={
         <span className="round-btn">
           <Icon name="bell" />
@@ -81,7 +83,7 @@ function Bell() {
             <p className="menu__empty">You’re all caught up. Matches, upcoming exchanges and messages appear here.</p>
           ) : (
             items.map((item) => {
-              const unread = shownUnread.has(item.id);
+              const unread = !open && item.unread;
               return (
                 <Link key={item.id} href={item.href} className={`menu__item${unread ? " menu__item--unread" : ""}`} onClick={() => { dismiss(item.id); close(); }}>
                   <Icon name={item.icon} />

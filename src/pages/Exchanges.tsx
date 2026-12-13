@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { themeImage } from "../lib/catalog";
 import { api } from "../lib/api";
 import type { Theme } from "../lib/types";
-import { syncAccountExchanges, useAccount } from "../auth/account";
+import { syncAccountExchanges } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
@@ -23,17 +23,12 @@ function InvitationCover({ theme }: { theme?: Theme }) {
 
 export function Exchanges() {
   const { refresh, groups } = useGroups();
-  const { signedIn } = useAccount();
-  const [syncing,setSyncing] = useState(false);
-  const [syncNote,setSyncNote] = useState("");
-  const recover = async () => {
-    if(syncing)return;setSyncing(true);setSyncNote("");
-    try {const ok=await syncAccountExchanges();await refresh();setSyncNote(ok?"Account exchanges refreshed.":"Could not refresh account exchanges. Check your connection and try again.");}
-    catch {setSyncNote("Could not refresh account exchanges. Check your connection and try again.");}
-    finally {setSyncing(false);}
-  };
   // Keep cached rosters visible while refreshing on entry, not on the next poll.
-  useEffect(() => { void refresh(); }, [refresh]);
+  // Account exchanges sync silently too, so no manual refresh control is needed.
+  useEffect(() => {
+    void refresh();
+    void syncAccountExchanges().then(() => refresh());
+  }, [refresh]);
   const [invites, setInvites] = useState(listPendingInvites);
   useEffect(() => {
     let active = true;
@@ -52,14 +47,6 @@ export function Exchanges() {
   return (
     <Shell>
       <FestiveHeader art="/img/exchanges-envelopes.svg" artWidth={452} artHeight={403} title="My Exchanges" subtitle="Your Secret Santa exchanges, all in one place." className="exchanges-page__festive" action={<Link href="/new/occasion" className="round-btn round-btn--red exchanges-page__add" aria-label="New exchange"><Icon name="plus" size={24} /></Link>} />
-      <div className="exchanges-page__meta">
-        <details className="exchanges-page__info">
-          <summary>Why exchanges appear here</summary>
-          <p className="muted">Invitations you open stay here during this browser session. Joined exchanges and exchanges saved to your verified account appear here too.</p>
-        </details>
-        {signedIn && <button type="button" className="link-btn exchanges-page__refresh" disabled={syncing} onClick={recover}>{syncing?"Refreshing…":"Refresh account exchanges"}</button>}
-        {syncNote && <p role="status" className="muted small">{syncNote}</p>}
-      </div>
       {visibleInvites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">
         <h2 className="subhead" id="pending-invites-title">Pending invitations</h2>
         <div className="x-list">{visibleInvites.map(invite => <div key={invite.code} className="section-stack">

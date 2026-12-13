@@ -8,8 +8,10 @@ import { deviceKey, isRevealed } from "./saved";
  * Each carries the time of the event it reports: the draw time for a match,
  * the start of the seven-day window for a countdown, and the latest incoming
  * message time for chat. Read and dismissed state is kept on this device,
- * keyed by a fingerprint of the exchange link, never the link itself.
- * Dismissing removes that exact event; a later distinct event gets a new id.
+ * keyed by the stable participant id, so it survives reloads, sign-in
+ * changes, and private-link rotation. Ids stored under the old link
+ * fingerprint are still honored. Dismissing removes that exact event;
+ * a later distinct event gets a new id.
  */
 export type NotificationItem = {
   id: string;
@@ -101,12 +103,22 @@ export function buildNotifications(
   for (const g of groups) {
     const view = g.view;
     if (!view) continue;
-    const scope = deviceKey(g.saved.token);
+    // Stable identity: the participant id never changes across reloads,
+    // guest vs signed-in, or a rotated private link. The old link
+    // fingerprint is kept as an alias so read/dismissed state stored
+    // under it is still honored instead of the item popping back up.
+    const scope = view.me.id ? `p:${view.me.id}` : deviceKey(g.saved.token);
+    const legacyScope = deviceKey(g.saved.token);
     const title = view.exchange.name;
+    const known = (set: Set<string>, id: string, legacyId: string) => set.has(id) || set.has(legacyId);
 
     if (view.giftee) {
       const drawnAt = view.exchange.drawn_at ? Date.parse(view.exchange.drawn_at) : NaN;
-      const id = `${scope}:match:${view.exchange.drawn_at ?? "undated"}`;
+      // Normalize to epoch ms: the same instant in a different string
+      // format must not become a new notification.
+      const event = Number.isFinite(drawnAt) ? String(drawnAt) : "undated";
+      const id = `${scope}:match:${event}`;
+      const legacyId = `${legacyScope}:match:${view.exchange.drawn_at ?? "undated"}`;
       items.push({
         id,
         href: `/p/${g.saved.token}/match`,
@@ -114,8 +126,9 @@ export function buildNotifications(
         title,
         body: "Your match is ready",
         at: Number.isFinite(drawnAt) ? drawnAt : firstSeen(id),
-        unread: !readIds.has(id) && !isRevealed(g.saved.token, matchRevealKey(g.saved.token, view)),
+        unread: !known(readIds, id, legacyId) && !isRevealed(g.saved.token, matchRevealKey(g.saved.token, view)),
       });
+      if (known(dismissedIds, id, legacyId)) items.pop();
     }
 
     const days = daysUntil(view.exchange.exchange_date, now);
@@ -125,31 +138,37 @@ export function buildNotifications(
       // does not suppress tomorrow's. It starts at local midnight that day.
       const at = new Date(y, m - 1, d - days).getTime();
       const id = `${scope}:upcoming:${view.exchange.exchange_date}:${days}`;
-      items.push({
+      const legacyId = `${legacyScope}:upcoming:${view.exchange.exchange_date}:${days}`;
+      if (!known(dismissedIds, id, legacyId)) items.push({
         id,
         href: `/p/${g.saved.token}`,
         icon: "calendar",
         title,
         body: days === 0 ? "Exchange today" : days === 1 ? "Exchange tomorrow" : `Exchange in ${days} days`,
         at,
-        unread: !readIds.has(id),
+        unread: !known(readIds, id, legacyId),
       });
     }
 
     if (g.unread > 0) {
       const incoming = [...(view.giftee?.thread ?? []), ...(view.santa?.thread ?? [])].filter((msg) => !msg.mine);
-      const latest = incoming.reduce((best, msg) => Math.max(best, Date.parse(msg.created_at) || 0), 0);
-      const id = `${scope}:messages:${latest}:${g.unread}`;
-      items.push({
+      const latestMsg = incoming.reduce<typeof incoming[number] | null>(
+        (best, msg) => (!best || (Date.parse(msg.created_at) || 0) >= (Date.parse(best.created_at) || 0) ? msg : best), null);
+      const latest = latestMsg ? Date.parse(latestMsg.created_at) || 0 : 0;
+      // Key on the latest message itself, not the unread count: the count
+      // changes as messages are seen elsewhere and must not resurrect it.
+      const id = `${scope}:messages:${latestMsg?.id ?? latest}`;
+      const legacyId = `${legacyScope}:messages:${latest}:${g.unread}`;
+      if (!known(dismissedIds, id, legacyId)) items.push({
         id,
         href: `/p/${g.saved.token}/chat`,
         icon: "message",
         title,
         body: `${g.unread} new message${g.unread > 1 ? "s" : ""}`,
         at: latest || firstSeen(id),
-        unread: !readIds.has(id),
+        unread: !known(readIds, id, legacyId),
       });
     }
   }
-  return items.filter((item) => !dismissedIds.has(item.id)).sort((a, b) => b.at - a.at);
+  return items.sort((a, b) => b.at - a.at);
 }
