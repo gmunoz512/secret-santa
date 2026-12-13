@@ -78,6 +78,25 @@ export function findImage(html: string, pageUrl: string): string | null {
   return null;
 }
 
+/**
+ * The ASIN from an Amazon product URL (…/dp/{ASIN}, /gp/product/{ASIN}, /gp/aw/d/{ASIN}).
+ * a.co and amzn.to short links redirect to one of these, so the redirect target
+ * carries the ASIN even though Amazon serves bots a page with no og:image.
+ */
+export function amazonAsinFromUrl(raw: string): string | null {
+  let u: URL;
+  try { u = new URL(raw); } catch { return null; }
+  if (!/(^|\.)amazon\.[a-z.]+$/i.test(u.hostname)) return null;
+  const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|exec\/obidos\/ASIN|o\/ASIN)\/([A-Za-z0-9]{10})(?:[/?#]|$)/);
+  return m ? m[1].toUpperCase() : null;
+}
+
+/** Amazon's official ASIN-addressed product image on its CDN (same form the gift guide hotlinks). */
+export function amazonCdnImage(asin: string): string | null {
+  const id = asin.trim().toUpperCase();
+  return /^[A-Z0-9]{10}$/.test(id) ? `https://m.media-amazon.com/images/P/${id}.01._SCLZZZZZZZ_SX500_.jpg` : null;
+}
+
 /** Bound the entire operation, including promises (such as DNS) that do not accept a signal. */
 export function beforeDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {

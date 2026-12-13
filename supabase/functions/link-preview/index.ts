@@ -2,7 +2,7 @@
 // Finds a product photo (og:image) for a wishlist link. Server side so the
 // browser doesn't hit CORS walls; only public http(s) hosts, one 10s deadline,
 // 4 KiB request / 400 KB HTML caps, redirects re-checked hop by hop.
-import { beforeDeadline, findImage, isSafeUrl, publicDnsAnswers, readBoundedText, reservePreviewBudget } from "../_shared/preview.ts";
+import { amazonAsinFromUrl, amazonCdnImage, beforeDeadline, findImage, isSafeUrl, publicDnsAnswers, readBoundedText, reservePreviewBudget } from "../_shared/preview.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -24,9 +24,31 @@ async function resolvesPublic(host: string): Promise<boolean> {
   }
 }
 
-async function fetchHtml(start: URL, signal: AbortSignal): Promise<{ html: string; url: string } | null> {
+/** Amazon's CDN serves a 43-byte 1x1 placeholder for ASINs with no photo; only accept a real image. */
+async function realAmazonImage(asin: string, signal: AbortSignal): Promise<string | null> {
+  const image = amazonCdnImage(asin);
+  if (!image) return null;
+  try {
+    if (!(await beforeDeadline(resolvesPublic("m.media-amazon.com"), signal))) return null;
+    const res = await fetch(image, { redirect: "manual", signal, headers: { Accept: "image/*" } });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("image/")) {
+      void res.body?.cancel().catch(() => {});
+      return null;
+    }
+    const bytes = await readBoundedText(res.body, 2048, signal);
+    return bytes.length > 500 ? image : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchHtml(start: URL, signal: AbortSignal): Promise<{ html: string; url: string; asin: string | null } | null> {
   let url = start;
   for (let hop = 0; hop < 4; hop++) {
+    // Amazon product pages serve bots no og:image, but the URL itself carries
+    // the ASIN (a.co short links redirect straight to /dp/{ASIN}).
+    const asin = amazonAsinFromUrl(url.href);
+    if (asin) return { html: "", url: url.href, asin };
     signal.throwIfAborted();
     if (!(await beforeDeadline(resolvesPublic(url.hostname), signal))) return null;
     signal.throwIfAborted();
@@ -51,7 +73,7 @@ async function fetchHtml(start: URL, signal: AbortSignal): Promise<{ html: strin
       void res.body?.cancel().catch(() => {});
       return null;
     }
-    return { html: await readBoundedText(res.body, 400_000, signal), url: url.href };
+    return { html: await readBoundedText(res.body, 400_000, signal), url: url.href, asin: null };
   }
   return null;
 }
@@ -76,6 +98,7 @@ Deno.serve(async (req) => {
     const admitted = await reservePreviewBudget(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), signal);
     if (!admitted) return json({ image: null });
     const page = await fetchHtml(url, signal);
+    if (page?.asin) return json({ image: await realAmazonImage(page.asin, signal) });
     return json({ image: page ? findImage(page.html, page.url) : null });
   } catch {
     return json({ image: null });

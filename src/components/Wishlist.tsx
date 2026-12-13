@@ -91,8 +91,8 @@ export function WishlistEditor({ token, items, onChange, adding, setAdding, pers
     try {
       let image = open.image_url ?? null;
       const prev = items.find((i) => i.id === open.id);
-      if (personalSave && prev?.url !== open.url.trim()) image = null;
-      if (token && open.url.trim() && (!prev || prev.url !== open.url.trim() || !image)) {
+      if (prev && prev.url !== open.url.trim()) image = null;
+      if (open.url.trim() && (!prev || prev.url !== open.url.trim() || !image)) {
         setBusy("photo");
         image = await api.linkImage(open.url.trim());
       }
