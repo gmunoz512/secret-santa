@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
+import { FestiveHeader } from "../components/FestiveHeader";
 import { ParticipantWishlistSheet, ViewWishlistButton, WishlistCountLink } from "../components/ParticipantWishlist";
 import type { Person } from "../lib/types";
 
@@ -18,13 +19,7 @@ export function People() {
   const current = picked ? loaded.find(g => g.saved.token === picked) : loaded.length === 1 ? loaded[0] : undefined;
   return (
     <Shell>
-      <header className="gg-head gg-head--festive people-page__festive">
-        <img className="gg-head__art" src="/img/roster-santa-latino.svg" width={302} height={247} alt="" />
-        <div className="gg-head__copy">
-          <div className="festive-heading"><h1 className="gg-title">People</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
-          <p className="muted gg-sub">Everyone in your exchanges, and their wishlists.</p>
-        </div>
-      </header>
+      <FestiveHeader art="/img/roster-santa-latino.svg" artWidth={302} artHeight={247} title="People" subtitle="Everyone in your exchanges, and their wishlists." className="people-page__festive" />
       {groups === null && <p className="muted loading">Loading…</p>}
       {groups !== null && loaded.length === 0 && !offline && !missing && (
         <div className="empty-card">
