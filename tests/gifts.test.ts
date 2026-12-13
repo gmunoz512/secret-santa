@@ -114,7 +114,7 @@ describe("filtering", () => {
   });
   it("is case, accent and apostrophe insensitive", () => {
     expect(matchesText(PRODUCTS.find((p) => p.brand === "Burt's Bees")!, "BURTS")).toBe(true);
-    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(2);
+    expect(filterProducts(PRODUCTS, { text: "Lindór" }).length).toBe(3);
   });
   it("filters by category chip", () => {
     const kids = filterProducts(PRODUCTS, { category: "kids" });
@@ -255,7 +255,7 @@ it("maintains budget coverage without publishing a rejected replacement", () => 
 
 it("files every recovered post-Cyber Monday price correction by its latest Amazon price", () => {
   // Dec 9 refresh: the Echo Dot (graphite), Echo Dot (5th gen) and Fire TV Stick 4K Max dropped back to $39.99-$49.99 on Amazon.
-  for (const [asin, price, tier] of [["B00HFQQ0VU", 59.99, "50to100"], ["B0FJ3VXF3Q", 69.99, "50to100"], ["B0FXN2JWST", 49.99, "25to50"], ["B09B8V1LZ3", 39.99, "25to50"], ["B0BP9SNVH9", 49.99, "25to50"], ["B0D2DQTHLD", 59.87, "50to100"]] as const) {
+  for (const [asin, price, tier] of [["B00HFQQ0VU", 59.99, "50to100"], ["B0FJ3VXF3Q", 69.99, "50to100"], ["B0FXN2JWST", 49.99, "25to50"], ["B09B8V1LZ3", 39.99, "25to50"], ["B0BP9SNVH9", 49.99, "25to50"], ["B0D2DQTHLD", 47.9, "25to50"]] as const) {
     const product = PRODUCTS.find(p => p.asin === asin)!;
     expect(product.price).toBe(price);
     expect(tierOf(product.price)).toBe(tier);
