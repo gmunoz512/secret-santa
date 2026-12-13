@@ -7,7 +7,7 @@ import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { Icon } from "../components/Icon";
 import { listPendingInvites, forgetPendingInvite, refreshPendingInviteCover } from "../lib/pendingInvites";
-import { GroupList, GroupsHeader } from "../components/GroupList";
+import { GroupList } from "../components/GroupList";
 import { Shell } from "../components/Shell";
 import { OpenLink } from "../components/OpenLink";
 
@@ -50,8 +50,15 @@ export function Exchanges() {
   const visibleInvites = invites.filter(i => !organizerCodes.has(i.code));
   return (
     <Shell>
+      <header className="gg-head gg-head--festive exchanges-page__festive">
+        <img className="gg-head__art" src="/img/exchanges-envelopes.webp" width={452} height={403} alt="" />
+        <div className="gg-head__copy">
+          <div className="festive-heading"><h1 className="gg-title">My Exchanges</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
+          <p className="muted gg-sub">Your Secret Santa exchanges, all in one place.</p>
+          <Link href="/new/occasion" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> New exchange</Link>
+        </div>
+      </header>
       <div className="page-head">
-        <GroupsHeader title="My exchanges" as="h1" />
         <p className="muted page-head__note">
           Invitations you open stay here during this browser session. Joined exchanges and exchanges saved to your verified account appear here too.
         </p>
