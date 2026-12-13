@@ -137,9 +137,18 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
           <div className="gg-head__copy">
             <div className="festive-heading"><h1 className="gg-title">Gift Guide</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
             <p className="muted gg-sub">Hand-picked gifts on Amazon, for every budget.</p>
-            <Link href="/wishes?add=1" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> Wish</Link>
           </div>
         </header>
+
+        <form className="gg-search" role="search" onSubmit={submit}>
+          <Icon name="search" size={20} />
+          <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you wishing for?" aria-label="Search gifts" enterKeyHint="search" />
+          {text && (
+            <button type="button" className="gg-search__clear" aria-label="Clear search" onClick={() => { setText(""); setQ((c) => ({ ...c, text: "" })); }}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </form>
 
         <section className="gg-section" aria-labelledby="gg-guides">
           <h2 className="gg-h2" id="gg-guides">Shop by Price</h2>
@@ -157,15 +166,9 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
         </section>
 
 
-        <form className="gg-search" role="search" onSubmit={submit}>
-          <Icon name="search" size={20} />
-          <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you wishing for?" aria-label="Search gifts" enterKeyHint="search" />
-          {text && (
-            <button type="button" className="gg-search__clear" aria-label="Clear search" onClick={() => { setText(""); setQ((c) => ({ ...c, text: "" })); }}>
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </form>
+        <div className="gg-wish-row">
+          <Link href="/wishes?add=1" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> Wish</Link>
+        </div>
         <section className="gg-section" aria-labelledby="gg-cat">
           <h2 className="gg-h2" id="gg-cat">Shop by Category</h2>
           <div className="gg-scroll gg-chips">
