@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildNotifications, relativeTimeLabel } from "../src/lib/notifications.ts";
+import { describe, expect, it, vi } from "vitest";
+import { buildNotifications, dismissNotification, notificationDismissedIds, relativeTimeLabel } from "../src/lib/notifications.ts";
 import type { Group } from "../src/lib/groups.tsx";
 
 const now = new Date(2026, 11, 13, 12, 21);
@@ -50,8 +50,8 @@ describe("buildNotifications", () => {
     const items = buildNotifications([group({}, 1)], new Set(), now, () => 0);
     expect(items.map((i) => i.body)).toEqual(["1 new message", "Exchange in 6 days", "Your match is ready"]);
     expect(relativeTimeLabel(items[0].at, now)).toBe("3h ago");
-    // Countdown entered the seven-day window on Dec 12.
-    expect(relativeTimeLabel(items[1].at, now)).toBe("Yesterday");
+    // Today's countdown reminder started at local midnight.
+    expect(relativeTimeLabel(items[1].at, now)).toBe("12h ago");
     expect(relativeTimeLabel(items[2].at, now)).toMatch(/Dec 2/);
     expect(items.every((i) => i.unread)).toBe(true);
   });
@@ -68,5 +68,36 @@ describe("buildNotifications", () => {
     const firstSeenAt = new Date(2026, 11, 2, 20, 0).getTime();
     const items = buildNotifications([group({ drawn_at: null })], new Set(), now, () => firstSeenAt);
     expect(items.find((i) => i.icon === "gift")?.at).toBe(firstSeenAt);
+  });
+});
+
+describe("dismissed notifications", () => {
+  it("persists dismissal and removes only that exact event", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+    const first = buildNotifications([group({}, 1)], new Set(), now, () => 0);
+    const match = first.find((i) => i.icon === "gift")!;
+    dismissNotification(match.id, now.getTime());
+    expect(notificationDismissedIds()).toEqual(new Set([match.id]));
+    const afterReload = buildNotifications([group({}, 1)], new Set(), now, () => 0, notificationDismissedIds());
+    expect(afterReload.some((i) => i.id === match.id)).toBe(false);
+    expect(afterReload).toHaveLength(first.length - 1);
+    vi.unstubAllGlobals();
+  });
+
+  it("a new message and the next countdown day are new notifications", () => {
+    const first = buildNotifications([group({}, 1)], new Set(), now, () => 0);
+    const dismissed = new Set(first.map((i) => i.id));
+    const tomorrow = new Date(2026, 11, 14, 12, 21);
+    const nextGroup = group({}, 2);
+    nextGroup.view!.giftee!.thread.push({
+      id: "m2", mine: false, body: "again", created_at: new Date(2026, 11, 14, 11, 0).toISOString(),
+    });
+    const next = buildNotifications([nextGroup], new Set(), tomorrow, () => 0, dismissed);
+    expect(next.map((i) => i.body)).toEqual(["2 new messages", "Exchange in 5 days"]);
+    expect(next.every((i) => i.unread)).toBe(true);
   });
 });
