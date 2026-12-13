@@ -32,7 +32,8 @@ import { matchRevealKey } from "../../lib/revealKey";
 import { Link, useLocation } from "../../lib/router";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
-import type { MyView } from "../../lib/types";
+import type { MyView, Person } from "../../lib/types";
+import { ParticipantWishlistSheet, ViewWishlistButton } from "../../components/ParticipantWishlist";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
@@ -102,6 +103,7 @@ export function ManageSection({ token, view, reload }: Props) {
   const [addError, setAddError] = useState("");
   const [pairFor, setPairFor] = useState<string | null>(null);
   const [contactFor, setContactFor] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<Person | null>(null);
   const sending = useSendingStatus();
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? "Someone";
   const inDraw = participants.filter((p) => p.takes_part);
@@ -175,6 +177,7 @@ export function ManageSection({ token, view, reload }: Props) {
                   </>
                 )}
               />
+              <ViewWishlistButton person={p} onOpen={setViewing} />
             </li>
           );
         })}
@@ -193,6 +196,7 @@ export function ManageSection({ token, view, reload }: Props) {
           ))}
         </ul>
       )}
+      <ParticipantWishlistSheet token={token} person={viewing} onClose={() => setViewing(null)} />
       {!drawn && (
         <label className="check">
           <input type="checkbox" checked={me.takes_part} disabled={busy} onChange={(e) => run(() => api.setTakesPart(token, e.target.checked))} />
@@ -469,6 +473,7 @@ export function ChatSection({ token, view, reload }: Props) {
 
 export function PeopleSection({ token, view, reload }: Props) {
   const { participants, me } = view;
+  const [viewing, setViewing] = useState<Person | null>(null);
   return (
     <div className="section-stack">
       <ConfirmationRosters people={participants} prefix="people" renderPerson={p => (
@@ -480,9 +485,11 @@ export function PeopleSection({ token, view, reload }: Props) {
               sub={[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
               onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
             />
+            <ViewWishlistButton person={p} onOpen={setViewing} />
           </li>
         )} />
-      <p className="muted small">{me.is_organizer ? "Tap the pencil to edit a name in this exchange." : "Tap the pencil beside your name to change how it appears."}</p>
+      <p className="muted small">Tap Wishlist beside a name to see their list. Everyone in this exchange can view everyone else's wishlist.</p>
+      <ParticipantWishlistSheet token={token} person={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }

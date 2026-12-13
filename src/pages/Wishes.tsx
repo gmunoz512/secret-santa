@@ -35,13 +35,19 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
       <div className={`wishlist-page${showingPersonal ? " wishlist-page--personal" : ""}`}>
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
-          <h1 className="flow-title">My Wishlist</h1>
           {!loading && (showingPersonal || current) && (
             <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>
               <Icon name="plus" size={24} />
             </button>
           )}
         </div>
+        <header className="gg-head gg-head--festive wishlist-page__festive">
+          <img className="gg-head__art wishlist-page__santa" src="/img/roster-santa-latino.svg" width={302} height={247} alt="" />
+          <div className="gg-head__copy">
+            <div className="festive-heading"><h1 className="gg-title">My Wishlist</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
+            <p className="muted gg-sub">Gifts your Santa can see, plus your private list.</p>
+          </div>
+        </header>
 
         <h2 className="subhead wishlist-page__list-name">My List</h2>
 

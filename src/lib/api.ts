@@ -177,6 +177,9 @@ export const api = {
   myGiftPurchases: (token: string, drawnAt: string) => readRpc<string[]>("my_gift_purchase_marks", { p_token: token, p_drawn_at: drawnAt }),
   setMyGiftPurchase: (token: string, drawnAt: string, item: WishItem, purchased: boolean) => rpc<string[]>("set_my_gift_purchase", { p_token: token, p_drawn_at: drawnAt, p_wish_id: item.id, p_purchased: purchased, p_title: item.title, p_url: item.url, p_price: item.price, p_notes: item.notes }),
   deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
+  /** A fellow participant's exchange wishlist. Server checks same-exchange membership. */
+  participantWishlist: (token: string, participantId: string) =>
+    readRpc<{ id: string; name: string; photo?: string | null; wishlist: WishItem[] }>("get_participant_wishlist", { p_token: token, p_participant_id: participantId }),
   send: (token: string, to: "giftee" | "santa", body: string) =>
     rpc("send_message", { p_token: token, p_to: to, p_body: body }),
   updateExchange: (token: string, e: ExchangeFields) =>

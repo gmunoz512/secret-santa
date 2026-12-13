@@ -700,6 +700,7 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .wishlist-page__head .flow-title { grid-column: 2; }
 .wishlist-page__add { grid-column: 3; justify-self: end; color: var(--ink); }
 .wishlist-page__list-name { margin: 0; }
+.wishlist-page__santa { width: clamp(64px, 20vw, 104px); }
 .wishlist-page__body { display: grid; gap: 14px; }
 .wishlist-page__note { font-size: 0.9rem; }
 /* Carry-over prompt (private items Santa can't see yet): its long red button wraps instead of
@@ -1213,3 +1214,5 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .gift-purchase__sprig--flip { transform: scaleX(-1); }
 @media (min-width: 960px) { .sheet--wishlist { align-items: center; } }
 @media (max-width: 420px) { .gift-purchase__sprig { width: 40px; } }
+.people-list__wishlist-btn { flex: none; }
+@media (max-width: 420px) { .people-list__wishlist-label { display: none; } .people-list__wishlist-btn { padding: 0 10px; } }
