@@ -53,9 +53,8 @@ export function Exchanges() {
       <header className="gg-head gg-head--festive exchanges-page__festive">
         <img className="gg-head__art" src="/img/exchanges-envelopes.svg" width={452} height={403} alt="" />
         <div className="gg-head__copy">
-          <div className="festive-heading"><h1 className="gg-title">My Exchanges</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
+          <div className="festive-heading"><h1 className="gg-title">My Exchanges</h1><span className="festive-heading__rule" aria-hidden="true" /><Link href="/new/occasion" className="round-btn round-btn--red exchanges-page__add" aria-label="New exchange"><Icon name="plus" size={24} /></Link></div>
           <p className="muted gg-sub">Your Secret Santa exchanges, all in one place.</p>
-          <Link href="/new/occasion" className="btn btn--red btn--pill gg-head__wish"><Icon name="plus" size={18} /> New exchange</Link>
         </div>
       </header>
       <div className="page-head">
