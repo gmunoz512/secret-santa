@@ -5,7 +5,6 @@ import { GroupsProvider } from "./lib/groups";
 import { navigate, useLocation } from "./lib/router";
 import { Home } from "./pages/Home";
 import { Exchanges } from "./pages/Exchanges";
-import { People } from "./pages/People";
 import { Splash } from "./pages/Splash";
 import { NameStep } from "./pages/NameStep";
 import { Welcome } from "./pages/Welcome";
@@ -79,7 +78,6 @@ const TITLES: Record<string, string> = {
   "/saved-groups": "My saved groups | Santaclo",
   "/wishes": "My Wishlist | Santaclo",
   "/gifts": "Gift Guide | Santaclo",
-  "/people": "People | Santaclo",
   "/settings": "Settings | Santaclo",
   "/privacy": "Privacy & data use | Santaclo",
   "/about": "About | Santaclo",
@@ -89,7 +87,7 @@ const TITLES: Record<string, string> = {
 };
 
 // Old addresses from the first version keep working.
-const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/signup": "/signin?mode=create", "/login": "/signin", "/start": "/" };
+const MOVED: Record<string, string> = { "/groups": "/exchanges", "/ideas": "/gifts", "/new": "/new/occasion", "/people": "/exchanges", "/signup": "/signin?mode=create", "/login": "/signin", "/start": "/" };
 
 function Routes() {
   const { path, search } = useLocation();
@@ -113,7 +111,6 @@ function Routes() {
   if (path === "/saved-groups") return <SavedGroups />;
   if (path === "/wishes") return <Wishes startAdding={search.get("add") === "1"} />;
   if (path === "/gifts") return <GiftGuide search={search} />;
-  if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
   if (path === "/privacy") return <Privacy />;
   if (path === "/about") return <Info />;

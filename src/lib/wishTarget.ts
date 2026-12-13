@@ -4,7 +4,7 @@ import type { WishItem } from "./types";
 
 /**
  * Which list the My Wishlist page opens on. Anything added there must land where the
- * person's Secret Santa (and the People page) can see it, so an exchange list always wins
+ * person's Secret Santa can see it, so an exchange list always wins
  * over the private Personal list unless the person explicitly picked Personal.
  *
  * - `choice`: "personal" or an exchange token the person tapped; null when they haven't chosen.

@@ -749,13 +749,9 @@ button.wish-row__main { cursor: pointer; }
 }
 
 /* People page */
-.people-page { display: grid; gap: 16px; }
 /* Exchanges meta row pulls up 6px, so the header carries 24px to land first content 18px below it like the other tabs. */
 .gg-head--festive.exchanges-page__festive { margin-bottom: 24px; }
 .exchanges-page__add { flex: none; }
-.people-page__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.people-page .people-list { padding: 0; border: 0; background: none; }
-@media (min-width: 960px) { .people-page { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; } }
 
 /* Sidebar foot link + desktop sheet */
 @media (min-width: 960px) {
@@ -994,7 +990,8 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .exchange-roster__rows { list-style: none; padding: 0 12px; margin: 0; }
 .exchange-roster__row { display: flex; align-items: center; gap: 10px; min-height: 49px; padding: 7px 0; }
 .exchange-roster__row + .exchange-roster__row { border-top: 1px solid var(--line); }
-.exchange-roster__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.exchange-roster__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; display: grid; }
+.exchange-roster__sub { font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 2px; }
 .exchange-roster__status { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #276639; color: white; flex: none; }
 .exchange-roster__panel--naughty .exchange-roster__status { color: var(--muted); background: transparent; }
 .exchange-roster__empty { padding: 12px; margin: 0; font-size: .85rem; }
