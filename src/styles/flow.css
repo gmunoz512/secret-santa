@@ -1225,9 +1225,3 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .wishlist-count-link:hover { color: var(--green); }
 .wishlist-count-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 420px) { .people-list__wishlist-label { display: none; } .people-list__wishlist-btn { padding: 0 10px; } }
-
-/* Audit worthwhile: collapsed session note, secondary refresh, site footer. */
-.exchanges-page__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: -6px 0 18px; }
-.exchanges-page__info summary { cursor: pointer; color: var(--muted); font-size: .85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.exchanges-page__info p { max-width: 44em; margin-top: 8px; font-size: .9rem; line-height: 1.5; }
-.exchanges-page__refresh { font-size: .85rem; }

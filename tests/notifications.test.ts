@@ -21,9 +21,9 @@ describe("relativeTimeLabel", () => {
   });
 });
 
-function group(overrides: Partial<NonNullable<Group["view"]>["exchange"]> = {}, unread = 0): Group {
+function group(overrides: Partial<NonNullable<Group["view"]>["exchange"]> = {}, unread = 0, token = "abcdefghijklmnop"): Group {
   return {
-    saved: { token: "abcdefghijklmnop", name: "Gift Exchange 2026", me: "Germ", savedAt: 0 },
+    saved: { token, name: "Gift Exchange 2026", me: "Germ", savedAt: 0 },
     state: "ok",
     unread,
     view: {
@@ -99,5 +99,45 @@ describe("dismissed notifications", () => {
     const next = buildNotifications([nextGroup], new Set(), tomorrow, () => 0, dismissed);
     expect(next.map((i) => i.body)).toEqual(["2 new messages", "Exchange in 5 days"]);
     expect(next.every((i) => i.unread)).toBe(true);
+  });
+});
+
+describe("stable notification identity", () => {
+  it("read and dismissed survive a rotated private link (guest to signed-in)", () => {
+    const first = buildNotifications([group({}, 1)], new Set(), now, () => 0);
+    const read = new Set(first.map((i) => i.id));
+    const dismissed = new Set(first.map((i) => i.id));
+    // Same participant, different token: same ids, nothing pops back up.
+    const rotated = buildNotifications([group({}, 1, "zzzzzzzzzzzzzzzz")], read, now, () => 0);
+    expect(rotated.map((i) => i.id)).toEqual(first.map((i) => i.id));
+    expect(rotated.every((i) => !i.unread)).toBe(true);
+    expect(buildNotifications([group({}, 1, "zzzzzzzzzzzzzzzz")], new Set(), now, () => 0, dismissed)).toEqual([]);
+  });
+
+  it("honors ids stored under the old link fingerprint", async () => {
+    const { deviceKey } = await import("../src/lib/saved.ts");
+    const legacy = deviceKey("abcdefghijklmnop");
+    const drawn = new Date(2026, 11, 2, 20, 0).toISOString();
+    const legacyIds = new Set([
+      `${legacy}:match:${drawn}`,
+      `${legacy}:upcoming:2026-12-19:6`,
+      `${legacy}:messages:${new Date(2026, 11, 13, 9, 21).getTime()}:1`,
+    ]);
+    const items = buildNotifications([group({}, 1)], legacyIds, now, () => 0);
+    expect(items.every((i) => !i.unread)).toBe(true);
+    expect(buildNotifications([group({}, 1)], new Set(), now, () => 0, legacyIds)).toEqual([]);
+  });
+
+  it("the same draw instant in another string format is the same notification", () => {
+    const a = buildNotifications([group({ drawn_at: "2026-12-02T20:00:00.000Z" })], new Set(), now, () => 0);
+    const b = buildNotifications([group({ drawn_at: "2026-12-02T15:00:00-05:00" })], new Set(), now, () => 0);
+    expect(b.find((i) => i.icon === "gift")?.id).toBe(a.find((i) => i.icon === "gift")?.id);
+  });
+
+  it("a changing unread count does not resurrect a dismissed message notification", () => {
+    const first = buildNotifications([group({}, 1)], new Set(), now, () => 0);
+    const dismissed = new Set(first.map((i) => i.id));
+    const next = buildNotifications([group({}, 3)], new Set(), now, () => 0, dismissed);
+    expect(next).toEqual([]);
   });
 });
