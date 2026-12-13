@@ -2,7 +2,7 @@
    Prefix: gg-. Product tiles are typographic on purpose: we never show
    Amazon's product photos (see CONTRACT.md "Affiliate links"). */
 
-.gg { display: grid; gap: 18px; padding-top: 6px; }
+.gg { display: grid; gap: 18px; }
 
 .gg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .gg-title { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1.1; letter-spacing: -0.01em; color: var(--green); }
@@ -137,7 +137,7 @@
 }
 
 @media (min-width: 960px) {
-  .gg { gap: 22px; padding-top: 8px; }
+  .gg { gap: 22px; }
   .gg-title { font-size: 2.5rem; }
   .gg-search { max-width: 680px; }
   .gg-disclosure { text-align: left; margin-top: -10px; }
@@ -186,9 +186,15 @@
   .gg-card:hover .gg-img img { transform: none; }
 }
 
-/* Gift Guide, approved boutique illustration and shared disclosure treatment. */
-.gg-head--festive { align-items: flex-start; gap: 12px; }
-.gg-head__art { width: clamp(76px, 25vw, 132px); height: auto; flex: none; }
+/* Gift Guide, approved boutique illustration and shared disclosure treatment.
+   Festive headers (Exchanges, Gift Guide, Wishlist, People) share one fixed
+   geometry: same top margin, fixed art box, fixed title row, so title,
+   subtitle and first content land at the same Y on every tab. Page wrappers
+   only compensate their own grid gap in margin-bottom below. */
+.gg-head--festive { align-items: flex-start; gap: 12px; margin: 6px 0 18px; }
+.gg-head--festive .festive-heading { min-height: 44px; }
+.gg-head__art { width: clamp(76px, 25vw, 132px); height: clamp(70px, 23vw, 120px); object-fit: contain; object-position: top center; flex: none; }
+.gg .gg-head--festive { margin-bottom: 0; }
 .gg-head__copy { min-width: 0; flex: 1; }
 .gg-head--festive .gg-title { font-size: clamp(1.45rem, 6vw, 2.2rem); white-space: nowrap; }
 .gg-head--festive .gg-sub { font-size: .9rem; line-height: 1.4; color: #50594b; margin-top: 5px; }
@@ -198,7 +204,7 @@
 .gg-disclosure__art svg { width: 32px; height: 32px; }
 .gg-disclosure__copy { flex: 1; min-width: 0; }
 .gg-disclosure .link-btn { color: var(--red); font-weight: 700; }
-@media (min-width: 960px) { .gg-head--festive { gap: 18px; } .gg-head--festive .gg-title { font-size: 2.5rem; } .gg-head__art { width: 148px; } .gg-head--festive .gg-sub { font-size: 1rem; } .gg-head--festive .gg-head__wish { min-height: 40px; } }
+@media (min-width: 960px) { .gg-head--festive { gap: 18px; } .gg-head--festive .gg-title { font-size: 2.5rem; } .gg-head__art { width: 148px; height: 120px; } .gg .gg-head--festive { margin-bottom: -4px; } .gg-head--festive .gg-sub { font-size: 1rem; } .gg-head--festive .gg-head__wish { min-height: 40px; } }
 
 /* Gift ideas share the existing card dimensions and actions. Their artwork is
    intentionally illustrative, never a misleading merchant product photo. */
@@ -267,7 +273,8 @@
 @media (width < 960px) {
   .gg { gap: 14px; }
   .gg-head--festive { gap: 10px; }
-  .gg-head__art { width: 62px; }
+  .gg-head__art { width: 62px; height: 56px; }
+  .gg .gg-head--festive { margin-bottom: 4px; }
   .gg-head--festive .gg-title { font-size: 1.55rem; }
   .gg-head--festive .gg-sub { font-size: .85rem; margin-top: 2px; }
   .gg-head--festive .gg-head__wish { margin-top: 6px; min-height: 44px; }

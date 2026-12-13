@@ -696,7 +696,8 @@ a.x-card:hover { border-color: var(--gold-soft); }
 
 /* ---------- 15. Wishlist ---------- */
 
-.wishlist-page { display: grid; gap: 18px; max-width: 760px; padding-top: 6px; }
+.wishlist-page { display: grid; gap: 18px; max-width: 760px; }
+.wishlist-page .gg-head--festive { margin-bottom: 0; }
 .wishlist-page__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .wishlist-page__head .flow-title { grid-column: 2; }
 .wishlist-page__add { flex: none; }
@@ -749,7 +750,8 @@ button.wish-row__main { cursor: pointer; }
 
 /* People page */
 .people-page { display: grid; gap: 16px; }
-.people-page__festive, .exchanges-page__festive { margin: 6px 0 18px; }
+/* Exchanges meta row pulls up 6px, so the header carries 24px to land first content 18px below it like the other tabs. */
+.gg-head--festive.exchanges-page__festive { margin-bottom: 24px; }
 .exchanges-page__add { flex: none; }
 .people-page__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .people-page .people-list { padding: 0; border: 0; background: none; }
@@ -1232,9 +1234,3 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .exchanges-page__info summary { cursor: pointer; color: var(--muted); font-size: .85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .exchanges-page__info p { max-width: 44em; margin-top: 8px; font-size: .9rem; line-height: 1.5; }
 .exchanges-page__refresh { font-size: .85rem; }
-.site-footer { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 20px calc(var(--tabbar) + 28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
-.site-footer__brand { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--green); }
-.site-footer nav { display: flex; gap: 20px; }
-.site-footer nav a { color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: none; padding: 6px 2px; }
-.site-footer nav a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 960px) { .site-footer { padding: 20px 48px 36px; } }
