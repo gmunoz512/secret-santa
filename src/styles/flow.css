@@ -480,6 +480,7 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .x-card__body { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .x-card__title { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--green); line-height: 1.2; }
 .x-card__meta { color: var(--muted); font-size: 0.86rem; }
+.x-card__meta-row { display: block; }
 .x-card__tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
 .x-card__role { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .x-card__unread { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.78rem; font-weight: 700; }
