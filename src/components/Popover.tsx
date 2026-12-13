@@ -7,12 +7,14 @@ export function Popover({
   children,
   className = "",
   align = "end",
+  onOpen,
 }: {
   label: string;
   button: ReactNode;
   children: (close: () => void) => ReactNode;
   className?: string;
   align?: "start" | "end";
+  onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -38,7 +40,7 @@ export function Popover({
 
   return (
     <div className={`popover ${className}`} ref={ref}>
-      <button ref={trigger} type="button" className="popover__trigger" aria-label={label} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen((o) => !o)}>
+      <button ref={trigger} type="button" className="popover__trigger" aria-label={label} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => { if (!open) onOpen?.(); setOpen((o) => !o); }}>
         {button}
       </button>
       {open && <div id={panelId} className={`popover__panel popover__panel--${align}`}>{children(() => setOpen(false))}</div>}
