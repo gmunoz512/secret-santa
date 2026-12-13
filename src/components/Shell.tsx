@@ -110,6 +110,8 @@ function Avatar() {
             <Icon name="gift" />
             <span>My exchanges</span>
           </Link>
+          <Link href="/about" className="menu__item" onClick={close}><Icon name="info" /><span>About</span></Link>
+          <Link href="/help" className="menu__item" onClick={close}><Icon name="help" /><span>Help</span></Link>
           <Link href="/privacy" className="menu__item" onClick={close}><Icon name="link" /><span>Privacy &amp; data use</span></Link>
           <Link href="/settings" className="menu__item" onClick={close}>
             <Icon name="gear" />
@@ -183,16 +185,6 @@ export function Shell({ children, chrome = "full" }: { children: ReactNode; chro
           </div>
         </header>
         <main className="content" id="main-content" tabIndex={-1}>{children}</main>
-        {chrome === "full" && (
-          <footer className="site-footer">
-            <span className="site-footer__brand">Santacló<span className="brand-period" aria-hidden="true">.</span></span>
-            <nav aria-label="About Santaclo">
-              <Link href="/about">About</Link>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/help">Help</Link>
-            </nav>
-          </footer>
-        )}
       </div>
 
       <nav className="tabbar" aria-label="Main">
