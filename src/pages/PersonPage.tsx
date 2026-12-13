@@ -242,7 +242,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           </section>
         ) : (
           <section className="xpage__detail xpage__roster" aria-label="Exchange confirmation lists">
-            <ExchangeRoster participants={view.participants} />
+            <ExchangeRoster participants={view.participants} token={token} meId={view.me.id} />
           </section>
         )}
       </div>

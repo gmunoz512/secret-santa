@@ -23,7 +23,7 @@ Every screen has a phone layout (< 960px) built first and a desktop layout in
 | Wishlist | Red segmented tabs, photo rows with external-link icon, add/edit in a bottom sheet; personal list has an understated sync pill and sort control | Personal list uses a photo-first responsive grid; exchange lists retain their narrow column and the sheet becomes a centred dialog |
 
 Navigation: phone header (red bow + wordmark, bell, avatar) and a fixed bottom
-tab bar (Home, Exchanges, Gift Guide, Wishlist, People; active tab red). Desktop: full-height
+tab bar (Home, Exchanges, Gift Guide, Wishlist; active tab red). Desktop: full-height
 green sidebar with the same items, Settings at the foot, faint gold gift line art.
 
 ## Colour (tokens in `src/styles/app.css`)

@@ -6,8 +6,8 @@ German's 15-screen flow mockup (Nov 30, 2026).
 
 ## App frame (`src/components/Shell.tsx`)
 
-- Desktop (≥ 960px): green sidebar with Home, Exchanges, Gift Guide, Wishlist, People, and Settings at the foot; bell and avatar top right on every screen.
-- Phone: safe-area-aware header with bow + Santacló. wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist, People. Shared red/green glass action styles apply throughout the app; the cream secondary controls remain understated.
+- Desktop (≥ 960px): green sidebar with Home, Exchanges, Gift Guide, Wishlist, and Settings at the foot; bell and avatar top right on every screen.
+- Phone: safe-area-aware header with bow + Santacló. wordmark, bell and avatar; fixed bottom tabs Home, Exchanges, Gift Guide, Wishlist. Shared red/green glass action styles apply throughout the app; the cream secondary controls remain understated.
 - `chrome` prop (phone only): `full` (header + tabs), `back` (tabs, no header; screens draw their own back arrow), `bare` (nothing; splash, auth, wizard, All Set).
 - **Bell**: notifications for matches, exchanges due in seven days, and unread anonymous messages, newest first, each with a relative time ("3h ago", "Yesterday", "6d ago") from the event itself (draw time, start of the seven-day window, latest message). Red dot and per-item unread dot only for unread items; opening the bell marks them read on this device, so an old match never looks new again after a reload.
 - **Avatar**: initials from the name saved on this device; menu links to Exchanges and Settings.
@@ -28,7 +28,6 @@ German's 15-screen flow mockup (Nov 30, 2026).
 | | `/gifts` | Gift Guide (Amazon affiliate): search, Shop by Category chips, Top Gift Guides budget cards, Shop by Brand, Wish of the Week, product tiles with View on Amazon + Add to my wishlist, disclosure + "Read more" sheet. Filters live in the URL (`?q=&cat=&budget=&brand=`) | `src/pages/GiftGuide.tsx`, `src/components/gifts.tsx`, `src/lib/gifts/` |
 | | `/quick` | Quick Start: one form (name, date, budget, your name), skips the wizard | `src/pages/Quick.tsx` |
 | | `/exchanges` | Every exchange on this device + "Have a link?" box | `src/pages/Exchanges.tsx` |
-| | `/people` | Who's in each exchange, who still needs a wishlist, and a Wishlist button to view each person's exchange list | `src/pages/People.tsx` |
 | | `/settings` | Your name, "On another phone or computer" (paste your private link), forget exchanges, how privacy works | `src/pages/Settings.tsx` |
 | | `/join/:code` | Invite page with the exchange's theme banner, note, who's in, join form; closed after the draw | `src/pages/Join.tsx`, `src/components/InviteHead.tsx` |
 | | `/claim/:code` | One-time personal invite for someone the organizer added by name | `src/pages/Claim.tsx` |

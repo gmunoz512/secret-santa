@@ -7,6 +7,8 @@ import { Icon } from "./Icon";
 import { Initial } from "./flow";
 import { CONFIRMATION_ROSTERS, partitionParticipants } from "../lib/confirmationRosters";
 import type { Person } from "../lib/types";
+import { useState } from "react";
+import { ParticipantWishlistSheet, WishlistCountLink } from "./ParticipantWishlist";
 
 /** One exchange in a list: theme thumbnail, name, key facts, status, unread count. */
 export function GroupCard({ group, showRoster = false }: { group: Group; showRoster?: boolean }) {
@@ -71,13 +73,17 @@ export function GroupCard({ group, showRoster = false }: { group: Group; showRos
   </article>;
 }
 
-export function ExchangeRoster({ participants, previewLimit, href, exchangeName }: {
+export function ExchangeRoster({ participants, previewLimit, href, exchangeName, token, meId }: {
   participants: Person[];
+  /** Full roster only: enables wishlist count links opening the gold sheet. */
+  token?: string;
+  meId?: string;
   /** List-card preview: show only this many names per panel, with a "+N more" row. */
   previewLimit?: number;
   href?: string;
   exchangeName?: string;
 }) {
+  const [viewing, setViewing] = useState<Person | null>(null);
   const members = partitionParticipants(participants);
   const preview = previewLimit !== undefined;
   const groups = CONFIRMATION_ROSTERS
@@ -98,7 +104,9 @@ export function ExchangeRoster({ participants, previewLimit, href, exchangeName 
         </div>
         {g.members.length ? <ul className="exchange-roster__rows">{shown.map(p => <li key={p.id} className="exchange-roster__row">
           <Initial name={p.name} photo={p.photo} tone={p.pending ? "red" : "green"} />
-          <span className="exchange-roster__name">{p.name}</span>
+          <span className="exchange-roster__name">{p.name}{p.id === meId ? " (you)" : ""}
+            {token && !preview && <small className="exchange-roster__sub">{p.is_organizer && "Organizer · "}{p.pending ? "hasn't opened their invite" : p.takes_part ? <WishlistCountLink person={p} onOpen={setViewing} /> : "not drawing"}</small>}
+          </span>
           <span className="exchange-roster__status" aria-label={p.pending ? "Unconfirmed" : "Confirmed"}><Icon name={p.pending ? "clock" : "check"} size={18} /></span>
         </li>)}
         {more > 0 && <li className="exchange-roster__row exchange-roster__more">
@@ -110,7 +118,7 @@ export function ExchangeRoster({ participants, previewLimit, href, exchangeName 
       </section>;
     })}
   </div>;
-  if (!href) return roster;
+  if (!href) return <>{roster}{token && <ParticipantWishlistSheet token={token} person={viewing} onClose={() => setViewing(null)} />}</>;
   const label = hidden > 0
     ? `Open ${exchangeName ?? "exchange"}, ${hidden} more ${hidden === 1 ? "participant" : "participants"}`
     : `Open ${exchangeName ?? "exchange"}`;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Shared festive page header: art, serif title, gold rule, optional action, subtitle.
- * One component for Exchanges, Gift Guide, Wishlist and People so alignment cannot drift. */
+ * One component for Exchanges, Gift Guide and Wishlist so alignment cannot drift. */
 export function FestiveHeader({ art, artWidth, artHeight, title, subtitle, className, action }: {
   art: string;
   artWidth: number;
