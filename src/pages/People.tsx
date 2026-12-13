@@ -4,7 +4,7 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
-import { ParticipantWishlistSheet, ViewWishlistButton } from "../components/ParticipantWishlist";
+import { ParticipantWishlistSheet, ViewWishlistButton, WishlistCountLink } from "../components/ParticipantWishlist";
 import type { Person } from "../lib/types";
 
 /** Show one private roster at a time, selected by its membership token. */
@@ -56,7 +56,7 @@ export function People() {
                     <Initial name={p.name} photo={p.photo} tone={p.is_organizer ? "red" : "green"} />
                     <span className="people-list__name">
                       {p.name}{p.id === v.me.id && " (you)"}
-                      <small>{[p.is_organizer && "Organizer", p.pending ? "hasn't opened their invite" : p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet"].filter(Boolean).join(" · ")}</small>
+                      <small>{p.is_organizer && "Organizer · "}{p.pending ? "hasn't opened their invite" : <WishlistCountLink person={p} onOpen={setViewing} />}</small>
                     </span>
                     <ViewWishlistButton person={p} onOpen={setViewing} />
                   </li>
