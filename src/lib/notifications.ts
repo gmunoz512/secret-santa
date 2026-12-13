@@ -7,8 +7,9 @@ import { deviceKey, isRevealed } from "./saved";
  * Bell notifications are derived from exchange state, not stored server-side.
  * Each carries the time of the event it reports: the draw time for a match,
  * the start of the seven-day window for a countdown, and the latest incoming
- * message time for chat. Read state is kept on this device, keyed by a
- * fingerprint of the exchange link, never the link itself.
+ * message time for chat. Read and dismissed state is kept on this device,
+ * keyed by a fingerprint of the exchange link, never the link itself.
+ * Dismissing removes that exact event; a later distinct event gets a new id.
  */
 export type NotificationItem = {
   id: string;
@@ -22,6 +23,7 @@ export type NotificationItem = {
 };
 
 const READ_KEY = "santaclo:notification-read";
+const DISMISSED_KEY = "santaclo:notification-dismissed";
 const FIRST_SEEN_KEY = "santaclo:notification-first-seen";
 
 function readStore(key: string): Record<string, number> {
@@ -35,6 +37,18 @@ function readStore(key: string): Record<string, number> {
 
 export function notificationReadIds(): Set<string> {
   return new Set(Object.keys(readStore(READ_KEY)));
+}
+
+export function notificationDismissedIds(): Set<string> {
+  return new Set(Object.keys(readStore(DISMISSED_KEY)));
+}
+
+export function dismissNotification(id: string, now = Date.now()) {
+  try {
+    const store = readStore(DISMISSED_KEY);
+    store[id] ??= now;
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(store));
+  } catch { /* private mode: dismissal lasts for this visit only */ }
 }
 
 export function markNotificationsRead(ids: string[], now = Date.now()) {
@@ -81,6 +95,7 @@ export function buildNotifications(
   readIds: Set<string>,
   now = new Date(),
   firstSeen: (id: string) => number = (id) => notificationFirstSeen(id, now.getTime()),
+  dismissedIds: Set<string> = new Set(),
 ): NotificationItem[] {
   const items: NotificationItem[] = [];
   for (const g of groups) {
@@ -106,9 +121,10 @@ export function buildNotifications(
     const days = daysUntil(view.exchange.exchange_date, now);
     if (days !== null && days >= 0 && days <= 7 && view.exchange.exchange_date) {
       const [y, m, d] = view.exchange.exchange_date.split("-").map(Number);
-      // The countdown becomes a notification seven days out; that is its event time.
-      const at = new Date(y, m - 1, d - 7).getTime();
-      const id = `${scope}:upcoming:${view.exchange.exchange_date}`;
+      // Each countdown day is its own event, so dismissing today's reminder
+      // does not suppress tomorrow's. It starts at local midnight that day.
+      const at = new Date(y, m - 1, d - days).getTime();
+      const id = `${scope}:upcoming:${view.exchange.exchange_date}:${days}`;
       items.push({
         id,
         href: `/p/${g.saved.token}`,
@@ -135,5 +151,5 @@ export function buildNotifications(
       });
     }
   }
-  return items.sort((a, b) => b.at - a.at);
+  return items.filter((item) => !dismissedIds.has(item.id)).sort((a, b) => b.at - a.at);
 }

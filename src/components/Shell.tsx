@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { signOut, useAccount } from "../auth/account";
 import { useGroups } from "../lib/groups";
 import { Link, useLocation } from "../lib/router";
-import { buildNotifications, markNotificationsRead, notificationReadIds, relativeTimeLabel } from "../lib/notifications";
+import { buildNotifications, dismissNotification, markNotificationsRead, notificationDismissedIds, notificationReadIds, relativeTimeLabel } from "../lib/notifications";
 import { getDisplayName } from "../lib/saved";
 import { GiftLineArt } from "./Art";
 import { Flor } from "./Flor";
@@ -41,10 +41,23 @@ export function Wordmark({floral=true}:{floral?:boolean}) {
 function Bell() {
   const { groups } = useGroups();
   const [readIds, setReadIds] = useState<Set<string>>(() => notificationReadIds());
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => notificationDismissedIds());
   // Unread dots shown for this opening, captured before opening marks them read.
   const [shownUnread, setShownUnread] = useState<Set<string>>(new Set());
-  const items = useMemo(() => buildNotifications(groups ?? [], readIds), [groups, readIds]);
+  const items = useMemo(
+    () => buildNotifications(groups ?? [], readIds, new Date(), undefined, dismissedIds),
+    [groups, readIds, dismissedIds],
+  );
   const hasUnread = items.some((item) => item.unread);
+  const dismiss = (id: string) => {
+    dismissNotification(id);
+    setDismissedIds(notificationDismissedIds());
+    setShownUnread((shown) => {
+      const next = new Set(shown);
+      next.delete(id);
+      return next;
+    });
+  };
   const markAllRead = () => {
     setShownUnread(new Set(items.filter((item) => item.unread).map((item) => item.id)));
     if (!hasUnread) return;
@@ -72,7 +85,7 @@ function Bell() {
             items.map((item) => {
               const unread = shownUnread.has(item.id);
               return (
-                <Link key={item.id} href={item.href} className={`menu__item${unread ? " menu__item--unread" : ""}`} onClick={close}>
+                <Link key={item.id} href={item.href} className={`menu__item${unread ? " menu__item--unread" : ""}`} onClick={() => { dismiss(item.id); close(); }}>
                   <Icon name={item.icon} />
                   <span>
                     <strong>{item.title}</strong>
