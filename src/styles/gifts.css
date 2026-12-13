@@ -260,3 +260,23 @@
   .gg-chip, .gg-brand, .gg-sort select, .gg-head__wish, .gg-head--festive .gg-head__wish { min-height: 44px; }
   .gg-clear, .gg-page .link-btn, .ideas-tab .link-btn, .gg-disclosure .link-btn, .gg-foot .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
 }
+
+/* Price ranges first: compact header and a 2x2 price grid on phones so the
+   recommended gifts are visible in the first viewport. */
+@media (width < 960px) {
+  .gg { gap: 14px; }
+  .gg-head--festive { gap: 10px; }
+  .gg-head__art { width: 62px; }
+  .gg-head--festive .gg-title { font-size: 1.55rem; }
+  .gg-head--festive .gg-sub { font-size: .85rem; margin-top: 2px; }
+  .gg-head--festive .gg-head__wish { margin-top: 6px; min-height: 44px; }
+  .gg-guides.gg-scroll {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible; margin: 0; padding: 0; gap: 10px;
+  }
+  .gg-guide { width: auto; border-radius: 16px; }
+  .gg-guide img { aspect-ratio: 16 / 9; }
+  .gg-guide__label { padding: 7px 10px 9px; }
+  .gg-guide__label strong { font-size: 1rem; }
+  .gg-guide__label small { font-size: .76rem; line-height: 1.3; }
+}
