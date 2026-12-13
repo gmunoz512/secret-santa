@@ -42,15 +42,18 @@ export function GroupCard({ group, showRoster = false }: { group: Group; showRos
     occasionLabel(exchange.occasion),
     formatShortDate(exchange.exchange_date),
     exchange.budget,
-    `${inDraw} ${inDraw === 1 ? "person" : "people"}`,
   ].filter(Boolean);
+  const people = `${inDraw} ${inDraw === 1 ? "person" : "people"}`;
 
   const card = (
     <Link href={page} className={`x-card${showRoster ? " x-card--roster-header" : ""}`}>
       <img className="x-card__thumb" src={themeImage(exchange.theme, "sm")} alt="" width={64} height={64} loading="lazy" />
       <div className="x-card__body">
         <h3 className="x-card__title">{exchange.name}</h3>
-        <p className="x-card__meta">{facts.join(" · ")}</p>
+        <p className="x-card__meta">
+          <span className="x-card__meta-row">{facts.join(" · ")}</span>
+          <span className="x-card__meta-row">{people}</span>
+        </p>
         <span className="x-card__tags">
           <span className={`pill pill--${status.tone}`}>{status.label}</span>
           {me.is_organizer && <span className="x-card__role">Organizer</span>}
