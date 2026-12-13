@@ -10,6 +10,7 @@ import { listPendingInvites, forgetPendingInvite, refreshPendingInviteCover } fr
 import { GroupList } from "../components/GroupList";
 import { Shell } from "../components/Shell";
 import { OpenLink } from "../components/OpenLink";
+import { FestiveHeader } from "../components/FestiveHeader";
 
 /** Use exactly the same small theme image as the joined/organizer exchange card. */
 function InvitationCover({ theme }: { theme?: Theme }) {
@@ -50,18 +51,13 @@ export function Exchanges() {
   const visibleInvites = invites.filter(i => !organizerCodes.has(i.code));
   return (
     <Shell>
-      <header className="gg-head gg-head--festive exchanges-page__festive">
-        <img className="gg-head__art" src="/img/exchanges-envelopes.svg" width={452} height={403} alt="" />
-        <div className="gg-head__copy">
-          <div className="festive-heading"><h1 className="gg-title">My Exchanges</h1><span className="festive-heading__rule" aria-hidden="true" /><Link href="/new/occasion" className="round-btn round-btn--red exchanges-page__add" aria-label="New exchange"><Icon name="plus" size={24} /></Link></div>
-          <p className="muted gg-sub">Your Secret Santa exchanges, all in one place.</p>
-        </div>
-      </header>
-      <div className="page-head">
-        <p className="muted page-head__note">
-          Invitations you open stay here during this browser session. Joined exchanges and exchanges saved to your verified account appear here too.
-        </p>
-        {signedIn && <button type="button" className="btn btn--outline btn--pill" disabled={syncing} onClick={recover}>{syncing?"Refreshing…":"Refresh account exchanges"}</button>}
+      <FestiveHeader art="/img/exchanges-envelopes.svg" artWidth={452} artHeight={403} title="My Exchanges" subtitle="Your Secret Santa exchanges, all in one place." className="exchanges-page__festive" action={<Link href="/new/occasion" className="round-btn round-btn--red exchanges-page__add" aria-label="New exchange"><Icon name="plus" size={24} /></Link>} />
+      <div className="exchanges-page__meta">
+        <details className="exchanges-page__info">
+          <summary>Why exchanges appear here</summary>
+          <p className="muted">Invitations you open stay here during this browser session. Joined exchanges and exchanges saved to your verified account appear here too.</p>
+        </details>
+        {signedIn && <button type="button" className="link-btn exchanges-page__refresh" disabled={syncing} onClick={recover}>{syncing?"Refreshing…":"Refresh account exchanges"}</button>}
         {syncNote && <p role="status" className="muted small">{syncNote}</p>}
       </div>
       {visibleInvites.length > 0 && <section className="section-stack" aria-labelledby="pending-invites-title">

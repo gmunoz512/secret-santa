@@ -6,6 +6,7 @@ import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
 import { WishlistEditor } from "../components/Wishlist";
 import { CarryOverPrompt } from "../components/CarryOverPrompt";
+import { FestiveHeader } from "../components/FestiveHeader";
 import { useGroups } from "../lib/groups";
 import { Link } from "../lib/router";
 import { wishlistTarget } from "../lib/wishTarget";
@@ -37,13 +38,7 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
   return (
     <Shell>
       <div className={`wishlist-page${showingPersonal ? " wishlist-page--personal" : ""}`}>
-        <header className="gg-head gg-head--festive wishlist-page__festive">
-          <img className="gg-head__art" src="/img/roster-santa-latino.svg" width={302} height={247} alt="" />
-          <div className="gg-head__copy">
-            <div className="festive-heading"><h1 className="gg-title">My Wishlist</h1><span className="festive-heading__rule" aria-hidden="true" />{addButton}</div>
-            <p className="muted gg-sub">Gifts your Santa can see, plus your private list.</p>
-          </div>
-        </header>
+        <FestiveHeader art="/img/wishlist-scroll.svg" artWidth={452} artHeight={349} title="My Wishlist" subtitle="Gifts your Santa can see, plus your private list." className="wishlist-page__festive" action={addButton} />
 
         {groups === null && <p className="muted loading">Loading your wishlists…</p>}
       {(offline || missing) && <div className="empty-card" role="status">

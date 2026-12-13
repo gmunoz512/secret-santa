@@ -49,6 +49,12 @@ const Settings = lazy<typeof import("./pages/Settings").Settings>(() =>
   import("./pages/Settings").then(m => ({ default: m.Settings }), () => ({ default: RouteLoadError })),
 );
 
+const Info = lazy<typeof import("./pages/Info").About>(() =>
+  import("./pages/Info").then(m => ({ default: m.About }), () => ({ default: RouteLoadError })),
+);
+const Help = lazy<typeof import("./pages/Info").Help>(() =>
+  import("./pages/Info").then(m => ({ default: m.Help }), () => ({ default: RouteLoadError })),
+);
 const Privacy = lazy<typeof import("./pages/Privacy").Privacy>(() =>
   import("./pages/Privacy").then(m => ({ default: m.Privacy }), () => ({ default: RouteLoadError })),
 );
@@ -76,6 +82,8 @@ const TITLES: Record<string, string> = {
   "/people": "People | Santaclo",
   "/settings": "Settings | Santaclo",
   "/privacy": "Privacy & data use | Santaclo",
+  "/about": "About | Santaclo",
+  "/help": "Help | Santaclo",
   "/signin": "Sign in | Santaclo",
   "/admin/gifts": "Gift admin | Santaclo",
 };
@@ -108,6 +116,8 @@ function Routes() {
   if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
   if (path === "/privacy") return <Privacy />;
+  if (path === "/about") return <Info />;
+  if (path === "/help") return <Help />;
   if (path === "/quick") return <Quick />;
   if (path === "/admin/gifts") return <AdminEntry />;
   if (path === "/signin") return <SignIn />;
@@ -135,7 +145,7 @@ function prefetchTabs() {
   const warm = () => {
     void import("./pages/Wishes").catch(() => undefined);
     void import("./pages/GiftGuide").catch(() => undefined);
-    for (const src of ["/img/brand-gifts.webp", "/img/roster-santa-latino.svg", "/img/exchanges-envelopes.svg"]) {
+    for (const src of ["/img/brand-gifts.webp", "/img/roster-santa-latino.svg", "/img/exchanges-envelopes.svg", "/img/wishlist-scroll.svg"]) {
       const img = new Image();
       img.src = src;
     }

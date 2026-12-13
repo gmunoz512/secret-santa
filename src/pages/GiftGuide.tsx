@@ -3,6 +3,7 @@ import { AddToWishlist, Disclosure, DisclosureSheet, PriceNote, ProductCard, Pro
 import { RetailerSearch } from "../components/RetailerSearch";
 import { Icon } from "../components/Icon";
 import { Shell } from "../components/Shell";
+import { FestiveHeader } from "../components/FestiveHeader";
 import { BAND_PICKS, CATEGORIES, FEATURED_BRANDS, GUIDES, wishOfTheWeek, type CategoryId, type Product, type TierId } from "../lib/gifts/catalog";
 import { AFFILIATE_REL, amazonUrl } from "../lib/gifts/amazon";
 import { isFiltered, isSort, isSubRange, sortProducts, SORTS, SUB_RANGES, type GiftQuery, type SortId } from "../lib/gifts/filter";
@@ -132,13 +133,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   return (
     <Shell>
       <div className="gg">
-        <header className="gg-head gg-head--festive">
-          <img className="gg-head__art" src="/img/brand-gifts.webp" width={302} height={247} alt="" />
-          <div className="gg-head__copy">
-            <div className="festive-heading"><h1 className="gg-title">Gift Guide</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
-            <p className="muted gg-sub">Hand-picked gifts on Amazon, for every budget.</p>
-          </div>
-        </header>
+        <FestiveHeader art="/img/brand-gifts.webp" artWidth={302} artHeight={247} title="Gift Guide" subtitle="Hand-picked gifts on Amazon, for every budget." />
 
         <form className="gg-search" role="search" onSubmit={submit}>
           <Icon name="search" size={20} />
