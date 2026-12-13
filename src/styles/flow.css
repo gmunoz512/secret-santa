@@ -699,11 +699,9 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .wishlist-page { display: grid; gap: 18px; max-width: 760px; padding-top: 6px; }
 .wishlist-page__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .wishlist-page__head .flow-title { grid-column: 2; }
-.wishlist-page__add { flex: none; color: var(--ink); }
-.wishlist-page__note-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wishlist-page__add { flex: none; }
 .wishlist-page__list-name { margin: 0; }
 .wishlist-page__body { display: grid; gap: 14px; }
-.wishlist-page__note { font-size: 0.9rem; }
 /* Carry-over prompt (private items Santa can't see yet): its long red button wraps instead of
    stretching the grid wider than the phone, which pushed My Wishlist and the exchange page sideways.
    One stacked column at every width: the generic .empty-card turns into 3 columns on desktop. */

@@ -29,7 +29,7 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
   const loading = groups === null;
   const pick = (next: string) => { setChoice(next); setAdding(false); };
   const addButton = !loading && (showingPersonal || current) ? (
-    <button type="button" className="round-btn round-btn--plain wishlist-page__add" aria-label="Add an item" onClick={() => setAdding(true)}>
+    <button type="button" className="round-btn round-btn--red wishlist-page__add" aria-label="Add to wishlist" onClick={() => setAdding(true)}>
       <Icon name="plus" size={24} />
     </button>
   ) : null;
@@ -40,7 +40,7 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
         <header className="gg-head gg-head--festive wishlist-page__festive">
           <img className="gg-head__art" src="/img/roster-santa-latino.svg" width={302} height={247} alt="" />
           <div className="gg-head__copy">
-            <div className="festive-heading"><h1 className="gg-title">My Wishlist</h1><span className="festive-heading__rule" aria-hidden="true" /></div>
+            <div className="festive-heading"><h1 className="gg-title">My Wishlist</h1><span className="festive-heading__rule" aria-hidden="true" />{addButton}</div>
             <p className="muted gg-sub">Gifts your Santa can see, plus your private list.</p>
           </div>
         </header>
@@ -55,12 +55,11 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
           {mine.map(g => <button key={g.saved.token} type="button" role="radio" aria-checked={!showingPersonal && current === g} className="pick" onClick={() => pick(g.saved.token)}>{g.view!.exchange.name}</button>)}
           <button type="button" role="radio" aria-checked={showingPersonal} className="pick" onClick={() => pick("personal")}>{mine.length ? "Personal (private)" : "Personal"}</button>
         </div>}
-        {!loading && showingPersonal && <><div className="wishlist-page__note-row"><p className="muted wishlist-page__note">Private list · tap + to add an item</p>{addButton}</div><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} onShowExchange={(token) => pick(token)} /><FamilyProfiles/></>}
+        {!loading && showingPersonal && <><PersonalWishlist key={email ?? "guest"} adding={adding} setAdding={setAdding} onShowExchange={(token) => pick(token)} /><FamilyProfiles/></>}
 
         {current && !showingPersonal && (
           <div className="wishlist-page__body">
             <CarryOverPrompt token={current.saved.token} view={current.view!} reload={reload} />
-            <div className="wishlist-page__note-row"><p className="muted wishlist-page__note">Your Santa sees this list{current.view!.my_wishlist.length > 0 && <> · tap to edit</>}</p>{addButton}</div>
             <WishlistEditor key={current.saved.token} token={current.saved.token} items={current.view!.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
           </div>
         )}
