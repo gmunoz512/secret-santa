@@ -754,6 +754,7 @@ button.wish-row__main { cursor: pointer; }
 
 /* People page */
 .people-page { display: grid; gap: 16px; }
+.people-page__festive { margin: 6px 0 22px; }
 .people-page__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .people-page .people-list { padding: 0; border: 0; background: none; }
 @media (min-width: 960px) { .people-page { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; } }
