@@ -1220,4 +1220,10 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 @media (min-width: 960px) { .sheet--wishlist { align-items: center; } }
 @media (max-width: 420px) { .gift-purchase__sprig { width: 40px; } }
 .people-list__wishlist-btn { flex: none; }
+.wishlist-count-link {
+  font: inherit; color: var(--red); background: none; border: 0; padding: 2px 0; margin: -2px 0;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.wishlist-count-link:hover { color: var(--green); }
+.wishlist-count-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 420px) { .people-list__wishlist-label { display: none; } .people-list__wishlist-btn { padding: 0 10px; } }

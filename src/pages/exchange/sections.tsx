@@ -33,7 +33,7 @@ import { Link, useLocation } from "../../lib/router";
 import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView, Person } from "../../lib/types";
-import { ParticipantWishlistSheet, ViewWishlistButton } from "../../components/ParticipantWishlist";
+import { ParticipantWishlistSheet, ViewWishlistButton, WishlistCountLink } from "../../components/ParticipantWishlist";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
@@ -482,13 +482,13 @@ export function PeopleSection({ token, view, reload }: Props) {
             <EditableName
               id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants}
               canEdit={p.id === me.id || me.is_organizer}
-              sub={[p.is_organizer && "Organizer", !p.takes_part && "not drawing", p.pending ? "hasn't opened their invite" : p.takes_part && (p.wish_count > 0 ? `${p.wish_count} on wishlist` : "no wishlist yet")].filter(Boolean).join(" · ")}
+              sub={<>{[p.is_organizer && "Organizer", !p.takes_part && "not drawing"].filter(Boolean).join(" · ")}{((p.is_organizer || !p.takes_part) && (p.pending || p.takes_part)) && " · "}{p.pending ? "hasn't opened their invite" : p.takes_part && <WishlistCountLink person={p} onOpen={setViewing} />}</>}
               onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
             />
             <ViewWishlistButton person={p} onOpen={setViewing} />
           </li>
         )} />
-      <p className="muted small">Tap Wishlist beside a name to see their list. Everyone in this exchange can view everyone else's wishlist.</p>
+      <p className="muted small">Tap a wishlist count beside a name to see their list. Everyone in this exchange can view everyone else's wishlist.</p>
       <ParticipantWishlistSheet token={token} person={viewing} onClose={() => setViewing(null)} />
     </div>
   );

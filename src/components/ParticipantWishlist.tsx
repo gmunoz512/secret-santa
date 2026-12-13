@@ -39,6 +39,20 @@ export function ParticipantWishlistSheet({ token, person, onClose }: { token: st
   );
 }
 
+/** Count text in people rows, styled as a link, opens the sheet above. */
+export function WishlistCountLink({ person, onOpen }: { person: Person; onOpen: (p: Person) => void }) {
+  return (
+    <button
+      type="button"
+      className="wishlist-count-link"
+      onClick={() => onOpen(person)}
+      aria-label={`View ${person.name}'s wishlist`}
+    >
+      {person.wish_count > 0 ? `${person.wish_count} on wishlist` : "no wishlist yet"}
+    </button>
+  );
+}
+
 /** Small pill button used in people rows to open the sheet above. */
 export function ViewWishlistButton({ person, onOpen }: { person: Person; onOpen: (p: Person) => void }) {
   return (
