@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickerOrder, unsharedItems, wishlistTarget } from "../src/lib/wishTarget";
+import { defaultWishDestination, pickerOrder, unsharedItems, wishlistTarget } from "../src/lib/wishTarget";
 import type { WishItem } from "../src/lib/types";
 
 const item = (title: string, url: string | null = null): WishItem => ({ id: title, title, url, price: null, notes: null });
@@ -45,5 +45,19 @@ describe("pickerOrder", () => {
   it("puts exchange lists before the private Personal list", () => {
     expect(pickerOrder(["x", "y"]).map((r) => r.kind)).toEqual(["exchange", "exchange", "personal"]);
     expect(pickerOrder([]).map((r) => r.kind)).toEqual(["personal"]);
+  });
+});
+
+describe("defaultWishDestination: Capo case", () => {
+  it("defaults a guest participant's new item to the exchange list Santa sees", () => {
+    expect(defaultWishDestination(true)).toBe("exchange");
+  });
+  it("keeps Personal when there is no exchange", () => {
+    expect(defaultWishDestination(false)).toBe("personal");
+  });
+  it("existing unshared guest items are exactly what one-tap Share copies", () => {
+    const personal = [item("Tools", "https://a.co/1"), item("Tools", "https://a.co/2"), item("Tools", "https://a.co/3"), item("Tools", "https://a.co/4")];
+    expect(unsharedItems(personal, [])).toHaveLength(4);
+    expect(unsharedItems(personal, personal)).toHaveLength(0);
   });
 });
