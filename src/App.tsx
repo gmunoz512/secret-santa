@@ -103,7 +103,7 @@ function Routes() {
   if (path === "/welcome") return <Welcome />;
   if (path === "/exchanges") return <Exchanges />;
   if (path === "/saved-groups") return <SavedGroups />;
-  if (path === "/wishes") return <Wishes initialTab={search.get("tab")} startAdding={search.get("add") === "1"} />;
+  if (path === "/wishes") return <Wishes startAdding={search.get("add") === "1"} />;
   if (path === "/gifts") return <GiftGuide search={search} />;
   if (path === "/people") return <People />;
   if (path === "/settings") return <Settings />;
