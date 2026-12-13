@@ -187,7 +187,7 @@
 }
 
 /* Gift Guide, approved boutique illustration and shared disclosure treatment. */
-.gg-head--festive { align-items: center; gap: 12px; }
+.gg-head--festive { align-items: flex-start; gap: 12px; }
 .gg-head__art { width: clamp(76px, 25vw, 132px); height: auto; flex: none; }
 .gg-head__copy { min-width: 0; flex: 1; }
 .gg-head--festive .gg-title { font-size: clamp(1.45rem, 6vw, 2.2rem); white-space: nowrap; }
