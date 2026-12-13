@@ -86,7 +86,9 @@ export function GroupsProvider({ children }: { children: ReactNode }) {
   }, [reader, syncIdentity]);
 
   const reload = useCallback(() => loadGroups(true, 0), [loadGroups]);
-  const refresh = useCallback(() => loadGroups(false, 2_000), [loadGroups]);
+  // Tab entry reuses reads up to 30s old; the 30s background poll keeps data fresh,
+  // so switching tabs does not refetch every exchange on each visit.
+  const refresh = useCallback(() => loadGroups(false, 30_000), [loadGroups]);
   const invalidate = useCallback(() => { version.current++; reader.clear(); }, [reader]);
 
   useEffect(() => {
