@@ -31,7 +31,7 @@ export function Wishes({ startAdding = false }: { startAdding?: boolean }) {
   const pick = (next: string) => { setChoice(next); setAdding(false); };
 
   return (
-    <Shell chrome="back">
+    <Shell>
       <div className={`wishlist-page${showingPersonal ? " wishlist-page--personal" : ""}`}>
         <div className="wishlist-page__head">
           <BackBar href="/home" label="Home" />
