@@ -141,6 +141,22 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
           </div>
         </header>
 
+        <section className="gg-section" aria-labelledby="gg-guides">
+          <h2 className="gg-h2" id="gg-guides">Shop by Price</h2>
+          <div className="gg-scroll gg-guides">
+            {GUIDES.map((g) => (
+              <button key={g.id} type="button" className="gg-guide" aria-pressed={q.tier === g.id} onClick={() => pick({ tier: q.tier === g.id ? null : g.id, range: null })}>
+                <img src={g.image} alt="" width={640} height={480} loading="lazy" />
+                <span className="gg-guide__label">
+                  <strong>{g.label}</strong>
+                  <small>{g.blurb}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+
         <form className="gg-search" role="search" onSubmit={submit}>
           <Icon name="search" size={20} />
           <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="What are you wishing for?" aria-label="Search gifts" enterKeyHint="search" />
@@ -150,9 +166,6 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             </button>
           )}
         </form>
-        <Disclosure onReadMore={() => setAbout(true)} />
-        <section className="panel section-stack" aria-label="Other retailers"><div><h2 className="subhead">More places to shop</h2><p className="muted small">Search Target, Walmart, Etsy, Best Buy and Sephora independently of the Amazon gift catalog.</p></div><RetailerSearch initial={text}/></section>
-
         <section className="gg-section" aria-labelledby="gg-cat">
           <h2 className="gg-h2" id="gg-cat">Shop by Category</h2>
           <div className="gg-scroll gg-chips">
@@ -160,21 +173,6 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
               <button key={c.id} type="button" className="gg-chip" aria-pressed={q.category === c.id} onClick={() => pick({ category: q.category === c.id ? null : c.id })}>
                 {c.id === "wish-of-the-week" && <Icon name="sparkle" size={14} />}
                 {c.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="gg-section" aria-labelledby="gg-guides">
-          <h2 className="gg-h2" id="gg-guides">Top Gift Guides</h2>
-          <div className="gg-scroll gg-guides">
-            {GUIDES.map((g) => (
-              <button key={g.id} type="button" className="gg-guide" aria-pressed={q.tier === g.id} onClick={() => pick({ tier: q.tier === g.id ? null : g.id, range: null })}>
-                <img src={g.image} alt="" width={640} height={480} loading="lazy" />
-                <span className="gg-guide__label">
-                  <strong>{g.label}</strong>
-                  <small>{g.blurb}</small>
-                </span>
               </button>
             ))}
           </div>
@@ -190,6 +188,8 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             ))}
           </div>
         </section>
+
+        <Disclosure onReadMore={() => setAbout(true)} />
 
         {!filtered && featured && (
           <section className="gg-spot" aria-label="Wish of the Week">
@@ -281,6 +281,9 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
             </div>
           )}
         </section>
+
+        <section className="panel section-stack" aria-label="Other retailers"><div><h2 className="subhead">More places to shop</h2><p className="muted small">Search Target, Walmart, Etsy, Best Buy and Sephora independently of the Amazon gift catalog.</p></div><RetailerSearch initial={text}/></section>
+
 
         <p className="gg-foot muted">
           As an Amazon Associate I earn from qualifying purchases. Prices are rounded down and may have changed. Amazon sets prices and availability.{" "}
