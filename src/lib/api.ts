@@ -181,7 +181,7 @@ export const api = {
   participantWishlist: (token: string, participantId: string) =>
     readRpc<{ id: string; name: string; photo?: string | null; wishlist: WishItem[] }>("get_participant_wishlist", { p_token: token, p_participant_id: participantId }),
   send: (token: string, to: "giftee" | "santa", body: string) =>
-    rpc("send_message", { p_token: token, p_to: to, p_body: body }),
+    thenKick(rpc("send_message", { p_token: token, p_to: to, p_body: body })),
   updateExchange: (token: string, e: ExchangeFields) =>
     rpc("update_exchange", {
       p_token: token,

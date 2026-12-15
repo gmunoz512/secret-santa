@@ -62,6 +62,19 @@ describe("messages", () => {
   });
 });
 
+describe("private message notifications", () => {
+  it("links to the chat and names nobody and no message text", () => {
+    const d: Delivery = { ...base, kind: "message" };
+    const link = linkFor(d, SITE)!;
+    expect(link).toBe(`${SITE}/p/${base.token}/chat`);
+    const msg = composeMessage(d, link);
+    expect(msg.subject).toBe("New message in Office Party");
+    expect(msg.text).toContain("You have a new private message in Office Party");
+    expect(msg.text).not.toMatch(/German/);
+    expect(msg.html).toContain(">Read the message<");
+  });
+});
+
 describe("dry run (no keys)", () => {
   it("logs instead of sending and never calls fetch", async () => {
     const fetchFn = vi.fn<Fetch>();
