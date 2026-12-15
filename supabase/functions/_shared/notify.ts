@@ -13,7 +13,7 @@ const maskContact = (c: { kind: ContactKind; value: string }) =>
 
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
-export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder";
+export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder" | "message";
 
 /** One queued message, as returned by the service-role RPC claim_deliveries. */
 export type Delivery = {
@@ -38,6 +38,7 @@ export const SMS_OPT_OUT = "Reply STOP to opt out.";
 export function linkFor(d: Pick<Delivery, "token" | "claim_code"> & Partial<Pick<Delivery, "kind" | "reminder_mark">>, site: string): string | null {
   const base = site.replace(/\/+$/, "");
   if (d.token && d.kind === "wishlist_reminder") return `${base}/p/${d.token}/gifts`;
+  if (d.token && d.kind === "message") return `${base}/p/${d.token}/chat`;
   if (d.token) return `${base}/p/${d.token}${d.kind === "match" ? "/match" : ""}`;
   if (d.claim_code) return `${base}/claim/${d.claim_code}`;
   return null;
@@ -64,6 +65,8 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
       return { subject: `Reminder: join ${exchange}`, line: `A little reminder to confirm your spot in ${exchange}. Open your private invitation when you’re ready: ${link}`, button: "Confirm my spot" };
     case "wishlist_reminder":
       return { subject: `Your wishlist for ${exchange}`, line: `A little reminder to add a few gift ideas to your wishlist for ${exchange}: ${link}`, button: "Find gift ideas" };
+    case "message":
+      return { subject: `New message in ${exchange}`, line: `You have a new private message in ${exchange}. Tap to read it: ${link}`, button: "Read the message" };
     case "lost_link":
       return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclo link for ${exchange}: ${link}`, button: "Open my exchange" };
   }
