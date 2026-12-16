@@ -34,6 +34,7 @@ import { isRevealed, markRevealed, setSeen } from "../../lib/saved";
 import { ConfirmationRosters } from "../../components/ConfirmationRosters";
 import type { MyView, Person } from "../../lib/types";
 import { ParticipantWishlistSheet, ViewWishlistButton, WishlistCountLink } from "../../components/ParticipantWishlist";
+import { InterestsBlock, InterestsForm, hasInterests } from "../../components/Interests";
 
 export type Props = { token: string; view: MyView; reload: () => Promise<void> };
 
@@ -127,6 +128,7 @@ export function ManageSection({ token, view, reload }: Props) {
   return (
     <div className="section-stack">
       <SendingBanner status={sending} />
+      <NudgePanel token={token} view={view} reload={reload} />
       <OrganizerDelivery key={token} token={token} participants={participants} sending={sending} onSaved={reload} onSelect={setContactFor}/>
       {drawn && <LateParticipants key={token} token={token} view={view} reload={reload} />}
       {!drawn && <RepeatExchangePanel key={token} token={token} view={view} reload={reload} />}
@@ -415,7 +417,8 @@ export function MatchSection({ token, view }: Props) {
       {ready && <GiftPreparation view={view} />}
       {ready && exchange.drawn_at && <RecipientShippingAddress key={JSON.stringify([token,exchange.drawn_at])} token={token} drawnAt={exchange.drawn_at}/>}
       <Sheet open={revealed && wishlistKey === revealKey} onClose={() => setWishlistKey("")} title={`${first}'s wishlist`} className="sheet--wishlist">
-        {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{first} hasn't added anything yet. Ask them in Exchange Chat.</p>}
+        <InterestsBlock name={giftee.name} value={giftee} />
+        {giftee.wishlist.length > 0 ? <GiftPurchaseList token={token} drawnAt={exchange.drawn_at} items={giftee.wishlist} /> : <p className="muted">{hasInterests(giftee) ? `No items yet, but ${first}'s interests above still give you plenty to work with.` : `${first} hasn't added anything yet. Ask them in Exchange Chat.`}</p>}
       </Sheet>
     </div>
   );
@@ -431,6 +434,7 @@ export function WishlistSection({ token, view, reload }: Props) {
         <button type="button" className="round-btn round-btn--red" aria-label="Add an item" onClick={() => setAdding(true)}><Icon name="plus" /></button>
       </div>
       <CarryOverPrompt token={token} view={view} reload={reload} />
+      <InterestsForm key={JSON.stringify(view.me.interests ?? []) + (view.me.into_lately ?? "")} token={token} initial={view.me} onSaved={reload} />
       <WishlistEditor token={token} items={view.my_wishlist} onChange={reload} adding={adding} setAdding={setAdding} />
     </div>
   );
@@ -482,7 +486,7 @@ export function PeopleSection({ token, view, reload }: Props) {
             <EditableName
               id={p.id} name={p.name} suffix={p.id === me.id ? " (you)" : undefined} people={participants}
               canEdit={p.id === me.id || me.is_organizer}
-              sub={<>{[p.is_organizer && "Organizer", !p.takes_part && "not drawing"].filter(Boolean).join(" · ")}{((p.is_organizer || !p.takes_part) && (p.pending || p.takes_part)) && " · "}{p.pending ? "hasn't opened their invite" : p.takes_part && <WishlistCountLink person={p} onOpen={setViewing} />}</>}
+              sub={<>{[p.is_organizer && "Organizer", !p.takes_part && "not drawing"].filter(Boolean).join(" · ")}{((p.is_organizer || !p.takes_part) && (p.pending || p.takes_part)) && " · "}{p.pending ? "hasn't opened their invite" : p.takes_part && <WishlistCountLink person={p} onOpen={setViewing} />}{hasInterests(p) && <span className="muted small"> · {(p.interests ?? []).slice(0, 3).join(", ")}{p.into_lately ? ` · Into lately: ${p.into_lately}` : ""}{p.please_avoid ? ` · Please avoid: ${p.please_avoid}` : ""}</span>}{p.wish_count === 0 && hasInterests(p) && <span className="muted small"> · Still shoppable</span>}</>}
               onRename={async (next) => { await api.renamePerson(token, p.id, next); await reload(); toast(`Renamed to ${next}`); }}
             />
             <ViewWishlistButton person={p} onOpen={setViewing} />
@@ -554,5 +558,65 @@ export function DetailsSection({ token, view, reload }: Props) {
       )}
       <ErrorNote>{error}</ErrorNote>
     </div>
+  );
+}
+
+export function InterestsSection({ token, view, reload }: Props) {
+  return (
+    <div className="section-stack">
+      <InterestsForm key={JSON.stringify(view.me.interests ?? []) + (view.me.into_lately ?? "")} token={token} initial={view.me} onSaved={reload} />
+    </div>
+  );
+}
+
+/** Organizer: nudge people with no wishlist and no interests. One per day. */
+function NudgePanel({ token, view, reload }: Props) {
+  const { participants, me } = view;
+  const { busy, error, run } = useRun(reload);
+  const [sent, setSent] = useState(false);
+  const [now] = useState(() => Date.now());
+  const empty = participants.filter((p) => p.takes_part && p.id !== me.id && !p.pending && p.wish_count === 0 && !hasInterests(p));
+  const interestsOnly = participants.filter((p) => p.takes_part && p.wish_count === 0 && hasInterests(p)).length;
+  const ready = participants.filter((p) => p.takes_part && p.wish_count > 0).length;
+  const nudgedToday = (p: Person) => !!p.nudged_at && now - new Date(p.nudged_at).getTime() < 24 * 60 * 60 * 1000;
+  const nudgeable = empty.filter((p) => !nudgedToday(p) && p.contact_kind === "email" && p.contact);
+  if (empty.length === 0 && interestsOnly === 0) return null;
+  const nudge = (id?: string) => run(async () => {
+    const r = await api.organizerNudge(token, id);
+    setSent(true);
+    toast(r.queued ? `Nudge sent to ${r.queued} ${r.queued === 1 ? "person" : "people"}` : "Already nudged today, or no email on file");
+  });
+  return (
+    <section className="panel nudge-panel" aria-label="Who needs a nudge">
+      <div>
+        <h3 className="subhead">Who needs a nudge?</h3>
+        <p className="muted">These participants haven&rsquo;t added either a wishlist or interests.</p>
+      </div>
+      {sent && <p role="status" className="muted">Nudge sent.</p>}
+      <div className="nudge-stats">
+        <div className="nudge-stat"><strong>{empty.length}</strong><span>No wishlist, no interests</span></div>
+        <div className="nudge-stat"><strong>{interestsOnly}</strong><span>Interests only, shoppable</span></div>
+        <div className="nudge-stat"><strong>{ready}</strong><span>Ready to shop for</span></div>
+      </div>
+      {empty.map((p) => (
+        <div key={p.id} className="nudge-row">
+          <Initial name={p.name} photo={p.photo} />
+          <span className="nudge-row__text">
+            <strong>{p.name}</strong>
+            <span className="muted small">
+              No wishlist, no interests · {nudgedToday(p) ? "Nudged today. Available again tomorrow." : p.contact ? "Last nudged: never" : "No email on file"}
+            </span>
+          </span>
+          <button type="button" className="btn btn--outline btn--small" disabled={busy || nudgedToday(p) || !p.contact} onClick={() => nudge(p.id)}>
+            {nudgedToday(p) ? "Nudged today" : "Nudge"}
+          </button>
+        </div>
+      ))}
+      <button type="button" className="btn btn--primary btn--pill" disabled={busy || nudgeable.length === 0} onClick={() => nudge()}>
+        Nudge all empty ({nudgeable.length})
+      </button>
+      <p className="muted small">One nudge per person per day. Anyone nudged today is left out automatically.</p>
+      <ErrorNote>{error}</ErrorNote>
+    </section>
   );
 }

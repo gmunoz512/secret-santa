@@ -3,7 +3,7 @@ import { accountRpc, signedInAccountId, signedInEmail } from "../auth/session";
 import type { Contact } from "./contact";
 import type { AddedGift } from "./gifts/added";
 import type { SavedGroup, SavedGroupDetail } from "./savedGroups";
-import type { Claim, Invite, MyView, Occasion, Theme, WishItem } from "./types";
+import type { Claim, Interests, Invite, MyView, Occasion, Theme, WishItem } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
@@ -179,7 +179,19 @@ export const api = {
   deleteWish: (token: string, id: string) => rpc("delete_wish_item", { p_token: token, p_id: id }),
   /** A fellow participant's exchange wishlist. Server checks same-exchange membership. */
   participantWishlist: (token: string, participantId: string) =>
-    readRpc<{ id: string; name: string; photo?: string | null; wishlist: WishItem[] }>("get_participant_wishlist", { p_token: token, p_participant_id: participantId }),
+    readRpc<Interests & { id: string; name: string; photo?: string | null; wishlist: WishItem[] }>("get_participant_wishlist", { p_token: token, p_participant_id: participantId }),
+  setMyInterests: (token: string, v: Interests) =>
+    rpc<Interests>("set_my_interests", {
+      p_token: token,
+      p_interests: v.interests ?? [],
+      p_into_lately: v.into_lately ?? null,
+      p_please_avoid: v.please_avoid ?? null,
+      p_shirt_size: v.shirt_size ?? null,
+      p_shoe_size: v.shoe_size ?? null,
+    }),
+  /** Organizer only. No id nudges everyone with no wishlist and no interests. */
+  organizerNudge: (token: string, participantId?: string) =>
+    thenKick(rpc<{ queued: number }>("organizer_nudge", { p_token: token, p_participant_id: participantId ?? null })),
   send: (token: string, to: "giftee" | "santa", body: string) =>
     thenKick(rpc("send_message", { p_token: token, p_to: to, p_body: body })),
   updateExchange: (token: string, e: ExchangeFields) =>
