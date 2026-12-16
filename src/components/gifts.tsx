@@ -34,7 +34,7 @@ export function DisclosureSheet({ open, onClose }: { open: boolean; onClose: () 
       <div className="gg-sheet-copy">
         <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
         <p>Santaclo is free to use. When you buy something through a "View on Amazon" link, Amazon may pay us a small commission. You pay the same price either way.</p>
-        <p>We pick these gifts by hand and sort them into budget guides. Prices are what Amazon listed when we last checked, rounded down to the whole dollar (so $39.28 shows as "$39~"), and "Sale" means Amazon was showing a discount then. Prices change often: tap "View on Amazon" to see today's price. Amazon has the final say on price and availability.</p>
+        <p>We pick these gifts by hand and sort them into budget guides. Prices are what the retailer listed when we last checked, rounded down to the whole dollar (so $39.28 shows as "$39~"), and "Sale" means Amazon was showing a discount then. Prices change often: tap the View button to see today's price. The retailer has the final say on price and availability.</p>
         <p>We don't share your exchanges, wishlists or name with Amazon. Amazon's own privacy notice applies once you're on their site.</p>
       </div>
       <button type="button" className="btn btn--green btn--block btn--pill" onClick={onClose}>Got it</button>
@@ -54,8 +54,8 @@ function onList(g: Group, item: WishDraft, asin?: string) {
 
 /** One-tap "Add to my wishlist": straight in with one exchange, a picker with several. */
 export function AddToWishlist({ product, compact }: { product: Product; compact?: boolean }) {
-  const item = { title: product.name, url: amazonUrl(product.asin), price: floorPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
-  return <WishlistAction item={item} asin={product.asin} compact={compact} exchangeNotes={`${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`} />;
+  const item = { title: product.name, url: product.retailer?.url ?? amazonUrl(product.asin), price: floorPrice(product.price), notes: product.brand, image_url: productImages(product)[0] };
+  return <WishlistAction item={item} asin={product.retailer ? undefined : product.asin} compact={compact} exchangeNotes={`${product.brand === "Books" ? "Book" : product.brand}, from the Santaclo gift guide`} />;
 }
 
 function WishlistAction({ item, asin, compact, exchangeNotes }: { item: WishDraft; asin?: string; compact?: boolean; exchangeNotes?: string }) {
@@ -179,9 +179,10 @@ export function PriceNote({ product }: { product: Product }) {
 /** Product tile: photo, the facts, and two actions. */
 export function ProductCard({ product }: { product: Product }) {
   const cat = mainCategory(product);
+  const buyUrl = product.retailer?.url ?? amazonUrl(product.asin);
   return (
     <li className={`gg-card gg-card--${cat}`}>
-      <a className="gg-card__media" href={amazonUrl(product.asin)} target="_blank" rel={AFFILIATE_REL} tabIndex={-1} aria-hidden="true">
+      <a className="gg-card__media" href={buyUrl} target="_blank" rel={AFFILIATE_REL} tabIndex={-1} aria-hidden="true">
         <ProductImage product={product} />
       </a>
       <div className="gg-card__top">
@@ -191,8 +192,8 @@ export function ProductCard({ product }: { product: Product }) {
       <h3 className="gg-card__name">{product.name}</h3>
       <PriceNote product={product} />
       <div className="gg-card__actions">
-        <a className="btn btn--green btn--small gg-card__buy" href={amazonUrl(product.asin)} target="_blank" rel={AFFILIATE_REL}>
-          View on Amazon <Icon name="external" size={14} />
+        <a className="btn btn--green btn--small gg-card__buy" href={buyUrl} target="_blank" rel={product.retailer ? "noopener noreferrer" : AFFILIATE_REL}>
+          View on {product.retailer?.name ?? "Amazon"} <Icon name="external" size={14} />
         </a>
         <AddToWishlist product={product} />
       </div>

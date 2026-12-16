@@ -1,6 +1,7 @@
 import { PRICE_DATA, UNAVAILABLE } from "./priceData";
 import { BAND_EXPANSION } from "./bandExpansion";
 import { VERIFIED_RECOMMENDATIONS } from "./verifiedRecommendations";
+import { MANUAL_LINK_GIFTS } from "./manualLinks";
 
 // The hand-picked Amazon gift catalog behind the Gift Guide (/gifts).
 //
@@ -47,6 +48,8 @@ export type Product = {
   pitch?: string;
   /** The brand's official product photo, used when Amazon's image for this ASIN doesn't work. */
   brandImage?: string;
+  /** Non-Amazon retailer gift: buy link and store name. `asin` is then a stable catalog id, not an ASIN. */
+  retailer?: { name: string; url: string };
 };
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
@@ -138,6 +141,7 @@ const BASE_PRODUCTS: Product[] = [
   { asin: "B0091JKW4A", name: "Amazon.com gift card in a holiday gift box", brand: "Amazon", price: null, categories: ["treats"], keywords: "gift card voucher any amount" },
   ...VERIFIED_RECOMMENDATIONS,
   ...BAND_EXPANSION,
+  ...MANUAL_LINK_GIFTS,
 ];
 
 /**
