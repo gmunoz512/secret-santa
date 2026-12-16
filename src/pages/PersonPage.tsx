@@ -15,6 +15,7 @@ import { formatShortDate } from "../lib/format";
 import { groupStatus, incomingCount, useGroups } from "../lib/groups";
 import { Link, navigate } from "../lib/router";
 import { CarryOverPrompt } from "../components/CarryOverPrompt";
+import { InterestsForm, hasInterests } from "../components/Interests";
 import { forget, forgetOnDevice, getSeen, listSaved, remember, restoreRemoved } from "../lib/saved";
 import { signedInEmail } from "../auth/session";
 import { isForeignPrivateLink } from "../lib/shareSafe";
@@ -22,12 +23,12 @@ import type { MyView } from "../lib/types";
 import { NotFound } from "./NotFound";
 import {
   ChatSection, DetailsSection, DrawSection, EditSection, InviteSection, LinkSection, ManageSection,
-  MatchSection, PeopleSection, ProfileSection, WishlistSection, type Props,
+  InterestsSection, MatchSection, PeopleSection, ProfileSection, WishlistSection, type Props,
 } from "./exchange/sections";
 
 const POLL_MS = 10_000;
 
-const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "chat", "people", "details", "profile"] as const;
+const SECTIONS = ["invite", "manage", "edit", "draw", "qr", "match", "wishlist", "interests", "chat", "people", "details", "profile"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const META: Record<Section, { label: string; icon: IconName; panel: ComponentType<Props> }> = {
@@ -39,6 +40,7 @@ const META: Record<Section, { label: string; icon: IconName; panel: ComponentTyp
   qr: { label: "View Link / QR", icon: "qr", panel: LinkSection },
   match: { label: "View My Match", icon: "gift", panel: MatchSection },
   wishlist: { label: "My Wishlist", icon: "heart", panel: WishlistSection },
+  interests: { label: "Help Your Santa", icon: "edit", panel: InterestsSection },
   chat: { label: "Exchange Chat", icon: "message", panel: ChatSection },
   people: { label: "Participants", icon: "users", panel: PeopleSection },
   details: { label: "Exchange Details", icon: "info", panel: DetailsSection },
@@ -47,10 +49,10 @@ const META: Record<Section, { label: string; icon: IconName; panel: ComponentTyp
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["match", "wishlist", "chat"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
+    return [...(me.takes_part ? (["match", "wishlist", "interests", "chat"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
   }
-  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
-  return ["match", "wishlist", "invite", "people", "details", "profile"];
+  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist", "interests"] as const) : []), "profile"];
+  return ["match", "wishlist", "interests", "invite", "people", "details", "profile"];
 }
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
@@ -65,6 +67,7 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
   const [error, setError] = useState("");
   const [connectionError, setConnectionError] = useState(false);
   const [welcome] = useState(fresh);
+  const [skippedInterests, setSkippedInterests] = useState(false);
   // Was this exact link already opened on this device before this visit? (decided once, on arrival)
   const [knownOnDevice] = useState(() => listSaved().some(g => g.token === token));
   const overrideKey = `santaclo:open-private-link-anyway:${token.length}:${token.slice(0, 4)}${token.slice(-4)}`;
@@ -213,10 +216,16 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           {asked !== "wishlist" && <CarryOverPrompt token={token} view={view} reload={load} />}
           {me.is_organizer && <OrganizerProgress view={view} />}
           {welcome && (
-            <div className="welcome" role="status">
-              <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're in."}</h2>
-              <p>This page is private to you, so there's nothing to copy or share from it. To open it on another phone, sign in or tap “Lost your link?” on the home screen. To invite someone, use <Link href={`${base}/invite`}>Invite</Link>: it shares the group invite, never your page.</p>
+            <div className="confirmed-banner" role="status">
+              <span className="confirmed-banner__check" aria-hidden="true">✓</span>
+              <div>
+                <h2>{welcome === "organizer" ? "Your exchange is ready." : "You're confirmed!"}</h2>
+                <p>{me.name.split(" ")[0]}, your spot in {exchange.name} is confirmed. This page is private to you. To invite someone, use <Link href={`${base}/invite`}>Invite</Link>.</p>
+              </div>
             </div>
+          )}
+          {welcome && me.takes_part && !hasInterests(me) && !skippedInterests && (
+            <InterestsForm token={token} initial={me} onSaved={load} onSkip={() => setSkippedInterests(true)} />
           )}
 
           <nav className="rows" aria-label="Exchange">

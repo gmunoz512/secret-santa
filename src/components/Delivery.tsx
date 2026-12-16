@@ -18,6 +18,7 @@ const KIND: Record<Delivery["kind"], string> = {
   rsvp_reminder: "RSVP reminder",
   wishlist_reminder: "wishlist reminder",
   message: "message notification",
+  nudge: "wishlist nudge",
 };
 
 const readSendingStatus = coalesceRead(api.notifyStatus);

@@ -9,7 +9,15 @@ export type WishItem = {
 
 export type Message = { id: string; mine: boolean; body: string; created_at: string };
 
-export type Person = {
+export type Interests = {
+  interests?: string[];
+  into_lately?: string | null;
+  please_avoid?: string | null;
+  shirt_size?: string | null;
+  shoe_size?: string | null;
+};
+
+export type Person = Interests & {
   id: string;
   name: string;
   photo?: string | null;
@@ -25,10 +33,12 @@ export type Person = {
   contact?: string | null;
   /** Organizer only: the latest message we tried to send them (never what it says). */
   delivery?: Delivery | null;
+  /** Organizer only: last organizer nudge sent to this person. */
+  nudged_at?: string | null;
 };
 
 export type Delivery = {
-  kind: "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder" | "message";
+  kind: "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder" | "message" | "nudge";
   channel: "email" | "sms";
   status: "queued" | "sending" | "sent" | "failed" | "dry_run";
   error: string | null;
@@ -57,7 +67,7 @@ type ExchangeInfo = {
 
 export type MyView = {
   exchange: ExchangeInfo;
-  me: {
+  me: Interests & {
     id: string;
     /** Short public referral id for this member's invite link; never the private token. */
     ref?: string | null;
@@ -72,7 +82,7 @@ export type MyView = {
   participants: Person[];
   my_wishlist: WishItem[];
   exclusions: { id: string; a_id: string; b_id: string }[] | null;
-  giftee: { name: string; photo?: string | null; wishlist: WishItem[]; thread: Message[] } | null;
+  giftee: (Interests & { name: string; photo?: string | null; wishlist: WishItem[]; thread: Message[] }) | null;
   santa: { thread: Message[] } | null;
 };
 

@@ -5,17 +5,19 @@ import { Sheet } from "./flow";
 import { Icon } from "./Icon";
 import { ErrorNote } from "./ui";
 import { WishList } from "./Wishlist";
+import { InterestsBlock, hasInterests } from "./Interests";
+import type { Interests } from "../lib/types";
 
 /** Read-only sheet for a fellow participant's exchange wishlist. No purchase
  * marks here: those stay private to the assigned giver in View My Match. */
 export function ParticipantWishlistSheet({ token, person, onClose }: { token: string; person: Person | null; onClose: () => void }) {
-  const [loaded, setLoaded] = useState<{ id: string; items?: WishItem[]; error?: string } | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; items?: WishItem[]; interests?: Interests; error?: string } | null>(null);
   const personId = person?.id;
   useEffect(() => {
     if (!personId) return;
     let live = true;
     void api.participantWishlist(token, personId)
-      .then((r) => { if (live) setLoaded({ id: personId, items: r.wishlist }); })
+      .then((r) => { if (live) setLoaded({ id: personId, items: r.wishlist, interests: r }); })
       .catch((e) => { if (live) setLoaded({ id: personId, error: (e as Error).message }); });
     return () => { live = false; };
   }, [token, personId]);
@@ -26,8 +28,9 @@ export function ParticipantWishlistSheet({ token, person, onClose }: { token: st
     <Sheet open={person !== null} onClose={onClose} title={person ? `${first}'s wishlist` : "Wishlist"} className="sheet--wishlist">
       {error && <ErrorNote>{error}</ErrorNote>}
       {!error && items === null && <p className="muted loading">Loading…</p>}
+      {items !== null && person && <InterestsBlock name={person.name} value={loaded?.interests ?? person} />}
       {items !== null && items.length === 0 && (
-        <p className="muted">No wishlist yet. {first} hasn't added anything to this exchange.</p>
+        <p className="muted">No items yet. {hasInterests(loaded?.interests ?? person) ? `No items, but ${first}'s interests above still give their Santa plenty to work with.` : `${first} hasn't added anything to this exchange.`}</p>
       )}
       {items !== null && items.length > 0 && (
         <>

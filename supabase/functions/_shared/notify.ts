@@ -13,7 +13,7 @@ const maskContact = (c: { kind: ContactKind; value: string }) =>
 
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
-export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder" | "message";
+export type DeliveryKind = "created" | "joined" | "invite" | "match" | "lost_link" | "rsvp_reminder" | "wishlist_reminder" | "message" | "nudge";
 
 /** One queued message, as returned by the service-role RPC claim_deliveries. */
 export type Delivery = {
@@ -67,6 +67,8 @@ export function messageLines(kind: DeliveryKind, exchange: string, organizer: st
       return { subject: `Your wishlist for ${exchange}`, line: `A little reminder to add a few gift ideas to your wishlist for ${exchange}: ${link}`, button: "Find gift ideas" };
     case "message":
       return { subject: `New message in ${exchange}`, line: `You have a new private message in ${exchange}. Tap to read it: ${link}`, button: "Read the message" };
+    case "nudge":
+      return { subject: "Your Santa needs a little help", line: `Your organizer gave you a nudge. Your wishlist for ${exchange} is still empty. Add a few gift ideas, or just tell your Santa what you are into. It takes about a minute: ${link}`, button: "Add wishlist or interests" };
     case "lost_link":
       return { subject: `Your link for ${exchange}`, line: `Here's your private Santaclo link for ${exchange}: ${link}`, button: "Open my exchange" };
   }
