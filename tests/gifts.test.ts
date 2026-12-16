@@ -4,6 +4,7 @@ import { CATEGORIES, FEATURED_BRANDS, PRODUCTS, tierForBudget, tierOf, wishOfThe
 import { AFFILIATE_REL, amazonCdnImage, amazonSearchUrl, amazonUrl, amazonWidgetImage, approxPrice, floorPrice, shortDate, isTaggedAmazonUrl, productImages } from "../src/lib/gifts/amazon";
 import { filterProducts, frontLoad, isFiltered, matchesText } from "../src/lib/gifts/filter";
 import { RECOMMENDED, RECOMMENDED_BY_TIER, RECOMMENDED_BUDGETS, recommendedGroups, searchRecommendationGroups } from "../src/lib/gifts/recommended";
+import { MANUAL_LINK_GIFTS } from "../src/lib/gifts/manualLinks";
 import { curatedSource } from "../src/lib/gifts/productSource";
 
 describe("amazonUrl", () => {
@@ -50,7 +51,7 @@ describe("product images", () => {
   });
   it("uses the brand photo only where the catalog sets one", () => {
     const withBrand = PRODUCTS.filter((p) => p.brandImage);
-    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Therabody", "Victorinox", "YETI"]); // Ember Mug 2 had no buy box at the Dec 9 refresh
+    expect(withBrand.filter(p => !VERIFIED_RECOMMENDATIONS.some(r => r.asin === p.asin) && !MANUAL_LINK_GIFTS.some(r => r.asin === p.asin)).map((p) => p.brand).sort()).toEqual(["Barefoot Dreams", "Therabody", "Victorinox", "YETI"]); // Ember Mug 2 had no buy box at the Dec 9 refresh
     expect(withBrand.length).toBeGreaterThanOrEqual(5);
     for (const p of withBrand) {
       expect(productImages(p)).toEqual([p.brandImage]);
@@ -60,6 +61,18 @@ describe("product images", () => {
   });
   it("every product has at least one image source", () => {
     for (const p of PRODUCTS) expect(productImages(p).length, p.asin).toBeGreaterThan(0);
+  });
+});
+
+describe("manual retailer gifts", () => {
+  it("carry a retailer link, photo and checked price", () => {
+    expect(MANUAL_LINK_GIFTS).toHaveLength(8);
+    for (const p of MANUAL_LINK_GIFTS) {
+      expect(p.retailer?.url).toMatch(/^https:\/\//);
+      expect(p.brandImage).toMatch(/^https:\/\//);
+      expect(p.price).toBeGreaterThan(0);
+      expect(PRODUCTS).toContainEqual(expect.objectContaining({ asin: p.asin }));
+    }
   });
 });
 

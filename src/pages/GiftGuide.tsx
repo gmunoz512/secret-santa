@@ -133,7 +133,7 @@ export function GiftGuide({ search }: { search: URLSearchParams }) {
   return (
     <Shell>
       <div className="gg">
-        <FestiveHeader art="/img/brand-gifts.webp" artWidth={302} artHeight={247} title="Gift Guide" subtitle="Hand-picked gifts on Amazon, for every budget." />
+        <FestiveHeader art="/img/brand-gifts.webp" artWidth={302} artHeight={247} title="Gift Guide" subtitle="Hand-picked gifts, for every budget." />
 
         <form className="gg-search" role="search" onSubmit={submit}>
           <Icon name="search" size={20} />
