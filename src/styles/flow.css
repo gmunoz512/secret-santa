@@ -1028,7 +1028,7 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .xpage--menu .xpage__roster { display: grid; min-width: 0; }
 @media (max-width: 959px) {
   .xpage--menu .xpage__menu { display: contents; }
-  .xpage--menu .xpage__roster { grid-row: 3; }
+  .xpage--menu .xpage__roster { grid-row: 20; }
 }
 @media (min-width: 960px) {
   .xpage--menu .xpage__roster { min-height: 0; padding: 18px; }
