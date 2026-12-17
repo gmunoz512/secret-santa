@@ -1616,13 +1616,14 @@
    "name": "Sense Lite open-ear wireless headphones, white",
    "oldPrice": 75.99,
    "status": "ok",
-   "newPrice": 119.95,
+   "newPrice": 75.99,
    "listPrice": 149.95,
    "savingsPct": 20,
    "dealBadge": null,
    "onSale": true,
    "tierBefore": "50to100",
-   "tierAfter": "over100"
+   "tierAfter": "50to100",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B089655HQV",
@@ -2248,13 +2249,14 @@
    "name": "Juice Fountain Compact BJE200XL",
    "oldPrice": 55.75,
    "status": "ok",
-   "newPrice": 21.99,
+   "newPrice": 55.75,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "50to100",
-   "tierAfter": "under25"
+   "tierAfter": "50to100",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B0H85G74MP",
@@ -2373,13 +2375,14 @@
    "name": "Matrix RV2410WD robot vacuum and mop",
    "oldPrice": 179.99,
    "status": "ok",
-   "newPrice": 378.5,
-   "listPrice": null,
+   "newPrice": 179.99,
+   "listPrice": 379.99,
    "savingsPct": 55,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "over100",
-   "tierAfter": "over100"
+   "tierAfter": "over100",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B0D3633DVB",
@@ -2516,13 +2519,14 @@
    "name": "Fire TV Stick HD with Alexa Voice Remote",
    "oldPrice": 17.99,
    "status": "ok",
-   "newPrice": 39.99,
-   "listPrice": null,
+   "newPrice": 17.99,
+   "listPrice": 39.99,
    "savingsPct": null,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "under25",
-   "tierAfter": "25to50"
+   "tierAfter": "under25",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B0C1QNRGHC",
@@ -4473,13 +4477,14 @@
    "name": "10,000 mAh magnetic power bank",
    "oldPrice": 32.97,
    "status": "ok",
-   "newPrice": 49.99,
-   "listPrice": null,
+   "newPrice": 32.97,
+   "listPrice": 46.99,
    "savingsPct": null,
    "dealBadge": null,
-   "onSale": false,
+   "onSale": true,
    "tierBefore": "25to50",
-   "tierAfter": "25to50"
+   "tierAfter": "25to50",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B0785TRSZN",
@@ -5451,13 +5456,14 @@
    "name": "Champagne crown sealer",
    "oldPrice": 54.95,
    "status": "ok",
-   "newPrice": 18.69,
+   "newPrice": 54.95,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "50to100",
-   "tierAfter": "under25"
+   "tierAfter": "50to100",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B07PXR5J2D",
@@ -9508,13 +9514,14 @@
    "name": "Smart plug HS103P2, 2-pack",
    "oldPrice": 19.21,
    "status": "ok",
-   "newPrice": 9.15,
+   "newPrice": 19.21,
    "listPrice": null,
    "savingsPct": null,
    "dealBadge": null,
    "onSale": false,
    "tierBefore": "under25",
-   "tierAfter": "under25"
+   "tierAfter": "under25",
+   "note": "kept previous price after manual recheck on 2026-12-17"
   },
   {
    "asin": "B0CVN3CNCD",
