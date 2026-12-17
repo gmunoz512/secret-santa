@@ -49,10 +49,10 @@ const META: Record<Section, { label: string; icon: IconName; panel: ComponentTyp
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["match", "wishlist", "interests", "chat"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
+    return [...(me.takes_part ? (["interests", "chat", "match", "wishlist"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
   }
-  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist", "interests"] as const) : []), "profile"];
-  return ["match", "wishlist", "interests", "invite", "people", "details", "profile"];
+  if (me.is_organizer) return [...(me.takes_part ? (["interests"] as const) : []), "invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
+  return ["interests", "match", "wishlist", "invite", "people", "details", "profile"];
 }
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
@@ -213,6 +213,20 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
             </div>
           </article>
 
+          <nav className="rows" aria-label="Exchange">
+            {rows.map((r) => (
+              <MenuRow
+                key={r}
+                icon={META[r].icon}
+                label={META[r].label}
+                href={`${base}/${r}${r === "match" ? "?view=match" : ""}`}
+                active={asked === r}
+                sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
+                trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
+              />
+            ))}
+          </nav>
+
           {asked !== "wishlist" && <CarryOverPrompt token={token} view={view} reload={load} />}
           {me.is_organizer && <OrganizerProgress view={view} />}
           {welcome && (
@@ -228,19 +242,6 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
             <InterestsForm token={token} initial={me} onSaved={load} onSkip={() => setSkippedInterests(true)} />
           )}
 
-          <nav className="rows" aria-label="Exchange">
-            {rows.map((r) => (
-              <MenuRow
-                key={r}
-                icon={META[r].icon}
-                label={META[r].label}
-                href={`${base}/${r}${r === "match" ? "?view=match" : ""}`}
-                active={asked === r}
-                sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
-                trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
-              />
-            ))}
-          </nav>
         </div>
 
         {asked ? (
