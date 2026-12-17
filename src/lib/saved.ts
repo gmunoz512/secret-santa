@@ -89,8 +89,7 @@ function guestSaved(): Saved[] {
 export function clearGuestLinks({ keepDevice = false }: { keepDevice?: boolean } = {}) {
   guests = [];
   if (!keepDevice) clearDeviceExchanges();
-  seen.clear();
-  revealed.clear();
+  clearAllReadReveal();
   notify();
 }
 
@@ -195,8 +194,7 @@ export async function forget(token: string): Promise<boolean> {
     if (synced) localStorage.removeItem(key);
     else localStorage.setItem(key, "1");
   }
-  seen.delete(token);
-  revealed.delete(token);
+  clearReadReveal(token);
   removeDevice(token);
   guests = guests.filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
@@ -206,8 +204,7 @@ export async function forget(token: string): Promise<boolean> {
 
 /** "Forget this device" for one exchange: removes it here only, nothing on the server. */
 export function forgetOnDevice(token: string) {
-  seen.delete(token);
-  revealed.delete(token);
+  clearReadReveal(token);
   removeDevice(token);
   guests = guests.filter((s) => s.token !== token);
   writeAccount(accountSaved().filter((s) => s.token !== token));
@@ -218,8 +215,7 @@ export function forgetAll() {
   clearPendingInvites();
   guests = [];
   clearDeviceExchanges();
-  seen.clear();
-  revealed.clear();
+  clearAllReadReveal();
   localStorage.removeItem(KEY);
   localStorage.removeItem(LEGACY_KEY);
   localStorage.removeItem(SEEN_KEY);
@@ -244,15 +240,59 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-/** Read/reveal state is also scoped to this running app; no raw tokens in storage. */
-export function getSeen(token: string): number { return seen.get(token) ?? 0; }
+/**
+ * Read/reveal state persists on this device so a reload does not re-hide an
+ * already revealed match or recount old messages as unread. Storage keys and
+ * values carry only the deviceKey fingerprint and draw time, never the token.
+ */
+const seenKey = (token: string) => "santaclo:seen:" + deviceKey(token).slice(DEVICE_PREFIX.length);
+const revealedKey = (token: string) => "santaclo:revealed:" + deviceKey(token).slice(DEVICE_PREFIX.length);
+function clearReadReveal(token: string) {
+  seen.delete(token);
+  revealed.delete(token);
+  try { storage()?.removeItem(seenKey(token)); storage()?.removeItem(revealedKey(token)); } catch { /* ignore */ }
+}
+function clearAllReadReveal() {
+  seen.clear();
+  revealed.clear();
+  const store = storage();
+  if (!store) return;
+  try {
+    for (let i = store.length - 1; i >= 0; i--) {
+      const key = store.key(i);
+      if (key && (key.startsWith("santaclo:seen:") || key.startsWith("santaclo:revealed:"))) store.removeItem(key);
+    }
+  } catch { /* ignore */ }
+}
+export function getSeen(token: string): number {
+  const mem = seen.get(token);
+  if (mem !== undefined) return mem;
+  try {
+    const stored = Number(storage()?.getItem(seenKey(token)));
+    if (Number.isFinite(stored) && stored > 0) { seen.set(token, stored); return stored; }
+  } catch { /* ignore */ }
+  return 0;
+}
 export function setSeen(token: string, count: number) {
-  if (seen.get(token) === count) return;
+  if (getSeen(token) === count) return;
   seen.set(token, count);
+  try { storage()?.setItem(seenKey(token), String(count)); } catch { /* private mode: lasts for this visit */ }
   notify();
 }
-export function isRevealed(token: string, drawKey = ""): boolean { return !!drawKey && revealed.get(token) === drawKey; }
-export function markRevealed(token: string, drawKey = "") { revealed.set(token, drawKey); notify(); }
+export function isRevealed(token: string, drawKey = ""): boolean {
+  if (!drawKey) return false;
+  if (revealed.get(token) === drawKey) return true;
+  try {
+    if (storage()?.getItem(revealedKey(token)) === drawKey) { revealed.set(token, drawKey); return true; }
+  } catch { /* ignore */ }
+  return false;
+}
+export function markRevealed(token: string, drawKey = "") {
+  if (isRevealed(token, drawKey)) return;
+  revealed.set(token, drawKey);
+  try { storage()?.setItem(revealedKey(token), drawKey); } catch { /* private mode: lasts for this visit */ }
+  notify();
+}
 
 const ONBOARDED_KEY = "santaclaude:onboarded";
 /** Whether this device has been through the splash/sign-up screens (or joined something). */
