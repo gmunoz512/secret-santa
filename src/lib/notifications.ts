@@ -126,7 +126,7 @@ export function buildNotifications(
         title,
         body: "Your match is ready",
         at: Number.isFinite(drawnAt) ? drawnAt : firstSeen(id),
-        unread: !known(readIds, id, legacyId) && !isRevealed(g.saved.token, matchRevealKey(g.saved.token, view)),
+        unread: !known(readIds, id, legacyId) && view.giftee.thread.length === 0 && !isRevealed(g.saved.token, matchRevealKey(g.saved.token, view)),
       });
       if (known(dismissedIds, id, legacyId)) items.pop();
     }
@@ -151,9 +151,13 @@ export function buildNotifications(
     }
 
     if (g.unread > 0) {
-      const incoming = [...(view.giftee?.thread ?? []), ...(view.santa?.thread ?? [])].filter((msg) => !msg.mine);
-      const latestMsg = incoming.reduce<typeof incoming[number] | null>(
-        (best, msg) => (!best || (Date.parse(msg.created_at) || 0) >= (Date.parse(best.created_at) || 0) ? msg : best), null);
+      const incoming = [
+        ...(view.giftee?.thread ?? []).map((msg) => ({ msg, tab: "giftee" as const })),
+        ...(view.santa?.thread ?? []).map((msg) => ({ msg, tab: "santa" as const })),
+      ].filter(({ msg }) => !msg.mine);
+      const latestEntry = incoming.reduce<typeof incoming[number] | null>(
+        (best, entry) => (!best || (Date.parse(entry.msg.created_at) || 0) >= (Date.parse(best.msg.created_at) || 0) ? entry : best), null);
+      const latestMsg = latestEntry?.msg ?? null;
       const latest = latestMsg ? Date.parse(latestMsg.created_at) || 0 : 0;
       // Key on the latest message itself, not the unread count: the count
       // changes as messages are seen elsewhere and must not resurrect it.
@@ -161,7 +165,8 @@ export function buildNotifications(
       const legacyId = `${legacyScope}:messages:${latest}:${g.unread}`;
       if (!known(dismissedIds, id, legacyId)) items.push({
         id,
-        href: `/p/${g.saved.token}/chat`,
+        // Land on the thread the new message is actually in.
+        href: `/p/${g.saved.token}/chat${latestEntry ? `?tab=${latestEntry.tab}` : ""}`,
         icon: "message",
         title,
         body: `${g.unread} new message${g.unread > 1 ? "s" : ""}`,

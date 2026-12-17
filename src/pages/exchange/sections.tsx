@@ -442,8 +442,26 @@ export function WishlistSection({ token, view, reload }: Props) {
 
 export function ChatSection({ token, view, reload }: Props) {
   const { giftee, santa } = view;
-  const revealed = !!giftee && isRevealed(token, matchRevealKey(token,view));
-  const [tab, setTab] = useState<"giftee" | "santa">(giftee && revealed ? "giftee" : "santa");
+  const revealKey = matchRevealKey(token, view);
+  // An existing giftee thread means the match was already revealed and
+  // talked to; never hide that conversation behind the gift-tag gate just
+  // because this device forgot the reveal.
+  const revealed = !!giftee && (isRevealed(token, revealKey) || giftee.thread.length > 0);
+  useEffect(() => {
+    if (giftee && giftee.thread.length > 0 && revealKey) markRevealed(token, revealKey);
+  }, [token, giftee, revealKey]);
+  const [tab, setTab] = useState<"giftee" | "santa">(() => {
+    const wanted = new URLSearchParams(location.search).get("tab");
+    if (wanted === "giftee" && giftee) return "giftee";
+    if (wanted === "santa" && santa) return "santa";
+    // Open on whichever thread has the latest incoming message, so a
+    // notification tap lands on the new message, not an empty thread.
+    const latestIncoming = (thread?: { mine: boolean; created_at: string }[]) =>
+      Math.max(0, ...(thread ?? []).filter((m) => !m.mine).map((m) => Date.parse(m.created_at) || 0));
+    if (giftee && latestIncoming(giftee.thread) > latestIncoming(santa?.thread)) return "giftee";
+    if (santa && latestIncoming(santa.thread) > 0) return "santa";
+    return giftee && revealed ? "giftee" : "santa";
+  });
   useEffect(() => {
     setSeen(token, incomingCount(view));
   }, [token, view]);

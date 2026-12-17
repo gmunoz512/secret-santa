@@ -53,7 +53,12 @@ describe("buildNotifications", () => {
     // Today's countdown reminder started at local midnight.
     expect(relativeTimeLabel(items[1].at, now)).toBe("12h ago");
     expect(relativeTimeLabel(items[2].at, now)).toMatch(/Dec 2/);
-    expect(items.every((i) => i.unread)).toBe(true);
+    // Message lands on the giftee thread it came from; an existing giftee
+    // thread means the match was already revealed, so it is not unread.
+    expect(items[0].href).toContain("/chat?tab=giftee");
+    expect(items[0].unread).toBe(true);
+    expect(items[1].unread).toBe(true);
+    expect(items[2].unread).toBe(false);
   });
 
   it("read ids clear unread without dropping the item", () => {
