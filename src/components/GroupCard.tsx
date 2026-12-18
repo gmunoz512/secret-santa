@@ -104,9 +104,8 @@ export function ExchangeRoster({ participants, previewLimit, href, exchangeName,
         </div>
         {g.members.length ? <ul className="exchange-roster__rows">{shown.map(p => <li key={p.id} className="exchange-roster__row">
           <Initial name={p.name} photo={p.photo} tone={p.pending ? "red" : "green"} />
-          <span className="exchange-roster__name">{p.name}{p.id === meId ? " (you)" : ""}
-            {token && !preview && <small className="exchange-roster__sub">{p.is_organizer && "Organizer · "}{p.pending ? "hasn't opened their invite" : p.takes_part ? <WishlistCountLink person={p} onOpen={setViewing} /> : "not drawing"}</small>}
-          </span>
+          <span className="exchange-roster__name">{p.name}{p.id === meId ? " (you)" : ""}</span>
+          {token && !preview && <small className="exchange-roster__sub">{p.is_organizer && <span className="exchange-roster__org">Organizer · </span>}{p.pending ? "hasn't opened their invite" : p.takes_part ? <WishlistCountLink person={p} onOpen={setViewing} /> : "not drawing"}</small>}
           <span className="exchange-roster__status" aria-label={p.pending ? "Unconfirmed" : "Confirmed"}><Icon name={p.pending ? "clock" : "check"} size={18} /></span>
         </li>)}
         {more > 0 && <li className="exchange-roster__row exchange-roster__more">
