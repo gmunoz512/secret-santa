@@ -651,6 +651,29 @@ a.x-card:hover { border-color: var(--gold-soft); }
 .xcard__more .round-btn { border-color: transparent; background: transparent; }
 .xcard .pill { justify-self: start; }
 
+/* Help Your Santa + Exchange Chat: their own frosted glass card under the exchange box. */
+.santa-glass {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 8px;
+  background: linear-gradient(160deg, rgb(255 252 246 / 0.72), rgb(245 239 228 / 0.45));
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgb(184 151 90 / 0.45); border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 10px 24px -14px rgb(31 61 43 / 0.35);
+}
+.santa-glass__btn {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 56px; padding: 10px 8px; text-align: center;
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.66), rgb(255 252 246 / 0.28));
+  border: 1px solid rgb(184 151 90 / 0.38); border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -6px 12px -8px rgb(184 151 90 / 0.45);
+  color: var(--green); font-weight: 650; font-size: 0.95rem; line-height: 1.2; text-decoration: none;
+  transition: border-color 120ms ease, transform 80ms ease;
+}
+.santa-glass__btn:hover { border-color: var(--gold); }
+.santa-glass__btn:active { transform: translateY(1px); }
+.santa-glass__btn.is-active { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset, inset 0 1px 0 rgb(255 255 255 / 0.85); }
+.santa-glass__icon { display: inline-grid; place-items: center; flex: none; color: var(--red); }
+.santa-glass__btn .x-card__unread { position: absolute; top: 6px; right: 6px; }
+
 .panel--soft { background: #fbf6ee; box-shadow: none; display: grid; gap: 10px; justify-items: start; }
 .panel--soft .subhead { display: inline-flex; align-items: center; gap: 8px; }
 .draw-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); }
@@ -1028,7 +1051,7 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .xpage--menu .xpage__roster { display: grid; min-width: 0; }
 @media (max-width: 959px) {
   .xpage--menu .xpage__menu { display: contents; }
-  .xpage--menu .xpage__roster { grid-row: 20; }
+  .xpage--menu .xpage__roster { grid-row: 4; }
 }
 @media (min-width: 960px) {
   .xpage--menu .xpage__roster { min-height: 0; padding: 18px; }
@@ -1262,3 +1285,123 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
 .confirmed-banner h2{font-family:var(--font-display,Georgia,serif);color:var(--green,#1f3d2b);margin:0 0 3px;font-size:21px}
 .confirmed-banner p{margin:0;color:#44503f}
 @media (max-width:420px){.interests-card{padding:18px}.interests-card__art{width:82px}.interests-card__title{font-size:26px}}
+
+/* Reference exchange page: ornament hero, overlapping glass card, glossy actions. */
+.xpage__top { display: none; }
+.xcard { background: transparent; border: 0; box-shadow: none; }
+.xcard__banner { height: 190px; border-radius: 22px 22px 0 0; }
+.xcard__banner::after { background: linear-gradient(transparent 45%, rgb(90 55 20 / .16)); }
+.xcard__body {
+  position: relative; z-index: 2; margin: -58px 12px 0; padding: 22px 22px 24px; gap: 14px;
+  background: linear-gradient(160deg, rgb(255 253 247 / .88), rgb(250 243 229 / .78));
+  -webkit-backdrop-filter: blur(16px) saturate(135%); backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgb(255 255 255 / .75); border-radius: 26px;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -18px 30px -24px rgb(184 151 90 / .55), 0 18px 36px -20px rgb(70 45 15 / .45);
+}
+.xcard__head { align-items: flex-start; margin-top: 0; }
+.xcard__titles { padding-top: 0; }
+.xcard__occasion { color: #40513f; font-size: .95rem; font-weight: 550; }
+.xcard__title { font-size: clamp(1.9rem, 7vw, 2.45rem); line-height: 1.05; white-space: nowrap; }
+.xcard__more { padding-top: 2px; }
+.xcard .pill {
+  padding: 8px 18px; color: #fff; font-size: .95rem; font-weight: 650;
+  background: linear-gradient(180deg, #2e6b3e, #17451f 55%, #0f3517);
+  border: 1px solid rgb(184 151 90 / .65);
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / .45), inset 0 -8px 12px rgb(0 0 0 / .28), 0 6px 14px -8px rgb(20 60 30 / .7);
+}
+.xcard__meta {
+  display: grid; grid-template-columns: 1.35fr 1fr .8fr; align-items: center;
+  padding: 13px 2px; border-top: 1px solid rgb(184 151 90 / .55); border-bottom: 1px solid rgb(184 151 90 / .55);
+  color: #243528; font-size: 1.02rem;
+}
+.xcard__meta span { display: flex; align-items: center; gap: 9px; justify-content: center; }
+.xcard__meta span:first-child { justify-content: flex-start; }
+.xcard__meta span + span { border-left: 1px solid rgb(184 151 90 / .65); }
+.xcard__meta svg { color: var(--green); flex: none; }
+.xcard__when { display: flex; align-items: center; gap: 10px; margin: 0; color: #9a6414; font-size: 1.02rem; font-weight: 600; }
+.xcard__actions { display: grid; gap: 14px; margin-top: 4px; }
+.xcard__action {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 14px;
+  min-height: 62px; padding: 12px 18px; border-radius: 999px; color: #fff; text-decoration: none;
+  font-family: var(--font-display); font-size: 1.28rem; font-weight: 600; letter-spacing: .01em;
+  border: 1px solid rgb(212 175 105 / .9);
+  box-shadow: inset 0 3px 5px rgb(255 255 255 / .5), inset 0 -14px 20px rgb(0 0 0 / .32), 0 12px 22px -12px rgb(60 20 10 / .65);
+  transition: transform 80ms ease, filter 120ms ease;
+}
+.xcard__action::before { content: ""; position: absolute; inset: 3px 14px auto; height: 42%; border-radius: 999px; background: linear-gradient(180deg, rgb(255 255 255 / .38), transparent); pointer-events: none; }
+.xcard__action:hover { filter: brightness(1.06); }
+.xcard__action:active { transform: translateY(1px); }
+.xcard__action--red { background: linear-gradient(180deg, #c51f2d, #8e0f1d 52%, #650711); }
+.xcard__action--green { background: linear-gradient(180deg, #2f7042, #174a26 52%, #0c3318); }
+.xcard__action .x-card__unread { position: absolute; top: 8px; right: 16px; }
+
+/* Santa's List glass card, our Latino Santa. */
+.xpage__roster .exchange-roster__panel {
+  border-radius: 24px; border-color: rgb(184 151 90 / .4); background: linear-gradient(165deg, rgb(255 253 247 / .92), rgb(248 241 226 / .88));
+  box-shadow: inset 0 1px 0 #fff, 0 16px 32px -22px rgb(70 45 15 / .5);
+}
+.xpage__roster .exchange-roster__head {
+  display: grid; grid-template-columns: 118px minmax(0,1fr); grid-template-rows: auto auto;
+  column-gap: 14px; row-gap: 4px; align-items: center; min-height: 132px; padding: 12px 18px 12px 8px;
+  background: linear-gradient(100deg, rgb(233 240 220 / .95), rgb(246 248 235 / .82) 60%, rgb(255 253 247 / .65));
+}
+.xpage__roster .exchange-roster__panel--naughty .exchange-roster__head { background: linear-gradient(100deg, #fae9df, #fff7ef); }
+.xpage__roster .exchange-roster__head img { grid-row: 1 / span 2; width: 118px; height: 112px; object-fit: contain; align-self: end; }
+.xpage__roster .exchange-roster__titles h4 { font-size: 1.85rem; }
+.xpage__roster .exchange-roster__titles p { font-family: inherit; font-style: normal; font-size: .98rem; color: #4c554c; }
+.xpage__roster .exchange-roster__count {
+  grid-column: 2; justify-self: start; padding: 7px 16px; font-size: .92rem;
+  background: linear-gradient(180deg, #2e6b3e, #123d1b); border: 1px solid rgb(184 151 90 / .6);
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / .4), inset 0 -7px 10px rgb(0 0 0 / .25);
+}
+.xpage__roster .exchange-roster__panel--naughty .exchange-roster__count { background: linear-gradient(180deg,#b4232e,#7c101b); }
+.xpage__roster .exchange-roster__rows { padding: 4px 18px 10px; }
+.xpage__roster .exchange-roster__row { min-height: 62px; gap: 14px; }
+.xpage__roster .exchange-roster__name { flex: 0 1 auto; font-size: 1.08rem; color: #243528; }
+.xpage__roster .exchange-roster__sub { flex: 1; text-align: right; font-size: .92rem; }
+.xpage__roster .initial { width: 46px; height: 46px; background: #e6ebdc; color: #33503a; font-size: 1.05rem; }
+.xpage__roster .exchange-roster__status { width: 28px; height: 28px; background: linear-gradient(180deg,#2e6b3e,#123d1b); }
+
+@media (max-width: 959px) {
+  .xpage--menu { display: flex; flex-direction: column; gap: 16px; }
+  .xpage--menu .xpage__menu { display: contents; }
+  .xpage__top { order: 0; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin: -4px -6px 0; }
+  .xpage__top .backbar__label { display: none; }
+  .xpage__brand { justify-self: center; }
+  .xpage__brand .wordmark { font-size: 1.75rem; }
+  .xcard { order: 1; margin: 0 -20px; }
+  .xcard__banner { height: 205px; border-radius: 0; }
+  .xcard__body { margin: -72px 14px 0; }
+  .xcard__more { display: none; }
+  .xpage--menu .xpage__roster { order: 2; }
+  .xpage--menu .carry-over, .xpage--menu .organizer-progress, .xpage--menu .confirmed-banner, .xpage--menu .interests-card { order: 3; }
+  .xpage--menu .rows { order: 4; }
+  .xpage--section .xpage__menu { display: none; }
+}
+@media (max-width: 420px) {
+  .xcard__body { padding: 20px 18px 22px; }
+  .xcard__title { font-size: 1.95rem; }
+  .xcard__meta { font-size: .95rem; }
+  .xcard__action { min-height: 58px; font-size: 1.18rem; }
+  .xpage__roster .exchange-roster__head { grid-template-columns: 96px minmax(0,1fr); padding-right: 14px; }
+  .xpage__roster .exchange-roster__head img { width: 96px; height: 96px; }
+  .xpage__roster .exchange-roster__titles h4 { font-size: 1.6rem; }
+}
+.xcard .pill::before { display: none; }
+@media (max-width: 959px) {
+  .xpage--menu .xpage__menu > * { order: 3; }
+  .xpage--menu .xpage__top { order: 0; }
+  .xpage--menu .xcard { order: 1; }
+  .xcard__banner { height: 178px; }
+  .xcard__banner img { object-position: center 68%; transform: scale(1.12); }
+  .xcard__body { margin-top: -54px; }
+  .xcard__more { display: block; position: absolute; top: -186px; right: 14px; z-index: 5; }
+  .xcard__more .round-btn { background: transparent; border: 0; color: #243528; }
+}
+.xpage__roster .exchange-roster__panel--santa .exchange-roster__count::before { content: "✓ "; }
+@media (max-width: 959px) { .xcard__more { top: -202px; } }
+@media (min-width: 960px) {
+  .xpage { grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); }
+  .xcard__title { font-size: 2.05rem; }
+  .xcard__banner img { object-position: center 68%; }
+}

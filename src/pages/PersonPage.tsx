@@ -4,10 +4,10 @@ import { ExchangeRoster } from "../components/GroupCard";
 import { OrganizerProgress } from "../components/ExchangeProgress";
 import { upcomingLabel } from "../lib/engagement";
 import { CornerRibbon, GiftLineArt } from "../components/Art";
-import { BackBar, Chip, MenuRow } from "../components/flow";
+import { BackBar, MenuRow } from "../components/flow";
 import { Icon, type IconName } from "../components/Icon";
 import { Popover } from "../components/Popover";
-import { Shell } from "../components/Shell";
+import { Shell, Wordmark } from "../components/Shell";
 import { toast } from "../components/Toast";
 import { ApiError } from "../lib/api";
 import { occasionLabel, themeImage } from "../lib/catalog";
@@ -49,10 +49,10 @@ const META: Record<Section, { label: string; icon: IconName; panel: ComponentTyp
 function rowsFor(view: MyView): Section[] {
   const { me, exchange } = view;
   if (exchange.status === "drawn") {
-    return [...(me.takes_part ? (["interests", "chat", "match", "wishlist"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
+    return [...(me.takes_part ? (["match", "wishlist"] as const) : []), "invite", me.is_organizer ? "manage" : "people", "details", "profile"];
   }
-  if (me.is_organizer) return [...(me.takes_part ? (["interests"] as const) : []), "invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
-  return ["interests", "match", "wishlist", "invite", "people", "details", "profile"];
+  if (me.is_organizer) return ["invite", "manage", "edit", "draw", "qr", ...(me.takes_part ? (["wishlist"] as const) : []), "profile"];
+  return ["match", "wishlist", "invite", "people", "details", "profile"];
 }
 
 /** Screens 13–14: the exchange page. Phone: menu rows, each opening a panel. Desktop: rows left, panel right. */
@@ -167,7 +167,11 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
       {connectionError && <div className="panel form-stack" role="status"><p className="muted">Connection interrupted. Showing your last loaded exchange.</p><button type="button" className="btn btn--outline btn--pill" onClick={()=>void load()}>Retry connection</button></div>}
       <div className={`xpage ${asked ? "xpage--section" : "xpage--menu"}`}>
         <div className="xpage__menu">
-          <BackBar href="/exchanges" label="Exchanges" />
+          <div className="xpage__top">
+            <BackBar href="/exchanges" label="Exchanges" />
+            <span className="xpage__brand"><Wordmark /></span>
+            <span className="xpage__top-spacer" aria-hidden="true" />
+          </div>
           <article className="xcard">
             <div className="xcard__banner">
               <img src={themeImage(exchange.theme)} alt="" width={960} height={720} />
@@ -175,7 +179,6 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
             </div>
             <div className="xcard__body">
               <div className="xcard__head">
-                <span className="xcard__icon"><Icon name="gift" size={26} /></span>
                 <div className="xcard__titles">
                   <p className="xcard__occasion">{occasionLabel(exchange.occasion)}{me.is_organizer ? " · You're organizing" : ` · Hi ${me.name.split(" ")[0]}`}</p>
                   <h1 className="xcard__title">{exchange.name}</h1>
@@ -204,28 +207,27 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
                 </Popover>
               </div>
               <span className={`pill pill--${status.tone}`}>{status.label}</span>
-              <div className="chips">
-                <Chip icon="calendar">{formatShortDate(exchange.exchange_date) ?? "Date TBD"}</Chip>
-                <Chip icon="wallet">{exchange.budget ?? "No budget"}</Chip>
-                <Chip icon="users">{inDraw}</Chip>
-                {upcomingLabel(exchange.exchange_date) && <Chip icon="calendar">{upcomingLabel(exchange.exchange_date)}</Chip>}
+              <div className="xcard__meta">
+                <span><Icon name="calendar" size={20} />{formatShortDate(exchange.exchange_date) ?? "Date TBD"}</span>
+                <span><Icon name="gift" size={20} />{exchange.budget ?? "No budget"}</span>
+                <span><Icon name="users" size={20} />{inDraw}</span>
               </div>
+              {upcomingLabel(exchange.exchange_date) && <p className="xcard__when"><Icon name="calendar" size={19} />{upcomingLabel(exchange.exchange_date)}</p>}
+              {me.takes_part && (
+                <nav className="xcard__actions" aria-label="Help your Santa and exchange chat">
+                  <Link href={`${base}/interests`} className={`xcard__action xcard__action--red${asked === "interests" ? " is-active" : ""}`}>
+                    <Icon name="gift" size={24} /><span>Help Your Santa</span>
+                  </Link>
+                  {drawn && (
+                    <Link href={`${base}/chat`} className={`xcard__action xcard__action--green${asked === "chat" ? " is-active" : ""}`}>
+                      <Icon name="message" size={24} /><span>Exchange Chat{unread > 0 ? ` · ${unread} new` : ""}</span>
+                      {unread > 0 && <span className="x-card__unread">{unread}</span>}
+                    </Link>
+                  )}
+                </nav>
+              )}
             </div>
           </article>
-
-          <nav className="rows" aria-label="Exchange">
-            {rows.map((r) => (
-              <MenuRow
-                key={r}
-                icon={META[r].icon}
-                label={META[r].label}
-                href={`${base}/${r}${r === "match" ? "?view=match" : ""}`}
-                active={asked === r}
-                sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
-                trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
-              />
-            ))}
-          </nav>
 
           {asked !== "wishlist" && <CarryOverPrompt token={token} view={view} reload={load} />}
           {me.is_organizer && <OrganizerProgress view={view} />}
@@ -241,6 +243,20 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           {welcome && me.takes_part && !hasInterests(me) && !skippedInterests && (
             <InterestsForm token={token} initial={me} onSaved={load} onSkip={() => setSkippedInterests(true)} />
           )}
+
+          <nav className="rows" aria-label="Exchange">
+            {rows.map((r) => (
+              <MenuRow
+                key={r}
+                icon={META[r].icon}
+                label={META[r].label}
+                href={`${base}/${r}${r === "match" ? "?view=match" : ""}`}
+                active={asked === r}
+                sub={r === "match" && !drawn ? "After the draw" : r === "chat" && unread > 0 ? `${unread} new` : r === "draw" && exchange.draw_at ? "Scheduled" : undefined}
+                trailing={r === "chat" && unread > 0 ? <span className="x-card__unread">{unread}</span> : undefined}
+              />
+            ))}
+          </nav>
 
         </div>
 
