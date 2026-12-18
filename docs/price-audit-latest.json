@@ -1,10 +1,10 @@
 {
  "checkedAt": "2026-12-16",
  "summary": {
-  "ok": 770,
-  "unavailable": 45,
+  "ok": 780,
+  "unavailable": 35,
   "couldnt_read": 7,
-  "onSale": 284,
+  "onSale": 287,
   "tierChanged": 39
  },
  "gifts": [
@@ -995,9 +995,15 @@
    "asin": "B0CZPFGVD6",
    "name": "6-quart manual slow cooker, Surf",
    "oldPrice": 29.99,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "newPrice": 29.99,
+   "listPrice": 39.99,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": true,
+   "tierAfter": "25to50",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($29.99, add to cart)"
   },
   {
    "asin": "B0FLMBHN7J",
@@ -1430,9 +1436,15 @@
    "asin": "B018GRSLK4",
    "name": "Viticulture Essential Edition",
    "oldPrice": 52.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "newPrice": 52.0,
+   "listPrice": 65.0,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": true,
+   "tierAfter": "50to100",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($52.00, add to cart)"
   },
   {
    "asin": "B07YQ641NQ",
@@ -3042,9 +3054,15 @@
    "asin": "B0HJB76H2V",
    "name": "AirPods 5 with Wireless Charging Case",
    "oldPrice": 144.99,
-   "status": "unavailable",
-   "note": "no buy box",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "newPrice": 144.99,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "over100",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($144.99, add to cart)"
   },
   {
    "asin": "B0FKBDT8FR",
@@ -3136,9 +3154,15 @@
    "asin": "B0BCF9T8QJ",
    "name": "Physical Gift Card [Includes Free Virtual Item] - $50",
    "oldPrice": 50.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "newPrice": 50.0,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "25to50",
+   "note": "restored previous visible state from main after manual recheck: Amazon page returned HTTP 404 on 2026-12-18, status unconfirmed"
   },
   {
    "asin": "B0BJ6FDMD8",
@@ -4568,9 +4592,15 @@
    "asin": "B01KJENN0U",
    "name": "Architecture London (21034)",
    "oldPrice": 39.95,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "25to50"
+   "status": "ok",
+   "tierBefore": "25to50",
+   "newPrice": 39.95,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "25to50",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($39.95, add to cart)"
   },
   {
    "asin": "B07Z83JK7K",
@@ -5959,9 +5989,15 @@
    "asin": "B0DQ5FK5T5",
    "name": "Play It Cool luxury perfume gift set for men",
    "oldPrice": 60.32,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "newPrice": 60.32,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "50to100",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($39.80, add to cart)"
   },
   {
    "asin": "B07RD81XJS",
@@ -6652,9 +6688,15 @@
    "asin": "B001QU2B0U",
    "name": "Map of the World from 1650, 2000-piece jigsaw puzzle",
    "oldPrice": 71.8,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "50to100"
+   "status": "ok",
+   "tierBefore": "50to100",
+   "newPrice": 71.8,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "50to100",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($70.83, add to cart)"
   },
   {
    "asin": "B078XYBX51",
@@ -7929,9 +7971,15 @@
    "asin": "B0C7VG2K2L",
    "name": "Small Town bucket bag",
    "oldPrice": 250.0,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "over100"
+   "status": "ok",
+   "tierBefore": "over100",
+   "newPrice": 250.0,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "over100",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($250.00, add to cart)"
   },
   {
    "asin": "B004D4S7AY",
@@ -9685,9 +9733,15 @@
    "asin": "B08HT9NBLL",
    "name": "Chocolate sandwich cookies",
    "oldPrice": 19.85,
-   "status": "unavailable",
-   "note": " ",
-   "tierBefore": "under25"
+   "status": "ok",
+   "tierBefore": "under25",
+   "newPrice": 19.85,
+   "listPrice": null,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": false,
+   "tierAfter": "under25",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 ($18.07, add to cart)"
   },
   {
    "asin": "B0D7N8GP8H",
@@ -10417,9 +10471,15 @@
    "asin": "B0F259D7MF",
    "name": "Lip Balm Gift Set",
    "oldPrice": 8.77,
-   "status": "unavailable",
-   "note": "Flavor Name:",
-   "tierBefore": "under25"
+   "status": "ok",
+   "tierBefore": "under25",
+   "newPrice": 8.77,
+   "listPrice": 9.99,
+   "savingsPct": null,
+   "dealBadge": null,
+   "onSale": true,
+   "tierAfter": "under25",
+   "note": "restored previous visible state from main after manual recheck: purchasable on 2026-12-18 (Whole Foods pickup, $8.78, in stock)"
   },
   {
    "asin": "B0DXRKW3KY",

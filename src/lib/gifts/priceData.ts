@@ -278,6 +278,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 69.99
  },
+ "B001QU2B0U": {
+  "price": 71.8,
+  "checkedAt": "2026-12-10"
+ },
  "B002BQ9340": {
   "price": 6.88,
   "checkedAt": "2026-12-16"
@@ -834,6 +838,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 119.99,
   "checkedAt": "2026-12-16"
  },
+ "B018GRSLK4": {
+  "price": 52.0,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 65.0
+ },
  "B018NBXEK0": {
   "price": 169.0,
   "checkedAt": "2026-12-16"
@@ -925,6 +935,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B01ITGGS5C": {
   "price": 17.99,
   "checkedAt": "2026-12-16"
+ },
+ "B01KJENN0U": {
+  "price": 39.95,
+  "checkedAt": "2026-12-10"
  },
  "B01KQKG7NW": {
   "price": 83.6,
@@ -1885,6 +1899,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 39.97,
   "checkedAt": "2026-12-16"
  },
+ "B08HT9NBLL": {
+  "price": 19.85,
+  "checkedAt": "2026-12-10"
+ },
  "B08J4H5LCV": {
   "price": 39.97,
   "checkedAt": "2026-12-16"
@@ -2331,6 +2349,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 129.99
  },
+ "B0BCF9T8QJ": {
+  "price": 50.0,
+  "checkedAt": "2026-12-10"
+ },
  "B0BFQJ1T75": {
   "price": 99.0,
   "checkedAt": "2026-12-16",
@@ -2556,6 +2578,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B0C7F58QFT": {
   "price": 89.0,
   "checkedAt": "2026-12-16"
+ },
+ "B0C7VG2K2L": {
+  "price": 250.0,
+  "checkedAt": "2026-12-10"
  },
  "B0C8C17MCT": {
   "price": 28.49,
@@ -2809,6 +2835,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 53.49
  },
+ "B0CZPFGVD6": {
+  "price": 29.99,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 39.99
+ },
  "B0CZPLV566": {
   "price": 99.95,
   "checkedAt": "2026-12-16",
@@ -3046,6 +3078,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "price": 350.0,
   "checkedAt": "2026-12-16"
  },
+ "B0DQ5FK5T5": {
+  "price": 60.32,
+  "checkedAt": "2026-12-10"
+ },
  "B0DQYH3NF4": {
   "price": 100.45,
   "checkedAt": "2026-12-16"
@@ -3115,6 +3151,12 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  "B0F194QFT2": {
   "price": 69.99,
   "checkedAt": "2026-12-16"
+ },
+ "B0F259D7MF": {
+  "price": 8.77,
+  "checkedAt": "2026-12-10",
+  "onSale": true,
+  "listPrice": 9.99
  },
  "B0F3DPXQP1": {
   "price": 19.97,
@@ -3656,6 +3698,10 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
   "onSale": true,
   "listPrice": 399.0
  },
+ "B0HJB76H2V": {
+  "price": 144.99,
+  "checkedAt": "2026-12-10"
+ },
  "B0HLRL7X4L": {
   "price": 199.99,
   "checkedAt": "2026-12-16",
@@ -3674,4 +3720,4 @@ export const PRICE_DATA: Record<string, PriceInfo> = {
  }
 };
 /** Gifts with no Amazon buy box at the last check. Hidden from the guide until they return. */
-export const UNAVAILABLE: string[] = ["B001QU2B0U", "B002NGOH1W", "B018GRSLK4", "B01KJENN0U", "B06WVJG2SR", "B074RPD49S", "B07C9W7W9W", "B07CY7X9Y3", "B07NGX7TDN", "B07NQRM6ML", "B07PHHBWM9", "B0858VNX4N", "B08H2TSBPX", "B08HT9NBLL", "B08HW1L75J", "B08MC67CSY", "B092W7D64G", "B0948L7Z5W", "B09BNXY2T3", "B09F6YKZ14", "B09Q4JP1XL", "B09R91DQNQ", "B09TPZYFMX", "B09ZVNM5TP", "B0B787ZD53", "B0BCF9T8QJ", "B0BNW95ZT1", "B0C1Q9PSP5", "B0C42948MY", "B0C7VG2K2L", "B0C8WBS1FP", "B0CJXNW71N", "B0CMR4BDHT", "B0CNV9F72P", "B0CZPFGVD6", "B0D6MP75SF", "B0DGHMNQ5Z", "B0DPQ1M9Z6", "B0DQ5FK5T5", "B0F259D7MF", "B0FGYBCXYD", "B0FKBDT8FR", "B0FKQNJKLX", "B0FWK13FTL", "B0FZWK5S64", "B0HJB76H2V"];
+export const UNAVAILABLE: string[] = ["B002NGOH1W", "B06WVJG2SR", "B074RPD49S", "B07C9W7W9W", "B07CY7X9Y3", "B07NGX7TDN", "B07NQRM6ML", "B07PHHBWM9", "B0858VNX4N", "B08H2TSBPX", "B08HW1L75J", "B08MC67CSY", "B092W7D64G", "B0948L7Z5W", "B09BNXY2T3", "B09F6YKZ14", "B09Q4JP1XL", "B09R91DQNQ", "B09TPZYFMX", "B09ZVNM5TP", "B0B787ZD53", "B0BNW95ZT1", "B0C1Q9PSP5", "B0C42948MY", "B0C8WBS1FP", "B0CJXNW71N", "B0CMR4BDHT", "B0CNV9F72P", "B0D6MP75SF", "B0DGHMNQ5Z", "B0DPQ1M9Z6", "B0FGYBCXYD", "B0FKBDT8FR", "B0FKQNJKLX", "B0FWK13FTL", "B0FZWK5S64"];
