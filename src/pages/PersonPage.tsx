@@ -174,8 +174,8 @@ export function PersonPage({ token, section: rawSection, fresh }: { token: strin
           </div>
           <article className="xcard">
             <div className="xcard__banner">
-              <img src={themeImage(exchange.theme)} alt="" width={960} height={720} />
-              <CornerRibbon className="corner-ribbon corner-ribbon--card" />
+              <img src={exchange.theme === "ornaments" ? "/img/exchange-hero-reference.svg" : themeImage(exchange.theme)} alt="" width={960} height={720} />
+              {exchange.theme !== "ornaments" && <CornerRibbon className="corner-ribbon corner-ribbon--card" />}
             </div>
             <div className="xcard__body">
               <div className="xcard__head">
