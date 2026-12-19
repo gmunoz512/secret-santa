@@ -1405,3 +1405,77 @@ html:has(.entry-screen), body:has(.entry-screen) { background: #04170d; }
   .xcard__title { font-size: 2.05rem; }
   .xcard__banner img { object-position: center 68%; }
 }
+
+/* Reference scale pass: match German's image proportions/colors at 390px.
+   Reference (852x1846 -> 390x844): header 41, card top 155, card bottom 496,
+   Santa head to 608, three 48px rows visible above a 76px tab bar. */
+@media (max-width: 959px) {
+  body { background: #f3e7d3; }
+  .xpage--menu { gap: 10px; }
+  .xpage__top { min-height: 40px; margin: -10px -6px -6px; }
+  .xpage__brand .wordmark { font-size: 1.55rem; }
+  .xcard__banner { height: 128px; }
+  .xcard__banner img { object-position: 72% 62%; transform: scale(1.35); }
+  .xcard__body {
+    margin: -34px 10px 0; padding: 14px 18px 16px; gap: 8px; border-radius: 22px;
+    background: linear-gradient(160deg, rgb(255 248 232 / .9), rgb(244 231 205 / .82));
+    border-color: rgb(212 175 105 / .55);
+  }
+  .xcard__occasion { font-size: .82rem; color: #33452f; }
+  .xcard__title { font-size: 1.72rem; line-height: 1.02; color: #173d24; }
+  .xcard .pill { padding: 4px 14px; font-size: .8rem; background: linear-gradient(180deg,#2c6a36,#17451f 55%,#0e3316); }
+  .xcard__meta { padding: 7px 2px; font-size: .88rem; color: #1e3a26; }
+  .xcard__meta svg { width: 18px; height: 18px; }
+  .xcard__when { font-size: .88rem; color: #9a6414; }
+  .xcard__when svg { width: 17px; height: 17px; }
+  .xcard__actions { gap: 9px; margin-top: 2px; }
+  .xcard__action { min-height: 44px; padding: 6px 16px; font-size: 1.05rem; gap: 10px; }
+  .xcard__action svg { width: 21px; height: 21px; }
+  .xcard__action--red { background: linear-gradient(180deg,#c51b2b,#9b0d1e 52%,#6d0712); }
+  .xcard__action--green { background: linear-gradient(180deg,#2a6b3c,#174a26 52%,#0b3016); }
+  .xcard__more { top: -158px; }
+  .xpage__roster .exchange-roster__panel { border-radius: 20px; background: linear-gradient(165deg,#fdf6e7,#f6ecd7); }
+  .xpage__roster .exchange-roster__head {
+    grid-template-columns: 82px minmax(0,1fr); min-height: 96px; padding: 6px 14px 6px 4px; column-gap: 8px;
+    background: linear-gradient(100deg,#e8eed3,#f2f3df 62%,#fbf5e6);
+  }
+  .xpage__roster .exchange-roster__head img { width: 82px; height: 82px; }
+  .xpage__roster .exchange-roster__titles h4 { font-size: 1.42rem; color: #173d24; }
+  .xpage__roster .exchange-roster__titles p { font-size: .82rem; }
+  .xpage__roster .exchange-roster__count { padding: 4px 13px; font-size: .8rem; }
+  .xpage__roster .exchange-roster__rows { padding: 2px 14px 6px; }
+  .xpage__roster .exchange-roster__row { min-height: 48px; gap: 10px; }
+  .xpage__roster .exchange-roster__name { font-size: .95rem; }
+  .xpage__roster .exchange-roster__sub { font-size: .8rem; }
+  .xpage__roster .initial { width: 36px; height: 36px; font-size: .92rem; }
+  .xpage__roster .exchange-roster__status { width: 22px; height: 22px; }
+}
+@media (max-width: 959px) {
+  .xcard__banner { height: 152px; }
+  .xcard__body { margin-top: -42px; padding: 17px 20px 19px; gap: 10px; }
+  .xcard__occasion { font-size: .9rem; }
+  .xcard__title { font-size: 1.98rem; }
+  .xcard .pill { padding: 6px 16px; font-size: .88rem; }
+  .xcard__meta { padding: 9px 2px; font-size: .95rem; }
+  .xcard__when { font-size: .95rem; }
+  .xcard__actions { gap: 11px; }
+  .xcard__action { min-height: 50px; font-size: 1.16rem; }
+  .xcard__more { top: -182px; }
+  .xpage__roster .exchange-roster__head { grid-template-columns: 96px minmax(0,1fr); min-height: 112px; padding: 8px 16px 8px 6px; }
+  .xpage__roster .exchange-roster__head img { width: 96px; height: 96px; }
+  .xpage__roster .exchange-roster__titles h4 { font-size: 1.62rem; }
+  .xpage__roster .exchange-roster__titles p { font-size: .9rem; }
+  .xpage__roster .exchange-roster__count { padding: 6px 15px; font-size: .88rem; }
+  .xpage__roster .exchange-roster__row { min-height: 54px; }
+  .xpage__roster .initial { width: 40px; height: 40px; }
+  .tabbar__link[aria-current="page"] { background: #f7e3dc; border-radius: 999px; }
+}
+@media (max-width: 959px) {
+  .xcard__banner { height: 142px; }
+  .xcard__body { background: linear-gradient(160deg, rgb(255 250 240 / .9), rgb(247 239 221 / .84)); }
+  .xcard__action { min-height: 46px; }
+  .xpage__roster .exchange-roster__head { min-height: 104px; }
+  .xpage__roster .exchange-roster__head img { width: 90px; height: 90px; }
+  .xpage__roster .exchange-roster__row { min-height: 50px; }
+  .tabbar__link[aria-current="page"] { padding-inline: 14px; }
+}
